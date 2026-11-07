@@ -1,0 +1,88 @@
+[
+  {
+    "arquivo": "assets\\cenario\\fundos\\01_ceu_mar.png",
+    "sha256": "0130083e3e0edbe824faf9806cabc20466dabe25cc96c0a2de5454cd2222d827",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\02_montanhas.png",
+    "sha256": "3653bb557d9a0399f70700f33a30c28f60b754916cdff89e3f98ca4bf9c9e2ad",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\03_jardins.png",
+    "sha256": "93fafc71b65390555289dc16c4b7633db7d134ae1e5314e80ea59e82aef0bf19",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\04_colunata.png",
+    "sha256": "bf7b7f661113731ff9ca12c3543300bf1c98a02496d6adcc050bbe3087c435ab",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\05_primeiro_plano.png",
+    "sha256": "e71ca7a7701e9b3500a389e57a4ebcaae3735a78dd390f710c2870d89d72ec5b",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\objetos\\afrodite_portal.png",
+    "sha256": "2003ce32afd3a11826e010afa77d9a27e91380f5e773cac0851486d7e019dd89",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\plataformas\\piso_centro.png",
+    "sha256": "db67682e0dc580459f8c88b9027d62b4c90c4e7d3e1fe3d0eb312667be26246a",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\characters\\espinheiro_encantado\\espinheiro_idle_v04.png",
+    "sha256": "d73911b14c6bc86aefa062c01dc39ca8b464e97032bd64f70d0837a7747690f3",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\characters\\espinheiro_encantado\\espinheiro_walk_v01.png",
+    "sha256": "19d4a174068cfef79727d6734c42739b4e2d1d8ebdba06ef2aaa2e622f920777",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\ataque_jogador.gd",
+    "sha256": "8736627993408e0cbc9040f9afaac3c48a33931ee1bc35e45b9fc56384924a33",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\combate_espinheiro.gd",
+    "sha256": "237dffbe9b5a05651b581f6e2fc417ed585779bdfc914130bc4d0c8b4b08c87c",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\deteccao_jogador.gd",
+    "sha256": "02a29343ad9df145c1739470094915e9591aa5f63c774696de7ecb5d2d48a8f3",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\espinheiro_encantado.gd",
+    "sha256": "1a5cf7079fb443e5fc6391d8d23992562b1315101037d1a526d1605dc9f97a6e",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\jogador_referencia.gd",
+    "sha256": "a36681c87df9905f98cbfdce1070c189ecb6091d12d0d2c0eac1d46c77c13a55",
+    "preservado": true
+  },
+  {
+    "arquivo": "cenas\\espinheiro_encantado.tscn",
+    "sha256": "c5c5c9fa12215dc849f15813a7a12baa40953a0e1e09c125dafa9eb63578fe18",
+    "preservado": true
+  },
+  {
+    "arquivo": "cenas\\jogador_referencia.tscn",
+    "sha256": "1cac6a3916a4981b04dd0e72385c54de4f9d2d5126d89f118d2eaf7963858880",
+    "preservado": true
+  },
+  {
+    "arquivo": "afrodite_ponto_de_controle.png",
+    "origem": "C:\\Users\\pedro\\Documents\\Codex\\2026-10-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\itens_complementares_afrodite\\assets\\sprites\\objetos\\afrodite_ponto_de_controle.png",
+    "sha256": "2fb86555d275682f36875061fee7ceb90be10bb76d7e7f37368ed50fd3ebd1dd",
+    "preservado": true
+  }
+]

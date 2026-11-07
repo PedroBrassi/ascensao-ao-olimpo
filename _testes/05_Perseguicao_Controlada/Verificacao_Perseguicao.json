@@ -1,0 +1,11 @@
+{
+  "buraco_testado": true,
+  "erros": [],
+  "limites": [
+    610.0,
+    910.0
+  ],
+  "passos_fisica": 2197,
+  "resultado": "PASSOU",
+  "segundos_simulados": 36.6166666666667
+}

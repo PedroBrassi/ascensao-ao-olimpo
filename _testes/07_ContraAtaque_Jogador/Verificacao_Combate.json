@@ -1,0 +1,13 @@
+{
+  "derrotas": 1,
+  "erros": [],
+  "eventos_dano_total": 4,
+  "fases_em_quadros": [
+    39,
+    9,
+    66
+  ],
+  "passos_fisica": 699,
+  "resultado": "PASSOU",
+  "salto_evitou_golpe": true
+}

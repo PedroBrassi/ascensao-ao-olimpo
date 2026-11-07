@@ -1,0 +1,325 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/teste_afrodite.gd" id="1_root"]
+[ext_resource type="PackedScene" path="res://cenas/espinheiro_encantado.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://cenas/jogador_referencia.tscn" id="3_player"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/01_ceu_mar.png" id="4_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/02_montanhas.png" id="5_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/03_jardins.png" id="6_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/04_colunata.png" id="7_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/05_primeiro_plano.png" id="8_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/plataformas/piso_centro.png" id="9_floor"]
+
+[ext_resource type="Script" path="res://scripts/encontro.gd" id="10_encounter"]
+[ext_resource type="Texture2D" path="res://assets/cenario/objetos/afrodite_portal.png" id="11_portal"]
+
+[ext_resource type="Texture2D" path="res://assets/cenario/objetos/afrodite_ponto_de_controle.png" id="12_checkpoint"]
+
+[ext_resource type="PackedScene" path="res://cenas/pausa.tscn" id="13_pause"]
+
+[sub_resource type="RectangleShape2D" id="CheckpointShape"]
+size = Vector2(28, 80)
+
+[sub_resource type="RectangleShape2D" id="PortalShape"]
+size = Vector2(70, 130)
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(897, 52)
+
+[sub_resource type="StyleBoxFlat" id="LifeBackground"]
+bg_color = Color(0.15, 0.18, 0.19, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="LifeFill"]
+bg_color = Color(0.87, 0.28, 0.32, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+bg_color = Color(0.055, 0.075, 0.085, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.59, 0.35, 0.7)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[node name="TesteAfrodite" type="Node2D"]
+script = ExtResource("1_root")
+
+[node name="Cenario" type="Node2D" parent="."]
+z_index = -10
+
+[node name="CeuMar" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("4_bg")
+centered = false
+
+[node name="Montanhas" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("5_bg")
+centered = false
+
+[node name="Jardins" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("6_bg")
+centered = false
+
+[node name="Colunata" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("7_bg")
+centered = false
+
+[node name="Plataforma" type="StaticBody2D" parent="."]
+position = Vector2(190, 574)
+collision_layer = 1
+collision_mask = 6
+
+[node name="Visual" type="Sprite2D" parent="Plataforma"]
+position = Vector2(0, -4)
+texture = ExtResource("9_floor")
+centered = false
+
+[node name="Colisao" type="CollisionShape2D" parent="Plataforma"]
+position = Vector2(464.5, 26)
+shape = SubResource("FloorShape")
+
+[node name="JogadorReferencia" parent="." instance=ExtResource("3_player")]
+position = Vector2(420, 510)
+
+[node name="EspinheiroEncantado" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(760, 510)
+collision_layer = 4
+
+[node name="PrimeiroPlano" type="Sprite2D" parent="."]
+z_index = 10
+texture = ExtResource("8_bg")
+centered = false
+
+[node name="Guias" type="Node2D" parent="."]
+
+[node name="Jogador" type="Label" parent="Guias"]
+offset_left = 300.0
+offset_top = 594.0
+offset_right = 530.0
+theme_override_colors/font_color = Color(0.08, 0.07, 0.06, 1)
+theme_override_font_sizes/font_size = 16
+text = "Jogador provisório · 32 × 64 px"
+
+[node name="Esquerda" type="Label" parent="Guias"]
+offset_left = 582.0
+offset_top = 590.0
+theme_override_colors/font_color = Color(0.08, 0.07, 0.06, 1)
+text = "−150 px"
+
+[node name="Centro" type="Label" parent="Guias"]
+offset_left = 735.0
+offset_top = 590.0
+theme_override_colors/font_color = Color(0.08, 0.07, 0.06, 1)
+text = "Centro"
+
+[node name="Direita" type="Label" parent="Guias"]
+offset_left = 883.0
+offset_top = 590.0
+theme_override_colors/font_color = Color(0.08, 0.07, 0.06, 1)
+text = "+150 px"
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Painel" type="Panel" parent="HUD"]
+offset_left = 30.0
+offset_top = 24.0
+offset_right = 1250.0
+offset_bottom = 270.0
+theme_override_styles/panel = SubResource("PanelStyle")
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 14.0
+theme_override_colors/font_color = Color(0.95, 0.84, 0.6, 1)
+theme_override_font_sizes/font_size = 26
+text = "AFRODITE  /  TESTE 11 — Jardim do Espinheiro"
+
+[node name="Controles" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 56.0
+theme_override_font_sizes/font_size = 18
+text = "A/D: mover · Espaço: pular · J: atacar · Esc: pausa · R: retomar · N: novo · G: guias"
+
+[node name="Estado" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 91.0
+theme_override_font_sizes/font_size = 17
+
+[node name="Escopo" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 119.0
+theme_override_colors/font_color = Color(0.73, 0.78, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "Objetivo: derrote o Espinheiro e alcance o portal à direita."
+
+
+[node name="Vida" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 149.0
+theme_override_font_sizes/font_size = 18
+text = "VIDA 3 / 3"
+
+[node name="BarraVida" type="ProgressBar" parent="HUD/Painel"]
+theme_override_styles/background = SubResource("LifeBackground")
+theme_override_styles/fill = SubResource("LifeFill")
+offset_left = 900.0
+offset_top = 150.0
+offset_right = 1185.0
+offset_bottom = 170.0
+max_value = 3.0
+value = 3.0
+show_percentage = false
+mouse_filter = 2
+
+
+[node name="VidaInimigo" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 183.0
+theme_override_font_sizes/font_size = 18
+text = "ESPINHEIRO 3 / 3"
+
+[node name="BarraInimigo" type="ProgressBar" parent="HUD/Painel"]
+offset_left = 900.0
+offset_top = 184.0
+offset_right = 1185.0
+offset_bottom = 204.0
+theme_override_styles/background = SubResource("LifeBackground")
+theme_override_styles/fill = SubResource("LifeFill")
+max_value = 3.0
+value = 3.0
+show_percentage = false
+mouse_filter = 2
+
+
+[node name="Portal" type="Area2D" parent="."]
+position = Vector2(1030, 574)
+z_index = -1
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Visual" type="Sprite2D" parent="Portal"]
+position = Vector2(0, -90)
+scale = Vector2(0.14634146341463414, 0.14634146341463414)
+modulate = Color(0.35, 0.35, 0.45, 0.7)
+texture = ExtResource("11_portal")
+
+[node name="Colisao" type="CollisionShape2D" parent="Portal"]
+position = Vector2(0, -65)
+shape = SubResource("PortalShape")
+
+[node name="Legenda" type="Label" parent="Portal"]
+offset_left = -90.0
+offset_top = -214.0
+offset_right = 90.0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.85, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.07, 1)
+theme_override_constants/outline_size = 4
+text = "SAÍDA BLOQUEADA"
+horizontal_alignment = 1
+
+[node name="Encontro" type="Node" parent="."]
+script = ExtResource("10_encounter")
+
+[node name="Resultado" type="Control" parent="HUD"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="Fundo" type="ColorRect" parent="HUD/Resultado"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.025, 0.04, 0.05, 0.82)
+
+[node name="Caixa" type="Panel" parent="HUD/Resultado"]
+offset_left = 310.0
+offset_top = 225.0
+offset_right = 970.0
+offset_bottom = 565.0
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Titulo" type="Label" parent="HUD/Resultado"]
+offset_left = 330.0
+offset_top = 265.0
+offset_right = 950.0
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.84, 0.6, 1)
+horizontal_alignment = 1
+text = "TRECHO CONCLUÍDO"
+
+[node name="Descricao" type="Label" parent="HUD/Resultado"]
+offset_left = 345.0
+offset_top = 335.0
+offset_right = 935.0
+offset_bottom = 410.0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "Espinheiro derrotado e saída alcançada."
+
+[node name="Reiniciar" type="Button" parent="HUD/Resultado"]
+offset_left = 460.0
+offset_top = 430.0
+offset_right = 820.0
+offset_bottom = 485.0
+theme_override_font_sizes/font_size = 22
+text = "Jogar novamente · R"
+
+
+[node name="Checkpoint" type="Area2D" parent="."]
+position = Vector2(470, 574)
+z_index = -1
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Visual" type="Sprite2D" parent="Checkpoint"]
+position = Vector2(0, -44)
+scale = Vector2(0.07878245299910475, 0.07878245299910475)
+modulate = Color(0.5, 0.5, 0.65, 0.7)
+texture = ExtResource("12_checkpoint")
+
+[node name="Colisao" type="CollisionShape2D" parent="Checkpoint"]
+position = Vector2(0, -40)
+shape = SubResource("CheckpointShape")
+
+[node name="Legenda" type="Label" parent="Checkpoint"]
+offset_left = -85.0
+offset_top = -125.0
+offset_right = 85.0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.85, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.07, 1)
+theme_override_constants/outline_size = 4
+horizontal_alignment = 1
+text = "PONTO SEGURO"
+
+
+[node name="Salvamento" type="Label" parent="HUD/Painel"]
+offset_left = 20.0
+offset_top = 218.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.72, 0.83, 0.76, 1)
+text = "Sem progresso salvo"
+
+
+[node name="Pausa" parent="." instance=ExtResource("13_pause")]
+
+[node name="Menu" type="Button" parent="HUD/Resultado"]
+offset_left = 460.0
+offset_top = 495.0
+offset_right = 820.0
+offset_bottom = 540.0
+theme_override_font_sizes/font_size = 20
+text = "Voltar ao menu"

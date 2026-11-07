@@ -1,0 +1,11 @@
+{
+  "erros": [],
+  "limites": [
+    610.0,
+    910.0
+  ],
+  "passos_fisica": 1797,
+  "pausa_restante_preservada": true,
+  "resultado": "PASSOU",
+  "segundos_simulados": 29.95
+}

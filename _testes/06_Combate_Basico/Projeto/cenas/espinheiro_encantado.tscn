@@ -1,0 +1,158 @@
+[gd_scene format=3 uid="uid://dd4f5dd5savhg"]
+
+[ext_resource type="Script" path="res://scripts/espinheiro_encantado.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/characters/espinheiro_encantado/espinheiro_idle_v04.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/characters/espinheiro_encantado/espinheiro_walk_v01.png" id="3_walk"]
+
+[ext_resource type="Script" path="res://scripts/deteccao_jogador.gd" id="4_detection"]
+[ext_resource type="Script" path="res://scripts/combate_espinheiro.gd" id="5_combat"]
+
+[sub_resource type="RectangleShape2D" id="Shape_attack"]
+size = Vector2(110, 50)
+
+[sub_resource type="CircleShape2D" id="Shape_detection"]
+radius = 180.0
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_1"]
+atlas = ExtResource("2_idle")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_2"]
+atlas = ExtResource("2_idle")
+region = Rect2(1024, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_3"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_4"]
+atlas = ExtResource("2_idle")
+region = Rect2(512, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_5"]
+atlas = ExtResource("2_idle")
+region = Rect2(1024, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_0"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_1"]
+atlas = ExtResource("3_walk")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_2"]
+atlas = ExtResource("3_walk")
+region = Rect2(1024, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_3"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_4"]
+atlas = ExtResource("3_walk")
+region = Rect2(512, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_5"]
+atlas = ExtResource("3_walk")
+region = Rect2(1024, 512, 512, 512)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_patrol"]
+animations = [
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Atlas_idle_0")},
+{"duration": 1.0, "texture": SubResource("Atlas_idle_1")},
+{"duration": 1.0, "texture": SubResource("Atlas_idle_2")},
+{"duration": 1.0, "texture": SubResource("Atlas_idle_3")},
+{"duration": 1.0, "texture": SubResource("Atlas_idle_4")},
+{"duration": 1.0, "texture": SubResource("Atlas_idle_5")}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Atlas_walk_0")},
+{"duration": 1.0, "texture": SubResource("Atlas_walk_1")},
+{"duration": 1.0, "texture": SubResource("Atlas_walk_2")},
+{"duration": 1.0, "texture": SubResource("Atlas_walk_3")},
+{"duration": 1.0, "texture": SubResource("Atlas_walk_4")},
+{"duration": 1.0, "texture": SubResource("Atlas_walk_5")}],
+"loop": true,
+"name": &"walk",
+"speed": 6.0
+}
+]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(100, 135)
+
+[node name="EspinheiroEncantado" type="CharacterBody2D" unique_id=1383203464]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=145927340]
+position = Vector2(0, -65.8)
+scale = Vector2(0.35, 0.35)
+sprite_frames = SubResource("SpriteFrames_patrol")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -67.5)
+shape = SubResource("Shape_body")
+
+[node name="Timer" type="Timer" parent="."]
+process_callback = 0
+wait_time = 1.0
+one_shot = true
+
+
+[node name="DeteccaoJogador" type="Area2D" parent="."]
+position = Vector2(0, -67)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_detection")
+
+[node name="Colisao" type="CollisionShape2D" parent="DeteccaoJogador"]
+shape = SubResource("Shape_detection")
+
+[node name="Alerta" type="Label" parent="DeteccaoJogador"]
+visible = false
+z_index = 3
+offset_left = -18.0
+offset_top = -128.0
+offset_right = 18.0
+offset_bottom = -86.0
+theme_override_colors/font_color = Color(1, 0.5, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
+text = "!"
+horizontal_alignment = 1
+
+
+[node name="ChaoAdiante" type="RayCast2D" parent="."]
+position = Vector2(60, -12)
+target_position = Vector2(0, 40)
+collision_mask = 1
+collide_with_areas = false
+
+
+[node name="Combate" type="Node2D" parent="."]
+process_physics_priority = -10
+script = ExtResource("5_combat")
+
+[node name="ZonaGolpe" type="Area2D" parent="Combate"]
+position = Vector2(75, -25)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Colisao" type="CollisionShape2D" parent="Combate/ZonaGolpe"]
+shape = SubResource("Shape_attack")

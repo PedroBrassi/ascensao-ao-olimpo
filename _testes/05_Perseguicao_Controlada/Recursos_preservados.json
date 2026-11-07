@@ -1,0 +1,52 @@
+[
+  {
+    "arquivo": "assets\\cenario\\fundos\\01_ceu_mar.png",
+    "sha256": "0130083e3e0edbe824faf9806cabc20466dabe25cc96c0a2de5454cd2222d827",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\02_montanhas.png",
+    "sha256": "3653bb557d9a0399f70700f33a30c28f60b754916cdff89e3f98ca4bf9c9e2ad",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\03_jardins.png",
+    "sha256": "93fafc71b65390555289dc16c4b7633db7d134ae1e5314e80ea59e82aef0bf19",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\04_colunata.png",
+    "sha256": "bf7b7f661113731ff9ca12c3543300bf1c98a02496d6adcc050bbe3087c435ab",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\fundos\\05_primeiro_plano.png",
+    "sha256": "e71ca7a7701e9b3500a389e57a4ebcaae3735a78dd390f710c2870d89d72ec5b",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\cenario\\plataformas\\piso_centro.png",
+    "sha256": "db67682e0dc580459f8c88b9027d62b4c90c4e7d3e1fe3d0eb312667be26246a",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\characters\\espinheiro_encantado\\espinheiro_idle_v04.png",
+    "sha256": "d73911b14c6bc86aefa062c01dc39ca8b464e97032bd64f70d0837a7747690f3",
+    "preservado": true
+  },
+  {
+    "arquivo": "assets\\characters\\espinheiro_encantado\\espinheiro_walk_v01.png",
+    "sha256": "19d4a174068cfef79727d6734c42739b4e2d1d8ebdba06ef2aaa2e622f920777",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\deteccao_jogador.gd",
+    "sha256": "02a29343ad9df145c1739470094915e9591aa5f63c774696de7ecb5d2d48a8f3",
+    "preservado": true
+  },
+  {
+    "arquivo": "scripts\\jogador_referencia.gd",
+    "sha256": "54f88477eba0e79cf0245b406d00fe88668911647e09cd961f8ed473b2fac8a3",
+    "preservado": true
+  }
+]

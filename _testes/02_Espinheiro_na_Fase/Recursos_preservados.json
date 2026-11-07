@@ -1,0 +1,52 @@
+[
+  {
+    "origem": "C:\\Users\\pedro\\Documents\\Codex\\2026-11-06\\referenced-chatgpt-conversation-this-is-an-2\\outputs\\Testes\\01_Patrulha_Espinheiro\\Projeto\\espinheiro_encantado.gd",
+    "destino": "scripts\\espinheiro_encantado.gd",
+    "sha256": "bc9f87f1b05837e5cf82e75b752122583228b659028c9d734539364f956a101f"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Documents\\Codex\\2026-11-06\\referenced-chatgpt-conversation-this-is-an-2\\outputs\\Testes\\01_Patrulha_Espinheiro\\Projeto\\assets\\characters\\espinheiro_encantado\\espinheiro_idle_v04.png",
+    "destino": "assets\\characters\\espinheiro_encantado\\espinheiro_idle_v04.png",
+    "sha256": "d73911b14c6bc86aefa062c01dc39ca8b464e97032bd64f70d0837a7747690f3"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Documents\\Codex\\2026-11-06\\referenced-chatgpt-conversation-this-is-an-2\\outputs\\Testes\\01_Patrulha_Espinheiro\\Projeto\\assets\\characters\\espinheiro_encantado\\espinheiro_walk_v01.png",
+    "destino": "assets\\characters\\espinheiro_encantado\\espinheiro_walk_v01.png",
+    "sha256": "19d4a174068cfef79727d6734c42739b4e2d1d8ebdba06ef2aaa2e622f920777"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Desktop\\Projeto - CG\\Drive\\03_cenarios\\fase_01_afrodite\\recursos_exportados\\fundos\\01_ceu_mar.png",
+    "destino": "assets\\cenario\\fundos\\01_ceu_mar.png",
+    "sha256": "0130083e3e0edbe824faf9806cabc20466dabe25cc96c0a2de5454cd2222d827"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Desktop\\Projeto - CG\\Drive\\03_cenarios\\fase_01_afrodite\\recursos_exportados\\fundos\\02_montanhas.png",
+    "destino": "assets\\cenario\\fundos\\02_montanhas.png",
+    "sha256": "3653bb557d9a0399f70700f33a30c28f60b754916cdff89e3f98ca4bf9c9e2ad"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Desktop\\Projeto - CG\\Drive\\03_cenarios\\fase_01_afrodite\\recursos_exportados\\fundos\\03_jardins.png",
+    "destino": "assets\\cenario\\fundos\\03_jardins.png",
+    "sha256": "93fafc71b65390555289dc16c4b7633db7d134ae1e5314e80ea59e82aef0bf19"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Desktop\\Projeto - CG\\Drive\\03_cenarios\\fase_01_afrodite\\recursos_exportados\\fundos\\04_colunata.png",
+    "destino": "assets\\cenario\\fundos\\04_colunata.png",
+    "sha256": "bf7b7f661113731ff9ca12c3543300bf1c98a02496d6adcc050bbe3087c435ab"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Desktop\\Projeto - CG\\Drive\\03_cenarios\\fase_01_afrodite\\recursos_exportados\\fundos\\05_primeiro_plano.png",
+    "destino": "assets\\cenario\\fundos\\05_primeiro_plano.png",
+    "sha256": "e71ca7a7701e9b3500a389e57a4ebcaae3735a78dd390f710c2870d89d72ec5b"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Desktop\\Projeto - CG\\Drive\\03_cenarios\\fase_01_afrodite\\recursos_exportados\\plataformas\\piso_centro.png",
+    "destino": "assets\\cenario\\plataformas\\piso_centro.png",
+    "sha256": "db67682e0dc580459f8c88b9027d62b4c90c4e7d3e1fe3d0eb312667be26246a"
+  },
+  {
+    "origem": "C:\\Users\\pedro\\Documents\\Codex\\2026-11-06\\referenced-chatgpt-conversation-this-is-an-2\\outputs\\Testes\\01_Patrulha_Espinheiro\\Projeto\\icon.svg",
+    "destino": "icon.svg",
+    "sha256": "6c80384360a5b269d1054bfb27241258154e2cc8167c522016fdc1820e84e0f8"
+  }
+]

@@ -1,0 +1,43 @@
+extends Node2D
+
+@onready var inimigo = $EspinheiroEncantado
+@onready var jogador = $JogadorReferencia
+var mostrar_guias: bool = true
+
+func _enter_tree() -> void:
+	# Ações locais deste projeto isolado, disponíveis também nos testes sem editor.
+	_configurar_acao("mover_esquerda", [KEY_A, KEY_LEFT])
+	_configurar_acao("mover_direita", [KEY_D, KEY_RIGHT])
+	_configurar_acao("pular", [KEY_SPACE, KEY_W, KEY_UP])
+
+func _configurar_acao(nome: StringName, teclas: Array) -> void:
+	if InputMap.has_action(nome):
+		return
+	InputMap.add_action(nome)
+	for tecla in teclas:
+		var evento := InputEventKey.new()
+		evento.physical_keycode = tecla
+		InputMap.action_add_event(nome, evento)
+
+func _unhandled_key_input(evento: InputEvent) -> void:
+	if evento is InputEventKey and evento.pressed and not evento.echo:
+		if evento.keycode == KEY_R:
+			get_tree().reload_current_scene()
+		elif evento.keycode == KEY_G:
+			mostrar_guias = not mostrar_guias
+			$Guias.visible = mostrar_guias
+			inimigo.get_node("DeteccaoJogador").mostrar_area = mostrar_guias
+			queue_redraw()
+
+func _draw() -> void:
+	if not mostrar_guias:
+		return
+	for x in [610.0, 760.0, 910.0]:
+		draw_line(Vector2(x, 385), Vector2(x, 574), Color(0.95, 0.8, 0.38, 0.6), 1.0)
+	draw_line(Vector2(206, 574), Vector2(1103, 574), Color(0.5, 1, 0.8, 0.7), 2.0)
+
+func _process(_delta: float) -> void:
+	var sensor = inimigo.get_node("DeteccaoJogador")
+	var estado: String = "ATENTO AO JOGADOR" if inimigo.em_alerta else "Sem jogador próximo"
+	var movimento: String = "parado · idle" if inimigo.em_alerta else ("pausa" if inimigo.esperando else "patrulha")
+	$HUD/Painel/Estado.text = "%s  |  %s  |  Deslocamento: %+.1f px" % [estado, movimento, inimigo.global_position.x - inimigo.origem_x]

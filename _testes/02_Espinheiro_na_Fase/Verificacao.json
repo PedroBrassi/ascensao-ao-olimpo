@@ -1,0 +1,12 @@
+{
+  "erros": [],
+  "jogador_caiu_e_retornou": true,
+  "limites": [
+    610.0,
+    910.0
+  ],
+  "passos_fisica": 1814,
+  "pausas_completas": 4,
+  "resultado": "PASSOU",
+  "segundos_simulados": 30.2333333333333
+}
