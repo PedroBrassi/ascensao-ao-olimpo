@@ -12,6 +12,9 @@ p.add_argument('--max', type=int, default=48); p.add_argument('--test', action='
 p.add_argument('--yaw', type=float, default=90.0)
 p.add_argument('--arma_rot', default='0,0,0'); p.add_argument('--arma_off', default='0,0,0')
 p.add_argument('--arma_escala', type=float, default=0.0)
+p.add_argument('--arma_tam', type=float, default=0.62)
+p.add_argument('--arma_ang', type=float, default=40.0)
+p.add_argument('--ref_anim', default='idle')
 a = p.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -28,19 +31,38 @@ altura = max(o.dimensions.z for o in meshes)
 if a.arma:
     antes = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.arma))
-    arma = [o for o in bpy.data.objects if o not in antes and o.type == 'MESH'][0]
-    for o in set(bpy.data.objects) - antes:
+    novos = [o for o in bpy.data.objects if o not in antes]
+    arma = [o for o in novos if o.type == 'MESH'][0]
+    for o in novos:
         if o != arma and o.type == 'MESH': o.hide_render = True
     arma.parent = None
-    esc = a.arma_escala or (altura * 0.55 / max(arma.dimensions))
-    arma.scale = (esc,)*3
-    bone = next(b.name for b in arm.data.bones if b.name.lower().endswith('righthand'))
-    rx, ry, rz = (math.radians(float(v)) for v in a.arma_rot.split(','))
-    ox, oy, oz = (float(v) for v in a.arma_off.split(','))
-    arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = bone
+    # mede a espada no espaço local: lâmina = lado mais longo a partir da origem (cabo)
+    vs = [v.co for v in arma.data.vertices]
+    zmin, zmax = min(v.z for v in vs), max(v.z for v in vs)
+    sinal = -1.0 if abs(zmin) > abs(zmax) else 1.0
+    comp = zmax - zmin
+    esc = a.arma_escala or (altura * a.arma_tam / comp)
+    # pose de referência: primeiro quadro da animação de repouso
+    ref = bpy.data.actions.get(a.ref_anim) or bpy.data.actions[0]
+    arm.animation_data_create(); arm.animation_data.action = ref
+    if ref.slots: arm.animation_data.action_slot = ref.slots[0]
+    bpy.context.scene.frame_set(int(ref.frame_range[0])); bpy.context.view_layer.update()
+    pb = next(b for b in arm.pose.bones if b.name.lower().endswith('righthand'))
+    L = pb.bone.length
+    M_osso = arm.matrix_world @ pb.matrix @ Matrix.Translation((0, L, 0))   # espaço do filho (cauda do osso)
+    palma = arm.matrix_world @ pb.matrix @ Vector((0, L * 0.45, 0))
+    # direção desejada da lâmina: frente (+X na tela) e para cima, um pouco para o lado da câmera
+    ang = math.radians(a.arma_ang)
+    d = Vector((math.cos(ang), -0.15, math.sin(ang))).normalized()
+    lateral = Vector((0, -1, 0)).cross(d).normalized()     # guarda paralela ao plano da tela
+    y_loc = d.cross(lateral).normalized()
+    # eixo local da lâmina (sinal*Z) -> d ; X local (guarda) -> lateral
+    zcol = d * sinal
+    R = Matrix((lateral, y_loc * sinal, zcol)).transposed().to_4x4()
+    W = Matrix.Translation(palma) @ R @ Matrix.Diagonal((esc, esc, esc, 1))
+    arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = pb.name
     arma.matrix_parent_inverse = Matrix()
-    arma.rotation_mode = 'XYZ'; arma.rotation_euler = (rx, ry, rz)
-    arma.location = (ox, oy - arm.data.bones[bone].length, oz)
+    arma.matrix_basis = M_osso.inverted() @ W
 
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24
