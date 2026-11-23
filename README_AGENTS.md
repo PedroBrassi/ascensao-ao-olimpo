@@ -99,3 +99,12 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Autoload **Audio** (`scripts/audio.gd`): `Audio.tocar(nome, db, variacao)` (efeitos em `assets/audio/sfx/<nome>.ogg`), `Audio.musica(nome)` (faixas em `assets/audio/musica/<nome>.ogg`, transição suave, loop), `Audio.ligar_botoes(no)`, `Audio.criar_controles_volume()`; volumes em `user://opcoes.cfg` (canais Musica/Efeitos).
 - Cada cena toca a música da fase (`fase_id`) ou a do `@export musica` (chefe_zeus = `batalha_zeus`); menu = `menu`. `encerramento` fica pronta para a tela final.
 - Gerar música: ComfyUI aberto + `python3 ferramentas/audio/musica_comfy.py ferramentas/audio/faixas_v001.json "$HOME/mnt/Agents/_fila_comfy/pendentes"`; depois `processar_musica.py`. Detalhes e a armadilha do ACE-Step em `docs/PROMPTS.md`.
+
+## Rodada de melhorias — Etapa 1 (23/11): combate, tentativas e salvamento
+- **Direção do golpe:** durante o ataque (`Ataque.fase != 0`) o protagonista não vira; o deslocamento continua livre. Visual e área de acerto sempre do mesmo lado.
+- **Avisos = área real:** em `chefe.gd`, o golpe "corpo" desenha o retângulo exato da zona de dano (`_zona_golpe()`); o alvo do raio fecha na largura real (90 px). O Espinheiro já usava o mesmo retângulo da `ZonaGolpe`.
+- **Abertura (recuperação):** chefe/inimigo fica azulado e inclinado, com arma baixa, e aparece um losango dourado "ATAQUE!" com barra do tempo restante (`chefe.gd: desenhar_abertura()`, também usado pelo Espinheiro).
+- **Jardim = tutorial:** tentativas livres. A HUD mostra "TUTORIAL · TENTATIVAS LIVRES" (`hud.set_tentativas_livres()`), a derrota diz isso e o reinício não gasta nada. O Jardim registra `fase_id = "jardim"`, então o Santuário de Afrodite começa com 3 tentativas. Vencer o Jardim desativa o checkpoint e "Continuar" leva ao santuário (antes o progresso era apagado).
+- **Atalhos de desenvolvimento** (E essência, G guias, N apagar progresso, R reiniciar) só funcionam rodando pelo editor: `EstadoTeste.modo_dev()` = `OS.has_feature("editor")`; no executável exportado não existem.
+- **Jornada concluída:** `EstadoTeste.concluir_jornada()` após vencer Zeus (salva `jornada_concluida`, limpa a cena). No menu, "Continuar" vira "Rever o final" (por ora abre os créditos; o epílogo entra na Etapa 2). Saves antigos: `fase_essencia >= 5` conta como concluído, sem reabrir a luta.
+- **Validação:** `testes/captura.gd` ganhou `dir` (lado do visual × zona do golpe), `esquerda_so` e `estado` (save + botão Continuar). Capturas em `Drive/08_validacao/etapa1/`.

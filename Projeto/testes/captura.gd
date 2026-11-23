@@ -35,7 +35,13 @@ func _process(_d: float) -> bool:
 				var k := InputEventKey.new(); k.keycode = KEY_ESCAPE; k.pressed = true; Input.parse_input_event(k)
 			"morrer":
 				for j in root.get_tree().get_nodes_in_group(&"jogador"): j.vida = 1; j._protecao = 0.0; j.receber_dano(1)
+			"dir":
+				for j in root.get_tree().get_nodes_in_group(&"jogador"): print("DIR visual=", j.get_node("Visual").scale.x, " zona_x=", j.get_node("Ataque/Zona").position.x, " fase=", j.get_node("Ataque").fase, " vel_x=", snappedf(j.velocity.x, 1))
+			"estado":
+				var e = root.get_node("/root/EstadoTeste"); var c = root.get_tree().current_scene
+				print("ESTADO cena=", c.scene_file_path if c else "-", " salva=", e.cena_atual, " fase=", e.fase_id, " tent=", e.tentativas, " essencia=", e.fase_essencia, " concluida=", e.jornada_concluida, " continuar=", (c.get_node("Continuar").text + (" (off)" if c.get_node("Continuar").disabled else "")) if c and c.has_node("Continuar") else "-")
 			"cena": print("CENA ", root.get_tree().current_scene.scene_file_path if root.get_tree().current_scene else "-", " tentativas=", root.get_node("/root/EstadoTeste").tentativas)
+			"esquerda_so": _acao("mover_direita", false); _acao("mover_esquerda", true)
 			"vencer":
 				for i in root.get_tree().get_nodes_in_group(&"inimigos"): i.receber_dano(999)
 			"botao":

@@ -107,6 +107,5 @@ func _draw() -> void:
 		draw_polyline(raiz, Color(0.82, 0.6, 0.27), 5, true)
 		for x in [55.0, 90.0, 120.0]:
 			draw_colored_polygon(PackedVector2Array([Vector2((x - 8) * lado_golpe, -12), Vector2(x * lado_golpe, -49), Vector2((x + 8) * lado_golpe, -12)]), Color(0.62, 0.4, 0.17))
-	else:
-		draw_rect(Rect2(-40, -171, 80, 6), Color(0.1, 0.08, 0.06, 0.9))
-		draw_rect(Rect2(-40, -171, 80 * tempo_restante / maxf(recuperacao, 0.01), 6), Color(0.7, 0.75, 0.8))
+	else:  # recuperação = abertura para contra-atacar
+		preload("res://scripts/chefe.gd").desenhar_abertura(self, Vector2(0, -160), tempo_restante / maxf(recuperacao, 0.01), Time.get_ticks_msec() / 1000.0)

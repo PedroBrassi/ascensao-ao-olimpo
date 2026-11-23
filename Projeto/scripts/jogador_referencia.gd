@@ -67,7 +67,9 @@ func _physics_process(delta: float) -> void:
 	if _no_chao and absf(velocity.x) > 60.0:
 		_passo -= delta
 		if _passo <= 0.0: _passo = 0.3 if absf(velocity.x) > 200.0 else 0.4; Audio.tocar("passo", -14.0, 0.12)
-	if direcao != 0.0:
+	# Durante o golpe a direção fica travada (visual = área de acerto); o deslocamento continua livre.
+	var atacando: bool = has_node("Ataque") and $Ataque.fase != 0
+	if direcao != 0.0 and not atacando:
 		$Visual.scale.x = 1.0 if direcao > 0.0 else -1.0
 	if global_position.y > 880.0:
 		reaparecer()

@@ -29,6 +29,8 @@ var _btn_reiniciar: Button
 var _btn_continuar: Button
 var objetivo: String = ""
 var bloquear_pausa: bool = false
+var reinicio_gasta_tentativa: bool = true  # false no Jardim (tutorial, tentativas livres)
+var _livres: Label
 
 func _ready() -> void:
 	layer = 5; process_mode = Node.PROCESS_MODE_ALWAYS
@@ -79,6 +81,17 @@ func set_vida(atual: int, maxima: int) -> void:
 func set_tentativas(n: int) -> void:
 	for i in _folhas.size():
 		_folhas[i].modulate = Color.WHITE if i < n else Color(0.25, 0.22, 0.2, 0.6)
+
+## Jardim (tutorial): as folhas somem e um rótulo explica que morrer não gasta tentativa.
+func set_tentativas_livres() -> void:
+	reinicio_gasta_tentativa = false
+	for f in _folhas: f.visible = false
+	if _livres == null:
+		_livres = Label.new(); _livres.position = Vector2(24, 64); _livres.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
+		_livres.add_theme_font_size_override("font_size", 15); _livres.add_theme_color_override("font_color", UiEstilo.CREME)
+		_livres.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _livres.add_theme_constant_override("outline_size", 5)
+		_livres.text = "TUTORIAL · TENTATIVAS LIVRES"; $Raiz.add_child(_livres)
+	_contador.position.x = 290
 
 func set_contador(restantes: int, total: int) -> void:
 	_contador.text = "" if total <= 0 else ("INIMIGOS  %d / %d" % [restantes, total] if restantes > 0 else "CAMINHO LIVRE  →")
@@ -155,7 +168,7 @@ func _retomar() -> void:
 func _reiniciar() -> void:
 	var b := _btn_reiniciar
 	if not _confirmar_reinicio:  # confirmação (gasta uma tentativa)
-		_confirmar_reinicio = true; b.text = "Confirmar? (gasta 1 tentativa)"; return
+		_confirmar_reinicio = true; b.text = "Confirmar? (gasta 1 tentativa)" if reinicio_gasta_tentativa else "Confirmar? (tentativa livre)"; return
 	get_tree().paused = false; pedido_reiniciar_area.emit()
 
 # ---------- resultado ----------

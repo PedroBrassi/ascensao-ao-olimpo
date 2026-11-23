@@ -56,7 +56,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)
 	atordoamento = maxf(atordoamento - delta, 0.0)
-	sprite.modulate = Color(0.4, 0.4, 0.4, 0.45) if derrotado else (Color(1, 0.55, 0.55) if _protecao > 0 else Color.WHITE)
+	sprite.modulate = Color(0.4, 0.4, 0.4, 0.45) if derrotado else (Color(1, 0.55, 0.55) if _protecao > 0 else (Color(0.72, 0.8, 1.0) if combate.fase == 3 else Color.WHITE))
 	if not is_on_floor():
 		velocity.y += gravidade * delta
 	else:

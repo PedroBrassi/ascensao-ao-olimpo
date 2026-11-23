@@ -56,23 +56,31 @@ func _finalizar(tipo: String) -> void:
 		tela.get_node("Titulo").text = "TRECHO CONCLUÍDO"
 		tela.get_node("Descricao").text = "Espinheiro derrotado e saída alcançada.\nAfrodite aguarda no santuário."
 		tela.get_node("Reiniciar").text = "Seguir para o Santuário"
+		_concluir_jardim()
 	else:
 		tela.get_node("Titulo").text = "TENTE NOVAMENTE"
-		tela.get_node("Descricao").text = "Salte para evitar as raízes.\nAtaque com J durante a preparação ou a recuperação."
+		tela.get_node("Descricao").text = "No Jardim as tentativas são livres.\nSalte para evitar as raízes e ataque quando surgir ATAQUE!"
+		tela.get_node("Reiniciar").text = "Tentar de novo"
 		if estado.checkpoint_ativo:
-			tela.get_node("Descricao").text = "Seu ponto seguro está ativo.\nRetome dali com a vida restaurada."
-			tela.get_node("Reiniciar").text = "Retomar do checkpoint · R"
+			tela.get_node("Descricao").text = "No Jardim as tentativas são livres.\nVocê volta ao checkpoint com a vida completa."
+			tela.get_node("Reiniciar").text = "Voltar ao checkpoint"
 	tela.show()
 	tela.get_node("Reiniciar").grab_focus()
 
+const SANTUARIO := "res://cenas/chefes/chefe_afrodite.tscn"
+
 func reiniciar() -> void:
 	if resultado == "vitoria":
-		estado.limpar()
-		get_tree().change_scene_to_file("res://cenas/chefes/chefe_afrodite.tscn")
+		get_tree().change_scene_to_file(SANTUARIO)
 		return
-	if resultado == "vitoria" or not estado.checkpoint_ativo:
-		estado.limpar()
+	# Derrota no Jardim (tutorial): não gasta tentativa e não apaga o progresso; volta ao checkpoint se houver.
 	get_tree().reload_current_scene()
+
+## Trecho concluído: o checkpoint do Jardim deixa de valer e "Continuar" leva ao santuário.
+func _concluir_jardim() -> void:
+	estado.checkpoint_ativo = false; estado.inimigo_derrotado = false
+	estado.cena_atual = SANTUARIO
+	estado.salvar()
 
 func nova_tentativa() -> void:
 	estado.limpar()
@@ -85,7 +93,5 @@ func _mostrar_checkpoint() -> void:
 
 
 func voltar_menu() -> void:
-	if resultado == "vitoria":
-		estado.limpar()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn")

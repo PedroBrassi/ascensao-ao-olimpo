@@ -19,7 +19,8 @@ func _ready() -> void:
 	$HUD/Painel.visible = false
 	if has_node("Pausa"): $Pausa.queue_free()
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
-	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(get_node("/root/EstadoTeste").tentativas)
+	EstadoTeste.entrar_cena(scene_file_path, "jardim")  # "Continuar" volta aqui; o santuário começa com 3 tentativas
+	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas_livres()
 	hud.set_contador(0 if inimigo.derrotado else 1, 1)
 	hud.mostrar_objetivo("Derrote o Espinheiro e siga até o portal à direita.", 6.0)
 	if not EstadoTeste.dica_mostrada:
@@ -55,6 +56,7 @@ func _configurar_acao(nome: StringName, teclas: Array) -> void:
 		InputMap.action_add_event(nome, evento)
 
 func _unhandled_key_input(evento: InputEvent) -> void:
+	if not EstadoTeste.modo_dev(): return  # R, N e G são atalhos de desenvolvimento (só no editor)
 	if evento is InputEventKey and evento.pressed and not evento.echo:
 		if evento.keycode == KEY_R:
 			$Encontro.reiniciar()

@@ -64,7 +64,9 @@ func _physics_process(delta: float) -> void:
 	velocity.x = _recuo
 	_recuo = move_toward(_recuo, 0.0, 1600.0 * delta)
 	_t += delta
-	sprite.modulate = Color(1, 0.6, 0.6) if _flash > 0 else Color.WHITE
+	var aberto: bool = fase == Fase.RECUPERANDO and not derrotado
+	sprite.modulate = Color(1, 0.6, 0.6) if _flash > 0 else (Color(0.72, 0.8, 1.0) if aberto else Color.WHITE)
+	sprite.rotation = lerpf(sprite.rotation, (-lado * 0.14) if aberto else 0.0, 0.2)
 	if derrotado:
 		move_and_slide(); return
 	var j := _jogador()
@@ -95,8 +97,10 @@ func _physics_process(delta: float) -> void:
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
 	sprite.flip_h = lado < 0
-	if fase != Fase.ESPERA:
-		_animar("atacar", sprite.sprite_frames.get_frame_count("atacar") / sprite.sprite_frames.get_animation_speed("atacar") / (preparacao + duracao_golpe + recuperacao))
+	if fase == Fase.RECUPERANDO:  # pose de abertura: arma baixa, corpo inclinado, cor fria
+		_animar("parado", 0.25)
+	elif fase != Fase.ESPERA:
+		_animar("atacar", sprite.sprite_frames.get_frame_count("atacar") / sprite.sprite_frames.get_animation_speed("atacar") / (preparacao + duracao_golpe))
 	elif _flash > 0.05:
 		_animar("dano", 2.0)
 	else:
@@ -159,6 +163,9 @@ func receber_dano(quantidade: int) -> bool:
 func _draw() -> void:
 	if derrotado or fase == Fase.ESPERA:
 		return
+	if fase == Fase.RECUPERANDO:
+		desenhar_abertura(self, Vector2(0, -235 * escala), tempo / maxf(recuperacao, 0.01), _t)
+		return
 	var z := _zona_golpe()
 	var k: float = clampf(1.0 - tempo / maxf(preparacao, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
 	var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
@@ -173,9 +180,11 @@ func _draw() -> void:
 		"raio":
 			var x: float = z.position.x + z.size.x / 2
 			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha + coluna fraca
-				_elipse(Vector2(x, 0), 70.0 - 40.0 * k, 14.0 - 7.0 * k, Color(cor_ataque, 0.25 + 0.5 * k), false)
-				_elipse(Vector2(x, 0), 30.0, 6.0, Color(cor_ataque, 0.2 + 0.4 * k * pulso), true)
-				draw_rect(Rect2(x - 4, -400, 8, 400), Color(cor_ataque, 0.08 + 0.12 * k))
+				var meia: float = z.size.x / 2  # zona real de dano
+				_elipse(Vector2(x, 0), meia + 50.0 * (1.0 - k), 12.0, Color(cor_ataque, 0.3 + 0.5 * k), false)
+				_elipse(Vector2(x, 0), meia, 12.0, Color(cor_ataque, 0.15 + 0.35 * k * pulso), true)
+				draw_rect(Rect2(z.position.x, -400, z.size.x, 400), Color(cor_ataque, 0.05 + 0.12 * k))
+				draw_rect(Rect2(x - 3, -400, 6, 400), Color(cor_ataque, 0.15 + 0.2 * k))
 			elif fase == Fase.GOLPE:
 				var pts := PackedVector2Array([Vector2(x + 8, -420), Vector2(x - 22, -300), Vector2(x + 18, -190), Vector2(x - 16, -90), Vector2(x, 0)])
 				draw_polyline(pts, Color(cor_ataque, 0.5), 18.0, true)
@@ -183,15 +192,19 @@ func _draw() -> void:
 				_elipse(Vector2(x, 0), 80.0, 16.0, Color(1, 1, 0.8, 0.6), true)
 		_:  # corpo: brilho no chão na frente do inimigo + arma acendendo
 			var cx: float = z.position.x + z.size.x / 2
-			if fase == Fase.PREPARANDO:
+			if fase == Fase.PREPARANDO:  # mostra exatamente a área que vai doer
+				draw_rect(z, Color(cor_ataque, 0.06 + 0.14 * k))
+				draw_rect(z, Color(cor_ataque, 0.25 + 0.45 * k * pulso), false, 2.0)
 				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.35 + 0.4 * k * pulso), false)
 				draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
 			elif fase == Fase.GOLPE:  # arco do golpe
-				var c := Vector2(lado * 30, z.position.y + z.size.y * 0.55)
-				var a0: float = -PI * 0.55 if lado > 0 else PI * 1.55
-				draw_arc(c, z.size.x * 0.75, a0, a0 + lado * PI * 0.8, 24, Color(cor_ataque, 0.85), 10.0, true)
-				draw_arc(c, z.size.x * 0.75, a0, a0 + lado * PI * 0.8, 24, Color(1, 1, 1, 0.7), 3.0, true)
+				var raio: float = minf(z.size.x * 0.85, z.size.y * 0.5)
+				var c := Vector2(z.position.x + (0.0 if lado > 0 else z.size.x), z.position.y + z.size.y * 0.5)
+				var a0: float = -PI * 0.45 if lado > 0 else PI * 1.45
+				draw_rect(z, Color(cor_ataque, 0.18))
+				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(cor_ataque, 0.85), 10.0, true)
+				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(1, 1, 1, 0.7), 3.0, true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
 
 func _elipse(centro: Vector2, rx: float, ry: float, cor: Color, cheia: bool) -> void:
@@ -201,3 +214,18 @@ func _elipse(centro: Vector2, rx: float, ry: float, cor: Color, cheia: bool) -> 
 		pts.append(centro + Vector2(cos(a) * rx, sin(a) * ry))
 	if cheia: draw_colored_polygon(pts, cor)
 	else: draw_polyline(pts, cor, 3.0, true)
+
+## Sinal de abertura (recuperação): losango dourado pulsando + "ATAQUE!" e barra do tempo restante.
+## Compartilhado com o Espinheiro (combate_espinheiro.gd).
+static func desenhar_abertura(no: CanvasItem, topo: Vector2, restante: float, t: float) -> void:
+	var p: float = 0.5 + 0.5 * sin(t * 14.0)
+	var c := topo + Vector2(0, -18)
+	var r: float = 11.0 + 3.0 * p
+	var los := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+	no.draw_colored_polygon(los, Color(1, 0.85, 0.3, 0.75 + 0.25 * p))
+	los.append(los[0]); no.draw_polyline(los, Color(0.15, 0.08, 0.02), 2.0, true)
+	var f: Font = UiEstilo.fonte_titulo(800)
+	no.draw_string_outline(f, c + Vector2(-40, -20), "ATAQUE!", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, 5, Color(0.1, 0.05, 0.0))
+	no.draw_string(f, c + Vector2(-40, -20), "ATAQUE!", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, Color(1, 0.88, 0.4))
+	no.draw_rect(Rect2(c.x - 34, c.y + 20, 68, 5), Color(0.08, 0.06, 0.05, 0.9))
+	no.draw_rect(Rect2(c.x - 34, c.y + 20, 68 * clampf(restante, 0.0, 1.0), 5), Color(1, 0.85, 0.3))

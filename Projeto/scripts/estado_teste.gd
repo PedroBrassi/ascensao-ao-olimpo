@@ -8,6 +8,7 @@ const TENTATIVAS_POR_FASE := 3
 var tentativas: int = TENTATIVAS_POR_FASE
 var fase_id: String = ""
 var cena_atual: String = ""     # para "Continuar" no menu
+var jornada_concluida: bool = false  # Zeus vencido (saves antigos: deduzido de fase_essencia >= 5)
 var dica_mostrada: bool = false  # dica de controles só na primeira vez
 var checkpoint_ativo: bool = false
 var posicao_checkpoint: Vector2 = Vector2(470, 574)
@@ -19,6 +20,17 @@ var _arquivo: String = "user://progresso_v1.json"
 
 func _ready() -> void:
 	carregar()
+
+## Atalhos de desenvolvimento (E, G, N, R…) só existem rodando pelo editor da Godot.
+static func modo_dev() -> bool:
+	return OS.has_feature("editor")
+
+## Chamado após vencer Zeus: a jornada fica registrada como concluída.
+func concluir_jornada() -> void:
+	jornada_concluida = true
+	fase_essencia = maxi(fase_essencia, 5)
+	cena_atual = ""; fase_id = ""; tentativas = TENTATIVAS_POR_FASE
+	salvar()
 
 ## Chamado por cada área/arena ao começar.
 func entrar_cena(cena: String, fase: String) -> void:
@@ -36,7 +48,7 @@ func gastar_tentativa() -> bool:
 	salvar(); return true
 
 func limpar() -> void:
-	fase_essencia = 0
+	fase_essencia = 0; jornada_concluida = false
 	tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
 	checkpoint_ativo = false
 	inimigo_derrotado = false
@@ -44,7 +56,7 @@ func limpar() -> void:
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -89,7 +101,7 @@ func _falha(erro: int) -> bool:
 	return false
 
 func carregar() -> bool:
-	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
+	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false
 	checkpoint_ativo = false
 	inimigo_derrotado = false
 	carregado = false
@@ -111,6 +123,9 @@ func carregar() -> bool:
 	var fi = dados.get("fase_id", ""); fase_id = fi if fi is String else ""
 	var c = dados.get("cena", "")
 	cena_atual = c if c is String and c.begins_with("res://cenas/") and ResourceLoader.exists(c) else ""
+	var jc = dados.get("jornada_concluida", false)
+	jornada_concluida = (jc == true) or fase_essencia >= 5  # compatível com saves anteriores
+	if jornada_concluida: cena_atual = ""  # não reabre a luta com Zeus
 	carregado = true
 	if recuperado:
 		var reparado: bool = salvar()

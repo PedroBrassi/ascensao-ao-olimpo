@@ -15,6 +15,7 @@ func _ready() -> void:
 
 func _unhandled_input(evento: InputEvent) -> void:
 	# Tecla E: alterna a essência (demonstração do shader na apresentação)
+	if not EstadoTeste.modo_dev(): return  # atalho só no editor (fora da versão exportada)
 	if evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_E:
 		EstadoTeste.fase_essencia = (EstadoTeste.fase_essencia + 1) % 7
 

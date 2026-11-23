@@ -128,7 +128,8 @@ func _vitoria() -> void:
 	Audio.tocar("selo_absorver")
 	await hud.animar_selo(chefe.indice_essencia, jogador.get_global_transform_with_canvas().origin + Vector2(0, -85))
 	Efeitos.faiscas(jogador.global_position + Vector2(0, -85), chefe.cor_ataque, 30)
-	EstadoTeste.salvar()
+	if chefe.indice_essencia >= 5: EstadoTeste.concluir_jornada()  # Zeus: jornada concluída
+	else: EstadoTeste.salvar()
 	await get_tree().create_timer(0.8).timeout
 	Audio.tocar("vitoria")
 	hud.mostrar_resultado("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), "Uma nova marca percorre o corpo do mortal.", "Continuar")

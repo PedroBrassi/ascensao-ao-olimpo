@@ -28,19 +28,21 @@ func _ready() -> void:
 	for i in botoes.size():
 		var b: Button = botoes[i][0]; b.text = botoes[i][1]
 		b.position = Vector2(x, 280 + i * 70); b.size = Vector2(340, 56)
-	var tem_jogo: bool = estado.cena_atual != "" or estado.checkpoint_ativo
+	var concluida: bool = estado.jornada_concluida
+	var tem_jogo: bool = estado.cena_atual != "" or estado.checkpoint_ativo or concluida
+	if concluida: $Continuar.text = "Rever o final"
 	$Continuar.disabled = not tem_jogo
 	$Continuar.pressed.connect(continuar)
 	$Novo.pressed.connect(novo)
 	cred.pressed.connect(func(): _creditos.show(); _creditos.get_node("Voltar").grab_focus())
 	$Sair.pressed.connect(func(): get_tree().quit())
-	$ConfirmarNovo.dialog_text = "O progresso salvo será apagado e a jornada recomeça no Jardim de Afrodite."
+	$ConfirmarNovo.dialog_text = "A jornada concluída será apagada e recomeça no Jardim de Afrodite." if estado.jornada_concluida else "O progresso salvo será apagado e a jornada recomeça no Jardim de Afrodite."
 	$ConfirmarNovo.ok_button_text = "Começar do zero"
 	$ConfirmarNovo.confirmed.connect(_iniciar_novo)
 	var info: Label = $Estado
 	info.position = Vector2(0, 654); info.size = Vector2(1280, 30); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size", 18)
-	info.text = ("Jornada salva · Fase de %s · %d de 5 essências" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia]) if tem_jogo else "Nenhuma jornada salva"
+	info.text = "Jornada concluída · 5 de 5 essências · Novo jogo recomeça no Jardim" if concluida else ("Jornada salva · Fase de %s · %d de 5 essências" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia]) if tem_jogo else "Nenhuma jornada salva"
 	var ajuda := Label.new(); ajuda.text = "A / D  mover     Espaço  pular     J  atacar     Esc  pausa"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
 	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ajuda.modulate = Color(1, 1, 1, 0.7); ajuda.add_theme_font_size_override("font_size", 17); add_child(ajuda)
 	_montar_creditos()
@@ -80,13 +82,15 @@ func _montar_creditos() -> void:
 	v.pressed.connect(func(): _creditos.hide(); $Novo.grab_focus())
 
 func continuar() -> void:
+	if estado.jornada_concluida:  # o final (epílogo entra na Etapa 2); por ora, os créditos
+		_creditos.show(); _creditos.get_node("Voltar").grab_focus(); return
 	if estado.cena_atual != "":
 		get_tree().change_scene_to_file(estado.cena_atual)
 	elif estado.checkpoint_ativo:
 		get_tree().change_scene_to_file("res://cenas/teste_afrodite.tscn")
 
 func novo() -> void:
-	if estado.cena_atual != "" or estado.checkpoint_ativo:
+	if estado.cena_atual != "" or estado.checkpoint_ativo or estado.jornada_concluida:
 		$ConfirmarNovo.popup_centered()
 	else:
 		_iniciar_novo()
