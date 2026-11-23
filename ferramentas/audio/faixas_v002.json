@@ -1,0 +1,82 @@
+[
+ {
+  "nome": "menu",
+  "bpm": 70,
+  "duracao": 100,
+  "tom": "D minor",
+  "seed": 101,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, majestic and mysterious main theme, solo lyre opening, warm string ensemble, soaring French horn melody, wordless male choir, deep timpani swells, harp arpeggios, building intro, memorable heroic main melody, emotional climax, nostalgic and legendary",
+  "estrutura": "[Intro - solo lyre]\n\n[Instrumental - strings and harp]\n\n[Build]\n\n[Instrumental - French horn melody with choir]\n\n[Climax - full orchestra]\n\n[Outro - lyre and strings]",
+  "codigos": false
+ },
+ {
+  "nome": "afrodite",
+  "bpm": 88,
+  "duracao": 120,
+  "tom": "F major",
+  "seed": 102,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, enchanted rose garden, graceful and romantic with a subtle hint of danger, harp and lyre duet, airy flute melody, pizzicato strings, delicate glockenspiel and chimes, soft female wordless vocalise, warm pads, dreamy, elegant waltz-like flow, lush and bright",
+  "estrutura": "[Intro - harp and chimes]\n\n[Instrumental - flute melody over harp]\n\n[Instrumental - lyre and pizzicato strings]\n\n[Breakdown - soft vocalise]\n\n[Instrumental - full strings and flute]\n\n[Outro - harp]",
+  "codigos": false
+ },
+ {
+  "nome": "ares",
+  "bpm": 128,
+  "duracao": 120,
+  "tom": "C minor",
+  "seed": 103,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, brutal battlefield war theme, relentless war drums and taiko, thunderous timpani, aggressive low brass stabs, driving staccato cellos and basses, bouzouki ostinato, shouting male war choir, metallic anvil hits, dark, energetic, punchy, intense and driving",
+  "estrutura": "[Intro - war drums]\n\n[Instrumental - staccato strings and bouzouki]\n\n[Build - brass]\n\n[Instrumental - full orchestra and war choir]\n\n[Drum Break]\n\n[Instrumental - brass and drums climax]\n\n[Outro - war drums]",
+  "codigos": false
+ },
+ {
+  "nome": "hades",
+  "bpm": 72,
+  "duracao": 120,
+  "tom": "B minor",
+  "seed": 104,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, dark underworld, river Styx, haunting and ominous, deep sustained drones, low male choir chanting, mournful duduk melody, slow solo cello, distant tolling bells, eerie harp, ghostly atmosphere, sparse and cold, dark ambient orchestral",
+  "estrutura": "[Intro - deep drones and bells]\n\n[Instrumental - duduk melody]\n\n[Instrumental - low choir and cello]\n\n[Breakdown - eerie harp]\n\n[Build - strings]\n\n[Outro - drones]",
+  "codigos": false
+ },
+ {
+  "nome": "poseidon",
+  "bpm": 96,
+  "duracao": 120,
+  "tom": "E minor",
+  "seed": 105,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, oceanic and stormy adventure, sunken Atlantis, rolling string ostinatos like waves, majestic horns, harp glissandos, shimmering celesta, deep ocean synth pads, heroic but mysterious, powerful swells, aquatic atmosphere, grand and flowing",
+  "estrutura": "[Intro - harp glissando and pads]\n\n[Instrumental - rolling strings]\n\n[Instrumental - horn melody]\n\n[Breakdown - celesta and pads]\n\n[Build]\n\n[Climax - full orchestra]\n\n[Outro - waves of strings]",
+  "codigos": false
+ },
+ {
+  "nome": "zeus",
+  "bpm": 108,
+  "duracao": 120,
+  "tom": "G minor",
+  "seed": 106,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, ascent to Mount Olympus, grand and tense, triumphant brass fanfares, rolling thunder timpani, soaring violins, powerful mixed choir, golden and divine, heroic march, storm brewing, epic build-up",
+  "estrutura": "[Intro - distant thunder timpani]\n\n[Instrumental - brass fanfare]\n\n[Instrumental - soaring strings march]\n\n[Build - choir]\n\n[Climax - full orchestra and choir]\n\n[Outro - brass]",
+  "codigos": false
+ },
+ {
+  "nome": "batalha_zeus",
+  "bpm": 150,
+  "duracao": 120,
+  "tom": "A minor",
+  "seed": 107,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, final boss battle against the king of the gods, overwhelming epic orchestra and full choir, furious fast string runs, massive taiko and orchestral percussion, blasting brass, electric tension, thunderous and climactic, aggressive and heroic, high energy",
+  "estrutura": "[Intro - percussion and choir]\n\n[Instrumental - fast strings]\n\n[Instrumental - brass and choir]\n\n[Drum Break]\n\n[Build]\n\n[Climax - full orchestra and choir]\n\n[Outro - final hits]",
+  "codigos": false
+ },
+ {
+  "nome": "encerramento",
+  "bpm": 66,
+  "duracao": 100,
+  "tom": "D major",
+  "seed": 108,
+  "tags": "epic fantasy video game score, cinematic orchestral, ancient Greek mythology, high-fidelity studio recording, wide stereo, lush reverb, instrumental, wordless, bittersweet ending, reflective and hopeful, solo lyre and soft piano, gentle warm strings, distant soft wordless choir, intimate and emotional, calm resolution, fade-out ending",
+  "estrutura": "[Intro - solo lyre]\n\n[Instrumental - piano and lyre]\n\n[Instrumental - warm strings]\n\n[Instrumental - soft choir]\n\n[Outro - lyre]\n\n[Fade Out]",
+  "codigos": false
+ }
+]

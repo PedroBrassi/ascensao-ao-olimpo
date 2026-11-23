@@ -1,7 +1,7 @@
 """Pedidos de música (ACE-Step 1.5, checkpoint AIO) para a fila de arquivos do ComfyUI.
 
 Uso: python musica_comfy.py <faixas.json> <pasta_pendentes> [--variacoes 2]
-faixas.json: lista de {nome, tags, bpm, duracao, tom, seed}. Saída: ComfyUI/output/Ascensao_Musica/<nome>_vN_*.flac
+faixas.json: lista de {nome, tags, bpm, duracao, tom, seed}. Saída: ComfyUI/output/Ascensao_Musica/<lote>/<nome>_vN_*.flac (lote padrão v002)
 Todas instrumentais, com seções marcadas (ESTRUTURA); "codigos": false desliga o planejamento por códigos do LM.
 """
 import json, sys, os
@@ -30,5 +30,5 @@ if __name__ == "__main__":
     for f in faixas:
         for v in range(1, nvar + 1):
             nome = f"musica_{f['nome']}_v{v}"
-            json.dump({"prompt": workflow(f, f["seed"] + v * 1000, f"Ascensao_Musica/{f['nome']}_v{v}")}, open(os.path.join(pend, nome + ".json"), "w"), indent=1)
+            json.dump({"prompt": workflow(f, f["seed"] + v * 1000, "Ascensao_Musica/%s/%s_v%d" % (f.get("lote", "v002"), f["nome"], v))}, open(os.path.join(pend, nome + ".json"), "w"), indent=1)
             print("na fila:", nome)
