@@ -35,6 +35,8 @@ a = p.parse_args(argv)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.glb))
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
+for act in bpy.data.actions:  # ações geradas por IA vêm com o prompt como nome
+    if ' ' in act.name or ',' in act.name: act.name = 'ai_attack'
 meshes = [o for o in bpy.data.objects if o.type == 'MESH' and (o.find_armature() == arm or o.parent == arm)]
 for o in bpy.data.objects:
     if o.type == 'MESH' and o not in meshes: o.hide_render = True
@@ -66,6 +68,24 @@ def pose_ref():
     if ref.slots: arm.animation_data.action_slot = ref.slots[0]
     sc.frame_set(int(ref.frame_range[0])); bpy.context.view_layer.update()
 
+def centro_malha_mao(lado):
+    """Centro (mundo) dos vértices da malha dominados pelos ossos da mão, na pose atual."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for ob in meshes:
+        nomes = {g.index: g.name.split(':')[-1] for g in ob.vertex_groups}
+        alvo = {i for i, n in nomes.items() if n.startswith(f'{lado}Hand')}
+        if not alvo: continue
+        ev = ob.evaluated_get(deps); me = ev.to_mesh()
+        for v, vo in zip(me.vertices, ob.data.vertices):
+            if not vo.groups: continue
+            g = max(vo.groups, key=lambda x: x.weight)
+            if g.group in alvo and g.weight > 0.5:
+                pts.append(ob.matrix_world @ v.co)
+        ev.to_mesh_clear()
+    if len(pts) < 10: return None
+    return sum(pts, Vector()) / len(pts)
+
 def montar_arma(caminho, lado, pivo, eixo, tam, ang_extra, escudo=False, curl=70.0):
     antes = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(caminho))
@@ -76,6 +96,24 @@ def montar_arma(caminho, lado, pivo, eixo, tam, ang_extra, escudo=False, curl=70
     arma.parent = None; arma.matrix_world = Matrix()
     vs = [v.co for v in arma.data.vertices]
     mn = Vector([min(v[i] for v in vs) for i in range(3)]); mx = Vector([max(v[i] for v in vs) for i in range(3)])
+    if eixo == 'pca':
+        # eixo principal dos vértices = cabo; ponta mais larga = cabeça (+Z); empunhadura no centro do cabo
+        import numpy as np
+        V = np.array([v.co[:] for v in arma.data.vertices]); c = V.mean(0)
+        w, U = np.linalg.eigh(np.cov((V - c).T)); e = U[:, -1]
+        t = (V - c) @ e; tmin, tmax = t.min(), t.max()
+        def largura(sel):
+            P = V[sel] - c; P = P - np.outer(P @ e, e); return np.linalg.norm(P, axis=1).mean()
+        if largura(t < tmin + 0.25 * (tmax - tmin)) > largura(t > tmax - 0.25 * (tmax - tmin)): e = -e; t = -t; tmin, tmax = t.min(), t.max()
+        f = float(pivo.split(',')[-1]) if pivo else 0.3
+        tz = tmin + (tmax - tmin) * f
+        banda = np.abs(t - tz) < 0.03 * (tmax - tmin)
+        piv = V[banda].mean(0) if banda.sum() > 5 else c + e * tz
+        R = Vector(e.tolist()).rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4()
+        arma.data.transform(R @ Matrix.Translation(-Vector(piv.tolist())))
+        vs = [v.co for v in arma.data.vertices]
+        mn = Vector([min(v[i] for v in vs) for i in range(3)]); mx = Vector([max(v[i] for v in vs) for i in range(3)])
+        pivo = ''; eixo = ''
     if pivo:  # ponto de empunhadura vira a origem da malha
         f = [float(x) for x in pivo.split(',')]
         piv = Vector([mn[i] + (mx[i] - mn[i]) * f[i] for i in range(3)])
@@ -100,6 +138,9 @@ def montar_arma(caminho, lado, pivo, eixo, tam, ang_extra, escudo=False, curl=70
     if normal.dot(H('Thumb1') - centro) < 0: normal = -normal
     larg = (H('Index1') - H('Pinky1')).length
     grip = centro + normal * larg * a.palma
+    mao_malha = centro_malha_mao(lado)
+    if mao_malha is not None:                                    # centro real do punho na malha
+        grip = mao_malha
     if escudo:
         # face larga do escudo voltada para fora do braço (menor eixo da malha -> -normal)
         dims = [mx[i] - mn[i] for i in range(3)]
@@ -116,6 +157,7 @@ def montar_arma(caminho, lado, pivo, eixo, tam, ang_extra, escudo=False, curl=70
         W = Matrix.Translation(grip) @ R @ Matrix.Diagonal((esc, esc, esc, 1))
     arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = pb.name
     arma.matrix_parent_inverse = Matrix(); arma.matrix_basis = M_osso.inverted() @ W
+    bpy.context.view_layer.update()
     # pose de repouso no chão: maior eixo -> X, menor eixo -> Y (face para a câmera), médio -> vertical
     vs2 = [v.co for v in arma.data.vertices]
     dims = [max(v[i] for v in vs2) - min(v[i] for v in vs2) for i in range(3)]

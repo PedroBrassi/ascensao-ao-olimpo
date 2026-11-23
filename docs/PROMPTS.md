@@ -44,3 +44,11 @@ render_sprites.py -- afrodite.glb render/afrodite --arma afrodite_crescente_base
   --range cast_a_spell:0:129:4,defeat_03:0:134:5
 pack: idle:parado,walk:andar,cast_a_spell:atacar,hit_to_body_01:dano,defeat_03:derrota
 ```
+
+## Tripo3D — animações por IA (23/11, 20 créditos cada; NÃO usadas)
+| Personagem | Prompt | Resultado |
+| --- | --- | --- |
+| Hades | "The character holds a heavy battle axe in the right hand, raises it high over the head with both arms, then swings it down powerfully in front of him, and returns to a ready stance. Standing in place, no walking." | Gerou "Axe Swing Attack": personagem gira 180° e o golpe é lateral; descartado |
+| Poseidon | "The character holds a long trident in the right hand, pulls it back, then thrusts it forward powerfully with both hands toward an enemy in front, and returns to a ready stance. Standing in place, no walking." | Gerado, não exportado (ficou o "golpear") |
+
+Observação: a predefinição "cortar" (slash) é a mesma animação de "golpear" (chop).

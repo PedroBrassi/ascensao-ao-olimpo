@@ -17,10 +17,10 @@ case "$1" in
         ARGS=(--arma "$D/ares_lanca_base_v01.glb" --pivo 0.5,0.5,0.35 --eixo z --arma_tam 0.95 --arma_ang_extra -10 --arma2 "$D/ares_escudo_base_v01.glb" --escudo2 --arma2_tam 0.42)
         ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
   hades) D="$P/fase_03_hades/hades/tripo/v001"; GLB="$D/hades.glb"
-         ARGS=(--arma "$D/hades_machado_base_v01.glb" --pivo 0.5,0.5,0.2 --eixo z --arma_tam 0.8 --arma_ang_extra -10)
+         ARGS=(--arma "$D/hades_machado_base_v01.glb" --pivo 0.2 --eixo pca --arma_tam 0.8 --arma_ang_extra -10)
          ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
   poseidon) D="$P/fase_04_poseidon/poseidon/tripo/v001"; GLB="$D/poseidon.glb"
-            ARGS=(--yaw 0 --arma "$D/poseidon_tridente_base_v01.glb" --pivo 0.5,0.5,0.3 --eixo z --arma_tam 1.0 --arma_ang_extra -10)
+            ARGS=(--yaw 0 --arma "$D/poseidon_tridente_base_v01.glb" --pivo 0.3 --eixo pca --arma_tam 1.0 --arma_ang_extra -10)
             ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v002 ;;
   zeus) D="$P/fase_05_zeus/zeus/tripo/v001"; GLB="$D/zeus.glb"
         ARGS=(--arma "$D/zeus_cajado_base_v01.glb" --pivo 0.5,0.5,0.35 --eixo z --arma_tam 0.9 --arma_ang_extra -10)

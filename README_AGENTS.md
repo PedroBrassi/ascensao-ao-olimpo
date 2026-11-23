@@ -46,7 +46,7 @@
 3. **Pacote:** `python -I pack_godot.py render/<nome> Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN res://assets/characters/<nome> idle:parado,walk:andar,...`
 4. **Validar** na Godot sem janela (carregar `personagem.tres` e `visual.tscn`).
 Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [anims]` (renderiza e empacota direto no Drive). Veja também `docs/PROMPTS.md`.
-5. Dicas: modelo virado de costas → `--yaw 0` (Poseidon); a predefinição "derrota" do Tripo não cai — usar **derrota_02**; aplicar predefinições uma por vez, esperando ~10 s; abrir a exportação noutra aba para não interromper um rig em andamento.
+5. Dicas: armas com o cabo inclinado dentro do arquivo (machado do Hades, tridente do Poseidon) → `--eixo pca --pivo <fração>` (detecta o cabo por PCA; empunhadura no centro real do cabo); o punho é o centro da malha da mão (vértices dos ossos da mão). Modelo virado de costas → `--yaw 0` (Poseidon); a predefinição "derrota" do Tripo não cai — usar **derrota_02**; aplicar predefinições uma por vez, esperando ~10 s; abrir a exportação noutra aba para não interromper um rig em andamento.
 
 ## 5. Ambiente
 - O shell do agente é **Linux** (VM no notebook do Pedro); não roda .exe do Windows. Ferramentas instaladas em `$HOME/tools`: `Godot_v4.7.2-stable_linux.x86_64`, venv `bpyenv` (bpy 5.3 + pillow). Se sumirem: Godot do GitHub `godot-builds`, `bpy` via `uv` (Python 3.13). O site do Blender é bloqueado pelo proxy.
