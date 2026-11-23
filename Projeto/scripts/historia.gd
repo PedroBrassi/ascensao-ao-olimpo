@@ -5,24 +5,25 @@ extends Control
 @export_enum("abertura", "epilogo") var modo: String = "abertura"
 
 const C := "res://assets/cenario/"
+const H := "res://assets/historia/"  # ilustrações (Drive/07_documentos/historia_ilustracoes)
 const ABERTURA := [
-	{"fundo": "brasa", "tom": Color(1, 1, 1), "texto": "Você era apenas um jovem mortal. Consertava ferramentas com sua mãe numa pequena oficina. Ela dizia que consertar exige mais paciência que quebrar."},
-	{"fundo": C + "hades/area05_L1_fundo.png", "tom": Color(0.6, 0.6, 0.85), "texto": "Então vieram os sonhos: um gigante acorrentado na pedra escura e cinco luzes ao redor de um abismo. Ao acordar, algo pulsava sob o seu peito."},
-	{"fundo": C + "zeus/area10_L1_ceu.png", "tom": Color(1, 1, 1), "raio": true, "texto": "Na terceira manhã, Zeus surgiu à porta e tentou arrancar de você uma força que você nem sabia carregar. O raio derrubou a casa. Sua mãe não sobreviveu."},
-	{"fundo": C + "fundos/jardim_composto.jpg", "tom": Color(1, 0.92, 0.88), "texto": "Entre as ruínas, restou a folha de bronze que você fez para ela — e uma voz: cinco deuses guardam cinco essências. Absorva-as e terá poder para chegar a Zeus. O caminho começa nos jardins de Afrodite."},
+	{"fundo": H + "a1_oficina.jpg", "tom": Color(1, 1, 1), "texto": "Você era apenas um jovem mortal. Consertava ferramentas com sua mãe numa pequena oficina. Ela dizia que consertar exige mais paciência que quebrar."},
+	{"fundo": H + "a2_sonhos.jpg", "tom": Color(1, 1, 1), "texto": "Então vieram os sonhos: um gigante acorrentado na pedra escura e cinco luzes ao redor de um abismo. Ao acordar, algo pulsava sob o seu peito."},
+	{"fundo": H + "a3_zeus_porta.jpg", "tom": Color(1, 1, 1), "raio": true, "texto": "Na terceira manhã, Zeus surgiu à porta e tentou arrancar de você uma força que você nem sabia carregar. O raio derrubou a casa. Sua mãe não sobreviveu."},
+	{"fundo": H + "a4_ruinas.jpg", "tom": Color(1, 1, 1), "texto": "Entre as ruínas, restou a folha de bronze que você fez para ela — e uma voz: cinco deuses guardam cinco essências. Absorva-as e terá poder para chegar a Zeus. O caminho começa nos jardins de Afrodite."},
 ]
 const EPILOGO := [
-	{"fundo": C + "zeus/area10_L1_ceu.png", "tom": Color(0.8, 0.75, 0.9), "texto": "A quinta essência se acendeu no seu peito. Zeus caiu — e o chão do salão se abriu sob os seus pés."},
-	{"fundo": C + "hades/area05_L1_fundo.png", "tom": Color(1, 0.5, 0.4), "texto": "Lá embaixo, acorrentado, estava o gigante dos sonhos: Cronos, o Titã. Era a voz. Separadas, as essências o mantinham preso. Reunidas em você, eram a chave."},
-	{"fundo": C + "hades/area05_L1_fundo.png", "tom": Color(0.85, 0.4, 0.35), "escolha": true, "texto": "As essências começaram a deixar o seu corpo. Cronos ordenou que você ficasse imóvel e prometeu um lugar na nova era. A escolha é sua."},
+	{"fundo": H + "e1_queda.jpg", "tom": Color(1, 1, 1), "texto": "A quinta essência se acendeu no seu peito. Zeus caiu — e o chão do salão se abriu sob os seus pés."},
+	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 1, 1), "texto": "Lá embaixo, acorrentado, estava o gigante dos sonhos: Cronos, o Titã. Era a voz. Separadas, as essências o mantinham preso. Reunidas em você, eram a chave."},
+	{"fundo": H + "e2_cronos.jpg", "tom": Color(0.8, 0.7, 0.7), "escolha": true, "texto": "As essências começaram a deixar o seu corpo. Cronos ordenou que você ficasse imóvel e prometeu um lugar na nova era. A escolha é sua."},
 ]
 const FINAL_ROMPER := [
-	{"fundo": C + "zeus/area10_L1_ceu.png", "tom": Color(1, 0.95, 0.8), "raio": true, "texto": "Você voltou o último poder conquistado contra o vínculo no próprio peito. A dor queimou o fragmento — e a voz se calou. Cronos não usaria mais as suas mãos."},
-	{"fundo": C + "zeus/area09_L1_ceu.png", "tom": Color(0.9, 0.75, 0.65), "texto": "As correntes já tinham se rompido: a era dos Titãs começou. Entre as ruínas, você se ajoelhou e ajudou a levantar uma viga. Consertar exige mais paciência que quebrar."},
+	{"fundo": H + "e3_romper.jpg", "tom": Color(1, 1, 1), "raio": true, "texto": "Você voltou o último poder conquistado contra o vínculo no próprio peito. A dor queimou o fragmento — e a voz se calou. Cronos não usaria mais as suas mãos."},
+	{"fundo": H + "e4_reconstruir.jpg", "tom": Color(1, 1, 1), "texto": "As correntes já tinham se rompido: a era dos Titãs começou. Entre as ruínas, você se ajoelhou e ajudou a levantar uma viga. Consertar exige mais paciência que quebrar."},
 ]
 const FINAL_ENTREGAR := [
-	{"fundo": C + "hades/area05_L1_fundo.png", "tom": Color(1, 0.45, 0.35), "texto": "Você ficou imóvel. As cinco essências deixaram o seu peito e as correntes se partiram. Cronos cumpriu a promessa: um lugar ao lado do trono, como servo, como seus antepassados."},
-	{"fundo": C + "zeus/area09_L1_ceu.png", "tom": Color(0.55, 0.45, 0.5), "texto": "A folha de bronze escorregou da sua mão. A era dos Titãs começou, e desde então você nunca mais ouviu os próprios pensamentos sem ouvir a voz dele."},
+	{"fundo": H + "e5_entregar.jpg", "tom": Color(1, 1, 1), "texto": "Você ficou imóvel. As cinco essências deixaram o seu peito e as correntes se partiram. Cronos cumpriu a promessa: um lugar ao lado do trono, como servo, como seus antepassados."},
+	{"fundo": H + "e5_entregar.jpg", "tom": Color(0.6, 0.5, 0.55), "texto": "A folha de bronze escorregou da sua mão. A era dos Titãs começou, e desde então você nunca mais ouviu os próprios pensamentos sem ouvir a voz dele."},
 ]
 
 var paginas: Array = []
@@ -42,7 +43,7 @@ func _ready() -> void:
 	var preto := ColorRect.new(); preto.color = Color.BLACK; preto.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(preto)
 	_fundo = TextureRect.new(); _fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _fundo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_fundo.size = Vector2(1280, 720); _fundo.pivot_offset = Vector2(640, 360); add_child(_fundo)
-	_tom = ColorRect.new(); _tom.set_anchors_preset(Control.PRESET_FULL_RECT); _tom.color = Color(0, 0, 0, 0.35); add_child(_tom)
+	_tom = ColorRect.new(); _tom.set_anchors_preset(Control.PRESET_FULL_RECT); _tom.color = Color(0, 0, 0, 0.12); add_child(_tom)
 	var faixa := ColorRect.new(); faixa.color = Color(0.02, 0.015, 0.01, 0.82); faixa.position = Vector2(0, 500); faixa.size = Vector2(1280, 220); add_child(faixa)
 	var linha := ColorRect.new(); linha.color = UiEstilo.OURO; linha.position = Vector2(0, 500); linha.size = Vector2(1280, 2); add_child(linha)
 	_texto = Label.new(); _texto.position = Vector2(150, 530); _texto.size = Vector2(980, 130); _texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
