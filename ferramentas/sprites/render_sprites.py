@@ -21,6 +21,8 @@ p.add_argument('--cabo_off', type=float, default=0.0)
 p.add_argument('--arma_ang_extra', type=float, default=-20.0)
 p.add_argument('--close', action='store_true')
 p.add_argument('--range', default='', help='anim:ini:fim:passo,...')
+p.add_argument('--pivo', default='', help='fx,fy,fz fração da caixa da arma para o ponto de empunhadura')
+p.add_argument('--eixo', default='', help='eixo local que aponta para frente: x,-x,y,-y,z,-z')
 a = p.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -44,9 +46,18 @@ if a.arma:
     arma.parent = None
     # mede a espada no espaço local: lâmina = lado mais longo a partir da origem (cabo)
     vs = [v.co for v in arma.data.vertices]
-    zmin, zmax = min(v.z for v in vs), max(v.z for v in vs)
+    mn = Vector([min(v[i] for v in vs) for i in range(3)]); mx = Vector([max(v[i] for v in vs) for i in range(3)])
+    if a.pivo:  # recentra a malha para o ponto de empunhadura ficar na origem
+        f = [float(x) for x in a.pivo.split(',')]
+        piv = Vector([mn[i] + (mx[i] - mn[i]) * f[i] for i in range(3)])
+        arma.data.transform(Matrix.Translation(-piv)); vs = [v.co for v in arma.data.vertices]
+        mn -= piv; mx -= piv
+    zmin, zmax = mn.z, mx.z
     sinal = -1.0 if abs(zmin) > abs(zmax) else 1.0
-    comp = zmax - zmin
+    comp = max(mx - mn)
+    if a.eixo:  # gira a malha para o eixo pedido virar -Z/+Z (convenção da espada)
+        ax = {'x': Vector((1,0,0)), 'y': Vector((0,1,0)), 'z': Vector((0,0,1))}[a.eixo[-1]] * (-1 if a.eixo.startswith('-') else 1)
+        arma.data.transform(ax.rotation_difference(Vector((0,0,1))).to_matrix().to_4x4()); sinal = 1.0
     esc = a.arma_escala or (altura * a.arma_tam / comp)
     # remove a animação dos dedos da mão direita (a mão fica fechada no cabo)
     def fcurves_de(act):
