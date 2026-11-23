@@ -18,3 +18,4 @@ cor_fundo = Color(0.12, 0.08, 0.2, 1)
 fase_id = "zeus"
 inicio_fase = "res://cenas/areas/area09_zeus.tscn"
 objetivo = "Derrote Zeus no Trono dos Céus. Saia do alvo antes que o raio caia."
+musica = "batalha_zeus"

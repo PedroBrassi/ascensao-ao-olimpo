@@ -20,6 +20,8 @@ extends Node2D
 @export var fase_id: String = "afrodite"
 @export var inicio_fase: String = ""
 @export var objetivo: String = ""
+## Música da cena (res://assets/audio/musica/<nome>.ogg). Vazio = música da fase (fase_id).
+@export var musica: String = ""
 
 var jogador: CharacterBody2D
 var chefe: CharacterBody2D
@@ -69,6 +71,7 @@ func _ready() -> void:
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
+	Audio.musica(musica if musica != "" else fase_id)
 	_montar_hud()
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
@@ -88,6 +91,7 @@ func _inimigo_caiu() -> void:
 	hud.set_contador(_restantes, inimigos_config.size())
 	if _restantes <= 0 and resultado == "":
 		_portal_aberto = true
+		Audio.tocar("portal_abre")
 		hud.mostrar_objetivo("O caminho está livre: siga pelo portal à direita.", 3.5)
 
 ## Sprite que cobre a tela; com paralaxe fica um pouco maior para não mostrar a borda ao deslocar.
@@ -121,10 +125,12 @@ func _vitoria() -> void:
 	await get_tree().create_timer(2.0).timeout
 	_brilho = 1.0
 	EstadoTeste.fase_essencia = maxi(EstadoTeste.fase_essencia, chefe.indice_essencia)
+	Audio.tocar("selo_absorver")
 	await hud.animar_selo(chefe.indice_essencia, jogador.get_global_transform_with_canvas().origin + Vector2(0, -85))
 	Efeitos.faiscas(jogador.global_position + Vector2(0, -85), chefe.cor_ataque, 30)
 	EstadoTeste.salvar()
 	await get_tree().create_timer(0.8).timeout
+	Audio.tocar("vitoria")
 	hud.mostrar_resultado("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), "Uma nova marca percorre o corpo do mortal.", "Continuar")
 
 func _derrota() -> void:
@@ -132,6 +138,7 @@ func _derrota() -> void:
 	resultado = "derrota"; hud.bloquear_pausa = true
 	for e in get_tree().get_nodes_in_group(&"inimigos"): e.set_physics_process(false)
 	if is_instance_valid(chefe): chefe.set_physics_process(false)
+	Audio.tocar("derrota")
 	await get_tree().create_timer(1.8).timeout
 	if EstadoTeste.gastar_tentativa():
 		hud.set_tentativas(EstadoTeste.tentativas)

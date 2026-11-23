@@ -59,6 +59,7 @@ func _ready() -> void:
 	var nome := UiEstilo.rotulo_titulo("", 26); nome.name = "Nome"; nome.position = Vector2(0, -38); nome.size = Vector2(w, 30)
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _barra.add_child(nome)
 	_montar_pausa(raiz); _montar_resultado(raiz)
+	Audio.ligar_botoes(raiz)
 
 func _icone(caminho: String, pos: Vector2, altura: float) -> TextureRect:
 	var t := TextureRect.new(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.texture = load(caminho)
@@ -110,7 +111,7 @@ func _process(delta: float) -> void:
 func _montar_pausa(raiz: Control) -> void:
 	_pausa = Control.new(); _pausa.set_anchors_preset(Control.PRESET_FULL_RECT); _pausa.visible = false; raiz.add_child(_pausa)
 	var escuro := ColorRect.new(); escuro.color = Color(0, 0, 0, 0.7); escuro.set_anchors_preset(Control.PRESET_FULL_RECT); _pausa.add_child(escuro)
-	var p := UiEstilo.painel(); p.position = Vector2(290, 70); p.size = Vector2(700, 580); _pausa.add_child(p); _pausa_painel = p
+	var p := UiEstilo.painel(); p.position = Vector2(290, 40); p.size = Vector2(700, 640); _pausa.add_child(p); _pausa_painel = p
 	var t := UiEstilo.rotulo_titulo("PAUSA", 40); t.position = Vector2(0, 34); t.size = Vector2(700, 50); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t)
 	var o := Label.new(); o.name = "Objetivo"; o.position = Vector2(60, 100); o.size = Vector2(580, 50); o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; p.add_child(o)
@@ -121,9 +122,10 @@ func _montar_pausa(raiz: Control) -> void:
 		s.custom_minimum_size = Vector2(72, 72); s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; s.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var n := Label.new(); n.text = NOMES_SELO[i]; n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.add_theme_font_size_override("font_size", 15)
 		c.add_child(s); c.add_child(n); selos.add_child(c)
-	var ctl := Label.new(); ctl.text = CONTROLES; ctl.position = Vector2(0, 290); ctl.size = Vector2(700, 30); ctl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var vol := Audio.criar_controles_volume(); vol.position = Vector2(170, 280); p.add_child(vol)
+	var ctl := Label.new(); ctl.text = CONTROLES; ctl.position = Vector2(0, 352); ctl.size = Vector2(700, 30); ctl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ctl.add_theme_font_size_override("font_size", 17); p.add_child(ctl)
-	var col := VBoxContainer.new(); col.position = Vector2(200, 340); col.size = Vector2(300, 200); col.add_theme_constant_override("separation", 12); p.add_child(col)
+	var col := VBoxContainer.new(); col.position = Vector2(200, 390); col.size = Vector2(300, 200); col.add_theme_constant_override("separation", 12); p.add_child(col)
 	for d in [["Continuar", _retomar], ["Reiniciar área", _reiniciar], ["Voltar ao menu", func(): get_tree().paused = false; pedido_menu.emit()]]:
 		var b := Button.new(); b.text = d[0]; b.custom_minimum_size = Vector2(300, 52); b.pressed.connect(d[1]); col.add_child(b)
 		if d[0] == "Continuar": _btn_continuar = b
@@ -144,7 +146,7 @@ func _abrir_pausa() -> void:
 		var feito: bool = EstadoTeste.fase_essencia > i
 		selos.get_child(i).modulate = Color.WHITE if feito else Color(0.35, 0.35, 0.4, 0.8)
 	_btn_reiniciar.text = "Reiniciar área"
-	_pausa.show(); get_tree().paused = true
+	_pausa.show(); get_tree().paused = true; Audio.tocar("ui_pausa", -4.0, 0.0)
 	_btn_continuar.grab_focus()
 
 func _retomar() -> void:

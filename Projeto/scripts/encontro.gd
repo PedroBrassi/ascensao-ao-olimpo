@@ -29,7 +29,7 @@ func _physics_process(_delta: float) -> void:
 		estado.checkpoint_ativo = true
 		estado.posicao_checkpoint = checkpoint.global_position
 		jogador.ponto_de_retorno = estado.posicao_checkpoint
-		_mostrar_checkpoint()
+		_mostrar_checkpoint(); Audio.tocar("checkpoint")
 		estado.salvar()
 	if estado.checkpoint_ativo and inimigo.derrotado and not estado.inimigo_derrotado:
 		estado.inimigo_derrotado = true

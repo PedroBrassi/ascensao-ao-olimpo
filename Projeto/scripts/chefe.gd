@@ -88,7 +88,9 @@ func _physics_process(delta: float) -> void:
 			match fase:
 				Fase.PREPARANDO:
 					fase = Fase.GOLPE; tempo = duracao_golpe
-					if tipo_ataque == "projetil": _disparar()
+					if tipo_ataque == "projetil": _disparar(); Audio.tocar("projetil_disparo", -2.0)
+					elif tipo_ataque == "raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
+					else: Audio.tocar("golpe_inimigo", -2.0)
 				Fase.GOLPE: fase = Fase.RECUPERANDO; tempo = recuperacao
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
@@ -108,6 +110,8 @@ func _animar(nome: String, vel: float = 1.0) -> void:
 
 func _iniciar(j: Node2D) -> void:
 	fase = Fase.PREPARANDO; tempo = preparacao; _atingidos.clear()
+	var comum: bool = vida_maxima <= 6
+	Audio.tocar("raio_aviso" if tipo_ataque == "raio" else "aviso_carga", -10.0 if comum else -3.0)
 	alvo_raio = Vector2(j.global_position.x, global_position.y)
 
 func _zona_golpe() -> Rect2:
@@ -148,6 +152,7 @@ func receber_dano(quantidade: int) -> bool:
 		fase = Fase.ESPERA
 		sprite.speed_scale = 1.0
 		sprite.play("derrota")
+		Audio.tocar("inimigo_derrota", -2.0 if vida_maxima > 6 else -6.0)
 		morreu.emit()
 	return true
 

@@ -29,6 +29,7 @@ func _ready() -> void:
 	hud.pedido_menu.connect(func(): $Encontro.voltar_menu())
 	var cam := Camera2D.new(); cam.position = Vector2(640, 360); add_child(cam); cam.make_current()
 	_estilizar_resultado()
+	Audio.musica("afrodite"); Audio.ligar_botoes($HUD/Resultado)
 	inimigo.get_node("DeteccaoJogador").mostrar_area = false
 	var estado = get_node("/root/EstadoTeste")
 	if estado.checkpoint_ativo:

@@ -1,0 +1,66 @@
+[
+ {
+  "nome": "menu",
+  "bpm": 72,
+  "duracao": 95,
+  "tom": "D minor",
+  "seed": 11,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, epic and mysterious main theme, lyre and harp arpeggios, soft choir pads, warm strings, distant timpani, heroic French horn melody, cinematic"
+ },
+ {
+  "nome": "afrodite",
+  "bpm": 84,
+  "duracao": 120,
+  "tom": "F major",
+  "seed": 12,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, romantic enchanted garden, harp, lyre, flute melody, light strings, gentle chimes, dreamy and graceful with a hint of danger"
+ },
+ {
+  "nome": "ares",
+  "bpm": 132,
+  "duracao": 120,
+  "tom": "C minor",
+  "seed": 13,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, aggressive war theme, pounding war drums, timpani, brass stabs, low strings ostinato, battle horns, intense and driving"
+ },
+ {
+  "nome": "hades",
+  "bpm": 76,
+  "duracao": 120,
+  "tom": "B minor",
+  "seed": 14,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, dark underworld ambience, deep drones, low choir, slow cello, eerie bells, dripping echoes, ominous and haunting"
+ },
+ {
+  "nome": "poseidon",
+  "bpm": 96,
+  "duracao": 120,
+  "tom": "E minor",
+  "seed": 15,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, oceanic adventure, rolling strings like waves, deep brass, harp glissandos, underwater shimmering synth pads, majestic and stormy"
+ },
+ {
+  "nome": "zeus",
+  "bpm": 110,
+  "duracao": 120,
+  "tom": "G minor",
+  "seed": 16,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, ascending to Mount Olympus, majestic orchestral, brass fanfares, rolling thunder timpani, soaring strings, choir, grand and tense"
+ },
+ {
+  "nome": "batalha_zeus",
+  "bpm": 148,
+  "duracao": 120,
+  "tom": "A minor",
+  "seed": 17,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, final boss battle, epic orchestra and choir, fast strings, massive drums, brass, electric tension, thunderous and climactic"
+ },
+ {
+  "nome": "encerramento",
+  "bpm": 68,
+  "duracao": 90,
+  "tom": "D major",
+  "seed": 18,
+  "tags": "instrumental video game soundtrack, ancient Greek mythology, seamless loop, no vocals, bittersweet ending theme, solo lyre and piano, gentle strings, soft choir, reflective, hopeful resolution"
+ }
+]

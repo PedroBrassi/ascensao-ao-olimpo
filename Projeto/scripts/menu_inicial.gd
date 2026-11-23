@@ -27,7 +27,7 @@ func _ready() -> void:
 	botoes.append([$Sair, "Sair"])
 	for i in botoes.size():
 		var b: Button = botoes[i][0]; b.text = botoes[i][1]
-		b.position = Vector2(x, 300 + i * 70); b.size = Vector2(340, 56)
+		b.position = Vector2(x, 280 + i * 70); b.size = Vector2(340, 56)
 	var tem_jogo: bool = estado.cena_atual != "" or estado.checkpoint_ativo
 	$Continuar.disabled = not tem_jogo
 	$Continuar.pressed.connect(continuar)
@@ -38,12 +38,14 @@ func _ready() -> void:
 	$ConfirmarNovo.ok_button_text = "Começar do zero"
 	$ConfirmarNovo.confirmed.connect(_iniciar_novo)
 	var info: Label = $Estado
-	info.position = Vector2(0, 630); info.size = Vector2(1280, 30); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.position = Vector2(0, 654); info.size = Vector2(1280, 30); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size", 18)
 	info.text = ("Jornada salva · Fase de %s · %d de 5 essências" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia]) if tem_jogo else "Nenhuma jornada salva"
-	var ajuda := Label.new(); ajuda.text = "A / D  mover     Espaço  pular     J  atacar     Esc  pausa"; ajuda.position = Vector2(0, 670); ajuda.size = Vector2(1280, 30)
+	var ajuda := Label.new(); ajuda.text = "A / D  mover     Espaço  pular     J  atacar     Esc  pausa"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
 	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ajuda.modulate = Color(1, 1, 1, 0.7); ajuda.add_theme_font_size_override("font_size", 17); add_child(ajuda)
 	_montar_creditos()
+	var vol := Audio.criar_controles_volume(); vol.position = Vector2(640 - 190, 578); add_child(vol)
+	Audio.ligar_botoes(self); Audio.musica("menu")
 	(($Continuar as Button) if tem_jogo else ($Novo as Button)).grab_focus()
 	if OS.get_cmdline_user_args().has("--creditos"): _creditos.show()  # captura de teste
 

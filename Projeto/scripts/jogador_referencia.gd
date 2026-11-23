@@ -26,6 +26,8 @@ var _protecao: float = 0.0
 var ponto_de_retorno: Vector2
 var _coyote: float = 0.0
 var _buffer: float = 0.0
+var _no_chao: bool = true
+var _passo: float = 0.0
 
 func _ready() -> void:
 	ponto_de_retorno = global_position
@@ -54,11 +56,17 @@ func _physics_process(delta: float) -> void:
 		_buffer = tempo_buffer_do_salto
 	if _buffer > 0.0 and _coyote > 0.0:
 		velocity.y = -velocidade_do_salto
+		Audio.tocar("pulo", -6.0)
 		_buffer = 0.0
 		_coyote = 0.0
 	elif Input.is_action_just_released("pular") and velocity.y < 0.0:
 		velocity.y *= corte_do_salto
 	move_and_slide()
+	if is_on_floor() and not _no_chao and velocity.y >= 0.0: Audio.tocar("aterrissar", -4.0)
+	_no_chao = is_on_floor()
+	if _no_chao and absf(velocity.x) > 60.0:
+		_passo -= delta
+		if _passo <= 0.0: _passo = 0.3 if absf(velocity.x) > 200.0 else 0.4; Audio.tocar("passo", -14.0, 0.12)
 	if direcao != 0.0:
 		$Visual.scale.x = 1.0 if direcao > 0.0 else -1.0
 	if global_position.y > 880.0:
@@ -81,6 +89,7 @@ func receber_dano(quantidade: int) -> bool:
 	vida = maxi(vida - quantidade, 0)
 	_protecao = tempo_invulneravel
 	Efeitos.impacto(global_position + Vector2(0, -90), Color(1, 0.3, 0.25), true)
+	Audio.tocar("jogador_dano")
 	vida_alterada.emit(vida, vida_maxima)
 	if vida == 0:
 		derrotado = true

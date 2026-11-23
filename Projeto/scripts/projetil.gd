@@ -20,6 +20,7 @@ func _physics_process(delta: float) -> void:
 func _tocar(corpo: Node) -> void:
 	if corpo.is_in_group(&"jogador") and corpo.has_method("receber_dano"):
 		corpo.receber_dano(dano)
+		Audio.tocar("projetil_impacto", -3.0)
 		queue_free()
 
 func _draw() -> void:

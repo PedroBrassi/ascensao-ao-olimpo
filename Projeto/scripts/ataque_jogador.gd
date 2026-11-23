@@ -27,6 +27,7 @@ func _physics_process(delta: float) -> void:
 			jogador.get_node("Visual").scale.x = lado
 			_atingidos.clear()
 			golpes += 1
+			Audio.tocar("espada_golpe", -3.0)
 			fase = Fase.PREPARANDO
 			tempo_restante = preparacao
 	else:
@@ -53,6 +54,7 @@ func _physics_process(delta: float) -> void:
 				_atingidos[id] = true
 				if corpo.receber_dano(dano):
 					acertos += 1
+					Audio.tocar("acerto")
 	queue_redraw()
 
 func _draw() -> void:

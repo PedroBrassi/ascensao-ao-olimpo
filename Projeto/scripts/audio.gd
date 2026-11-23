@@ -1,0 +1,97 @@
+extends Node
+## Áudio do jogo (autoload "Audio"): canais Música e Efeitos, volumes salvos em user://opcoes.cfg,
+## efeitos com variação leve de tom (golpes não soam repetidos) e música com transição suave entre cenas.
+## Música por fase: res://assets/audio/musica/<nome>.ogg (se o arquivo não existir, fica em silêncio).
+
+const PASTA_SFX := "res://assets/audio/sfx/%s.ogg"
+const PASTA_MUSICA := "res://assets/audio/musica/%s.ogg"
+const ARQ := "user://opcoes.cfg"
+var vol_musica: float = 0.7
+var vol_efeitos: float = 0.85
+var _cache: Dictionary = {}
+var _pool: Array[AudioStreamPlayer] = []
+var _m: Array[AudioStreamPlayer] = []
+var _atual: int = 0
+var _musica_nome: String = ""
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b in ["Musica", "Efeitos"]:
+		if AudioServer.get_bus_index(b) == -1:
+			AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for i in 12:
+		var p := AudioStreamPlayer.new(); p.bus = "Efeitos"; add_child(p); _pool.append(p)
+	for i in 2:
+		var p := AudioStreamPlayer.new(); p.bus = "Musica"; p.volume_db = -80; add_child(p); _m.append(p)
+	_carregar_opcoes(); _aplicar_volumes()
+
+func tocar(nome: String, volume_db: float = 0.0, variacao: float = 0.06) -> void:
+	var s := _stream(PASTA_SFX % nome)
+	if s == null: return
+	var p: AudioStreamPlayer = null
+	for q in _pool:
+		if not q.playing: p = q; break
+	if p == null: p = _pool[0]
+	p.stream = s; p.volume_db = volume_db; p.pitch_scale = 1.0 + randf_range(-variacao, variacao); p.play()
+
+func musica(nome: String, transicao: float = 1.5) -> void:
+	if nome == _musica_nome: return
+	_musica_nome = nome
+	var s := _stream(PASTA_MUSICA % nome) if nome != "" else null
+	var velho := _m[_atual]; _atual = 1 - _atual; var novo := _m[_atual]
+	var tw := create_tween(); tw.set_parallel(true)
+	tw.tween_property(velho, "volume_db", -80.0, transicao)
+	if s:
+		if s is AudioStreamOggVorbis: s.loop = true
+		novo.stream = s; novo.volume_db = -40.0; novo.play()
+		tw.tween_property(novo, "volume_db", 0.0, transicao)
+	tw.chain().tween_callback(velho.stop)
+
+func _stream(caminho: String) -> AudioStream:
+	if _cache.has(caminho): return _cache[caminho]
+	var s: AudioStream = load(caminho) if ResourceLoader.exists(caminho) else null
+	_cache[caminho] = s
+	return s
+
+## Sons de interface em todos os botões de um nó (foco/seleção e clique).
+func ligar_botoes(raiz: Node) -> void:
+	for n in raiz.find_children("*", "BaseButton", true, false):
+		if n.has_meta("audio_ok"): continue
+		n.set_meta("audio_ok", true)
+		n.focus_entered.connect(func(): tocar("ui_navegar", -8.0, 0.02))
+		n.pressed.connect(func(): tocar("ui_confirmar", -4.0, 0.0))
+
+func set_volumes(musica_lin: float, efeitos_lin: float) -> void:
+	vol_musica = clampf(musica_lin, 0, 1); vol_efeitos = clampf(efeitos_lin, 0, 1)
+	_aplicar_volumes(); _salvar_opcoes()
+
+func _aplicar_volumes() -> void:
+	for d in [["Musica", vol_musica], ["Efeitos", vol_efeitos]]:
+		var i := AudioServer.get_bus_index(d[0])
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(d[1], 0.0001)))
+		AudioServer.set_bus_mute(i, d[1] <= 0.001)
+
+func _carregar_opcoes() -> void:
+	var c := ConfigFile.new()
+	if c.load(ARQ) == OK:
+		vol_musica = clampf(float(c.get_value("audio", "musica", vol_musica)), 0, 1)
+		vol_efeitos = clampf(float(c.get_value("audio", "efeitos", vol_efeitos)), 0, 1)
+
+func _salvar_opcoes() -> void:
+	var c := ConfigFile.new(); c.set_value("audio", "musica", vol_musica); c.set_value("audio", "efeitos", vol_efeitos); c.save(ARQ)
+
+func _mudar_volume(v: float, e_musica: bool) -> void:
+	if e_musica:
+		set_volumes(v, vol_efeitos)
+	else:
+		set_volumes(vol_musica, v); tocar("acerto", -10.0)
+
+## Controle de volume reutilizável (pausa e menu): dois sliders com rótulo.
+func criar_controles_volume() -> VBoxContainer:
+	var box := VBoxContainer.new(); box.add_theme_constant_override("separation", 6)
+	for d in [["Música", vol_musica, true], ["Efeitos", vol_efeitos, false]]:
+		var linha := HBoxContainer.new(); var l := Label.new(); l.text = d[0]; l.custom_minimum_size = Vector2(110, 0)
+		var sl := HSlider.new(); sl.min_value = 0; sl.max_value = 1; sl.step = 0.05; sl.value = d[1]; sl.custom_minimum_size = Vector2(260, 28)
+		sl.value_changed.connect(_mudar_volume.bind(d[2]))
+		linha.add_child(l); linha.add_child(sl); box.add_child(linha)
+	return box
