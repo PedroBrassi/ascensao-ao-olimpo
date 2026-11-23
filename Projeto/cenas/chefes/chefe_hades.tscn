@@ -16,3 +16,6 @@ titulo = "Trono de Hades"
 paralaxe = Array[float]([0.015])
 paralaxe_frente = 0.045
 cor_fundo = Color(0.02, 0.06, 0.05, 1)
+fase_id = "hades"
+inicio_fase = "res://cenas/areas/area05_hades.tscn"
+objetivo = "Enfrente Hades diante do trono. O machado alcança longe."

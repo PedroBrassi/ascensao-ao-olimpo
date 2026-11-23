@@ -16,12 +16,14 @@ extends Node2D
 ## propriedades de chefe.gd + "x" (posição inicial). Derrotados todos, abre um portal à direita → proxima_cena.
 @export var inimigos_config: Array = []
 @export var cor_portal: Color = Color(1, 0.85, 0.5)
+## Fase (tentativas são por fase) e cena onde a fase recomeça quando as tentativas acabam.
+@export var fase_id: String = "afrodite"
+@export var inicio_fase: String = ""
+@export var objetivo: String = ""
 
 var jogador: CharacterBody2D
 var chefe: CharacterBody2D
-var barra: ProgressBar
-var vida_jogador: Label
-var tela: Control
+var hud: CanvasLayer
 var resultado: String = ""
 var _brilho: float = 0.0
 var _camadas: Array = []  # [Sprite2D, fator]
@@ -39,6 +41,7 @@ func _enter_tree() -> void:
 			var e := InputEventKey.new(); e.physical_keycode = k; InputMap.action_add_event(a[0], e)
 
 func _ready() -> void:
+	var cam := Camera2D.new(); cam.position = TELA / 2; add_child(cam); cam.make_current()
 	var cen := Node2D.new(); cen.z_index = -10; add_child(cen)
 	var bg := ColorRect.new(); bg.color = cor_fundo; bg.size = TELA; bg.z_index = -1; cen.add_child(bg)
 	for i in fundos.size():
@@ -65,11 +68,12 @@ func _ready() -> void:
 		_restantes = inimigos_config.size()
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
+	EstadoTeste.entrar_cena(scene_file_path, fase_id)
 	_montar_hud()
 	if inimigos_config.is_empty():
-		chefe.vida_alterada.connect(func(a, m): barra.value = a)
+		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
 		chefe.morreu.connect(_vitoria)
-	jogador.vida_alterada.connect(func(a, m): vida_jogador.text = "VIDA %d / %d" % [a, m])
+	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(_derrota)
 
 func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
@@ -81,11 +85,10 @@ func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 
 func _inimigo_caiu() -> void:
 	_restantes -= 1
-	barra.value = _restantes
+	hud.set_contador(_restantes, inimigos_config.size())
 	if _restantes <= 0 and resultado == "":
 		_portal_aberto = true
-		var aviso: Label = get_node_or_null("HUD/Aviso")
-		if aviso: aviso.text = "O caminho está livre →"
+		hud.mostrar_objetivo("O caminho está livre: siga pelo portal à direita.", 3.5)
 
 ## Sprite que cobre a tela; com paralaxe fica um pouco maior para não mostrar a borda ao deslocar.
 func _camada(tex: Texture2D, fator: float) -> Sprite2D:
@@ -96,58 +99,57 @@ func _camada(tex: Texture2D, fator: float) -> Sprite2D:
 	return s
 
 func _montar_hud() -> void:
-	var hud := CanvasLayer.new(); hud.name = "HUD"; add_child(hud)
-	var nome := Label.new(); nome.text = titulo if not inimigos_config.is_empty() else "%s — %s" % [titulo, chefe.nome_exibicao.to_upper()]
-	nome.position = Vector2(340, 18); nome.add_theme_font_size_override("font_size", 22); hud.add_child(nome)
-	barra = ProgressBar.new(); barra.position = Vector2(340, 52); barra.size = Vector2(600, 18)
-	barra.max_value = chefe.vida_maxima; barra.value = chefe.vida_maxima; barra.show_percentage = false
-	if not inimigos_config.is_empty():
-		barra.max_value = inimigos_config.size(); barra.value = inimigos_config.size()
-		var aviso := Label.new(); aviso.name = "Aviso"; aviso.text = "Derrote os inimigos para seguir"
-		aviso.position = Vector2(340, 74); aviso.add_theme_font_size_override("font_size", 16); hud.add_child(aviso)
-	var sb := StyleBoxFlat.new(); sb.bg_color = chefe.cor_ataque if inimigos_config.is_empty() else cor_portal; barra.add_theme_stylebox_override("fill", sb)
-	hud.add_child(barra)
-	vida_jogador = Label.new(); vida_jogador.text = "VIDA %d / %d" % [jogador.vida_maxima, jogador.vida_maxima]
-	vida_jogador.position = Vector2(24, 18); vida_jogador.add_theme_font_size_override("font_size", 20); hud.add_child(vida_jogador)
-	var ajuda := Label.new(); ajuda.text = "A/D mover · Espaço pular · J atacar · fique atento ao aviso antes de cada golpe"
-	ajuda.position = Vector2(24, 690); ajuda.modulate = Color(1, 1, 1, 0.7); hud.add_child(ajuda)
-	tela = Control.new(); tela.visible = false; tela.set_anchors_preset(Control.PRESET_FULL_RECT); hud.add_child(tela)
-	var fundo := ColorRect.new(); fundo.color = Color(0, 0, 0, 0.6); fundo.set_anchors_preset(Control.PRESET_FULL_RECT); tela.add_child(fundo)
-	var t := Label.new(); t.name = "Titulo"; t.position = Vector2(340, 250); t.size = Vector2(600, 60); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_font_size_override("font_size", 36); tela.add_child(t)
-	var d := Label.new(); d.name = "Descricao"; d.position = Vector2(340, 320); d.size = Vector2(600, 80); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; tela.add_child(d)
-	var b := Button.new(); b.name = "Botao"; b.position = Vector2(540, 420); b.size = Vector2(200, 44); tela.add_child(b)
-	b.pressed.connect(_continuar)
+	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); hud.name = "HUD"; add_child(hud)
+	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima)
+	hud.set_tentativas(EstadoTeste.tentativas)
+	if inimigos_config.is_empty():
+		hud.configurar_chefe(chefe.nome_exibicao, chefe.cor_ataque, chefe.vida_maxima)
+		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote %s." % chefe.nome_exibicao)
+	else:
+		hud.set_contador(_restantes, inimigos_config.size())
+		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote os inimigos para abrir o caminho.")
+	if not EstadoTeste.dica_mostrada:
+		EstadoTeste.dica_mostrada = true; hud.mostrar_dica_controles()
+	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
+	hud.pedido_reiniciar_area.connect(_reiniciar_area)
+	hud.botao_resultado.connect(_continuar)
 
 func _vitoria() -> void:
 	if resultado != "": return
-	resultado = "vitoria"
+	resultado = "vitoria"; hud.bloquear_pausa = true
 	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
-	await get_tree().create_timer(2.2).timeout
+	await get_tree().create_timer(2.0).timeout
 	_brilho = 1.0
 	EstadoTeste.fase_essencia = maxi(EstadoTeste.fase_essencia, chefe.indice_essencia)
-	if EstadoTeste.has_method("salvar"): EstadoTeste.salvar()
-	await get_tree().create_timer(1.6).timeout
-	_mostrar("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), "Uma nova marca percorre o corpo do mortal.", "Continuar")
+	await hud.animar_selo(chefe.indice_essencia, jogador.get_global_transform_with_canvas().origin + Vector2(0, -85))
+	Efeitos.faiscas(jogador.global_position + Vector2(0, -85), chefe.cor_ataque, 30)
+	EstadoTeste.salvar()
+	await get_tree().create_timer(0.8).timeout
+	hud.mostrar_resultado("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), "Uma nova marca percorre o corpo do mortal.", "Continuar")
 
 func _derrota() -> void:
 	if resultado != "": return
-	resultado = "derrota"
+	resultado = "derrota"; hud.bloquear_pausa = true
 	for e in get_tree().get_nodes_in_group(&"inimigos"): e.set_physics_process(false)
 	if is_instance_valid(chefe): chefe.set_physics_process(false)
-	await get_tree().create_timer(2.0).timeout
-	_mostrar("TENTE NOVAMENTE", "Observe o aviso antes de cada golpe e ataque durante a recuperação.", "Recomeçar")
+	await get_tree().create_timer(1.8).timeout
+	if EstadoTeste.gastar_tentativa():
+		hud.set_tentativas(EstadoTeste.tentativas)
+		hud.mostrar_resultado("TENTE NOVAMENTE", "Restam %d tentativas nesta fase. Observe o aviso antes de cada golpe e ataque na recuperação." % EstadoTeste.tentativas, "Recomeçar área")
+	else:
+		resultado = "fim_tentativas"
+		hud.set_tentativas(0)
+		hud.mostrar_resultado("AS TENTATIVAS ACABARAM", "A fase recomeça do início, com três tentativas e a vida completa.", "Recomeçar fase")
 
-func _mostrar(titulo_tela: String, desc: String, botao: String) -> void:
-	tela.get_node("Titulo").text = titulo_tela
-	tela.get_node("Descricao").text = desc
-	tela.get_node("Botao").text = botao
-	tela.show(); tela.get_node("Botao").grab_focus()
+func _reiniciar_area() -> void:
+	if EstadoTeste.gastar_tentativa(): get_tree().reload_current_scene()
+	else: get_tree().change_scene_to_file(inicio_fase if inicio_fase != "" else scene_file_path)
 
 func _continuar() -> void:
-	if resultado == "vitoria":
-		get_tree().change_scene_to_file(proxima_cena)
-	else:
-		get_tree().reload_current_scene()
+	match resultado:
+		"vitoria": get_tree().change_scene_to_file(proxima_cena)
+		"fim_tentativas": get_tree().change_scene_to_file(inicio_fase if inicio_fase != "" else scene_file_path)
+		_: get_tree().reload_current_scene()
 
 func _process(delta: float) -> void:
 	_tempo += delta

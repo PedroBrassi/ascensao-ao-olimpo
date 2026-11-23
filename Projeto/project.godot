@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 EstadoTeste="*res://scripts/estado_teste.gd"
+Efeitos="*res://scripts/efeitos.gd"
 
 [display]
 

@@ -17,3 +17,6 @@ titulo = "Fortaleza de Ares"
 paralaxe = Array[float]([0.0, 0.02])
 paralaxe_frente = 0.05
 cor_fundo = Color(0.25, 0.06, 0.04, 1)
+fase_id = "ares"
+inicio_fase = "res://cenas/areas/area03_ares.tscn"
+objetivo = "Derrote Ares no centro da fortaleza. Ataque enquanto ele se recupera."

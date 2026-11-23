@@ -3,6 +3,8 @@ extends Node2D
 @onready var inimigo = $EspinheiroEncantado
 @onready var jogador = $JogadorReferencia
 var mostrar_guias: bool = false
+var hud: CanvasLayer
+var _contou_derrota: bool = false
 
 func _enter_tree() -> void:
 	# Ações locais deste projeto isolado, disponíveis também nos testes sem editor.
@@ -13,11 +15,34 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	$Guias.visible = false
+	# HUD do jogo (o painel antigo vira depuração: tecla G)
+	$HUD/Painel.visible = false
+	if has_node("Pausa"): $Pausa.queue_free()
+	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
+	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(get_node("/root/EstadoTeste").tentativas)
+	hud.set_contador(0 if inimigo.derrotado else 1, 1)
+	hud.mostrar_objetivo("Derrote o Espinheiro e siga até o portal à direita.", 6.0)
+	if not EstadoTeste.dica_mostrada:
+		EstadoTeste.dica_mostrada = true; hud.mostrar_dica_controles()
+	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
+	hud.pedido_reiniciar_area.connect(func(): $Encontro.reiniciar())
+	hud.pedido_menu.connect(func(): $Encontro.voltar_menu())
+	var cam := Camera2D.new(); cam.position = Vector2(640, 360); add_child(cam); cam.make_current()
+	_estilizar_resultado()
 	inimigo.get_node("DeteccaoJogador").mostrar_area = false
 	var estado = get_node("/root/EstadoTeste")
 	if estado.checkpoint_ativo:
 		jogador.ponto_de_retorno = estado.posicao_checkpoint
 		jogador.global_position = estado.posicao_checkpoint
+
+func _estilizar_resultado() -> void:
+	var t: Control = $HUD/Resultado
+	t.theme = UiEstilo.tema()
+	var sb := StyleBoxTexture.new(); sb.texture = load("res://assets/interface/painel.png")
+	sb.texture_margin_left = 48; sb.texture_margin_right = 48; sb.texture_margin_top = 44; sb.texture_margin_bottom = 44
+	t.get_node("Caixa").add_theme_stylebox_override("panel", sb)
+	t.get_node("Titulo").add_theme_font_override("font", UiEstilo.fonte_titulo(700))
+	t.get_node("Titulo").add_theme_color_override("font_color", UiEstilo.OURO)
 
 func _configurar_acao(nome: StringName, teclas: Array) -> void:
 	if InputMap.has_action(nome):
@@ -37,6 +62,7 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 		elif evento.keycode == KEY_G:
 			mostrar_guias = not mostrar_guias
 			$Guias.visible = mostrar_guias
+			$HUD/Painel.visible = mostrar_guias  # painel de depuração
 			inimigo.get_node("DeteccaoJogador").mostrar_area = mostrar_guias and not inimigo.derrotado
 			queue_redraw()
 
@@ -48,6 +74,10 @@ func _draw() -> void:
 	draw_line(Vector2(206, 574), Vector2(1103, 574), Color(0.5, 1, 0.8, 0.7), 2.0)
 
 func _process(_delta: float) -> void:
+	if hud and inimigo.derrotado and not _contou_derrota:
+		_contou_derrota = true; hud.set_contador(0, 1)
+		hud.mostrar_objetivo("O caminho está livre: alcance o portal à direita.", 3.5)
+	if hud: hud.bloquear_pausa = $Encontro.resultado != ""
 	var sensor = inimigo.get_node("DeteccaoJogador")
 	var estado: String = "PATRULHA"
 	if inimigo.em_alerta:

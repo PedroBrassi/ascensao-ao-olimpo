@@ -80,6 +80,7 @@ func receber_dano(quantidade: int) -> bool:
 		return false
 	vida = maxi(vida - quantidade, 0)
 	_protecao = tempo_invulneravel
+	Efeitos.impacto(global_position + Vector2(0, -90), Color(1, 0.3, 0.25), true)
 	vida_alterada.emit(vida, vida_maxima)
 	if vida == 0:
 		derrotado = true

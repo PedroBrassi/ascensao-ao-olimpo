@@ -17,3 +17,6 @@ paralaxe_frente = 0.045
 cor_fundo = Color(0.02, 0.06, 0.05, 1)
 inimigos_config = [{"nome_exibicao": "Alma Acorrentada", "personagem": "inimigo_hades", "vida_maxima": 3, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 85.0, "alcance_corpo": 200.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.3, "cor_ataque": Color(0.35, 1, 0.55, 1), "x": 720.0}, {"nome_exibicao": "Alma Acorrentada", "personagem": "inimigo_hades", "vida_maxima": 3, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 85.0, "alcance_corpo": 200.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.7, "cor_ataque": Color(0.35, 1, 0.55, 1), "x": 880.0}, {"nome_exibicao": "Alma Acorrentada", "personagem": "inimigo_hades", "vida_maxima": 3, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 85.0, "alcance_corpo": 200.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 2.1, "cor_ataque": Color(0.35, 1, 0.55, 1), "x": 1040.0}]
 cor_portal = Color(0.35, 1, 0.55, 1)
+fase_id = "hades"
+inicio_fase = "res://cenas/areas/area05_hades.tscn"
+objetivo = "Liberte a margem do Estige das almas acorrentadas."

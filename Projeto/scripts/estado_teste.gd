@@ -2,6 +2,13 @@ extends Node
 ## Progresso salvo em uma pasta própria do teste 10.
 ## Essências absorvidas (0 = mortal … 5 = Zeus, 6 = Cronos): controla o shader do protagonista.
 var fase_essencia: int = 0
+## Tentativas (pré-projeto 1.5): 3 por fase. Morrer gasta 1 e volta ao início da área;
+## sem tentativas, a fase recomeça da primeira área com 3 tentativas. Nova fase restaura.
+const TENTATIVAS_POR_FASE := 3
+var tentativas: int = TENTATIVAS_POR_FASE
+var fase_id: String = ""
+var cena_atual: String = ""     # para "Continuar" no menu
+var dica_mostrada: bool = false  # dica de controles só na primeira vez
 var checkpoint_ativo: bool = false
 var posicao_checkpoint: Vector2 = Vector2(470, 574)
 var inimigo_derrotado: bool = false
@@ -13,15 +20,31 @@ var _arquivo: String = "user://progresso_v1.json"
 func _ready() -> void:
 	carregar()
 
+## Chamado por cada área/arena ao começar.
+func entrar_cena(cena: String, fase: String) -> void:
+	if fase != fase_id:
+		fase_id = fase; tentativas = TENTATIVAS_POR_FASE
+	cena_atual = cena
+	salvar()
+
+## Retorna true se ainda há tentativa (repete a área); false = recomeçar a fase.
+func gastar_tentativa() -> bool:
+	tentativas -= 1
+	if tentativas <= 0:
+		tentativas = TENTATIVAS_POR_FASE
+		salvar(); return false
+	salvar(); return true
+
 func limpar() -> void:
 	fase_essencia = 0
+	tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
 	checkpoint_ativo = false
 	inimigo_derrotado = false
 	carregado = false
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -66,7 +89,7 @@ func _falha(erro: int) -> bool:
 	return false
 
 func carregar() -> bool:
-	fase_essencia = 0
+	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
 	checkpoint_ativo = false
 	inimigo_derrotado = false
 	carregado = false
@@ -83,6 +106,11 @@ func carregar() -> bool:
 	inimigo_derrotado = dados.inimigo_derrotado
 	var fe = dados.get("fase_essencia", 0)  # opcional: saves antigos não têm
 	fase_essencia = clampi(int(fe), 0, 6) if typeof(fe) in [TYPE_INT, TYPE_FLOAT] else 0
+	var te = dados.get("tentativas", TENTATIVAS_POR_FASE)
+	tentativas = clampi(int(te), 1, TENTATIVAS_POR_FASE) if typeof(te) in [TYPE_INT, TYPE_FLOAT] else TENTATIVAS_POR_FASE
+	var fi = dados.get("fase_id", ""); fase_id = fi if fi is String else ""
+	var c = dados.get("cena", "")
+	cena_atual = c if c is String and c.begins_with("res://cenas/") and ResourceLoader.exists(c) else ""
 	carregado = true
 	if recuperado:
 		var reparado: bool = salvar()

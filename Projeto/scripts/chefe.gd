@@ -32,6 +32,8 @@ var _protecao: float = 0.0
 var _flash: float = 0.0
 var _atingidos: Dictionary = {}
 var sprite: AnimatedSprite2D
+var _recuo: float = 0.0
+var _t: float = 0.0
 var gravidade: float = float(ProjectSettings.get_setting("physics/2d/default_gravity", 980.0))
 
 func _ready() -> void:
@@ -59,7 +61,9 @@ func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)
 	_flash = maxf(_flash - delta, 0.0)
 	velocity.y = 0.0 if is_on_floor() else velocity.y + gravidade * delta
-	velocity.x = 0.0
+	velocity.x = _recuo
+	_recuo = move_toward(_recuo, 0.0, 1600.0 * delta)
+	_t += delta
 	sprite.modulate = Color(1, 0.6, 0.6) if _flash > 0 else Color.WHITE
 	if derrotado:
 		move_and_slide(); return
@@ -118,7 +122,8 @@ func _aplicar_golpe(j: Node2D) -> void:
 	var cj := Rect2(j.global_position + Vector2(-25, -146), Vector2(50, 146))
 	if z.intersects(cj) and j.has_method("receber_dano"):
 		_atingidos[j.get_instance_id()] = true
-		j.receber_dano(dano)
+		if j.receber_dano(dano) and "velocity" in j:
+			j.velocity.x = signf(j.global_position.x - global_position.x) * 420.0; j.velocity.y = -260.0  # empurrão
 
 func _disparar() -> void:
 	var p := preload("res://scripts/projetil.gd").new()
@@ -131,6 +136,10 @@ func receber_dano(quantidade: int) -> bool:
 		return false
 	vida = maxi(vida - quantidade, 0)
 	_protecao = 0.35; _flash = 0.25
+	var j := _jogador()
+	var dir: float = signf(global_position.x - j.global_position.x) if j else -lado
+	_recuo = dir * (90.0 if vida_maxima > 6 else 240.0)  # chefes recuam pouco, inimigos comuns mais
+	Efeitos.impacto(global_position + Vector2(-dir * 20, -95 * escala / 0.7), Color(1, 0.85, 0.45), vida == 0)
 	vida_alterada.emit(vida, vida_maxima)
 	if vida == 0:
 		derrotado = true
@@ -146,15 +155,44 @@ func _draw() -> void:
 	if derrotado or fase == Fase.ESPERA:
 		return
 	var z := _zona_golpe()
-	if fase == Fase.PREPARANDO:
-		var k: float = 1.0 - tempo / maxf(preparacao, 0.01)
-		if tipo_ataque == "projetil":
-			draw_circle(Vector2(lado * 60, -70 * escala / 0.7), 6 + 14 * k, Color(cor_ataque, 0.35 + 0.5 * k))
-		else:
-			draw_rect(z, Color(cor_ataque, 0.12 + 0.2 * k))
-			draw_rect(z, Color(cor_ataque, 0.9), false, 2)
-	elif fase == Fase.GOLPE and tipo_ataque != "projetil":
-		draw_rect(z, Color(cor_ataque, 0.55))
-		if tipo_ataque == "raio":
+	var k: float = clampf(1.0 - tempo / maxf(preparacao, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
+	var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
+	var mao := Vector2(lado * 60, -70 * escala / 0.7)
+	match tipo_ataque:
+		"projetil":
+			if fase == Fase.PREPARANDO:  # esfera que cresce na mão, com anéis
+				for i in 3:
+					draw_arc(mao, 10 + 22 * k + i * 6, 0, TAU, 32, Color(cor_ataque, (0.5 - i * 0.15) * k), 2.0, true)
+				draw_circle(mao, 5 + 14 * k, Color(cor_ataque, 0.4 + 0.5 * k))
+				draw_circle(mao, 3 + 6 * k, Color(1, 1, 1, 0.8 * k))
+		"raio":
 			var x: float = z.position.x + z.size.x / 2
-			draw_polyline(PackedVector2Array([Vector2(x, -400), Vector2(x - 20, -260), Vector2(x + 15, -150), Vector2(x - 10, 0)]), Color(1, 1, 0.8), 6)
+			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha + coluna fraca
+				_elipse(Vector2(x, 0), 70.0 - 40.0 * k, 14.0 - 7.0 * k, Color(cor_ataque, 0.25 + 0.5 * k), false)
+				_elipse(Vector2(x, 0), 30.0, 6.0, Color(cor_ataque, 0.2 + 0.4 * k * pulso), true)
+				draw_rect(Rect2(x - 4, -400, 8, 400), Color(cor_ataque, 0.08 + 0.12 * k))
+			elif fase == Fase.GOLPE:
+				var pts := PackedVector2Array([Vector2(x + 8, -420), Vector2(x - 22, -300), Vector2(x + 18, -190), Vector2(x - 16, -90), Vector2(x, 0)])
+				draw_polyline(pts, Color(cor_ataque, 0.5), 18.0, true)
+				draw_polyline(pts, Color(1, 1, 0.92), 6.0, true)
+				_elipse(Vector2(x, 0), 80.0, 16.0, Color(1, 1, 0.8, 0.6), true)
+		_:  # corpo: brilho no chão na frente do inimigo + arma acendendo
+			var cx: float = z.position.x + z.size.x / 2
+			if fase == Fase.PREPARANDO:
+				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
+				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.35 + 0.4 * k * pulso), false)
+				draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
+			elif fase == Fase.GOLPE:  # arco do golpe
+				var c := Vector2(lado * 30, z.position.y + z.size.y * 0.55)
+				var a0: float = -PI * 0.55 if lado > 0 else PI * 1.55
+				draw_arc(c, z.size.x * 0.75, a0, a0 + lado * PI * 0.8, 24, Color(cor_ataque, 0.85), 10.0, true)
+				draw_arc(c, z.size.x * 0.75, a0, a0 + lado * PI * 0.8, 24, Color(1, 1, 1, 0.7), 3.0, true)
+				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
+
+func _elipse(centro: Vector2, rx: float, ry: float, cor: Color, cheia: bool) -> void:
+	var pts := PackedVector2Array()
+	for i in 33:
+		var a := TAU * i / 32.0
+		pts.append(centro + Vector2(cos(a) * rx, sin(a) * ry))
+	if cheia: draw_colored_polygon(pts, cor)
+	else: draw_polyline(pts, cor, 3.0, true)

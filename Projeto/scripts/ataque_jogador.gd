@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("atacar"):
 			var input_x: float = Input.get_axis("mover_esquerda", "mover_direita")
 			lado = signf(input_x) if input_x != 0 else signf(jogador.get_node("Visual").scale.x)
-			zona.position.x = 58.0 * lado
+			zona.position.x = 80.0 * lado
 			jogador.get_node("Visual").scale.x = lado
 			_atingidos.clear()
 			golpes += 1

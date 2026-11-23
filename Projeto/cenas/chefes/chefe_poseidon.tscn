@@ -16,3 +16,6 @@ titulo = "Abismo de Atlântida"
 paralaxe = Array[float]([0.015])
 paralaxe_frente = 0.045
 cor_fundo = Color(0.02, 0.1, 0.18, 1)
+fase_id = "poseidon"
+inicio_fase = "res://cenas/areas/area07_poseidon.tscn"
+objetivo = "Derrote Poseidon sob a cúpula de Atlântida."

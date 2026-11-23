@@ -1,0 +1,188 @@
+extends CanvasLayer
+## HUD do jogo (layout enxuto): vida e tentativas no canto, objetivo temporário, barra do chefe embaixo
+## com rastro de dano, contador discreto de inimigos, dica de controles só na primeira vez,
+## pausa (Esc) com objetivo, selos das essências e controles, telas de resultado e animação do selo.
+signal pedido_reiniciar_area
+signal pedido_menu
+signal botao_resultado
+
+const SELOS := ["afrodite", "ares", "hades", "poseidon", "zeus"]
+const NOMES_SELO := ["Afrodite", "Ares", "Hades", "Poseidon", "Zeus"]
+const CONTROLES := "A / D  mover     Espaço  pular     J  atacar     Esc  pausa"
+
+var _vidas: Array[TextureRect] = []
+var _folhas: Array[TextureRect] = []
+var _objetivo: Control
+var _objetivo_txt: Label
+var _contador: Label
+var _barra: Control
+var _barra_fill: ColorRect
+var _barra_rastro: ColorRect
+var _barra_larg: float = 0.0
+var _valor: float = 1.0
+var _rastro: float = 1.0
+var _pausa: Control
+var _resultado: Control
+var _confirmar_reinicio: bool = false
+var _pausa_painel: Panel
+var _btn_reiniciar: Button
+var _btn_continuar: Button
+var objetivo: String = ""
+var bloquear_pausa: bool = false
+
+func _ready() -> void:
+	layer = 5; process_mode = Node.PROCESS_MODE_ALWAYS
+	var raiz := Control.new(); raiz.set_anchors_preset(Control.PRESET_FULL_RECT); raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.theme = UiEstilo.tema(); add_child(raiz); raiz.name = "Raiz"
+	# vida e tentativas (formas diferentes: não depende só de cor)
+	for i in 3:
+		var v := _icone("res://assets/interface/vida.png", Vector2(20 + i * 46, 16), 42); raiz.add_child(v); _vidas.append(v)
+		var f := _icone("res://assets/interface/tentativa.png", Vector2(30 + i * 24, 64), 30); raiz.add_child(f); _folhas.append(f)
+	_contador = Label.new(); _contador.position = Vector2(112, 66); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
+	_contador.add_theme_font_size_override("font_size", 16); _contador.add_theme_color_override("font_color", UiEstilo.OURO); raiz.add_child(_contador)
+	# objetivo temporário
+	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(380, 104); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
+	var ot := UiEstilo.rotulo_titulo("OBJETIVO", 15); ot.position = Vector2(28, 18); _objetivo.add_child(ot)
+	_objetivo_txt = Label.new(); _objetivo_txt.position = Vector2(28, 42); _objetivo_txt.size = Vector2(326, 50)
+	_objetivo_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _objetivo_txt.add_theme_font_size_override("font_size", 18); _objetivo.add_child(_objetivo_txt)
+	# barra do chefe (embaixo, no centro)
+	_barra = Control.new(); _barra.visible = false; raiz.add_child(_barra)
+	var tex: Texture2D = load("res://assets/interface/barra_chefe.png")
+	var w := 640.0; var h := w * tex.get_height() / tex.get_width()
+	_barra.position = Vector2((1280 - w) / 2, 720 - h - 14); _barra.size = Vector2(w, h)
+	var x0 := w * 0.065; var x1 := w * 0.925; _barra_larg = x1 - x0
+	var fundo := ColorRect.new(); fundo.color = Color(0.05, 0.04, 0.04); fundo.position = Vector2(x0, h * 0.3); fundo.size = Vector2(_barra_larg, h * 0.32); _barra.add_child(fundo)
+	_barra_rastro = ColorRect.new(); _barra_rastro.color = Color(1, 0.95, 0.85, 0.9); _barra_rastro.position = fundo.position; _barra_rastro.size = fundo.size; _barra.add_child(_barra_rastro)
+	_barra_fill = ColorRect.new(); _barra_fill.position = fundo.position; _barra_fill.size = fundo.size; _barra.add_child(_barra_fill)
+	var moldura := TextureRect.new(); moldura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; moldura.stretch_mode = TextureRect.STRETCH_SCALE
+	moldura.texture = tex; moldura.size = Vector2(w, h); _barra.add_child(moldura)
+	var nome := UiEstilo.rotulo_titulo("", 26); nome.name = "Nome"; nome.position = Vector2(0, -38); nome.size = Vector2(w, 30)
+	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _barra.add_child(nome)
+	_montar_pausa(raiz); _montar_resultado(raiz)
+
+func _icone(caminho: String, pos: Vector2, altura: float) -> TextureRect:
+	var t := TextureRect.new(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.texture = load(caminho)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.position = pos
+	t.size = Vector2(altura * t.texture.get_width() / t.texture.get_height(), altura)
+	return t
+
+# ---------- API ----------
+func set_vida(atual: int, maxima: int) -> void:
+	for i in _vidas.size():
+		_vidas[i].visible = i < maxima
+		_vidas[i].texture = load("res://assets/interface/vida.png" if i < atual else "res://assets/interface/vida_vazia.png")
+		if i == atual:  # a que acabou de se perder pulsa
+			var tw := create_tween(); _vidas[i].pivot_offset = _vidas[i].size / 2
+			tw.tween_property(_vidas[i], "scale", Vector2(1.4, 1.4), 0.08); tw.tween_property(_vidas[i], "scale", Vector2.ONE, 0.2)
+
+func set_tentativas(n: int) -> void:
+	for i in _folhas.size():
+		_folhas[i].modulate = Color.WHITE if i < n else Color(0.25, 0.22, 0.2, 0.6)
+
+func set_contador(restantes: int, total: int) -> void:
+	_contador.text = "" if total <= 0 else ("INIMIGOS  %d / %d" % [restantes, total] if restantes > 0 else "CAMINHO LIVRE  →")
+
+func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
+	objetivo = texto; _objetivo_txt.text = texto
+	var tw := create_tween(); tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
+	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.8)
+
+func mostrar_dica_controles() -> void:
+	var d := Label.new(); d.text = CONTROLES; d.position = Vector2(0, 96); d.size = Vector2(1280, 30)
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.add_theme_font_size_override("font_size", 19)
+	$Raiz.add_child(d); $Raiz.move_child(d, _pausa.get_index())  # fica atrás da pausa e dos resultados
+	var tw := create_tween(); tw.tween_interval(9.0); tw.tween_property(d, "modulate:a", 0.0, 1.2); tw.tween_callback(d.queue_free)
+
+func configurar_chefe(nome: String, cor: Color, maxima: int) -> void:
+	_barra.visible = true; _barra.get_node("Nome").text = nome.to_upper()
+	_barra_fill.color = cor.lightened(0.15); _valor = 1.0; _rastro = 1.0
+
+func set_vida_chefe(atual: int, maxima: int) -> void:
+	_valor = float(atual) / maxf(maxima, 1)
+
+func _process(delta: float) -> void:
+	if _barra.visible:
+		_rastro = move_toward(_rastro, _valor, delta * (0.35 if _rastro - _valor < 0.2 else 0.8)) if _rastro > _valor else _valor
+		_barra_fill.size.x = _barra_larg * _valor
+		_barra_rastro.size.x = _barra_larg * _rastro
+
+# ---------- pausa ----------
+func _montar_pausa(raiz: Control) -> void:
+	_pausa = Control.new(); _pausa.set_anchors_preset(Control.PRESET_FULL_RECT); _pausa.visible = false; raiz.add_child(_pausa)
+	var escuro := ColorRect.new(); escuro.color = Color(0, 0, 0, 0.7); escuro.set_anchors_preset(Control.PRESET_FULL_RECT); _pausa.add_child(escuro)
+	var p := UiEstilo.painel(); p.position = Vector2(290, 70); p.size = Vector2(700, 580); _pausa.add_child(p); _pausa_painel = p
+	var t := UiEstilo.rotulo_titulo("PAUSA", 40); t.position = Vector2(0, 34); t.size = Vector2(700, 50); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t)
+	var o := Label.new(); o.name = "Objetivo"; o.position = Vector2(60, 100); o.size = Vector2(580, 50); o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; p.add_child(o)
+	var selos := HBoxContainer.new(); selos.name = "Selos"; selos.position = Vector2(110, 160); selos.size = Vector2(480, 110)
+	selos.alignment = BoxContainer.ALIGNMENT_CENTER; selos.add_theme_constant_override("separation", 18); p.add_child(selos)
+	for i in 5:
+		var c := VBoxContainer.new(); var s := TextureRect.new(); s.texture = load("res://assets/interface/selo_%s.png" % SELOS[i])
+		s.custom_minimum_size = Vector2(72, 72); s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; s.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var n := Label.new(); n.text = NOMES_SELO[i]; n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.add_theme_font_size_override("font_size", 15)
+		c.add_child(s); c.add_child(n); selos.add_child(c)
+	var ctl := Label.new(); ctl.text = CONTROLES; ctl.position = Vector2(0, 290); ctl.size = Vector2(700, 30); ctl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ctl.add_theme_font_size_override("font_size", 17); p.add_child(ctl)
+	var col := VBoxContainer.new(); col.position = Vector2(200, 340); col.size = Vector2(300, 200); col.add_theme_constant_override("separation", 12); p.add_child(col)
+	for d in [["Continuar", _retomar], ["Reiniciar área", _reiniciar], ["Voltar ao menu", func(): get_tree().paused = false; pedido_menu.emit()]]:
+		var b := Button.new(); b.text = d[0]; b.custom_minimum_size = Vector2(300, 52); b.pressed.connect(d[1]); col.add_child(b)
+		if d[0] == "Continuar": _btn_continuar = b
+		if d[0] == "Reiniciar área": _btn_reiniciar = b
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
+		if _pausa.visible: _retomar()
+		elif not bloquear_pausa and not _resultado.visible: _abrir_pausa()
+		get_viewport().set_input_as_handled()
+
+func _abrir_pausa() -> void:
+	_confirmar_reinicio = false
+	var p := _pausa_painel
+	p.get_node("Objetivo").text = ("Objetivo: " + objetivo) if objetivo != "" else ""
+	var selos := p.get_node("Selos")
+	for i in 5:
+		var feito: bool = EstadoTeste.fase_essencia > i
+		selos.get_child(i).modulate = Color.WHITE if feito else Color(0.35, 0.35, 0.4, 0.8)
+	_btn_reiniciar.text = "Reiniciar área"
+	_pausa.show(); get_tree().paused = true
+	_btn_continuar.grab_focus()
+
+func _retomar() -> void:
+	_pausa.hide(); get_tree().paused = false
+
+func _reiniciar() -> void:
+	var b := _btn_reiniciar
+	if not _confirmar_reinicio:  # confirmação (gasta uma tentativa)
+		_confirmar_reinicio = true; b.text = "Confirmar? (gasta 1 tentativa)"; return
+	get_tree().paused = false; pedido_reiniciar_area.emit()
+
+# ---------- resultado ----------
+func _montar_resultado(raiz: Control) -> void:
+	_resultado = Control.new(); _resultado.set_anchors_preset(Control.PRESET_FULL_RECT); _resultado.visible = false; raiz.add_child(_resultado)
+	var escuro := ColorRect.new(); escuro.color = Color(0, 0, 0, 0.6); escuro.set_anchors_preset(Control.PRESET_FULL_RECT); _resultado.add_child(escuro)
+	var p := UiEstilo.painel(); p.name = "Painel"; p.position = Vector2(240, 220); p.size = Vector2(800, 290); _resultado.add_child(p)
+	var t := UiEstilo.rotulo_titulo("", 34); t.name = "Titulo"; t.position = Vector2(0, 40); t.size = Vector2(800, 50); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t)
+	var d := Label.new(); d.name = "Descricao"; d.position = Vector2(80, 104); d.size = Vector2(640, 70); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; p.add_child(d)
+	var b := Button.new(); b.name = "Botao"; b.position = Vector2(240, 196); b.custom_minimum_size = Vector2(320, 54); b.size = Vector2(320, 54); p.add_child(b)
+	b.pressed.connect(func(): botao_resultado.emit())
+
+func mostrar_resultado(titulo: String, descricao: String, botao: String) -> void:
+	var p := _resultado.get_node("Painel")
+	p.get_node("Titulo").text = titulo; p.get_node("Descricao").text = descricao; p.get_node("Botao").text = botao
+	_resultado.modulate.a = 0.0; _resultado.show(); create_tween().tween_property(_resultado, "modulate:a", 1.0, 0.4)
+	p.get_node("Botao").grab_focus()
+
+## Animação da absorção: o selo surge grande no centro, gira e voa até o personagem.
+func animar_selo(indice: int, alvo_tela: Vector2) -> void:
+	if indice < 1 or indice > 5: return
+	var s := TextureRect.new(); s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	s.texture = load("res://assets/interface/selo_%s.png" % SELOS[indice - 1]); s.size = Vector2(160, 160); s.pivot_offset = Vector2(80, 80)
+	s.position = Vector2(560, 200); s.scale = Vector2(0.2, 0.2); s.modulate.a = 0.0; $Raiz.add_child(s)
+	var tw := create_tween()
+	tw.tween_property(s, "modulate:a", 1.0, 0.3); tw.parallel().tween_property(s, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "rotation", TAU, 0.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(s, "position", alvo_tela - Vector2(80, 80), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(s, "scale", Vector2(0.15, 0.15), 0.6)
+	tw.tween_callback(s.queue_free)
+	await tw.finished
