@@ -18,10 +18,16 @@ Toda criação (IA de imagem, Tripo, render, áudio) entra aqui: data, ferrament
 | --- | --- | --- |
 | Protagonista | Retopologia triângulos, Malha Smart P1.0, 20 000 polígonos → Auto Rig humanoide Mixamo → predefinições: ocioso, caminhar, correr, pular, golpear, golpe_no_corpo_01, derrota_02 | 35 + 20 |
 | Afrodite | Auto Rig humanoide Mixamo (sem retopologia, 29 200 faces) → predefinições: ocioso, caminhar, lançar_feitiço, golpe_no_corpo_01, derrota_02 | 20 |
+| Ares | Auto Rig Mixamo (28 036 faces) → ocioso, caminhar, golpear, golpe_no_corpo_01, derrota_02 | 20 |
+| Hades | Auto Rig Mixamo (28 550 faces) → mesmas predefinições do Ares | 20 |
+| Poseidon | Auto Rig Mixamo (29 792 faces) → mesmas predefinições; modelo virado 90° (render com `--yaw 0`) | 20 |
+| Zeus | Auto Rig Mixamo (28 332 faces) → mesmas predefinições (lançar_feitiço não aplicou) | 20 |
 
 Exportação: GLB, textura 2k, Exportar Esqueleto = sim, Animação no Lugar = **não** (exceção: o primeiro export do protagonista usou "sim"; a derrota foi reexportada sem).
 
 ## Render de sprites (bpy 5.3)
+
+Fonte única de parâmetros: `ferramentas/sprites/personagens.sh` (armas, pivô, eixo, tamanho, ângulo, yaw e intervalos). Arma no chão na derrota: maior eixo na horizontal, eixo médio inclinado 25° para a câmera.
 Parâmetros comuns: 256×256, 12 fps, Cycles CPU 24 amostras, sol 5.0, mundo 1.0, ortográfica 1.3× altura, pés a 16 px.
 
 ```

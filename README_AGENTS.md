@@ -1,7 +1,7 @@
 # README_AGENTS — como continuar este projeto com qualquer IA
 
 > Leia este arquivo inteiro antes de mexer em qualquer coisa. Atualize-o ao fim de cada etapa.
-> Última atualização: 23/11/2026 (Claude, sessão de automação).
+> Última atualização: 23/11/2026 15h (Claude, sessão de automação).
 
 ## 1. O projeto
 - **Jogo:** "Ascensão ao Olimpo" — plataforma 2D na **Godot 4.7.2** (GL Compatibility), 5 fases: Afrodite, Ares, Hades, Poseidon, Zeus.
@@ -45,7 +45,8 @@
    - Animações `defeat*`: a arma solta da mão e cai ao lado do corpo.
 3. **Pacote:** `python -I pack_godot.py render/<nome> Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN res://assets/characters/<nome> idle:parado,walk:andar,...`
 4. **Validar** na Godot sem janela (carregar `personagem.tres` e `visual.tscn`).
-Comandos exatos por personagem: `docs/PROMPTS.md`.
+Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [anims]` (renderiza e empacota direto no Drive). Veja também `docs/PROMPTS.md`.
+5. Dicas: modelo virado de costas → `--yaw 0` (Poseidon); a predefinição "derrota" do Tripo não cai — usar **derrota_02**; aplicar predefinições uma por vez, esperando ~10 s; abrir a exportação noutra aba para não interromper um rig em andamento.
 
 ## 5. Ambiente
 - O shell do agente é **Linux** (VM no notebook do Pedro); não roda .exe do Windows. Ferramentas instaladas em `$HOME/tools`: `Godot_v4.7.2-stable_linux.x86_64`, venv `bpyenv` (bpy 5.3 + pillow). Se sumirem: Godot do GitHub `godot-builds`, `bpy` via `uv` (Python 3.13). O site do Blender é bloqueado pelo proxy.
@@ -54,11 +55,11 @@ Comandos exatos por personagem: `docs/PROMPTS.md`.
 - Notebook: RTX 3070 8 GB, 32 GB RAM, Windows.
 
 ## 6. Estado atual (resumo — detalhes no documento de situação)
-- **Feito:** projeto Godot com menu, pausa, encontro com Espinheiro, checkpoint, salvamento; protagonista v002 (7 animações) e Afrodite v001 (5 animações) em sprites; 7 armas exportadas.
-- **Em andamento (Etapa 2/06):** Ares, Hades, Poseidon, Zeus — rig + animações + armas.
+- **Feito:** projeto Godot com menu, pausa, encontro com Espinheiro, checkpoint, salvamento; **6 personagens em sprites com armas** (validados na Godot): protagonista v002 (7 anim.), Afrodite v001, Ares v001 (lança + escudo), Hades v001, Poseidon v002, Zeus v001 (5 anim. cada: parado, andar, atacar, dano, derrota). Prancha: `Drive/02_personagens/_previas/prancha_personagens.png`.
+- **Próximo:** integrar os sprites no jogo (Etapa 07) e inimigos comuns.
 - **Falta:** inimigos comuns (guerreiro, sombra, criatura aquática), cenários das fases 2–5, programação das fases, interface, áudio, narrativa, testes, build, apresentação.
 - **Pendências de decisão:** shader de visual por fase do protagonista (7 estágios, imagem de referência do Pedro); inimigos comuns via Tripo (créditos) ou 2D local; tamanho de sprite dos chefes.
-- **Créditos Tripo:** 305 (23/11). Rig = 20, retopologia = 35, gerar modelo = 30, animações predefinidas e exportação = grátis.
+- **Tripo:** plano pago desde 23/11 (≈2 625 créditos). Rig = 20, retopologia = 35, gerar modelo = 30; predefinições e exportação grátis. No plano gratuito a exportação é limitada.
 
 ## 7. Armas (nomes no Tripo)
 | Personagem | Arma | Arquivo |

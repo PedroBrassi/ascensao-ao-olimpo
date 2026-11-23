@@ -1,213 +1,212 @@
-"""Renderiza sprites 2D a partir de um GLB riggado do Tripo (Blender bpy, headless).
-Uso: python render_sprites.py -- personagem.glb saida/ [--arma arma.glb] [--size 256] [--fps 12]
-     [--anims idle,walk] [--max 48] [--test] [--yaw 90] [--tint r,g,b,força]"""
+"""Renderiza sprites 2D a partir de um GLB riggado do Tripo (Blender bpy 5.x, sem janela).
+
+Uso:
+  python -I render_sprites.py -- personagem.glb saida/ [--arma arma.glb] [--arma2 escudo.glb --lado2 Left]
+         [--anims idle,walk] [--range anim:ini:fim:passo,...] [--max 48] [--test] [--size 256] [--fps 12]
+
+Arma 1 (mão direita) e arma 2 (mão esquerda, opcional). Para cada uma:
+  --pivo fx,fy,fz   ponto de empunhadura como fração da caixa da malha (padrão: origem da malha = cabo)
+  --eixo x|-x|y|...  eixo local que aponta para a frente (padrão: o lado mais longo a partir do cabo)
+  --arma_tam        tamanho da arma em relação à altura do personagem
+  --arma_ang_extra  inclinação extra (graus) em torno da normal da palma
+  --escudo2         a arma 2 é um escudo: a face larga fica perpendicular à palma
+Animações 'defeat*': as armas soltam da mão no meio da queda e caem ao lado do corpo.
+"""
 import bpy, sys, os, math, json, argparse
 from mathutils import Vector, Matrix
-argv = sys.argv[sys.argv.index('--')+1:]
+
+argv = sys.argv[sys.argv.index('--') + 1:]
 p = argparse.ArgumentParser()
 p.add_argument('glb'); p.add_argument('out')
-p.add_argument('--arma'); p.add_argument('--size', type=int, default=256)
-p.add_argument('--fps', type=int, default=12); p.add_argument('--anims', default='')
-p.add_argument('--max', type=int, default=48); p.add_argument('--test', action='store_true')
-p.add_argument('--yaw', type=float, default=90.0)
-p.add_argument('--arma_rot', default='0,0,0'); p.add_argument('--arma_off', default='0,0,0')
-p.add_argument('--arma_escala', type=float, default=0.0)
-p.add_argument('--arma_tam', type=float, default=0.62)
-p.add_argument('--arma_ang', type=float, default=40.0)
-p.add_argument('--ref_anim', default='idle')
-p.add_argument('--curl', type=float, default=70.0)
-p.add_argument('--palma', type=float, default=0.35)
-p.add_argument('--cabo_off', type=float, default=0.0)
-p.add_argument('--arma_ang_extra', type=float, default=-20.0)
-p.add_argument('--close', action='store_true')
+p.add_argument('--size', type=int, default=256); p.add_argument('--fps', type=int, default=12)
+p.add_argument('--anims', default=''); p.add_argument('--max', type=int, default=48)
 p.add_argument('--range', default='', help='anim:ini:fim:passo,...')
-p.add_argument('--pivo', default='', help='fx,fy,fz fração da caixa da arma para o ponto de empunhadura')
-p.add_argument('--eixo', default='', help='eixo local que aponta para frente: x,-x,y,-y,z,-z')
+p.add_argument('--test', action='store_true'); p.add_argument('--close', action='store_true')
+p.add_argument('--yaw', type=float, default=90.0); p.add_argument('--ref_anim', default='idle')
+p.add_argument('--curl', type=float, default=70.0); p.add_argument('--palma', type=float, default=0.35)
+p.add_argument('--zoom', type=float, default=1.3, help='enquadramento: altura do quadro / altura do personagem')
+for s in ('', '2'):
+    p.add_argument(f'--arma{s}'); p.add_argument(f'--pivo{s}', default=''); p.add_argument(f'--eixo{s}', default='')
+    p.add_argument(f'--arma{s}_tam', type=float, default=0.62)
+    p.add_argument(f'--arma{s}_ang_extra', type=float, default=-20.0 if s == '' else 0.0)
+p.add_argument('--lado2', default='Left'); p.add_argument('--escudo2', action='store_true')
 a = p.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.glb))
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
-meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.find_armature() == arm or (o.type=='MESH' and o.parent==arm)]
+meshes = [o for o in bpy.data.objects if o.type == 'MESH' and (o.find_armature() == arm or o.parent == arm)]
 for o in bpy.data.objects:
-    if o.type == 'MESH' and o not in meshes:
-        o.hide_render = True
-root = arm
-root.rotation_mode = 'XYZ'; root.rotation_euler.z += math.radians(a.yaw)
+    if o.type == 'MESH' and o not in meshes: o.hide_render = True
+arm.rotation_mode = 'XYZ'; arm.rotation_euler.z += math.radians(a.yaw)
 altura = max(o.dimensions.z for o in meshes)
+pbs = {b.name.split(':')[-1]: b for b in arm.pose.bones}
+sc = bpy.context.scene
 
-ENCAIXE = None
-if a.arma:
+def colecoes_fcurves(act):
+    try: return [act.fcurves]
+    except AttributeError: return [cb.fcurves for lay in act.layers for st in lay.strips for cb in st.channelbags]
+
+def fechar_mao(lado, curl):
+    for act in bpy.data.actions:
+        for col in colecoes_fcurves(act):
+            for fc in [fc for fc in col if f'{lado}Hand' in fc.data_path and any(d in fc.data_path for d in ('Index', 'Middle', 'Ring', 'Pinky', 'Thumb'))]:
+                col.remove(fc)
+    for dedo in ('Index', 'Middle', 'Ring', 'Pinky'):
+        for i in (1, 2, 3):
+            b = pbs.get(f'{lado}Hand{dedo}{i}')
+            if b: b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(curl * (0.8 if i == 1 else 1.0)), 0, 0)
+    for i in (1, 2, 3):
+        b = pbs.get(f'{lado}HandThumb{i}')
+        if b: b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(curl * 0.35), 0, 0)
+
+def pose_ref():
+    ref = bpy.data.actions.get(a.ref_anim) or bpy.data.actions[0]
+    arm.animation_data_create(); arm.animation_data.action = ref
+    if ref.slots: arm.animation_data.action_slot = ref.slots[0]
+    sc.frame_set(int(ref.frame_range[0])); bpy.context.view_layer.update()
+
+def montar_arma(caminho, lado, pivo, eixo, tam, ang_extra, escudo=False, curl=70.0):
     antes = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.arma))
+    bpy.ops.import_scene.gltf(filepath=os.path.abspath(caminho))
     novos = [o for o in bpy.data.objects if o not in antes]
     arma = [o for o in novos if o.type == 'MESH'][0]
     for o in novos:
         if o != arma and o.type == 'MESH': o.hide_render = True
-    arma.parent = None
-    # mede a espada no espaço local: lâmina = lado mais longo a partir da origem (cabo)
+    arma.parent = None; arma.matrix_world = Matrix()
     vs = [v.co for v in arma.data.vertices]
     mn = Vector([min(v[i] for v in vs) for i in range(3)]); mx = Vector([max(v[i] for v in vs) for i in range(3)])
-    if a.pivo:  # recentra a malha para o ponto de empunhadura ficar na origem
-        f = [float(x) for x in a.pivo.split(',')]
+    if pivo:  # ponto de empunhadura vira a origem da malha
+        f = [float(x) for x in pivo.split(',')]
         piv = Vector([mn[i] + (mx[i] - mn[i]) * f[i] for i in range(3)])
-        arma.data.transform(Matrix.Translation(-piv)); vs = [v.co for v in arma.data.vertices]
-        mn -= piv; mx -= piv
-    zmin, zmax = mn.z, mx.z
-    sinal = -1.0 if abs(zmin) > abs(zmax) else 1.0
+        arma.data.transform(Matrix.Translation(-piv)); mn -= piv; mx -= piv
+    sinal = -1.0 if abs(mn.z) > abs(mx.z) else 1.0
     comp = max(mx - mn)
-    if a.eixo:  # gira a malha para o eixo pedido virar -Z/+Z (convenção da espada)
-        ax = {'x': Vector((1,0,0)), 'y': Vector((0,1,0)), 'z': Vector((0,0,1))}[a.eixo[-1]] * (-1 if a.eixo.startswith('-') else 1)
-        arma.data.transform(ax.rotation_difference(Vector((0,0,1))).to_matrix().to_4x4()); sinal = 1.0
-    esc = a.arma_escala or (altura * a.arma_tam / comp)
-    # remove a animação dos dedos da mão direita (a mão fica fechada no cabo)
-    def fcurves_de(act):
-        try:
-            return list(act.fcurves)
-        except AttributeError:
-            out = []
-            for lay in act.layers:
-                for st in lay.strips:
-                    for cb in st.channelbags: out.append(cb)
-            return out
-    for act in bpy.data.actions:
-        try:
-            cols = [act.fcurves]
-        except AttributeError:
-            cols = [cb.fcurves for lay in act.layers for st in lay.strips for cb in st.channelbags]
-        for col in cols:
-            for fc in [fc for fc in col if 'RightHand' in fc.data_path and any(d in fc.data_path for d in ('Index','Middle','Ring','Pinky','Thumb'))]:
-                col.remove(fc)
-    pbs = {b.name.split(':')[-1]: b for b in arm.pose.bones}
-    for dedo in ('Index', 'Middle', 'Ring', 'Pinky'):
-        for i in (1, 2, 3):
-            b = pbs.get(f'RightHand{dedo}{i}')
-            if b: b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(a.curl * (0.8 if i == 1 else 1.0)), 0, 0)
-    for i in (1, 2, 3):
-        b = pbs.get(f'RightHandThumb{i}')
-        if b: b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(a.curl * 0.35), 0, 0)
-    # pose de referência: primeiro quadro da animação de repouso
-    ref = bpy.data.actions.get(a.ref_anim) or bpy.data.actions[0]
-    arm.animation_data_create(); arm.animation_data.action = ref
-    if ref.slots: arm.animation_data.action_slot = ref.slots[0]
-    bpy.context.scene.frame_set(int(ref.frame_range[0])); bpy.context.view_layer.update()
+    if eixo:  # o eixo pedido passa a ser +Z (lâmina)
+        ax = {'x': Vector((1, 0, 0)), 'y': Vector((0, 1, 0)), 'z': Vector((0, 0, 1))}[eixo[-1]] * (-1 if eixo.startswith('-') else 1)
+        arma.data.transform(ax.rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4()); sinal = 1.0
+    esc = altura * tam / comp
+    fechar_mao(lado, curl)
+    pose_ref()
     mw = arm.matrix_world
-    pb = pbs['RightHand']; L = pb.bone.length
-    H = lambda n: mw @ pbs[n].head
+    pb = pbs[f'{lado}Hand']; L = pb.bone.length
+    H = lambda n: mw @ pbs[f'{lado}Hand{n}'].head if n else mw @ pb.head
     M_osso = mw @ pb.matrix @ Matrix.Translation((0, L, 0))
-    # eixo do cabo = linha dos nós dos dedos (mindinho -> indicador)
-    k = (H('RightHandIndex1') - H('RightHandPinky1')).normalized()
-    eixo_mao = (H('RightHandMiddle1') - H('RightHand')).normalized()
+    k = (H('Index1') - H('Pinky1')).normalized()                # linha dos nós dos dedos
+    eixo_mao = (H('Middle1') - H('')).normalized()
     k = (k - eixo_mao * k.dot(eixo_mao)).normalized()
-    centro = (H('RightHand') + H('RightHandMiddle1')) * 0.5 * 0.35 + H('RightHandMiddle1') * 0.65
-    normal = eixo_mao.cross(k).normalized()             # lado da palma
-    if normal.dot(H('RightHandThumb1') - centro) < 0: normal = -normal
-    larg = (H('RightHandIndex1') - H('RightHandPinky1')).length
+    centro = H('') * 0.175 + H('Middle1') * 0.825
+    normal = eixo_mao.cross(k).normalized()                      # lado da palma
+    if normal.dot(H('Thumb1') - centro) < 0: normal = -normal
+    larg = (H('Index1') - H('Pinky1')).length
     grip = centro + normal * larg * a.palma
-    d = k
-    if a.arma_ang_extra:
-        d = (Matrix.Rotation(math.radians(a.arma_ang_extra), 3, normal) @ d).normalized()
-    lateral = normal.cross(d).normalized()
-    y_loc = d.cross(lateral).normalized()
-    R = Matrix((lateral, y_loc * sinal, d * sinal)).transposed().to_4x4()
-    # o cabo (origem) fica no punho; desloca para a guarda ficar logo à frente do indicador
-    W = Matrix.Translation(grip + d * a.cabo_off * esc) @ R @ Matrix.Diagonal((esc, esc, esc, 1))
+    if escudo:
+        # face larga do escudo voltada para fora do braço (menor eixo da malha -> -normal)
+        dims = [mx[i] - mn[i] for i in range(3)]
+        fino = dims.index(min(dims))
+        eixos = [Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))]
+        R = eixos[fino].rotation_difference(-normal).to_matrix().to_4x4()
+        centro_m = Vector([(mx[i] + mn[i]) / 2 for i in range(3)])
+        W = Matrix.Translation(grip - normal * larg * 0.6) @ R @ Matrix.Diagonal((esc, esc, esc, 1)) @ Matrix.Translation(-centro_m)
+    else:
+        d = k
+        if ang_extra: d = (Matrix.Rotation(math.radians(ang_extra), 3, normal) @ d).normalized()
+        lateral = normal.cross(d).normalized(); y_loc = d.cross(lateral).normalized()
+        R = Matrix((lateral, y_loc * sinal, d * sinal)).transposed().to_4x4()
+        W = Matrix.Translation(grip) @ R @ Matrix.Diagonal((esc, esc, esc, 1))
     arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = pb.name
-    arma.matrix_parent_inverse = Matrix()
-    arma.matrix_basis = M_osso.inverted() @ W
-    mao_ref = H('RightHand')
-    ENCAIXE = (pb.name, arma.matrix_basis.copy())
-    # pose de repouso no chão: maior eixo da arma -> X do mundo, menor eixo -> vertical
+    arma.matrix_parent_inverse = Matrix(); arma.matrix_basis = M_osso.inverted() @ W
+    # pose de repouso no chão: maior eixo -> X, menor eixo -> Y (face para a câmera), médio -> vertical
     vs2 = [v.co for v in arma.data.vertices]
     dims = [max(v[i] for v in vs2) - min(v[i] for v in vs2) for i in range(3)]
-    i_long = dims.index(max(dims)); i_fino = dims.index(min(dims))
-    i_mid = 3 - i_long - i_fino
-    cols = [None, None, None]
-    cols[i_long] = Vector((1, 0, 0)); cols[i_fino] = Vector((0, 1, 0)); cols[i_mid] = Vector((0, 0, 1))
-    if Matrix(cols).determinant() < 0: cols[i_fino] = Vector((0, -1, 0))
-    ROT_CHAO = Matrix(cols).transposed().to_quaternion()
-    CENTRO_LOCAL = Vector([(max(v[i] for v in vs2) + min(v[i] for v in vs2)) / 2 for i in range(3)])
-    ESPESSURA = dims[i_mid] * esc  # altura da arma apoiada de lado
+    i_long = dims.index(max(dims)); i_fino = dims.index(min(dims)); i_mid = 3 - i_long - i_fino
+    # deitada no chão: maior eixo -> X; eixo médio quase na horizontal (profundidade), inclinado 25° para a câmera
+    inc = math.radians(25)
+    cols = [None] * 3
+    cols[i_long] = Vector((1, 0, 0))
+    cols[i_mid] = Vector((0, -math.cos(inc), math.sin(inc)))
+    cols[i_fino] = cols[i_long].cross(cols[i_mid])
+    if Matrix(cols).determinant() < 0: cols[i_fino] = -cols[i_fino]
+    return dict(obj=arma, osso=pb.name, basis=arma.matrix_basis.copy(), esc=esc,
+                rot_chao=Matrix(cols).transposed().to_quaternion(),
+                centro_local=Vector([(max(v[i] for v in vs2) + min(v[i] for v in vs2)) / 2 for i in range(3)]),
+                altura_chao=(dims[i_mid] * math.sin(inc) + dims[i_fino] * math.cos(inc)) * esc, comp=comp * esc, mao_ref=H(''))
 
-sc = bpy.context.scene
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24
-sc.cycles.use_denoising = False
+ARMAS = []
+if a.arma: ARMAS.append(montar_arma(a.arma, 'Right', a.pivo, a.eixo, a.arma_tam, a.arma_ang_extra, curl=a.curl))
+if a.arma2: ARMAS.append(montar_arma(a.arma2, a.lado2, a.pivo2, a.eixo2, a.arma2_tam, a.arma2_ang_extra, a.escudo2, a.curl))
+
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = False
 sc.render.film_transparent = True
 sc.render.resolution_x = sc.render.resolution_y = a.size
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'Standard'
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
 w.node_tree.nodes['Background'].inputs[1].default_value = 1.0
-
-# câmera ortográfica lateral fixa; pés a 16 px da base
-pad = 16 / a.size
-cam_d = bpy.data.cameras.new('cam'); cam_d.type = 'ORTHO'
-cam_d.ortho_scale = altura * 1.3
+pad = 16 / a.size                                   # pés a 16 px da base
+cam_d = bpy.data.cameras.new('cam'); cam_d.type = 'ORTHO'; cam_d.ortho_scale = altura * a.zoom
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
-centro_z = cam_d.ortho_scale * (0.5 - pad)
-cam.location = (0, -10, centro_z); cam.rotation_euler = (math.radians(90), 0, 0)
-if a.close and a.arma:
-    cam_d.ortho_scale = 0.28; cam.location = (mao_ref.x, -10, mao_ref.z)
+cam.location = (0, -10, cam_d.ortho_scale * (0.5 - pad)); cam.rotation_euler = (math.radians(90), 0, 0)
+if a.close and ARMAS:
+    m = ARMAS[0]['mao_ref']; cam_d.ortho_scale = 0.28; cam.location = (m.x, -10, m.z)
 sol = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN'))
 sol.data.energy = 5.0; sol.rotation_euler = (math.radians(50), math.radians(-35), math.radians(-30))
 sc.collection.objects.link(sol)
 
-acoes = [x for x in bpy.data.actions]
-nomes = [n for n in a.anims.split(',') if n] or [x.name for x in acoes]
+def encaixar(A):
+    o = A['obj']
+    if o.parent is None:
+        o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = A['osso']
+        o.matrix_parent_inverse = Matrix(); o.matrix_basis = A['basis']
+
+faixas = {r.split(':')[0]: [int(x) for x in r.split(':')[1:]] for r in a.range.split(',') if r}
+nomes = [n for n in a.anims.split(',') if n] or [x.name for x in bpy.data.actions]
 manifest = {'size': a.size, 'fps': a.fps, 'pes_px': 16, 'anims': {}}
+hips = next((b for b in arm.pose.bones if b.name.lower().endswith('hips')), None)
+cab = next((b for b in arm.pose.bones if b.name.lower().endswith('head')), None)
 for nome in nomes:
     act = bpy.data.actions.get(nome)
     if not act: print('sem acao', nome); continue
+    for A in ARMAS: encaixar(A)
     arm.animation_data_create(); arm.animation_data.action = act
     if act.slots: arm.animation_data.action_slot = act.slots[0]
     f0, f1 = (int(v) for v in act.frame_range)
-    passo = max(1, round(sc.render.fps / a.fps))
-    faixas = {r.split(':')[0]: [int(x) for x in r.split(':')[1:]] for r in a.range.split(',') if r}
     if nome in faixas:
         fi, ff, ps = faixas[nome]; quadros = list(range(fi, ff, ps))
     else:
-        quadros = list(range(f0, f1, passo))[:a.max]
-    if a.test: quadros = quadros[len(quadros)//3: len(quadros)//3 + 1]
+        quadros = list(range(f0, f1, max(1, round(sc.render.fps / a.fps))))[:a.max]
+    if a.test: quadros = quadros[len(quadros) // 3: len(quadros) // 3 + 1]
     pasta = os.path.join(a.out, nome); os.makedirs(pasta, exist_ok=True)
-    hips = next((b for b in arm.pose.bones if b.name.lower().endswith('hips')), None)
     x0 = (arm.matrix_world @ hips.bone.head_local).x if hips else 0.0
-    # derrota: arma solta da mão no meio da queda e fica deitada ao lado do corpo
-    soltar = None
-    if ENCAIXE and 'defeat' in nome and hips:
+    soltar = []
+    if ARMAS and 'defeat' in nome and hips:
         sc.frame_set(f0); z0 = (arm.matrix_world @ hips.head).z
         for fr in range(f0, f1 + 1):
             sc.frame_set(fr)
-            if (arm.matrix_world @ hips.head).z < z0 * 0.8:
-                break
+            if (arm.matrix_world @ hips.head).z < z0 * 0.8: break
         tr = fr; bpy.context.view_layer.update()
-        Mw = arma.matrix_world.copy()
-        p0, q0 = Mw.to_translation(), Mw.to_quaternion()
-        n_queda = 16
-        sc.frame_set(min(tr + n_queda, f1)); hx = (arm.matrix_world @ hips.head).x
-        mao = arm.matrix_world @ next(b for b in arm.pose.bones if b.name == ENCAIXE[0]).head
+        inicio = [(A['obj'].matrix_world.to_translation(), A['obj'].matrix_world.to_quaternion()) for A in ARMAS]
         sc.frame_set(f1)
-        cab = next(b for b in arm.pose.bones if b.name.lower().endswith('head'))
-        mao_f = arm.matrix_world @ next(b for b in arm.pose.bones if b.name == ENCAIXE[0]).head
-        frente = max((arm.matrix_world @ cab.head).x, mao_f.x)
-        destino_x = (arm.matrix_world @ hips.head).x + (frente - (arm.matrix_world @ hips.head).x) * 0.35
-        soltar = (tr, n_queda, p0, q0, destino_x)
+        hx = (arm.matrix_world @ hips.head).x
+        frente = max((arm.matrix_world @ cab.head).x, *[(arm.matrix_world @ pbs[A['osso'].split(':')[-1]].head).x for A in ARMAS])
+        for j, A in enumerate(ARMAS):
+            dx = hx + (frente - hx) * (0.35 if j == 0 else -0.25)
+            soltar.append((tr, 16, inicio[j][0], inicio[j][1], dx, -0.35 - 0.05 * j))
     for i, f in enumerate(quadros):
-        if ENCAIXE:
-            if soltar and f >= soltar[0]:
-                tr, nq, p0, q0, dx = soltar
+        for j, A in enumerate(ARMAS):
+            if soltar and f >= soltar[j][0]:
+                tr, nq, p0, q0, dx, dy = soltar[j]
                 t = min(1.0, (f - tr) / nq)
-                q = q0.slerp(ROT_CHAO, min(1.0, t * 1.3))
-                M_rot = q.to_matrix().to_4x4() @ Matrix.Diagonal((esc, esc, esc, 1))
-                centro_mundo_off = (q.to_matrix() @ (CENTRO_LOCAL * esc))
-                alvo = Vector((dx, -0.35, ESPESSURA / 2)) - centro_mundo_off
+                q = q0.slerp(A['rot_chao'], min(1.0, t * 1.3))
+                esc = A['esc']
+                alvo = Vector((dx, dy, A['altura_chao'] / 2)) - q.to_matrix() @ (A['centro_local'] * esc)
                 pos = Vector((p0.x + (alvo.x - p0.x) * t, p0.y + (alvo.y - p0.y) * t, p0.z + (alvo.z - p0.z) * t * t))
-                arma.parent = None
-                arma.matrix_world = Matrix.Translation(pos) @ M_rot
-            elif arma.parent is None:
-                arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = ENCAIXE[0]
-                arma.matrix_parent_inverse = Matrix(); arma.matrix_basis = ENCAIXE[1]
+                A['obj'].parent = None
+                A['obj'].matrix_world = Matrix.Translation(pos) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((esc, esc, esc, 1))
+            else:
+                encaixar(A)
         sc.frame_set(f)
-        if hips and not a.close:  # anula deslocamento horizontal (root motion): câmera acompanha o quadril
+        if hips and not a.close:  # anula o deslocamento horizontal: câmera acompanha o quadril
             cam.location.x = (arm.matrix_world @ hips.head).x - x0
         sc.render.filepath = os.path.join(pasta, f'{nome}_{i:04d}.png')
         bpy.ops.render.render(write_still=True)
