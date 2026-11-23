@@ -85,3 +85,12 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Inimigos comuns:** `inimigo_ares` (espartano de brasas, espada do protagonista na mão), `inimigo_hades` (alma acorrentada), `inimigo_poseidon` (marinheiro afogado), `inimigo_zeus` (sentinela celestial, ataca com projétil). Configurados em `ferramentas/sprites/personagens.sh`; pacotes em `Drive/06_prontos_para_o_jogo/personagens/inimigo_*/v001` e `Projeto/assets/characters/inimigo_*`. Usam o mesmo `chefe.gd` (vida 3–4, escala 0.8).
 - **Áreas de exploração:** `cenas/areas/area03_ares, area05_hades, area07_poseidon, area09_zeus.tscn` (`arena_chefe.gd` com `inimigos_config`: derrotados todos, abre um portal à direita). Ordem do jogo: Espinheiro → Afrodite → área 03 → Ares → área 05 → Hades → área 07 → Poseidon → área 09 → Zeus → menu.
 - `testes/captura.gd` ganhou a ação `cena` (imprime a cena atual) para testar o encadeamento.
+
+## Interface e sensação de jogo (23/11)
+- **Prazo do jogo adiado para 30/11/2026** (entrega acadêmica continua 03/12). Foco: deixar o jogo bom de jogar.
+- `scripts/hud_jogo.gd` (HUD criada pela `arena_chefe.gd` e pelo `teste_afrodite.gd`): vida (rubis) e tentativas (folhas de bronze) no canto, objetivo temporário, barra do chefe embaixo com rastro de dano, contador de inimigos, dica de controles só na primeira vez da sessão, **pausa (Esc)** com objetivo, selos e controles, **reiniciar área** com confirmação (gasta tentativa), telas de resultado e animação do selo na absorção.
+- `scripts/ui_estilo.gd` (`UiEstilo`): tema (Cinzel/Alegreya Sans, botões e painéis de mármore e ouro). Arte em `assets/interface/` (origem: `Drive/04_interface/global/hud_v001`).
+- `scripts/efeitos.gd` (autoload **Efeitos**): `impacto(pos, cor, forte)` = pausa de impacto + tremor (Camera2D da cena) + faíscas.
+- **Tentativas:** 3 por fase (`EstadoTeste.tentativas`, `fase_id`); cada cena tem `fase_id`, `inicio_fase` e `objetivo` exportados. `cena_atual` é salva → o menu "Continuar" volta à última área.
+- Menu principal refeito (Olimpo ao fundo com deriva, título Cinzel, Créditos). `menu_inicial.gd -- --creditos` abre os créditos (para captura).
+- `testes/captura.gd`: novas ações `esc`, `morrer`, `cena` (imprime cena e tentativas). Em `--headless`, a pausa de impacto conta tempo real: deixe intervalos maiores entre `morrer` e `botao`.

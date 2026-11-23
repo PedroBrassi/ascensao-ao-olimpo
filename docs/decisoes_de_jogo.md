@@ -15,3 +15,9 @@
 - Cada fase = área de exploração (inimigos comuns + portal) + arena do chefe; a área 09 mistura inimigos já vistos com a sentinela, como pede o pré-projeto.
 - Todas as telas são fixas 1280×720; personagens 40% maiores que na primeira versão (protagonista 0.78, chefes 0.95, inimigos 0.8).
 - 23/11 — Leitura dos personagens: os 10 personagens foram re-renderizados com **iluminação de 3 pontos** (principal pela frente, preenchimento e contraluz; `render_sprites.py --luz`, padrão `3pontos`), e o shader `essencia.gdshader` aplica a todos um realce leve (brilho/gama/saturação) e um **contorno escuro fino** para separar a figura do cenário. O piscar de dano passa pelo `COLOR` do shader.
+
+## 23/11 — Interface e prazo
+- Prazo interno do jogo passou para **30/11/2026** (Pedro). Entrega acadêmica: 03/12.
+- Layout da HUD recomendado e aplicado: mínimo na tela (vida + tentativas no canto, objetivo temporário, barra do chefe embaixo); selos das essências só na absorção e na pausa; controles só na primeira vez e na pausa.
+- Avisos de ataque estilizados no lugar de retângulos; impacto com pausa curta, tremor e faíscas; inimigos comuns recuam ao levar golpe, chefes recuam pouco; o jogador é empurrado ao ser atingido.
+- Créditos: equipe Aurélio · Julia · Pedro (confirmar nomes completos com o Pedro).
