@@ -1,0 +1,34 @@
+extends SceneTree
+## Teste visual automatizado: abre uma cena, simula entradas e salva capturas.
+## Uso: godot --path Projeto -s res://testes/captura.gd -- <cena> <pasta_saida> [roteiro]
+## roteiro: lista "quadro:acao" separada por vírgula (acao = direita, esquerda, soltar, pular, atacar, cap, essencia)
+var cena: String; var saida: String; var roteiro: Dictionary = {}; var quadro: int = 0; var ultimo: int = 0
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	cena = args[0] if args.size() > 0 else "res://cenas/teste_afrodite.tscn"
+	saida = args[1] if args.size() > 1 else "user://capturas"
+	var r: String = args[2] if args.size() > 2 else "30:cap,40:direita,90:cap,120:soltar,130:atacar,136:cap,150:pular,160:cap,200:essencia,201:essencia,210:cap"
+	for item in r.split(","):
+		var p := item.split(":")
+		var q := int(p[0]); roteiro[q] = roteiro.get(q, []) + [p[1]]; ultimo = maxi(ultimo, q)
+	DirAccess.make_dir_recursive_absolute(saida)
+	change_scene_to_file(cena)
+
+func _acao(nome: String, pressionar: bool) -> void:
+	var ev := InputEventAction.new(); ev.action = nome; ev.pressed = pressionar; Input.parse_input_event(ev)
+
+func _process(_d: float) -> bool:
+	quadro += 1
+	for a in roteiro.get(quadro, []):
+		match a:
+			"direita": _acao("mover_direita", true)
+			"esquerda": _acao("mover_esquerda", true)
+			"soltar": _acao("mover_direita", false); _acao("mover_esquerda", false)
+			"pular": _acao("pular", true); _acao("pular", false)
+			"atacar": _acao("atacar", true); _acao("atacar", false)
+			"essencia": root.get_node_or_null("/root/EstadoTeste").fase_essencia += 1
+			"cap":
+				var img := root.get_texture().get_image()
+				img.save_png("%s/cap_%04d.png" % [saida, quadro])
+	return quadro > ultimo + 2

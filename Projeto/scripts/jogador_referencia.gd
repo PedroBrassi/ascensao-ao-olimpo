@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Referência controlável de 32 x 64 px, com medidas do protótipo existente.
+## Protagonista (sprites do Tripo, ~110 px de altura; colisão 36 x 104 px).
 ## Movimento, salto, retorno e vida do primeiro teste de combate.
 
 signal vida_alterada(atual: int, maxima: int)

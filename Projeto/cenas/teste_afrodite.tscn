@@ -108,7 +108,7 @@ offset_top = 594.0
 offset_right = 530.0
 theme_override_colors/font_color = Color(0.08, 0.07, 0.06, 1)
 theme_override_font_sizes/font_size = 16
-text = "Jogador provisório · 32 × 64 px"
+text = "Protagonista"
 
 [node name="Esquerda" type="Label" parent="Guias"]
 offset_left = 582.0

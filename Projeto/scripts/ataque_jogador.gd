@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	if fase == Fase.PREPARANDO:
-		draw_arc(Vector2(0, -32), 34, -0.9 if lado > 0 else PI - 0.9, 0.9 if lado > 0 else PI + 0.9, 20, Color(0.6, 0.85, 1, 0.7), 3, true)
+		draw_arc(Vector2(0, -52), 34, -0.9 if lado > 0 else PI - 0.9, 0.9 if lado > 0 else PI + 0.9, 20, Color(0.6, 0.85, 1, 0.7), 3, true)
 	elif fase == Fase.GOLPE:
-		draw_arc(Vector2(36 * lado, -32), 60, -0.55 if lado > 0 else PI - 0.55, 0.55 if lado > 0 else PI + 0.55, 28, Color(0.65, 0.9, 1, 0.9), 7, true)
-		draw_line(Vector2(lado * 16, -32), Vector2(lado * 100, -32), Color(1, 1, 0.85), 4, true)
+		draw_arc(Vector2(36 * lado, -52), 60, -0.55 if lado > 0 else PI - 0.55, 0.55 if lado > 0 else PI + 0.55, 28, Color(0.65, 0.9, 1, 0.9), 7, true)
+		draw_line(Vector2(lado * 16, -52), Vector2(lado * 100, -52), Color(1, 1, 0.85), 4, true)

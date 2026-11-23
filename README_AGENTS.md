@@ -50,13 +50,15 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 
 ## 5. Ambiente
 - O shell do agente é **Linux** (VM no notebook do Pedro); não roda .exe do Windows. Ferramentas instaladas em `$HOME/tools`: `Godot_v4.7.2-stable_linux.x86_64`, venv `bpyenv` (bpy 5.3 + pillow). Se sumirem: Godot do GitHub `godot-builds`, `bpy` via `uv` (Python 3.13). O site do Blender é bloqueado pelo proxy.
-- Teste rápido do jogo: `Godot --headless --path Projeto --quit-after 300`.
+- Teste rápido do jogo: `Godot --headless --path Projeto --quit-after 300`. Importar sprites novos: `--headless --import` (pode precisar rodar 2× por causa do limite de 180 s).
+- **Teste visual automatizado** (renderiza de verdade com Mesa/llvmpipe): `xvfb-run -a -s "-screen 0 1280x720x24" Godot --path Projeto --rendering-driver opengl3 --resolution 1280x720 -s res://testes/captura.gd -- <cena> <pasta> "quadro:acao,..."` (ações: direita, esquerda, soltar, pular, atacar, essencia, cap).
+- `testes/vitrine.tscn`: todos os personagens animados + os 7 estágios do shader (teclas 1–7 trocam a animação) — serve de evidência de CG.
 - Downloads do Tripo caem em `C:\Users\pedro\Downloads` (renomear e copiar para o Drive).
 - Notebook: RTX 3070 8 GB, 32 GB RAM, Windows.
 
 ## 6. Estado atual (resumo — detalhes no documento de situação)
 - **Feito:** projeto Godot com menu, pausa, encontro com Espinheiro, checkpoint, salvamento; **6 personagens em sprites com armas** (validados na Godot): protagonista v002 (7 anim.), Afrodite v001, Ares v001 (lança + escudo), Hades v001, Poseidon v002, Zeus v001 (5 anim. cada: parado, andar, atacar, dano, derrota). Prancha: `Drive/02_personagens/_previas/prancha_personagens.png`.
-- **Próximo:** integrar os sprites no jogo (Etapa 07) e inimigos comuns.
+- **Etapa 07 (em andamento):** protagonista integrado ao jogo (`scripts/visual_personagem.gd`: parado/andar/correr/pular/atacar/dano/derrota; ~110 px, colisão 36×104); shader `shaders/essencia.gdshader` (contorno + marcas por fase, 0 mortal … 6 Cronos; `EstadoTeste.fase_essencia`; tecla E alterna na demo); 6 pacotes copiados para `Projeto/assets/characters`. Falta: Afrodite como chefe, inimigos comuns, fases 2–5.
 - **Falta:** inimigos comuns (guerreiro, sombra, criatura aquática), cenários das fases 2–5, programação das fases, interface, áudio, narrativa, testes, build, apresentação.
 - **Pendências de decisão:** shader de visual por fase do protagonista (7 estágios, imagem de referência do Pedro); inimigos comuns via Tripo (créditos) ou 2D local; tamanho de sprite dos chefes.
 - **Tripo:** plano pago desde 23/11 (≈2 625 créditos). Rig = 20, retopologia = 35, gerar modelo = 30; predefinições e exportação grátis. No plano gratuito a exportação é limitada.

@@ -1,5 +1,7 @@
 extends Node
 ## Progresso salvo em uma pasta própria do teste 10.
+## Essências absorvidas (0 = mortal … 5 = Zeus, 6 = Cronos): controla o shader do protagonista.
+var fase_essencia: int = 0
 var checkpoint_ativo: bool = false
 var posicao_checkpoint: Vector2 = Vector2(470, 574)
 var inimigo_derrotado: bool = false

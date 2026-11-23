@@ -2,3 +2,5 @@
 
 .venv/
 __pycache__/
+Projeto/testes/*.png
+Projeto/testes/*.jpg

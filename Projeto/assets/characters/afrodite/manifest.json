@@ -1,0 +1,28 @@
+{
+  "size": 256,
+  "fps": 12,
+  "pes_px": 16,
+  "origem": "pés",
+  "animacoes": {
+    "atacar": {
+      "quadros": 33,
+      "loop": false
+    },
+    "derrota": {
+      "quadros": 27,
+      "loop": false
+    },
+    "dano": {
+      "quadros": 16,
+      "loop": false
+    },
+    "parado": {
+      "quadros": 48,
+      "loop": true
+    },
+    "andar": {
+      "quadros": 28,
+      "loop": true
+    }
+  }
+}
