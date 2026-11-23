@@ -20,6 +20,7 @@ p.add_argument('--palma', type=float, default=0.35)
 p.add_argument('--cabo_off', type=float, default=0.0)
 p.add_argument('--arma_ang_extra', type=float, default=-20.0)
 p.add_argument('--close', action='store_true')
+p.add_argument('--range', default='', help='anim:ini:fim:passo,...')
 a = p.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -137,7 +138,11 @@ for nome in nomes:
     if act.slots: arm.animation_data.action_slot = act.slots[0]
     f0, f1 = (int(v) for v in act.frame_range)
     passo = max(1, round(sc.render.fps / a.fps))
-    quadros = list(range(f0, f1, passo))[:a.max]
+    faixas = {r.split(':')[0]: [int(x) for x in r.split(':')[1:]] for r in a.range.split(',') if r}
+    if nome in faixas:
+        fi, ff, ps = faixas[nome]; quadros = list(range(fi, ff, ps))
+    else:
+        quadros = list(range(f0, f1, passo))[:a.max]
     if a.test: quadros = quadros[len(quadros)//3: len(quadros)//3 + 1]
     pasta = os.path.join(a.out, nome); os.makedirs(pasta, exist_ok=True)
     hips = next((b for b in arm.pose.bones if b.name.lower().endswith('hips')), None)
