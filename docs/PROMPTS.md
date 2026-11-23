@@ -71,3 +71,7 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Zeus **aprovado** (23/11): área 09 = 09 A Pontes suspensas; área 10 = 10 A com o trono vazio (edição: `prompts/zeus_v003_10a_trono_vazio.json`, seed 6101). Cópias em `fase_05_zeus/aprovados/`.
 - Prancha final: `Drive/03_cenarios/cenarios_aprovados_fases_2a5.jpg`.
 - Camadas v001 (23/11): `prompts/camadas_v001.json` (20 edições Flux: céu / meio sem céu e sem bordas / só objetos de borda, + 3 pisos) e `prompts/camadas_teste_area03_verde.json` (Ares 03 + piso de Ares). Seeds 7001–7004 e 8001–8020. Cor-chave: verde (Ares, Zeus), magenta (Hades, Poseidon). Prévias: `Drive/03_cenarios/camadas_previa_fases_2a5.jpg` e `arenas_chefes_godot.jpg`.
+
+## Inimigos comuns — conceitos (ComfyUI, sem créditos)
+- v001 (23/11): `ferramentas/inimigos/conceitos_inimigos_v001.json` — 11 opções (Ares: hoplita morto-vivo, espartano de brasas, autômato de bronze; Hades: sombra com foice, alma acorrentada, esqueleto carcereiro; Poseidon: tritão, homem-caranguejo, marinheiro afogado; Zeus: sentinela celestial, harpia). Pose A, 3/4 frente, fundo cinza (formato bom para imagem→3D no Tripo). Seeds 9001–9011.
+- Saídas: `Drive/02_personagens/_inimigos_conceitos/v001/` e `prancha_inimigos_v001.jpg`.
