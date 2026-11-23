@@ -1,0 +1,82 @@
+[
+ {
+  "nome": "hud_vida",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A single small round health emblem icon: a glowing deep red ruby gem set in an ornate round gold medallion framed by tiny laurel leaves. The icon fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9501,
+  "prefixo": "Ascensao_HUD/vida"
+ },
+ {
+  "nome": "hud_tentativa",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A single small icon of a bronze laurel leaf pendant, slightly dented and worn, with a tiny loop at the top, warm bronze metal. The icon fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9502,
+  "prefixo": "Ascensao_HUD/tentativa"
+ },
+ {
+  "nome": "hud_barra_chefe",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A long thin horizontal ornate empty frame for a boss health bar: gold and white marble with a Greek key meander border, small laurel wreath ornaments and a small medallion at both ends. The inside of the frame is a long empty pure black slot. The frame spans the full width of the image.",
+  "w": 1536,
+  "h": 256,
+  "seed": 9503,
+  "prefixo": "Ascensao_HUD/barra_chefe"
+ },
+ {
+  "nome": "hud_painel",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A wide rectangular ancient Greek marble plaque panel with a thin gold Greek key meander border and small gold corner ornaments, empty smooth dark marble center for text. The panel spans almost the full image.",
+  "w": 1536,
+  "h": 512,
+  "seed": 9504,
+  "prefixo": "Ascensao_HUD/painel"
+ },
+ {
+  "nome": "hud_botao",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A horizontal ornate game menu button plate: dark marble center with a thin gold frame and small gold laurel ornaments on the left and right ends, empty center. The button spans almost the full width.",
+  "w": 1536,
+  "h": 384,
+  "seed": 9505,
+  "prefixo": "Ascensao_HUD/botao"
+ },
+ {
+  "nome": "hud_selo_afrodite",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A single round ancient stone seal medallion with a thin gold rim and a glowing pink rose and a dove engraved in the center, pink magical glow. The seal fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9506,
+  "prefixo": "Ascensao_HUD/selo_afrodite"
+ },
+ {
+  "nome": "hud_selo_ares",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A single round ancient stone seal medallion with a thin gold rim and a glowing red crossed spear and Spartan helmet engraved in the center, crimson red magical glow. The seal fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9507,
+  "prefixo": "Ascensao_HUD/selo_ares"
+ },
+ {
+  "nome": "hud_selo_hades",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure magenta chroma key background (#FF00FF), no shadow on the background, no text, no letters. A single round ancient stone seal medallion with a thin gold rim and a glowing green two-pronged bident and skull engraved in the center, emerald green magical glow. The seal fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9508,
+  "prefixo": "Ascensao_HUD/selo_hades"
+ },
+ {
+  "nome": "hud_selo_poseidon",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A single round ancient stone seal medallion with a thin gold rim and a glowing blue trident engraved in the center, ocean blue magical glow. The seal fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9509,
+  "prefixo": "Ascensao_HUD/selo_poseidon"
+ },
+ {
+  "nome": "hud_selo_zeus",
+  "prompt": "Hand-painted fantasy video game UI asset in ancient Greek style, polished gold, bronze and white marble, Greek key meander details, crisp clean edges, front view, flat orthographic, centered, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00), no shadow on the background, no text, no letters. A single round ancient stone seal medallion with a thin gold rim and a glowing golden lightning bolt engraved in the center, gold magical glow. The seal fills most of the image.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9510,
+  "prefixo": "Ascensao_HUD/selo_zeus"
+ }
+]

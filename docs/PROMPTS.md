@@ -84,3 +84,9 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Espartano: a fumaça do desenho virou volume nos ombros → imagem limpa com Flux (`ferramentas/inimigos/inimigo_ares_v002_sem_fumaca.json`, seed 9101; v003 e a máscara manual foram descartadas) e novo modelo Tripo **358c326d-0dd3-472e-a75b-c409c44f1577** (substitui 93058627).
 - Os 4: Auto Rig Humanoide/Mixamo (20 cada) + predefinições ocioso, caminhar, golpear, golpe_no_corpo_01, derrota_02; exportados GLB com esqueleto, 5 animações, sem "Animação no Lugar". GLBs em `Drive/02_personagens/fase_XX/inimigo_*/tripo/v001/inimigo_<fase>.glb`.
 - Créditos gastos com inimigos: 5×30 (modelos) + 4×20 (rig) = 230 → saldo 2 355.
+
+## Interface — kit da HUD v001 (ComfyUI, 23/11)
+- `ferramentas/interface/hud_v001.json` (seeds 9501–9510): emblema de vida (rubi em medalhão de ouro com louros), tentativa (folha de bronze da história), moldura da barra do chefe, painel de objetivo, botão, 5 selos das essências (rosa/pomba, lança e elmo, bidente e caveira, tridente, raio). Fundo verde (#00FF00); o selo de Hades em magenta.
+- Recorte com `ferramentas/cenarios/recortar_magenta.py --corte_vazio`; `vida_vazia` derivada da `vida` (cinza e escurecida).
+- Fontes OFL: Cinzel (títulos) e Alegreya Sans Medium (texto), em `Projeto/assets/fontes/` com as licenças.
+- Arquivos: `Drive/04_interface/global/hud_v001/`, prévias `previa_hud_v001.jpg` e `kit_hud_v001.jpg`.
