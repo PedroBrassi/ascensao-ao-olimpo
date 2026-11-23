@@ -6,6 +6,8 @@ extends Node
 const PASTA_SFX := "res://assets/audio/sfx/%s.ogg"
 const PASTA_MUSICA := "res://assets/audio/musica/%s.ogg"
 const ARQ := "user://opcoes.cfg"
+## Música um pouco abaixo dos efeitos: avisos de ataque (nivelados em -13 dB médio) sempre audíveis.
+const MUSICA_DB := -3.0
 var vol_musica: float = 0.7
 var vol_efeitos: float = 0.85
 var _cache: Dictionary = {}
@@ -44,7 +46,7 @@ func musica(nome: String, transicao: float = 1.5) -> void:
 	if s:
 		if s is AudioStreamOggVorbis: s.loop = true
 		novo.stream = s; novo.volume_db = -40.0; novo.play()
-		tw.tween_property(novo, "volume_db", 0.0, transicao)
+		tw.tween_property(novo, "volume_db", MUSICA_DB, transicao)
 	tw.chain().tween_callback(velho.stop)
 
 func _stream(caminho: String) -> AudioStream:

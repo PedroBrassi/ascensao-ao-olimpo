@@ -265,24 +265,27 @@ func _draw() -> void:
 				var y := -ALTURA_ESFERA
 				for i in 14:
 					var x0 := lado * (90 + i * 46)
-					draw_line(Vector2(x0, y), Vector2(x0 + lado * 24, y), Color(cor_ataque, (0.25 + 0.5 * k) * (1.0 - i / 16.0)), 4.0, true)
+					draw_line(Vector2(x0, y), Vector2(x0 + lado * 24, y), Color(0, 0, 0, 0.35 * (1.0 - i / 16.0)), 8.0, true)
+					draw_line(Vector2(x0, y), Vector2(x0 + lado * 24, y), Color(cor_ataque.lightened(0.4), (0.35 + 0.55 * k) * (1.0 - i / 16.0)), 4.0, true)
 				_seta_pular(Vector2(lado * 170, y - 46), k)
 		"onda":
 			if fase == Fase.PREPARANDO:  # água se junta aos pés + faixa baixa no chão até a borda (= pular)
 				var comp: float = 1100.0
 				var r := Rect2(lado * 50 if lado > 0 else -50 - comp, -ALTURA_ONDA, comp, ALTURA_ONDA)
 				draw_rect(r, Color(cor_ataque, 0.06 + 0.12 * k))
-				draw_line(Vector2(r.position.x, -ALTURA_ONDA), Vector2(r.end.x, -ALTURA_ONDA), Color(cor_ataque, 0.3 + 0.5 * k * pulso), 3.0, true)
+				draw_line(Vector2(r.position.x, -ALTURA_ONDA), Vector2(r.end.x, -ALTURA_ONDA), Color(0, 0, 0, 0.5), 7.0, true)
+				draw_line(Vector2(r.position.x, -ALTURA_ONDA), Vector2(r.end.x, -ALTURA_ONDA), Color(cor_ataque.lightened(0.55), 0.5 + 0.5 * k * pulso), 3.0, true)
 				_elipse(Vector2(lado * 40, 0), 30 + 40 * k, 10 + 4 * k, Color(cor_ataque, 0.3 + 0.4 * k), true)
 				_seta_pular(Vector2(lado * 170, -ALTURA_ONDA - 50), k)
 		"raio":
 			var x: float = z.position.x + z.size.x / 2
 			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha na largura real + coluna
 				var meia: float = z.size.x / 2  # zona real de dano
-				_elipse(Vector2(x, 0), meia + 50.0 * (1.0 - k), 12.0, Color(cor_ataque, 0.3 + 0.5 * k), false)
+				_borda_elipse(Vector2(x, 0), meia + 50.0 * (1.0 - k), 12.0, 0.4 + 0.6 * k)
 				_elipse(Vector2(x, 0), meia, 12.0, Color(cor_ataque, 0.15 + 0.35 * k * pulso), true)
 				draw_rect(Rect2(z.position.x, -400, z.size.x, 400), Color(cor_ataque, 0.05 + 0.12 * k))
 				draw_rect(Rect2(x - 3, -400, 6, 400), Color(cor_ataque, 0.15 + 0.2 * k))
+				_borda_elipse(Vector2(x, 0), meia, 12.0, 0.5 + 0.5 * k * pulso)
 				if _raios == 1: _texto_aviso(Vector2(x, -300), "2º RAIO!")
 			elif fase == Fase.GOLPE:
 				var pts := PackedVector2Array([Vector2(x + 8, -420), Vector2(x - 22, -300), Vector2(x + 18, -190), Vector2(x - 16, -90), Vector2(x, 0)])
@@ -294,7 +297,7 @@ func _draw() -> void:
 			if fase == Fase.PREPARANDO:  # faixa do chão marcada, com rachaduras que acendem
 				draw_rect(Rect2(z.position.x, -14, z.size.x, 14), Color(cor_ataque, 0.15 + 0.4 * k))
 				draw_rect(z, Color(cor_ataque, 0.03 + 0.1 * k))
-				draw_rect(z, Color(cor_ataque, 0.3 + 0.5 * k * pulso), false, 2.0)
+				_borda(z, 0.4 + 0.6 * k * pulso)
 				for i in 5:
 					var xx: float = z.position.x + z.size.x * (i + 0.5) / 5.0
 					draw_line(Vector2(xx, 0), Vector2(xx + 10 * sin(i * 2.1), -20 - 30 * k), Color(cor_ataque, 0.4 + 0.5 * k), 3.0, true)
@@ -310,7 +313,7 @@ func _draw() -> void:
 			var zt := _zona_estocada_total()
 			if fase == Fase.PREPARANDO:  # faixa longa na altura do tronco + ponta de seta (= recuar)
 				draw_rect(zt, Color(cor_ataque, 0.08 + 0.16 * k))
-				draw_rect(zt, Color(1, 0.95, 0.85, 0.35 + 0.5 * k * pulso), false, 3.0)
+				_borda(zt, 0.45 + 0.55 * k * pulso)
 				var ponta := Vector2(zt.end.x if lado > 0 else zt.position.x, zt.get_center().y)
 				draw_colored_polygon(PackedVector2Array([ponta + Vector2(lado * 22, 0), ponta + Vector2(-lado * 6, -18), ponta + Vector2(-lado * 6, 18)]), Color(1, 0.95, 0.85, 0.5 + 0.5 * k))
 				_texto_aviso(Vector2(zt.get_center().x, zt.position.y - 18), "RECUE OU PASSE!")
@@ -321,9 +324,9 @@ func _draw() -> void:
 			var cx: float = z.position.x + z.size.x / 2
 			if fase == Fase.PREPARANDO:
 				draw_rect(z, Color(cor_ataque, 0.06 + 0.14 * k))
-				draw_rect(z, Color(cor_ataque, 0.25 + 0.45 * k * pulso), false, 2.0)
+				_borda(z, 0.4 + 0.6 * k * pulso)
 				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
-				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.35 + 0.4 * k * pulso), false)
+				_borda_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, 0.5 + 0.5 * k * pulso)
 				draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
 			elif fase == Fase.GOLPE:  # arco do golpe dentro da área
 				var raio: float = minf(z.size.x * 0.85, z.size.y * 0.5)
@@ -333,6 +336,22 @@ func _draw() -> void:
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(cor_ataque, 0.85), 10.0, true)
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(1, 1, 1, 0.7), 3.0, true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
+
+## Contorno legível em qualquer piso (inclusive o vermelho de Ares): halo escuro + traço claro na cor do ataque.
+func _borda(r: Rect2, forca: float) -> void:
+	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.55 * forca), false, 6.0)
+	draw_rect(r, Color(cor_ataque.lightened(0.55), 0.55 + 0.45 * forca), false, 2.5)
+
+func _borda_elipse(c: Vector2, rx: float, ry: float, forca: float) -> void:
+	_elipse_linha(c, rx, ry, Color(0, 0, 0, 0.55 * forca), 7.0)
+	_elipse_linha(c, rx, ry, Color(cor_ataque.lightened(0.55), 0.55 + 0.45 * forca), 3.0)
+
+func _elipse_linha(centro: Vector2, rx: float, ry: float, cor: Color, w: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 33:
+		var a := TAU * i / 32.0
+		pts.append(centro + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_polyline(pts, cor, w, true)
 
 func _texto_aviso(pos: Vector2, texto: String) -> void:
 	var f: Font = UiEstilo.fonte_titulo(800)

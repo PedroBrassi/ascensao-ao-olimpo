@@ -36,17 +36,21 @@ func _ready() -> void:
 	layer = 5; process_mode = Node.PROCESS_MODE_ALWAYS
 	var raiz := Control.new(); raiz.set_anchors_preset(Control.PRESET_FULL_RECT); raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	raiz.theme = UiEstilo.tema(); add_child(raiz); raiz.name = "Raiz"
-	# vida e tentativas (formas diferentes: não depende só de cor)
+	# vida e tentativas (formas diferentes: não depende só de cor) sobre uma placa escura, legível em qualquer cenário
+	var placa := Panel.new(); var sbp := StyleBoxFlat.new(); sbp.bg_color = Color(0.03, 0.02, 0.02, 0.6); sbp.set_corner_radius_all(10)
+	sbp.border_color = Color(UiEstilo.OURO, 0.5); sbp.set_border_width_all(1); placa.add_theme_stylebox_override("panel", sbp)
+	placa.position = Vector2(10, 8); placa.size = Vector2(156, 92); placa.mouse_filter = Control.MOUSE_FILTER_IGNORE; raiz.add_child(placa); placa.name = "Placa"
 	for i in 3:
 		var v := _icone("res://assets/interface/vida.png", Vector2(20 + i * 46, 16), 42); raiz.add_child(v); _vidas.append(v)
-		var f := _icone("res://assets/interface/tentativa.png", Vector2(30 + i * 24, 64), 30); raiz.add_child(f); _folhas.append(f)
-	_contador = Label.new(); _contador.position = Vector2(112, 66); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
+		var f := _icone("res://assets/interface/tentativa.png", Vector2(24 + i * 30, 62), 32); raiz.add_child(f); _folhas.append(f)
+	_contador = Label.new(); _contador.position = Vector2(180, 66); _contador.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _contador.add_theme_constant_override("outline_size", 5); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
 	_contador.add_theme_font_size_override("font_size", 16); _contador.add_theme_color_override("font_color", UiEstilo.OURO); raiz.add_child(_contador)
 	# objetivo temporário
 	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(400, 128); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
 	var ot := UiEstilo.rotulo_titulo("OBJETIVO", 15); ot.position = Vector2(28, 18); _objetivo.add_child(ot)
 	_objetivo_txt = Label.new(); _objetivo_txt.position = Vector2(28, 42); _objetivo_txt.size = Vector2(346, 72)
-	_objetivo_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _objetivo_txt.add_theme_font_size_override("font_size", 18); _objetivo.add_child(_objetivo_txt)
+	_objetivo_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _objetivo_txt.add_theme_font_size_override("font_size", 18)
+	_objetivo_txt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85)); _objetivo_txt.add_theme_constant_override("outline_size", 4); _objetivo.add_child(_objetivo_txt)
 	# barra do chefe (embaixo, no centro)
 	_barra = Control.new(); _barra.visible = false; raiz.add_child(_barra)
 	var tex: Texture2D = load("res://assets/interface/barra_chefe.png")
@@ -80,7 +84,7 @@ func set_vida(atual: int, maxima: int) -> void:
 
 func set_tentativas(n: int) -> void:
 	for i in _folhas.size():
-		_folhas[i].modulate = Color.WHITE if i < n else Color(0.25, 0.22, 0.2, 0.6)
+		_folhas[i].modulate = Color(1.15, 1.1, 1.0) if i < n else Color(0.3, 0.27, 0.25, 0.45)
 
 ## Dica de tutorial no alto da tela (uma faixa com texto grande). `chave` evita repetir na mesma sessão.
 func dica(texto: String, duracao: float = 4.0, chave: String = "") -> void:
@@ -108,7 +112,7 @@ func set_tentativas_livres() -> void:
 		_livres.add_theme_font_size_override("font_size", 15); _livres.add_theme_color_override("font_color", UiEstilo.CREME)
 		_livres.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _livres.add_theme_constant_override("outline_size", 5)
 		_livres.text = "TUTORIAL · TENTATIVAS LIVRES"; $Raiz.add_child(_livres)
-	_contador.position.x = 290
+	_contador.position.x = 300; $Raiz/Placa.size.x = 278
 
 func set_contador(restantes: int, total: int) -> void:
 	_contador.text = "" if total <= 0 else ("INIMIGOS  %d / %d" % [restantes, total] if restantes > 0 else "CAMINHO LIVRE  →")
