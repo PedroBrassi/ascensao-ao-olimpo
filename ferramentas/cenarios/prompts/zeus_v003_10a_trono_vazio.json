@@ -1,0 +1,11 @@
+[
+ {
+  "nome": "zeus_v003_10a_trono_vazio",
+  "seed": 6101,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_zeus_10a.png",
+  "prefixo": "Ascensao_Cenarios/zeus_v003_10a_trono_vazio",
+  "prompt": "Edit this painted game background: remove the seated figure from the golden throne so the throne is completely empty, showing its golden seat, backrest and armrests. Keep everything else identical: the eagle and lightning crest on top of the throne, the steps, the pillars of golden light, the glowing circular ritual seal on the marble floor, the stormy purple sky with lightning, lighting, colors, composition and hand-painted style. No people, no figures."
+ }
+]

@@ -68,3 +68,5 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Poseidon v002: `prompts/poseidon_v002.json` — área 07 (A Costa das Tempestades, B Ruínas do templo marinho), área 08 (A Atlântida sob a cúpula, B Salão do trono). Seeds 5001–5004. Prancha `fase_04_poseidon/prancha_poseidon_v002.jpg`.
 - Poseidon **aprovado** (23/11): área 07 = 07 B Ruínas do templo marinho; área 08 = 08 A refeita com arquitetura grega (edição por referência: `prompts/poseidon_v003_08a_grego.json`, seed 5101). Cópias em `fase_04_poseidon/aprovados/`.
 - Zeus v002: `prompts/zeus_v002.json` — área 09 (A Pontes suspensas, B Pátios do Olimpo), área 10 (A Salão do trono, B Cume na tempestade). Seeds 6001–6004. Prancha `fase_05_zeus/prancha_zeus_v002.jpg`.
+- Zeus **aprovado** (23/11): área 09 = 09 A Pontes suspensas; área 10 = 10 A com o trono vazio (edição: `prompts/zeus_v003_10a_trono_vazio.json`, seed 6101). Cópias em `fase_05_zeus/aprovados/`.
+- Prancha final: `Drive/03_cenarios/cenarios_aprovados_fases_2a5.jpg`.

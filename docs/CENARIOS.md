@@ -27,8 +27,22 @@ seguindo a identidade visual do cenário de Afrodite (fase 1).
 | Etapa | O quê | Prompts | Situação |
 |---|---|---|---|
 | A | Conceitos v001 com referência de Afrodite (rejeitado: copiava o template) | `prompts/conceitos_v001.json` | descartado |
-| A2 | Conceitos v002 por fase, só pela temática do deus, sem referência, 3 opções por fase, entregue fase por fase | `prompts/<deus>_v002.json` | Ares aprovado (A área 03, B área 04); Hades aprovado (05 A editada sem almas, 06 A); Poseidon aprovado (07 B, 08 A grega); Zeus gerado, aguardando aprovação |
+| A2 | Conceitos v002 por fase, só pela temática do deus, sem referência, 2 opções por área, entregue fase por fase | `prompts/<deus>_v002.json` (+ edições v003) | **concluída e aprovada** |
 | B | Camadas de parallax a partir do conceito aprovado (recorte de fundo) | — | pendente |
 | C | Piso/plataformas e importação nas arenas dos chefes | — | pendente |
 
 Plano B (se os conceitos ficarem ruins): gerar elementos em 3D no Tripo e renderizar no Blender.
+
+## Cenários aprovados (1536×864, `Drive/03_cenarios/fase_XX/aprovados/`)
+| Área | Arquivo | Origem |
+|---|---|---|
+| 03 Campo de treinamento (Ares) | `area03_campo_de_treinamento.png` | ares_v002 A |
+| 04 Arena de Ares | `area04_arena_de_ares.png` | ares_v002 B |
+| 05 Margens do Estige (Hades) | `area05_margens_do_estige.png` | hades_v002 05A + edição sem almas (v003) |
+| 06 Trono de Hades | `area06_trono_de_hades.png` | hades_v002 06A |
+| 07 Ruínas alagadas (Poseidon) | `area07_ruinas_alagadas.png` | poseidon_v002 07B |
+| 08 Atlântida | `area08_atlantida.png` | poseidon_v002 08A + edição arquitetura grega (v003) |
+| 09 Subida ao Olimpo (Zeus) | `area09_subida_ao_olimpo.png` | zeus_v002 09A |
+| 10 Trono de Zeus | `area10_trono_de_zeus.png` | zeus_v002 10A + edição trono vazio (v003) |
+
+Edições pontuais: a própria imagem vai como ReferenceLatent e o prompt pede só a mudança ("Keep everything else identical").
