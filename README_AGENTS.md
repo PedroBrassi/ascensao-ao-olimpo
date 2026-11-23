@@ -1,0 +1,71 @@
+# README_AGENTS — como continuar este projeto com qualquer IA
+
+> Leia este arquivo inteiro antes de mexer em qualquer coisa. Atualize-o ao fim de cada etapa.
+> Última atualização: 23/11/2026 (Claude, sessão de automação).
+
+## 1. O projeto
+- **Jogo:** "Ascensão ao Olimpo" — plataforma 2D na **Godot 4.7.2** (GL Compatibility), 5 fases: Afrodite, Ares, Hades, Poseidon, Zeus.
+- **Trabalho de Computação Gráfica (UNIFAL)** em grupo: Pedro (programação/integração/build), Aurélio (arte/SFX), Julia (docs/interface/validação).
+- **Prazos:** jogo pronto **25/11/2026 18h**; entrega acadêmica **03/12/2026**.
+- **Escopo decidido:** 5 fases completas. Ver `docs/decisoes_de_jogo.md`.
+- **Situação geral (feito × falta):** documento "Ascensão ao Olimpo — Situação do projeto" (Claude Docs): https://claude.ai/artifact/STkXFYLwMQUx4PsccysjPg
+
+## 2. Regras de trabalho (do Pedro)
+1. **Uma etapa por vez**, com aprovação do Pedro antes da seguinte.
+2. Responder em **português**, direto e com entregas prontas.
+3. **Nunca apagar** nada sem confirmação explícita (exclusões são permanentes).
+4. Registrar **todo prompt/configuração de criação** em `docs/PROMPTS.md`.
+5. Manter este arquivo e o documento de situação **sempre atualizados**.
+6. Commits pequenos e descritivos; não fazer push sem pedido.
+
+## 3. Onde fica cada coisa (raiz: `C:\Users\pedro\Desktop\Projeto - CG`)
+| Caminho | Conteúdo |
+| --- | --- |
+| `ascensao-ao-olimpo/Projeto` | **Projeto Godot oficial** (cena inicial `cenas/menu_inicial.tscn`) |
+| `ascensao-ao-olimpo/_testes/01..11` | Histórico dos testes incrementais (não editar) |
+| `ascensao-ao-olimpo/ferramentas/sprites` | Pipeline Tripo → sprites (`render_sprites.py`, `pack_godot.py`) |
+| `ascensao-ao-olimpo/docs` | Decisões e `PROMPTS.md` |
+| `Drive/02_personagens/<fase>/<nome>/tripo/vNNN` | GLBs do Tripo (modelo riggado + arma) |
+| `Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN` | **Pacotes Godot prontos** (quadros, `personagem.tres`, `visual.tscn`, `sheet.png`, `preview.gif`, `COMPLETE`) |
+| `Drive/03_cenarios/fase_01_afrodite` | Cenário de Afrodite (único pronto) |
+| `Drive/_doc_base_` | `Pre_Projeto.pdf`, `Historia_Completa.pdf` (fonte de verdade da história) |
+| `guia_ascensao_ao_olimpo` | Guia por etapas (01–14) + planilhas `99_planilhas/*.csv` |
+| `CG_Dev` | Pipeline 2D antigo (Wan2.2); só usar se inimigos forem 2D |
+| `C:\Users\pedro\Desktop\development\Agents` | ComfyUI portátil (Flux 3 Klein) e FooocusPipeline |
+
+## 4. Pipeline de personagens (o que funciona)
+1. **Tripo3D** (studio.tripo3d.ai, conta do Pedro): modelo → (retopologia 20 mil triângulos se o rig recusar por excesso de polígonos) → **Auto Rig** humanoide **Mixamo** → predefinições de animação (grátis) → **Exportar GLB** com esqueleto, **sem** "Animação no Lugar" (essa opção trava a altura e estraga quedas).
+2. **Render** (Blender `bpy` 5.3 em Python 3.13, sem janela):
+   ```
+   python -I render_sprites.py -- personagem.glb render/<nome> --arma arma.glb \
+     --anims idle,walk,... --max 48 --range anim:ini:fim:passo
+   ```
+   - Câmera ortográfica lateral, 256×256, 12 fps, PNG RGBA, pés a 16 px da base; deslocamento horizontal do quadril anulado.
+   - Arma: encaixada no punho (eixo dos nós dos dedos), mão direita fechada; `--pivo fx,fy,fz` e `--eixo` para armas sem cabo na origem; `--arma_ang_extra` inclina.
+   - Animações `defeat*`: a arma solta da mão e cai ao lado do corpo.
+3. **Pacote:** `python -I pack_godot.py render/<nome> Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN res://assets/characters/<nome> idle:parado,walk:andar,...`
+4. **Validar** na Godot sem janela (carregar `personagem.tres` e `visual.tscn`).
+Comandos exatos por personagem: `docs/PROMPTS.md`.
+
+## 5. Ambiente
+- O shell do agente é **Linux** (VM no notebook do Pedro); não roda .exe do Windows. Ferramentas instaladas em `$HOME/tools`: `Godot_v4.7.2-stable_linux.x86_64`, venv `bpyenv` (bpy 5.3 + pillow). Se sumirem: Godot do GitHub `godot-builds`, `bpy` via `uv` (Python 3.13). O site do Blender é bloqueado pelo proxy.
+- Teste rápido do jogo: `Godot --headless --path Projeto --quit-after 300`.
+- Downloads do Tripo caem em `C:\Users\pedro\Downloads` (renomear e copiar para o Drive).
+- Notebook: RTX 3070 8 GB, 32 GB RAM, Windows.
+
+## 6. Estado atual (resumo — detalhes no documento de situação)
+- **Feito:** projeto Godot com menu, pausa, encontro com Espinheiro, checkpoint, salvamento; protagonista v002 (7 animações) e Afrodite v001 (5 animações) em sprites; 7 armas exportadas.
+- **Em andamento (Etapa 2/06):** Ares, Hades, Poseidon, Zeus — rig + animações + armas.
+- **Falta:** inimigos comuns (guerreiro, sombra, criatura aquática), cenários das fases 2–5, programação das fases, interface, áudio, narrativa, testes, build, apresentação.
+- **Pendências de decisão:** shader de visual por fase do protagonista (7 estágios, imagem de referência do Pedro); inimigos comuns via Tripo (créditos) ou 2D local; tamanho de sprite dos chefes.
+- **Créditos Tripo:** 305 (23/11). Rig = 20, retopologia = 35, gerar modelo = 30, animações predefinidas e exportação = grátis.
+
+## 7. Armas (nomes no Tripo)
+| Personagem | Arma | Arquivo |
+| --- | --- | --- |
+| Protagonista | espada de pedra | `espada_pivo_no_cabo.glb` |
+| Afrodite | lua crescente de cristal | `afrodite_crescente_base_v01.glb` |
+| Ares | lança + escudo de lava | `ares_lanca_base_v01.glb`, `ares_escudo_base_v01.glb` |
+| Hades | machado | `hades_machado_base_v01.glb` |
+| Poseidon | tridente | `poseidon_tridente_base_v01.glb` |
+| Zeus | cajado de raio | `zeus_cajado_base_v01.glb` |

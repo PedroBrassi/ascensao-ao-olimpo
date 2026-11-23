@@ -1,0 +1,40 @@
+# Registro de prompts e configurações de criação
+
+Toda criação (IA de imagem, Tripo, render, áudio) entra aqui: data, ferramenta, prompt/config e saída.
+
+## Tripo3D — modelos (criados pelo grupo antes de 23/11)
+| Data | Ativo | Prompt / origem | ID Tripo |
+| --- | --- | --- | --- |
+| 17/11 | Protagonista ("personagem masculino") | "a young male character with dark messy hair wearing ragged brown and w…" (texto truncado no slug do Tripo) | 6387ee84-3766-4845-ba6e-9f53994c6107 |
+| 18/11 | Afrodite ("rainha") | não registrado | 5e049a4b-182f-4b60-9a16-b6a930d8e77e |
+| 18/11 | Ares ("guerreiro") | não registrado | 72fb6716-ed53-4cff-a2b6-4d5abdfca5d2 |
+| 18/11 | Hades ("dark knight") | não registrado | 9a3ae5c9-f436-42dd-94cf-7e1fc07929dc |
+| 18/11 | Poseidon ("sea king") | não registrado | 2da8e069-8d55-4304-ac4d-672ce63a0c7c |
+| 18/11 | Zeus ("deus grego") | não registrado | fd07a141-481e-466d-8b23-8a1390a84db2 |
+| 18/11 | Armas: espada, crescente, lança, escudo, machado, tridente, cajado | não registrado | ver `README_AGENTS.md` §7 |
+
+## Tripo3D — operações (23/11)
+| Ativo | Operações | Créditos |
+| --- | --- | --- |
+| Protagonista | Retopologia triângulos, Malha Smart P1.0, 20 000 polígonos → Auto Rig humanoide Mixamo → predefinições: ocioso, caminhar, correr, pular, golpear, golpe_no_corpo_01, derrota_02 | 35 + 20 |
+| Afrodite | Auto Rig humanoide Mixamo (sem retopologia, 29 200 faces) → predefinições: ocioso, caminhar, lançar_feitiço, golpe_no_corpo_01, derrota_02 | 20 |
+
+Exportação: GLB, textura 2k, Exportar Esqueleto = sim, Animação no Lugar = **não** (exceção: o primeiro export do protagonista usou "sim"; a derrota foi reexportada sem).
+
+## Render de sprites (bpy 5.3)
+Parâmetros comuns: 256×256, 12 fps, Cycles CPU 24 amostras, sol 5.0, mundo 1.0, ortográfica 1.3× altura, pés a 16 px.
+
+```
+# Protagonista v002
+render_sprites.py -- protagonista.glb render/protagonista --arma espada_pivo_no_cabo.glb \
+  --anims idle,walk,run,jump,chop,hit_to_body_01 --max 48 --range chop:26:78:3
+render_sprites.py -- protagonista_derrota.glb ... --anims defeat_03 --range defeat_03:0:134:5 --ref_anim defeat_03
+pack: idle:parado,walk:andar,run:correr,jump:pular,chop:atacar,hit_to_body_01:dano,defeat_03:derrota
+
+# Afrodite v001
+render_sprites.py -- afrodite.glb render/afrodite --arma afrodite_crescente_base_v01.glb \
+  --pivo 0.08,0.5,0.5 --eixo x --arma_tam 0.38 --arma_ang_extra 0 \
+  --anims idle,walk,cast_a_spell,hit_to_body_01,defeat_03 --max 48 \
+  --range cast_a_spell:0:129:4,defeat_03:0:134:5
+pack: idle:parado,walk:andar,cast_a_spell:atacar,hit_to_body_01:dano,defeat_03:derrota
+```
