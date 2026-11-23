@@ -15,6 +15,11 @@ p.add_argument('--arma_escala', type=float, default=0.0)
 p.add_argument('--arma_tam', type=float, default=0.62)
 p.add_argument('--arma_ang', type=float, default=40.0)
 p.add_argument('--ref_anim', default='idle')
+p.add_argument('--curl', type=float, default=70.0)
+p.add_argument('--palma', type=float, default=0.35)
+p.add_argument('--cabo_off', type=float, default=0.0)
+p.add_argument('--arma_ang_extra', type=float, default=-20.0)
+p.add_argument('--close', action='store_true')
 a = p.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -42,27 +47,62 @@ if a.arma:
     sinal = -1.0 if abs(zmin) > abs(zmax) else 1.0
     comp = zmax - zmin
     esc = a.arma_escala or (altura * a.arma_tam / comp)
+    # remove a animação dos dedos da mão direita (a mão fica fechada no cabo)
+    def fcurves_de(act):
+        try:
+            return list(act.fcurves)
+        except AttributeError:
+            out = []
+            for lay in act.layers:
+                for st in lay.strips:
+                    for cb in st.channelbags: out.append(cb)
+            return out
+    for act in bpy.data.actions:
+        try:
+            cols = [act.fcurves]
+        except AttributeError:
+            cols = [cb.fcurves for lay in act.layers for st in lay.strips for cb in st.channelbags]
+        for col in cols:
+            for fc in [fc for fc in col if 'RightHand' in fc.data_path and any(d in fc.data_path for d in ('Index','Middle','Ring','Pinky','Thumb'))]:
+                col.remove(fc)
+    pbs = {b.name.split(':')[-1]: b for b in arm.pose.bones}
+    for dedo in ('Index', 'Middle', 'Ring', 'Pinky'):
+        for i in (1, 2, 3):
+            b = pbs.get(f'RightHand{dedo}{i}')
+            if b: b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(a.curl * (0.8 if i == 1 else 1.0)), 0, 0)
+    for i in (1, 2, 3):
+        b = pbs.get(f'RightHandThumb{i}')
+        if b: b.rotation_mode = 'XYZ'; b.rotation_euler = (math.radians(a.curl * 0.35), 0, 0)
     # pose de referência: primeiro quadro da animação de repouso
     ref = bpy.data.actions.get(a.ref_anim) or bpy.data.actions[0]
     arm.animation_data_create(); arm.animation_data.action = ref
     if ref.slots: arm.animation_data.action_slot = ref.slots[0]
     bpy.context.scene.frame_set(int(ref.frame_range[0])); bpy.context.view_layer.update()
-    pb = next(b for b in arm.pose.bones if b.name.lower().endswith('righthand'))
-    L = pb.bone.length
-    M_osso = arm.matrix_world @ pb.matrix @ Matrix.Translation((0, L, 0))   # espaço do filho (cauda do osso)
-    palma = arm.matrix_world @ pb.matrix @ Vector((0, L * 0.45, 0))
-    # direção desejada da lâmina: frente (+X na tela) e para cima, um pouco para o lado da câmera
-    ang = math.radians(a.arma_ang)
-    d = Vector((math.cos(ang), -0.15, math.sin(ang))).normalized()
-    lateral = Vector((0, -1, 0)).cross(d).normalized()     # guarda paralela ao plano da tela
+    mw = arm.matrix_world
+    pb = pbs['RightHand']; L = pb.bone.length
+    H = lambda n: mw @ pbs[n].head
+    M_osso = mw @ pb.matrix @ Matrix.Translation((0, L, 0))
+    # eixo do cabo = linha dos nós dos dedos (mindinho -> indicador)
+    k = (H('RightHandIndex1') - H('RightHandPinky1')).normalized()
+    eixo_mao = (H('RightHandMiddle1') - H('RightHand')).normalized()
+    k = (k - eixo_mao * k.dot(eixo_mao)).normalized()
+    centro = (H('RightHand') + H('RightHandMiddle1')) * 0.5 * 0.35 + H('RightHandMiddle1') * 0.65
+    normal = eixo_mao.cross(k).normalized()             # lado da palma
+    if normal.dot(H('RightHandThumb1') - centro) < 0: normal = -normal
+    larg = (H('RightHandIndex1') - H('RightHandPinky1')).length
+    grip = centro + normal * larg * a.palma
+    d = k
+    if a.arma_ang_extra:
+        d = (Matrix.Rotation(math.radians(a.arma_ang_extra), 3, normal) @ d).normalized()
+    lateral = normal.cross(d).normalized()
     y_loc = d.cross(lateral).normalized()
-    # eixo local da lâmina (sinal*Z) -> d ; X local (guarda) -> lateral
-    zcol = d * sinal
-    R = Matrix((lateral, y_loc * sinal, zcol)).transposed().to_4x4()
-    W = Matrix.Translation(palma) @ R @ Matrix.Diagonal((esc, esc, esc, 1))
+    R = Matrix((lateral, y_loc * sinal, d * sinal)).transposed().to_4x4()
+    # o cabo (origem) fica no punho; desloca para a guarda ficar logo à frente do indicador
+    W = Matrix.Translation(grip + d * a.cabo_off * esc) @ R @ Matrix.Diagonal((esc, esc, esc, 1))
     arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = pb.name
     arma.matrix_parent_inverse = Matrix()
     arma.matrix_basis = M_osso.inverted() @ W
+    mao_ref = H('RightHand')
 
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24
@@ -81,6 +121,8 @@ cam_d.ortho_scale = altura * 1.3
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
 centro_z = cam_d.ortho_scale * (0.5 - pad)
 cam.location = (0, -10, centro_z); cam.rotation_euler = (math.radians(90), 0, 0)
+if a.close and a.arma:
+    cam_d.ortho_scale = 0.28; cam.location = (mao_ref.x, -10, mao_ref.z)
 sol = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN'))
 sol.data.energy = 5.0; sol.rotation_euler = (math.radians(50), math.radians(-35), math.radians(-30))
 sc.collection.objects.link(sol)
@@ -102,7 +144,7 @@ for nome in nomes:
     x0 = (arm.matrix_world @ hips.bone.head_local).x if hips else 0.0
     for i, f in enumerate(quadros):
         sc.frame_set(f)
-        if hips:  # anula deslocamento horizontal (root motion): câmera acompanha o quadril
+        if hips and not a.close:  # anula deslocamento horizontal (root motion): câmera acompanha o quadril
             cam.location.x = (arm.matrix_world @ hips.head).x - x0
         sc.render.filepath = os.path.join(pasta, f'{nome}_{i:04d}.png')
         bpy.ops.render.render(write_still=True)
