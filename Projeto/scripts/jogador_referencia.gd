@@ -30,6 +30,11 @@ var _no_chao: bool = true
 var _passo: float = 0.0
 
 func _ready() -> void:
+	var sombra := Node2D.new(); sombra.set_script(load("res://scripts/sombra.gd")); sombra.name = "Sombra"
+	add_child(sombra); move_child(sombra, 0)
+	var spr := get_node_or_null("Visual/Sprite")
+	if spr and spr.material is ShaderMaterial:  # realce dourado na silhueta do protagonista
+		spr.material.set_shader_parameter("cor_realce", Color(1.0, 0.86, 0.55, 0.85))
 	ponto_de_retorno = global_position
 	vida = vida_maxima
 

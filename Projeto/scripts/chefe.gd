@@ -74,6 +74,9 @@ func _ready() -> void:
 	sprite.sprite_frames = load("res://assets/characters/%s/personagem.tres" % personagem)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/essencia.gdshader")  # realce de leitura (fase 0)
 	sprite.material = mat
+	mat.set_shader_parameter("cor_realce", Color(cor_ataque.lightened(0.6), 0.7))  # silhueta na cor do personagem
+	var sombra := Node2D.new(); sombra.set_script(load("res://scripts/sombra.gd")); sombra.set("largura", 40.0 * _k())
+	add_child(sombra)
 	sprite.scale = Vector2(escala, escala)
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)

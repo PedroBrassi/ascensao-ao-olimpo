@@ -9,6 +9,9 @@ uniform float brilho : hint_range(0.5, 2.0) = 1.08;      // multiplica a cor
 uniform float gama : hint_range(0.4, 1.5) = 0.95;       // < 1 clareia as sombras
 uniform float saturacao : hint_range(0.0, 2.0) = 1.05;
 uniform float contorno_escuro : hint_range(0.0, 1.0) = 0.55; // contorno fino escuro para separar do fundo
+// Realce de silhueta: luz de recorte na borda interna (mais forte em cima), na cor de cada personagem.
+// Ajuda a separar protagonista e chefe quando se cruzam. Alfa 0 = desligado.
+uniform vec4 cor_realce : source_color = vec4(1.0, 0.9, 0.7, 0.0);
 
 const vec3 CORES[7] = vec3[7](
 	vec3(0.0), vec3(1.0, 0.45, 0.8), vec3(0.95, 0.15, 0.2), vec3(0.3, 0.95, 0.7),
@@ -33,6 +36,15 @@ void fragment() {
 		viz1 = max(viz1, texture(TEXTURE, UV + vec2(cos(a1), sin(a1)) * p1).a);
 	}
 	float borda = clamp(viz1 - base.a, 0.0, 1.0) * contorno_escuro;
+	// borda interna: pixel opaco com vizinho transparente a 2,5 px (peso maior para cima)
+	vec2 p2 = TEXTURE_PIXEL_SIZE * 2.5;
+	float recorte = 0.0;
+	for (int i = 0; i < 8; i++) {
+		vec2 d = vec2(cos(float(i) * 0.785398), sin(float(i) * 0.785398));
+		float peso = 0.55 + 0.45 * clamp(-d.y, 0.0, 1.0);
+		recorte = max(recorte, (1.0 - texture(TEXTURE, UV + d * p2).a) * peso);
+	}
+	base.rgb = mix(base.rgb, cor_realce.rgb, cor_realce.a * recorte * step(0.5, base.a));
 	base = vec4(mix(vec3(0.04, 0.03, 0.05), base.rgb, base.a / max(base.a + borda, 0.001)), max(base.a, borda));
 	if (fase == 0) { COLOR = base; }
 	else {

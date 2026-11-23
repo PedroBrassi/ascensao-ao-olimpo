@@ -145,3 +145,10 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Inimigos comuns atacam um de cada vez (`_vez_do_comum`, folga de 450 ms em tempo de jogo) e não se empilham (~70 px entre eles). Teste no Estige com o protagonista colado em dois inimigos: os ataques saem alternados.
 - Dicas de 1ª ocorrência nas arenas/áreas (mesmas chaves do Jardim): aviso no chão e guarda aberta. As dicas (`hud.dica`) agora aparecem no topo central, sem cobrir objetivo nem personagens.
 - `testes/captura.gd`: ação `fases` (posição e fase de cada inimigo).
+
+## Rodada 2 — Etapa 2 (23/11): personagens integrados aos cenários
+- **Sombra nos pés** (`scripts/sombra.gd`, criada pelo jogador e por `chefe.gd`): 3 elipses suaves; fica no chão durante o pulo, encolhendo e clareando com a altura.
+- **Realce de silhueta** (`essencia.gdshader`, uniform `cor_realce`): luz de recorte na borda interna, mais forte em cima. Protagonista = dourado; cada chefe/inimigo = cor do próprio ataque. Separa os dois quando se cruzam.
+- **Estátua de Ares atenuada:** `arena_chefe.gd` ganhou `@export atenuar: Array[Rect2]` → `shaders/atenuar.gdshader` (lê a tela, escurece, dessatura e achata o contraste com borda elíptica). Na arena de Ares: `Rect2(730, 90, 250, 360)`.
+- **Onda de Poseidon** (`onda.gd`): corpo = exatamente a área de dano (rampa baixa atrás → crista que se enrola na frente), contorno escuro para ler no azul, crista branca com balanço lateral, respingos à frente, traço claro na borda dianteira (onde começa o perigo) e rastro baixo e apagado atrás (inofensivo: dá para cair ali).
+- Capturas antes/depois: `Drive/08_validacao/rodada2_etapa2/` (`antes_depois.jpg`, `zoom_cruza.jpg`, `zoom_onda.jpg`).

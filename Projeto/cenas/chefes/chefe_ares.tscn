@@ -14,6 +14,7 @@ primeiro_plano = ExtResource("pp")
 chefe_config = {"nome_exibicao": "Ares", "personagem": "ares", "indice_essencia": 2, "vida_maxima": 12, "tipo_ataque": "estocada", "escudo_frontal": true, "velocidade": 105.0, "alcance_corpo": 120.0, "avanco_estocada": 170.0, "preparacao": 1.0, "duracao_golpe": 0.25, "recuperacao": 1.2, "intervalo": 0.6, "cor_ataque": Color(0.95, 0.2, 0.12, 1)}
 proxima_cena = "res://cenas/areas/area05_hades.tscn"
 titulo = "Fortaleza de Ares"
+atenuar = Array[Rect2]([Rect2(730, 90, 250, 360)])
 paralaxe = Array[float]([0.0, 0.02])
 paralaxe_frente = 0.05
 cor_fundo = Color(0.25, 0.06, 0.04, 1)

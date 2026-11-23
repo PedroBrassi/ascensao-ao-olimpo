@@ -22,6 +22,8 @@ extends Node2D
 @export var objetivo: String = ""
 ## Música da cena (res://assets/audio/musica/<nome>.ogg). Vazio = música da fase (fase_id).
 @export var musica: String = ""
+## Retângulos do fundo (em pixels de tela) cujo contraste é reduzido localmente (ex.: estátua de Ares).
+@export var atenuar: Array[Rect2] = []
 
 var jogador: CharacterBody2D
 var chefe: CharacterBody2D
@@ -49,6 +51,9 @@ func _ready() -> void:
 	for i in fundos.size():
 		var fator: float = paralaxe[i] if i < paralaxe.size() else 0.0
 		cen.add_child(_camada(fundos[i], fator))
+	for r in atenuar:  # máscara suave que escurece e dessatura um trecho do fundo
+		var cr := ColorRect.new(); cr.position = r.position; cr.size = r.size; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/atenuar.gdshader"); cr.material = m; cen.add_child(cr)
 	var chao := StaticBody2D.new(); chao.position = Vector2(190, 574); chao.collision_mask = 6; add_child(chao)
 	if piso:
 		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4)
