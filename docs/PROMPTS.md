@@ -60,3 +60,9 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
   - Seeds: v1 = 1001..1004, v2 = 2001..2004. 1536×864, 16 passos, cfg 1, euler/simple, ReferenceLatent.
   - Saídas: `Drive/03_cenarios/fase_XX_<deus>/conceitos/v001/`; prancha `Drive/03_cenarios/conceitos_fases_2a5_v001.jpg`.
   - Observação: Poseidon herdou rosas e trepadeiras da referência de Afrodite (corrigir na próxima versão).
+- **Correção de rumo (Pedro, 23/11):** seguir a *temática* de cada deus, não o template de Afrodite (sem moldura de colunas/balaustrada obrigatória). Sem imagem de referência; só o estilo é descrito no texto. Entrega fase por fase.
+- Ares v002: `ferramentas/cenarios/prompts/ares_v002.json` — A campo de batalha, B fortaleza com estátua de Ares, C passagem na montanha. Seeds 3001–3003. Saída `Drive/03_cenarios/fase_02_ares/conceitos/v002/` + `prancha_ares_v002.jpg`.
+- Ares **aprovado** (23/11): A → área 03 Campo de treinamento, B → área 04 Arena de Ares. Cópias em `Drive/03_cenarios/fase_02_ares/aprovados/`. C descartada.
+- Hades v002: `ferramentas/cenarios/prompts/hades_v002.json` — área 05 (A Margens do Estige, B Labirinto sobre o abismo), área 06 (A Salão do trono, B Salão dos registros). Seeds 4001–4004. Prancha `fase_03_hades/prancha_hades_v002.jpg`.
+- Hades **aprovado** (23/11): área 05 = 05 A sem as almas (edição por referência: `prompts/hades_v003_05a_sem_almas.json`, seed 4101), área 06 = 06 A Salão do trono. Cópias em `fase_03_hades/aprovados/`.
+- Poseidon v002: `prompts/poseidon_v002.json` — área 07 (A Costa das Tempestades, B Ruínas do templo marinho), área 08 (A Atlântida sob a cúpula, B Salão do trono). Seeds 5001–5004. Prancha `fase_04_poseidon/prancha_poseidon_v002.jpg`.

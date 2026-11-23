@@ -1,0 +1,34 @@
+[
+ {
+  "nome": "hades_v002_05a_estige",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. Area 'Labyrinth of the Underworld', domain of Hades in Greek myth: the shores of the river Styx inside a colossal underground cavern, black still water with drifting fog, Charon's empty wooden ferry boat at an old stone pier, translucent ghostly souls waiting in line as faint wisps of light, ruined necropolis tombs and stairways descending into darkness, heavy iron gates with skull locks, stalactites, pale green soul lanterns. Palette deep teal, ghostly emerald green, black, cold grey.",
+  "w": 1536,
+  "h": 864,
+  "seed": 4001,
+  "prefixo": "Ascensao_Cenarios/hades_v002_05a_estige"
+ },
+ {
+  "nome": "hades_v002_05b_labirinto",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. Area 'Labyrinth of the Underworld', domain of Hades: a maze of ancient carved stone corridors and bridges over a bottomless abyss, giant bone archways, obsidian walls engraved with Greek reliefs of the dead, massive sealed iron portcullis gates with glowing green runes, dead black trees with asphodel flowers, green fire torches, mist pouring down the chasm. Palette dark slate, obsidian black, sickly green glow, bone white.",
+  "w": 1536,
+  "h": 864,
+  "seed": 4002,
+  "prefixo": "Ascensao_Cenarios/hades_v002_05b_labirinto"
+ },
+ {
+  "nome": "hades_v002_06a_trono",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. Area 'Chamber of the Guardian', throne hall of Hades: an immense underground palace hall of black marble and obsidian, a towering throne carved from dark rock with a skull crest at the far end, tall columns lit by braziers of spectral green fire, rivers of green soul-light flowing in channels across the floor, shelves of ancient scrolls and records, a gigantic statue of three-headed Cerberus, a flat polished stone floor for a boss battle. Palette black, emerald and jade green, tarnished silver.",
+  "w": 1536,
+  "h": 864,
+  "seed": 4003,
+  "prefixo": "Ascensao_Cenarios/hades_v002_06a_trono"
+ },
+ {
+  "nome": "hades_v002_06b_arquivo",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. Area 'Chamber of the Guardian', the records hall of Hades: a circular underground chamber with endless towering shelves of glowing scrolls and stone tablets, a huge ring of five ancient seals carved in the far wall, floating spectral green souls drifting in orderly lines, chains hanging from the dark ceiling, a wide flat stone arena floor in the center with a green glowing sigil, pomegranate motifs. Palette dark teal, emerald glow, black stone, faint gold.",
+  "w": 1536,
+  "h": 864,
+  "seed": 4004,
+  "prefixo": "Ascensao_Cenarios/hades_v002_06b_arquivo"
+ }
+]

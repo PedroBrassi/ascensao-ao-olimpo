@@ -1,0 +1,26 @@
+[
+ {
+  "nome": "ares_v002_a_campo",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. Ancient Greek war domain of Ares, 'Fields of Carnage': an endless scorched battlefield at blood-red dusk, muddy trenches and earthworks, thousands of broken spears, swords and round bronze hoplite shields stuck in the ground, skeletons of fallen war horses, toppled siege towers and catapults still burning, tattered crimson banners, smoke columns and drifting embers, a dark stone fortress on a cliff guarding a mountain pass far away. Palette crimson, bronze, charcoal, ember orange.",
+  "w": 1536,
+  "h": 864,
+  "seed": 3001,
+  "prefixo": "Ascensao_Cenarios/ares_v002_a_campo"
+ },
+ {
+  "nome": "ares_v002_b_fortaleza",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. Inside the fortress of Ares, the Greek god of war: a massive dark stone courtyard with spiked bronze gates, weapon racks full of spears and shields, a gigantic statue of Ares in a crested helmet holding a spear, war forges glowing with molten metal, iron chains and hanging red war banners, fire braziers, a crimson stormy sky above the walls. Palette blood red, bronze, iron grey, molten orange.",
+  "w": 1536,
+  "h": 864,
+  "seed": 3002,
+  "prefixo": "Ascensao_Cenarios/ares_v002_b_fortaleza"
+ },
+ {
+  "nome": "ares_v002_c_passagem",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no text, no logo, no UI, no frame, no border. A narrow mountain pass road controlled by the army of Ares: jagged red rock cliffs, a long wooden and stone defensive wall with spikes, burning war camps and tents, abandoned bronze chariots and war drums, a river of lava-red light from fires below, volcanic ash falling, a blood moon behind thick smoke clouds. Palette dark red, rust, black rock, glowing orange.",
+  "w": 1536,
+  "h": 864,
+  "seed": 3003,
+  "prefixo": "Ascensao_Cenarios/ares_v002_c_passagem"
+ }
+]

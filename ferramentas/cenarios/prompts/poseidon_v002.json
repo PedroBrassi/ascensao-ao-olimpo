@@ -1,0 +1,34 @@
+[
+ {
+  "nome": "poseidon_v002_07a_costa",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Flooded Ruins', domain of Poseidon: 'Coast of Storms', an ancient Greek coastal town devastated by a divine storm, flooded streets with wrecked fishing boats lying among white houses, broken docks and half-sunken stone platforms, huge waves crashing against a sea wall, a marine temple with a trident on its roof on a hill, dark stormy sky with green-blue lightning, rain and sea spray. Palette stormy blue, turquoise, slate grey, white foam.",
+  "w": 1536,
+  "h": 864,
+  "seed": 5001,
+  "prefixo": "Ascensao_Cenarios/poseidon_v002_07a_costa"
+ },
+ {
+  "nome": "poseidon_v002_07b_ruinas",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Flooded Ruins', domain of Poseidon: collapsed ancient Greek sea temple ruins half-submerged in a rising tide, toppled marble columns and broken staircases forming platforms over dangerous swirling water, whirlpools, giant seashells and coral growing on the stones, tidal pools glowing turquoise, a colossal statue of Poseidon with a trident partly fallen into the sea, grey storm clouds with a beam of light. Palette deep blue, aquamarine, white marble, sea green.",
+  "w": 1536,
+  "h": 864,
+  "seed": 5002,
+  "prefixo": "Ascensao_Cenarios/poseidon_v002_07b_ruinas"
+ },
+ {
+  "nome": "poseidon_v002_08a_atlantida",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Abyss of Atlantis', boss arena of Poseidon: the sunken city of Atlantis on the ocean floor protected by a giant glowing translucent dome, the dark ocean pressing outside with huge shadowy shapes, majestic marble temples with gold details and coral, an ancient sacred elevator shaft of glowing blue light rising to the surface in the background, a wide flat circular marble plaza with a trident mosaic in the foreground for a boss battle. Palette ocean blue, turquoise glow, pearl white, gold.",
+  "w": 1536,
+  "h": 864,
+  "seed": 5003,
+  "prefixo": "Ascensao_Cenarios/poseidon_v002_08a_atlantida"
+ },
+ {
+  "nome": "poseidon_v002_08b_salao",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Abyss of Atlantis', boss arena of Poseidon: a grand underwater throne hall of Atlantis, enormous carved columns shaped like coral and waves, walls with mosaic inscriptions of the ancient war against the Titan Cronos, a giant throne of mother-of-pearl and a golden trident, beams of light filtering from above through water, bubbles and floating jellyfish lights, a flat polished floor of blue marble for a boss battle. Palette aquamarine, deep sapphire, pearl, gold.",
+  "w": 1536,
+  "h": 864,
+  "seed": 5004,
+  "prefixo": "Ascensao_Cenarios/poseidon_v002_08b_salao"
+ }
+]

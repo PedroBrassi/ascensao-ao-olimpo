@@ -1,0 +1,11 @@
+[
+ {
+  "nome": "hades_v003_05a_sem_almas",
+  "seed": 4101,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_hades_05a.png",
+  "prefixo": "Ascensao_Cenarios/hades_v003_05a_sem_almas",
+  "prompt": "Edit this painted game background: remove all the translucent ghostly human figures standing on the left and right shores and on the stone path in the foreground, replacing them with the empty stone floor, rocks, mist and water that would be behind them. Keep everything else identical: the cavern, black river, ferry boat, pier, gates with skulls, tombs, stairs, green lanterns, lighting, colors, composition and hand-painted style. No people, no figures."
+ }
+]
