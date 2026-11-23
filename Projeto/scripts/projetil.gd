@@ -5,6 +5,7 @@ var velocidade: float = 420.0
 var cor: Color = Color(1, 0.45, 0.8)
 var dano: int = 1
 var vida_util: float = 3.0
+var y_final: float = INF  # se definido, desce até essa altura (esfera rente ao chão)
 
 func _ready() -> void:
 	collision_layer = 0; collision_mask = 2
@@ -13,6 +14,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	position.x += direcao * velocidade * delta
+	if y_final != INF: global_position.y = move_toward(global_position.y, y_final, 420.0 * delta)
 	vida_util -= delta
 	if vida_util <= 0: queue_free()
 	queue_redraw()

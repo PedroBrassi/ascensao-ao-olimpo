@@ -116,3 +116,16 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Epílogo** (`cenas/historia/epilogo.tscn`): vencer Zeus → epílogo (desfecho do PDF) com a **escolha final**: "Romper o vínculo" (final da história) ou "Entregar as essências" (final alternativo curto). Isso cumpre o "Uma escolha" do subtítulo do menu. Depois: menu com os créditos abertos ("Fim da jornada · obrigado por jogar"). "Rever o final" no menu reabre o epílogo; no epílogo, Esc leva direto à escolha (não a pula).
 - Controles exibidos agora incluem **E interagir**. Atalho de essência do editor passou de E para **F9**.
 - **Testes:** `testes/captura.gd` ganhou `interagir`, `espaco` e `x<num>` (teleporta o jogador). Use `--fixed-fps 60` para tempos estáveis (sem isso, headless roda rápido demais e a renderização lenta pula física). Capturas: `Drive/08_validacao/etapa2/`.
+
+## Rodada de melhorias — Etapa 3 (23/11): uma mecânica por deus
+`scripts/chefe.gd` ganhou ataques novos (o aviso desenha sempre a área real de dano) e `scripts/onda.gd`:
+| Deus | Ataque | Resposta do jogador | Ajustes |
+| --- | --- | --- | --- |
+| Afrodite | `projetil`: esfera desce da mão e corre **rente ao chão** (36 px); trilha pontilhada + "PULE!" no aviso | pular | vida 12, rec. 1,3 s, dist. 280 |
+| Ares | `estocada` + `escudo_frontal`: bloqueia golpes pela frente (faíscas + dica); avanço com a lança, que para ~60 px antes de onde o jogador estava; aviso "RECUE OU PASSE!" com a faixa varrida | recuar ou **passar por trás** (na arena de Ares o jogador atravessa o corpo dele); atacar na abertura | vida 12, prep. 1,0 s, rec. 1,2 s |
+| Hades | `faixa`: marca 230 px do chão onde o jogador está e golpeia com atraso (correntes espectrais); de perto usa o machado (`ataque_perto: corpo`) | sair da faixa e avançar na abertura | vida 14, prep. 1,0 s, rec. 1,4 s, dist. 230 |
+| Poseidon | `onda`: onda baixa (44 px) que corre pelo chão até a borda; tridente de perto | pular | vida 14, rec. 1,35 s, dist. 250 |
+| Zeus | `raio` + `raio_duplo`: na metade da vida, sinal de fúria e um 2º raio (aviso de 0,8 s, rótulo "2º RAIO!") onde o jogador estiver | sair do alvo duas vezes | vida 16, rec. 1,4 s |
+- **Piso alinhado à colisão:** `arena_chefe.gd` mede a primeira linha opaca da arte do piso (`_topo_piso`) e sobe o sprite; Poseidon tinha ~19 px de diferença.
+- **Robô de dificuldade:** `testes/bot_chefe.gd` joga lendo os avisos com tempo de reação configurável. `Godot --headless --fixed-fps 60 --path Projeto -s res://testes/bot_chefe.gd -- res://cenas/chefes/chefe_ares.tscn 0.25 150` (`BOTLOG=1` mostra as fases). Resultado final (reação 0,25 s): vence os 5 deuses; Ares é o único que ainda tira 2 de vida; com reação 0,4 s o robô perde para Ares e demora demais com Hades (ele não arrisca chegar perto).
+- **Depende de pessoas jogando:** se a esfera/onda são puláveis com um toque curto no Espaço, se "passar por trás" de Ares é descoberto sem ler o objetivo, se Ares (2º) está mais difícil que Hades/Poseidon, e a duração total de cada luta (robô: 25–60 s).

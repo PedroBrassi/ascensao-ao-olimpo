@@ -43,9 +43,9 @@ func _ready() -> void:
 	_contador = Label.new(); _contador.position = Vector2(112, 66); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
 	_contador.add_theme_font_size_override("font_size", 16); _contador.add_theme_color_override("font_color", UiEstilo.OURO); raiz.add_child(_contador)
 	# objetivo temporário
-	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(380, 104); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
+	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(400, 128); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
 	var ot := UiEstilo.rotulo_titulo("OBJETIVO", 15); ot.position = Vector2(28, 18); _objetivo.add_child(ot)
-	_objetivo_txt = Label.new(); _objetivo_txt.position = Vector2(28, 42); _objetivo_txt.size = Vector2(326, 50)
+	_objetivo_txt = Label.new(); _objetivo_txt.position = Vector2(28, 42); _objetivo_txt.size = Vector2(346, 72)
 	_objetivo_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _objetivo_txt.add_theme_font_size_override("font_size", 18); _objetivo.add_child(_objetivo_txt)
 	# barra do chefe (embaixo, no centro)
 	_barra = Control.new(); _barra.visible = false; raiz.add_child(_barra)

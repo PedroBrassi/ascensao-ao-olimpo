@@ -54,14 +54,16 @@ func _ready() -> void:
 		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4)
 		var esc: float = 930.0 / piso.get_width()  # o piso sempre cobre a largura da arena
 		v.scale = Vector2(esc, esc); chao.add_child(v)
+		v.position.y = 3.0 - _topo_piso(piso) * esc  # a superfície visível do piso fica na altura da colisão
 	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(897, 52); col.shape = rs; col.position = Vector2(464.5, 26); chao.add_child(col)
 	for x in [200.0, 1110.0]:  # paredes invisíveis nas bordas da arena
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 700); c.shape = r; p.add_child(c); add_child(p)
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
 	jogador.position = Vector2(330, 520); add_child(jogador)
-	jogador.collision_mask |= 4  # na arena o chefe bloqueia a passagem
+	jogador.collision_mask |= 4  # na arena o chefe bloqueia a passagem (exceto Ares: dá para passar por trás do escudo)
 	if inimigos_config.is_empty():
 		chefe = _criar_inimigo(chefe_config, 960.0)
+		if chefe.escudo_frontal: jogador.collision_mask &= ~4
 	else:
 		for cfg in inimigos_config:
 			var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)))
@@ -76,8 +78,24 @@ func _ready() -> void:
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
 		chefe.morreu.connect(_vitoria)
+		chefe.bloqueou.connect(func(): hud.dica("O escudo bloqueia pela frente! Espere a estocada e ataque na abertura.", 3.5, "escudo_ares"))
+		chefe.furia.connect(func(): hud.dica("%s se enfurece: dois raios seguidos!" % chefe.nome_exibicao, 3.5); Efeitos.tremer(12.0, 0.5); Audio.tocar("raio_queda", -2.0))
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(_derrota)
+
+## Primeira linha em que a maior parte do piso já é opaca (margem transparente/borda de cima da arte).
+func _topo_piso(tex: Texture2D) -> float:
+	var img := tex.get_image()
+	if img == null: return 0.0
+	if img.is_compressed(): img.decompress()
+	var passo: int = maxi(img.get_width() / 64, 1)
+	for y in img.get_height():
+		var n := 0; var total := 0
+		for x in range(0, img.get_width(), passo):
+			total += 1
+			if img.get_pixel(x, y).a > 0.5: n += 1
+		if n > total / 2: return float(y)
+	return 0.0
 
 func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 	var e := CharacterBody2D.new(); e.set_script(load("res://scripts/chefe.gd"))

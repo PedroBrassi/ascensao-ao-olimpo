@@ -49,6 +49,9 @@ func _process(_d: float) -> bool:
 				print("ESTADO cena=", c.scene_file_path if c else "-", " salva=", e.cena_atual, " fase=", e.fase_id, " tent=", e.tentativas, " essencia=", e.fase_essencia, " concluida=", e.jornada_concluida, " continuar=", (c.get_node("Continuar").text + (" (off)" if c.get_node("Continuar").disabled else "")) if c and c.has_node("Continuar") else "-")
 			"cena": print("CENA ", root.get_tree().current_scene.scene_file_path if root.get_tree().current_scene else "-", " tentativas=", root.get_node("/root/EstadoTeste").tentativas)
 			"esquerda_so": _acao("mover_direita", false); _acao("mover_esquerda", true)
+			"ferir":  # metade da vida (para testar a fúria de Zeus)
+				for i in root.get_tree().get_nodes_in_group(&"inimigos"):
+					while i.vida > i.vida_maxima / 2: i._protecao = 0.0; i.receber_dano(1)
 			"vencer":
 				for i in root.get_tree().get_nodes_in_group(&"inimigos"): i.receber_dano(999)
 			"botao":

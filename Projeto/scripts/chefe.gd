@@ -1,8 +1,16 @@
 extends CharacterBody2D
-## Chefe genérico (deuses). Ciclo: aproximar → preparar (aviso visível) → golpe → recuperar.
-## Tipos de ataque: "corpo" (área à frente), "projetil" (disparo em linha), "raio" (cai onde o jogador está).
+## Chefe genérico (deuses e inimigos comuns). Ciclo: aproximar → preparar (aviso = área real) → golpe → recuperar (abertura).
+## Ataques (tipo_ataque e ataque_perto):
+##  "corpo"    área à frente;                     "projetil" esfera rente ao chão (pular);
+##  "raio"     cai onde o jogador está (raio_duplo: 2 em sequência na 2ª metade da vida);
+##  "estocada" avanço com a lança (Ares);           "faixa"    marca uma faixa do chão e golpeia com atraso (Hades);
+##  "onda"     onda baixa que corre pelo chão (pular) (Poseidon).
+## ataque_perto: se o jogador estiver dentro de alcance_corpo, usa este ataque no lugar do principal.
+## escudo_frontal: golpes pela frente são bloqueados, exceto na recuperação (Ares).
 signal vida_alterada(atual: int, maxima: int)
 signal morreu
+signal bloqueou
+signal furia  # meia vida (Zeus passa a lançar dois raios)
 
 @export var nome_exibicao: String = "Afrodite"
 @export var personagem: String = "afrodite"
@@ -11,6 +19,7 @@ signal morreu
 @export var escala: float = 0.95
 @export var velocidade: float = 70.0
 @export var tipo_ataque: String = "projetil"
+@export var ataque_perto: String = ""
 @export var distancia_preferida: float = 300.0
 @export var alcance_corpo: float = 150.0
 @export var preparacao: float = 0.8
@@ -20,20 +29,33 @@ signal morreu
 @export var dano: int = 1
 @export var cor_ataque: Color = Color(1, 0.45, 0.8)
 @export var velocidade_projetil: float = 420.0
+@export var escudo_frontal: bool = false
+@export var avanco_estocada: float = 200.0
+@export var largura_faixa: float = 220.0
+@export var raio_duplo: bool = false
+@export var preparacao_segundo_raio: float = 0.65
 
 enum Fase { ESPERA, PREPARANDO, GOLPE, RECUPERANDO }
+const ALTURA_ESFERA := 36.0   # altura do centro da esfera de Afrodite (acima do chão)
+const ALTURA_ONDA := 44.0
 var vida: int
 var derrotado: bool = false
 var fase: Fase = Fase.ESPERA
 var tempo: float = 0.6
 var lado: float = -1.0
 var alvo_raio: Vector2
+var atual: String = ""        # ataque deste ciclo
+var _x0: float = 0.0           # posição no início da estocada
+var _avanco: float = 0.0       # avanço desta estocada (para antes de onde o jogador estava)
+var _raios: int = 0
+var _furioso: bool = false
 var _protecao: float = 0.0
 var _flash: float = 0.0
 var _atingidos: Dictionary = {}
 var sprite: AnimatedSprite2D
 var _recuo: float = 0.0
 var _t: float = 0.0
+var bloqueios_total: int = 0
 var gravidade: float = float(ProjectSettings.get_setting("physics/2d/default_gravity", 980.0))
 
 func _ready() -> void:
@@ -41,6 +63,7 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	vida = vida_maxima
+	atual = tipo_ataque
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = load("res://assets/characters/%s/personagem.tres" % personagem)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/essencia.gdshader")  # realce de leitura (fase 0)
@@ -56,6 +79,16 @@ func _ready() -> void:
 
 func _jogador() -> Node2D:
 	return get_tree().get_first_node_in_group(&"jogador")
+
+func _k() -> float:
+	return escala / 0.7
+
+func _corpo_a_corpo(tipo: String) -> bool:
+	return tipo in ["corpo", "estocada"]
+
+func _escolher(dx: float) -> String:
+	if ataque_perto != "" and absf(dx) <= alcance_corpo: return ataque_perto
+	return tipo_ataque
 
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)
@@ -75,25 +108,41 @@ func _physics_process(delta: float) -> void:
 	var dx: float = j.global_position.x - global_position.x
 	if fase == Fase.ESPERA:
 		lado = signf(dx) if absf(dx) > 4 else lado
-		var desejada: float = alcance_corpo * 0.8 if tipo_ataque == "corpo" else distancia_preferida
+		var plano: String = _escolher(dx)
+		var desejada: float = alcance_corpo * 0.8 if _corpo_a_corpo(tipo_ataque) else distancia_preferida
+		if plano == "estocada": desejada = alcance_corpo + avanco_estocada * 0.5
 		if absf(absf(dx) - desejada) > 30.0:
 			velocity.x = signf(dx) * velocidade * (1.0 if absf(dx) > desejada else -1.0)
 		tempo -= delta
-		var pronto: bool = absf(dx) <= alcance_corpo if tipo_ataque == "corpo" else true
+		var pronto: bool = true
+		if plano == "corpo": pronto = absf(dx) <= alcance_corpo
+		elif plano == "estocada": pronto = absf(dx) <= alcance_corpo + avanco_estocada
 		if tempo <= 0 and pronto and is_on_floor():
-			_iniciar(j)
+			_iniciar(j, plano)
 	else:
 		tempo -= delta
 		if fase == Fase.GOLPE:
+			if atual == "estocada": velocity.x = lado * _avanco / maxf(duracao_golpe, 0.05)
 			_aplicar_golpe(j)
 		if tempo <= 0:
 			match fase:
 				Fase.PREPARANDO:
 					fase = Fase.GOLPE; tempo = duracao_golpe
-					if tipo_ataque == "projetil": _disparar(); Audio.tocar("projetil_disparo", -2.0)
-					elif tipo_ataque == "raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
-					else: Audio.tocar("golpe_inimigo", -2.0)
-				Fase.GOLPE: fase = Fase.RECUPERANDO; tempo = recuperacao
+					match atual:
+						"projetil": _disparar(); Audio.tocar("projetil_disparo", -2.0)
+						"onda": _soltar_onda(); Audio.tocar("golpe_inimigo", -2.0, 0.0)
+						"raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
+						"faixa": Audio.tocar("golpe_inimigo", 0.0); Efeitos.tremer(8.0, 0.3)
+						"estocada": _x0 = global_position.x; Audio.tocar("golpe_inimigo", -1.0)
+						_: Audio.tocar("golpe_inimigo", -2.0)
+				Fase.GOLPE:
+					if atual == "raio" and raio_duplo and _furioso and _raios == 0:
+						# segundo raio: novo alvo onde o jogador está agora, aviso curto mas visível
+						_raios = 1; fase = Fase.PREPARANDO; tempo = preparacao_segundo_raio; _atingidos.clear()
+						alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
+						Audio.tocar("raio_aviso", -3.0)
+					else:
+						fase = Fase.RECUPERANDO; tempo = recuperacao
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
 	sprite.flip_h = lado < 0
@@ -112,19 +161,36 @@ func _animar(nome: String, vel: float = 1.0) -> void:
 	if sprite.animation != nome:
 		sprite.play(nome)
 
-func _iniciar(j: Node2D) -> void:
+func _iniciar(j: Node2D, plano: String) -> void:
+	atual = plano; _raios = 0
 	fase = Fase.PREPARANDO; tempo = preparacao; _atingidos.clear()
 	var comum: bool = vida_maxima <= 6
-	Audio.tocar("raio_aviso" if tipo_ataque == "raio" else "aviso_carga", -10.0 if comum else -3.0)
-	alvo_raio = Vector2(j.global_position.x, global_position.y)
+	Audio.tocar("raio_aviso" if atual == "raio" else "aviso_carga", -10.0 if comum else -3.0)
+	alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
+	_x0 = global_position.x
+	# a estocada para ~60 px antes de onde o jogador estava: recuar um passo durante o aviso basta
+	_avanco = clampf(absf(j.global_position.x - global_position.x) - 60.0, 0.0, avanco_estocada)
 
+## Área de dano do ataque atual, em coordenadas locais (o aviso desenha exatamente esta área).
 func _zona_golpe() -> Rect2:
-	if tipo_ataque == "raio":
-		return Rect2(alvo_raio.x - 45 - global_position.x, -400, 90, 400)
-	return Rect2(20 if lado > 0 else -20 - alcance_corpo, -110 * escala / 0.7, alcance_corpo, 110 * escala / 0.7)
+	var k := _k()
+	match atual:
+		"raio":
+			return Rect2(alvo_raio.x - 45 - global_position.x, -400, 90, 400)
+		"faixa":
+			return Rect2(alvo_raio.x - largura_faixa / 2 - global_position.x, -170 * k, largura_faixa, 170 * k)
+		"estocada":  # lança na altura do tronco
+			return Rect2(20 if lado > 0 else -20 - alcance_corpo, -125 * k, alcance_corpo, 70 * k)
+	return Rect2(20 if lado > 0 else -20 - alcance_corpo, -110 * k, alcance_corpo, 110 * k)
+
+## Aviso da estocada: toda a faixa varrida pelo avanço (global), na altura do tronco.
+func _zona_estocada_total() -> Rect2:
+	var k := _k(); var comp := _avanco + alcance_corpo + 20.0
+	var x: float = _x0 - global_position.x
+	return Rect2(x + (20.0 if lado > 0 else -comp), -125 * k, comp - 20.0, 70 * k)
 
 func _aplicar_golpe(j: Node2D) -> void:
-	if tipo_ataque == "projetil" or _atingidos.has(j.get_instance_id()):
+	if atual in ["projetil", "onda"] or _atingidos.has(j.get_instance_id()):
 		return
 	var z := _zona_golpe(); z.position += global_position
 	var cj := Rect2(j.global_position + Vector2(-25, -146), Vector2(50, 146))
@@ -136,25 +202,44 @@ func _aplicar_golpe(j: Node2D) -> void:
 func _disparar() -> void:
 	var p := preload("res://scripts/projetil.gd").new()
 	p.direcao = lado; p.velocidade = velocidade_projetil; p.cor = cor_ataque; p.dano = dano
-	p.global_position = global_position + Vector2(lado * 60, -70 * escala / 0.7)
+	p.global_position = global_position + Vector2(lado * 60, -70 * _k())
+	p.y_final = global_position.y - ALTURA_ESFERA  # desce até a altura das canelas: pular resolve
 	get_parent().add_child(p)
+
+func _soltar_onda() -> void:
+	var o := Area2D.new(); o.set_script(load("res://scripts/onda.gd"))
+	o.direcao = lado; o.cor = cor_ataque; o.dano = dano; o.altura = ALTURA_ONDA
+	o.global_position = Vector2(global_position.x + lado * 50, global_position.y)
+	get_parent().add_child(o)
+	Efeitos.tremer(5.0, 0.25)
 
 func receber_dano(quantidade: int) -> bool:
 	if derrotado or _protecao > 0 or quantidade <= 0:
 		return false
-	vida = maxi(vida - quantidade, 0)
-	_protecao = 0.35; _flash = 0.25
 	var j := _jogador()
 	var dir: float = signf(global_position.x - j.global_position.x) if j else -lado
+	if escudo_frontal and fase != Fase.RECUPERANDO and j and signf(j.global_position.x - global_position.x) == lado:
+		# escudo pela frente: bloqueia e empurra o jogador
+		_protecao = 0.2
+		Efeitos.faiscas(global_position + Vector2(lado * 34, -95 * _k()), Color(1, 0.8, 0.45), 10)
+		Audio.tocar("projetil_impacto", -2.0, 0.05)
+		if "velocity" in j: j.velocity.x = lado * 380.0
+		bloqueou.emit(); bloqueios_total += 1
+		return false
+	vida = maxi(vida - quantidade, 0)
+	_protecao = 0.35; _flash = 0.25
 	_recuo = dir * (90.0 if vida_maxima > 6 else 240.0)  # chefes recuam pouco, inimigos comuns mais
-	Efeitos.impacto(global_position + Vector2(-dir * 20, -95 * escala / 0.7), Color(1, 0.85, 0.45), vida == 0)
+	Efeitos.impacto(global_position + Vector2(-dir * 20, -95 * _k()), Color(1, 0.85, 0.45), vida == 0)
 	vida_alterada.emit(vida, vida_maxima)
+	if raio_duplo and not _furioso and vida <= vida_maxima / 2 and vida > 0:
+		_furioso = true; furia.emit()
 	if vida == 0:
 		derrotado = true
 		remove_from_group(&"inimigos")
 		collision_layer = 0
 		fase = Fase.ESPERA
 		sprite.speed_scale = 1.0
+		sprite.rotation = 0.0
 		sprite.play("derrota")
 		Audio.tocar("inimigo_derrota", -2.0 if vida_maxima > 6 else -6.0)
 		morreu.emit()
@@ -167,38 +252,80 @@ func _draw() -> void:
 		desenhar_abertura(self, Vector2(0, -235 * escala), tempo / maxf(recuperacao, 0.01), _t)
 		return
 	var z := _zona_golpe()
-	var k: float = clampf(1.0 - tempo / maxf(preparacao, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
+	var k: float = clampf(1.0 - tempo / maxf(preparacao if _raios == 0 else preparacao_segundo_raio, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
 	var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
-	var mao := Vector2(lado * 60, -70 * escala / 0.7)
-	match tipo_ataque:
+	var mao := Vector2(lado * 60, -70 * _k())
+	match atual:
 		"projetil":
-			if fase == Fase.PREPARANDO:  # esfera que cresce na mão, com anéis
+			if fase == Fase.PREPARANDO:  # esfera cresce na mão + trilha rente ao chão (= pular)
 				for i in 3:
 					draw_arc(mao, 10 + 22 * k + i * 6, 0, TAU, 32, Color(cor_ataque, (0.5 - i * 0.15) * k), 2.0, true)
 				draw_circle(mao, 5 + 14 * k, Color(cor_ataque, 0.4 + 0.5 * k))
 				draw_circle(mao, 3 + 6 * k, Color(1, 1, 1, 0.8 * k))
+				var y := -ALTURA_ESFERA
+				for i in 14:
+					var x0 := lado * (90 + i * 46)
+					draw_line(Vector2(x0, y), Vector2(x0 + lado * 24, y), Color(cor_ataque, (0.25 + 0.5 * k) * (1.0 - i / 16.0)), 4.0, true)
+				_seta_pular(Vector2(lado * 170, y - 46), k)
+		"onda":
+			if fase == Fase.PREPARANDO:  # água se junta aos pés + faixa baixa no chão até a borda (= pular)
+				var comp: float = 1100.0
+				var r := Rect2(lado * 50 if lado > 0 else -50 - comp, -ALTURA_ONDA, comp, ALTURA_ONDA)
+				draw_rect(r, Color(cor_ataque, 0.06 + 0.12 * k))
+				draw_line(Vector2(r.position.x, -ALTURA_ONDA), Vector2(r.end.x, -ALTURA_ONDA), Color(cor_ataque, 0.3 + 0.5 * k * pulso), 3.0, true)
+				_elipse(Vector2(lado * 40, 0), 30 + 40 * k, 10 + 4 * k, Color(cor_ataque, 0.3 + 0.4 * k), true)
+				_seta_pular(Vector2(lado * 170, -ALTURA_ONDA - 50), k)
 		"raio":
 			var x: float = z.position.x + z.size.x / 2
-			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha + coluna fraca
+			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha na largura real + coluna
 				var meia: float = z.size.x / 2  # zona real de dano
 				_elipse(Vector2(x, 0), meia + 50.0 * (1.0 - k), 12.0, Color(cor_ataque, 0.3 + 0.5 * k), false)
 				_elipse(Vector2(x, 0), meia, 12.0, Color(cor_ataque, 0.15 + 0.35 * k * pulso), true)
 				draw_rect(Rect2(z.position.x, -400, z.size.x, 400), Color(cor_ataque, 0.05 + 0.12 * k))
 				draw_rect(Rect2(x - 3, -400, 6, 400), Color(cor_ataque, 0.15 + 0.2 * k))
+				if _raios == 1: _texto_aviso(Vector2(x, -300), "2º RAIO!")
 			elif fase == Fase.GOLPE:
 				var pts := PackedVector2Array([Vector2(x + 8, -420), Vector2(x - 22, -300), Vector2(x + 18, -190), Vector2(x - 16, -90), Vector2(x, 0)])
 				draw_polyline(pts, Color(cor_ataque, 0.5), 18.0, true)
 				draw_polyline(pts, Color(1, 1, 0.92), 6.0, true)
 				_elipse(Vector2(x, 0), 80.0, 16.0, Color(1, 1, 0.8, 0.6), true)
-		_:  # corpo: brilho no chão na frente do inimigo + arma acendendo
+		"faixa":
 			var cx: float = z.position.x + z.size.x / 2
-			if fase == Fase.PREPARANDO:  # mostra exatamente a área que vai doer
+			if fase == Fase.PREPARANDO:  # faixa do chão marcada, com rachaduras que acendem
+				draw_rect(Rect2(z.position.x, -14, z.size.x, 14), Color(cor_ataque, 0.15 + 0.4 * k))
+				draw_rect(z, Color(cor_ataque, 0.03 + 0.1 * k))
+				draw_rect(z, Color(cor_ataque, 0.3 + 0.5 * k * pulso), false, 2.0)
+				for i in 5:
+					var xx: float = z.position.x + z.size.x * (i + 0.5) / 5.0
+					draw_line(Vector2(xx, 0), Vector2(xx + 10 * sin(i * 2.1), -20 - 30 * k), Color(cor_ataque, 0.4 + 0.5 * k), 3.0, true)
+				draw_line(Vector2(0, -150 * _k()), Vector2(cx, -8), Color(cor_ataque, 0.15 + 0.2 * k), 2.0, true)  # Hades aponta
+			elif fase == Fase.GOLPE:  # correntes espectrais sobem do chão
+				draw_rect(z, Color(cor_ataque, 0.22))
+				for i in 6:
+					var xx: float = z.position.x + z.size.x * (i + 0.5) / 6.0
+					var h: float = z.size.y * (0.75 + 0.25 * sin(i * 1.7 + _t * 30.0))
+					draw_line(Vector2(xx, 0), Vector2(xx, -h), Color(cor_ataque, 0.8), 8.0, true)
+					draw_line(Vector2(xx, 0), Vector2(xx, -h), Color(1, 1, 1, 0.7), 2.5, true)
+		"estocada":
+			var zt := _zona_estocada_total()
+			if fase == Fase.PREPARANDO:  # faixa longa na altura do tronco + ponta de seta (= recuar)
+				draw_rect(zt, Color(cor_ataque, 0.08 + 0.16 * k))
+				draw_rect(zt, Color(1, 0.95, 0.85, 0.35 + 0.5 * k * pulso), false, 3.0)
+				var ponta := Vector2(zt.end.x if lado > 0 else zt.position.x, zt.get_center().y)
+				draw_colored_polygon(PackedVector2Array([ponta + Vector2(lado * 22, 0), ponta + Vector2(-lado * 6, -18), ponta + Vector2(-lado * 6, 18)]), Color(1, 0.95, 0.85, 0.5 + 0.5 * k))
+				_texto_aviso(Vector2(zt.get_center().x, zt.position.y - 18), "RECUE OU PASSE!")
+			elif fase == Fase.GOLPE:
+				draw_rect(z, Color(cor_ataque, 0.35))
+				draw_line(Vector2(0, z.get_center().y), Vector2(z.end.x if lado > 0 else z.position.x, z.get_center().y), Color(1, 1, 0.9, 0.9), 5.0, true)
+		_:  # corpo: área real + brilho no chão + arma acendendo
+			var cx: float = z.position.x + z.size.x / 2
+			if fase == Fase.PREPARANDO:
 				draw_rect(z, Color(cor_ataque, 0.06 + 0.14 * k))
 				draw_rect(z, Color(cor_ataque, 0.25 + 0.45 * k * pulso), false, 2.0)
 				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.35 + 0.4 * k * pulso), false)
 				draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
-			elif fase == Fase.GOLPE:  # arco do golpe
+			elif fase == Fase.GOLPE:  # arco do golpe dentro da área
 				var raio: float = minf(z.size.x * 0.85, z.size.y * 0.5)
 				var c := Vector2(z.position.x + (0.0 if lado > 0 else z.size.x), z.position.y + z.size.y * 0.5)
 				var a0: float = -PI * 0.45 if lado > 0 else PI * 1.45
@@ -206,6 +333,18 @@ func _draw() -> void:
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(cor_ataque, 0.85), 10.0, true)
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(1, 1, 1, 0.7), 3.0, true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
+
+func _texto_aviso(pos: Vector2, texto: String) -> void:
+	var f: Font = UiEstilo.fonte_titulo(800)
+	draw_string_outline(f, pos + Vector2(-70, 0), texto, HORIZONTAL_ALIGNMENT_CENTER, 140, 20, 6, Color(0.08, 0.04, 0.02))
+	draw_string(f, pos + Vector2(-70, 0), texto, HORIZONTAL_ALIGNMENT_CENTER, 140, 20, Color(1, 0.95, 0.8))
+
+## Seta para cima + "PULE!" (ataques rentes ao chão).
+func _seta_pular(pos: Vector2, k: float) -> void:
+	var c := Color(1, 0.95, 0.8, 0.4 + 0.6 * k)
+	draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -16), pos + Vector2(12, 0), pos + Vector2(-12, 0)]), c)
+	draw_rect(Rect2(pos.x - 4, pos.y, 8, 14), c)
+	_texto_aviso(pos + Vector2(0, -24), "PULE!")
 
 func _elipse(centro: Vector2, rx: float, ry: float, cor: Color, cheia: bool) -> void:
 	var pts := PackedVector2Array()
@@ -215,8 +354,6 @@ func _elipse(centro: Vector2, rx: float, ry: float, cor: Color, cheia: bool) -> 
 	if cheia: draw_colored_polygon(pts, cor)
 	else: draw_polyline(pts, cor, 3.0, true)
 
-## Sinal de abertura (recuperação): losango dourado pulsando + "ATAQUE!" e barra do tempo restante.
-## Compartilhado com o Espinheiro (combate_espinheiro.gd).
 static func desenhar_abertura(no: CanvasItem, topo: Vector2, restante: float, t: float) -> void:
 	var p: float = 0.5 + 0.5 * sin(t * 14.0)
 	var c := topo + Vector2(0, -18)
