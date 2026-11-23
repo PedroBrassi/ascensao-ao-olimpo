@@ -16,6 +16,7 @@ var _t: float = 0.0
 var _perto: bool = false
 var _giro: float = 0.0
 var _fonte: Font
+var _flash: float = 0.0  # destaque da ativação (1 → 0)
 
 func _ready() -> void:
 	z_index = 2
@@ -53,6 +54,8 @@ func _physics_process(delta: float) -> void:
 	if _perto and not resolvido and Input.is_action_just_pressed("interagir"):
 		girar()
 	_corpo.rotation_degrees = lerpf(_corpo.rotation_degrees, ANGULOS[estado], 0.25)
+	_flash = maxf(_flash - delta * 0.8, 0.0)
+	if resolvido: _disco.modulate = Color(1, 1, 1).lerp(Color(1.5, 1.25, 1.4), 0.5 + 0.5 * sin(_t * 3.0))
 	queue_redraw()
 
 func girar() -> void:
@@ -61,7 +64,7 @@ func girar() -> void:
 	if _trajeto()[1] and not resolvido:
 		resolvido = true
 		_disco.texture = load("res://assets/cenario/objetos/receptor_ativo.png")
-		Audio.tocar("checkpoint", 0.0); Efeitos.faiscas(receptor, Color(1, 0.75, 0.85), 24)
+		Audio.tocar("checkpoint", 0.0); Efeitos.faiscas(receptor, Color(1, 0.75, 0.85), 30); _flash = 1.0
 		ativado.emit()
 
 ## Restaura o puzzle resolvido (progresso salvo).
@@ -80,14 +83,28 @@ func _draw() -> void:
 	# reflexo
 	var tr := _trajeto(); var fim: Vector2 = tr[0] - global_position; var acertou: bool = tr[1]
 	var cor := Color(1, 0.7, 0.85) if acertou else Color(1, 0.92, 0.75)
-	draw_line(o, fim, Color(cor, 0.18 + 0.1 * pulso), 18.0, true)
-	draw_line(o, fim, Color(cor, 0.85), 4.0, true)
+	var largo: float = 18.0 + 30.0 * _flash + (6.0 if acertou else 0.0)
+	var halo: float = 0.18 + 0.1 * pulso + 0.3 * _flash
+	if resolvido and _flash <= 0.0: largo = 10.0; halo = 0.1  # depois de aceso, o feixe fica discreto para não disputar com o combate
+	draw_line(o, fim, Color(cor, halo), largo, true)
+	draw_line(o, fim, Color(cor, 0.85), 4.0 + 4.0 * _flash, true)
+	if acertou: draw_line(o, fim, Color(1, 1, 1, 0.6 + 0.4 * _flash), 2.0, true)
 	draw_circle(fim, 7.0 + 3.0 * pulso, Color(cor, 0.6))
+	if resolvido:  # receptor aceso: halo pulsando + anel que se expande na ativação
+		var rc := receptor - global_position
+		draw_circle(rc, raio_receptor + 14.0 + 4.0 * pulso, Color(1, 0.7, 0.85, 0.22))
+		if _flash > 0.0: draw_arc(rc, raio_receptor + 10.0 + 90.0 * (1.0 - _flash), 0, TAU, 48, Color(1, 0.85, 0.95, _flash), 5.0, true)
 	# alvo: anel pulsando em volta do disco enquanto não acende
 	if not resolvido:
 		draw_arc(receptor - global_position, raio_receptor + 8.0 + 4.0 * pulso, 0, TAU, 40, Color(1, 0.85, 0.5, 0.5), 3.0, true)
 	# instrução no próprio objeto
-	if _perto and not resolvido:
-		var p := Vector2(-90, -150)
-		draw_string_outline(_fonte, p, "E  girar o espelho", HORIZONTAL_ALIGNMENT_CENTER, 180, 18, 6, Color(0.05, 0.03, 0.02))
-		draw_string(_fonte, p, "E  girar o espelho", HORIZONTAL_ALIGNMENT_CENTER, 180, 18, Color(1, 0.9, 0.6))
+	if _perto and not resolvido:  # "E · Girar espelho" só enquanto dá para interagir
+		var txt := "Girar espelho"; var tam := 18
+		var w: float = _fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		var total: float = 30.0 + 8.0 + w
+		var x0: float = -total / 2.0; var y0: float = -150.0 - 2.0 * pulso
+		var tecla := Rect2(x0, y0 - 22, 30, 30)
+		draw_rect(tecla.grow(2), Color(0.05, 0.03, 0.02, 0.85)); draw_rect(tecla, Color(1, 0.9, 0.6)); draw_rect(tecla, Color(0.4, 0.25, 0.1), false, 2.0)
+		draw_string(_fonte, Vector2(x0 + 7, y0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
+		draw_string_outline(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.05, 0.03, 0.02))
+		draw_string(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 0.92, 0.65))

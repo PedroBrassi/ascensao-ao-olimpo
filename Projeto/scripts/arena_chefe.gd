@@ -142,8 +142,7 @@ func _montar_hud() -> void:
 	else:
 		hud.set_contador(_restantes, inimigos_config.size())
 		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote os inimigos para abrir o caminho.")
-	if not EstadoTeste.dica_mostrada:
-		EstadoTeste.dica_mostrada = true; hud.mostrar_dica_controles()
+	hud.dica("Esc · pausa (controles completos e objetivo)", 3.5, "esc_pausa")  # uma vez por sessão
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(_reiniciar_area)
 	hud.botao_resultado.connect(_continuar)

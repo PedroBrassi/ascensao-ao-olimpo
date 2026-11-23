@@ -32,14 +32,13 @@ func _ready() -> void:
 	hud.set_contador(0 if inimigo.derrotado else 1, 1)
 	# Puzzle do espelho (antes do santuário): a luz precisa acender o disco sobre o portal
 	espelho = Node2D.new(); espelho.set_script(load("res://scripts/espelho_luz.gd")); espelho.position = POS_ESPELHO; add_child(espelho)
-	if EstadoTeste.espelho_resolvido: espelho.ja_resolvido()
+	if EstadoTeste.espelho_resolvido: espelho.ja_resolvido(); _portal_parcial.call_deferred(false)
 	espelho.ativado.connect(_espelho_ativado)
-	$Portal/Legenda.offset_top = -268.0; $Portal/Legenda.offset_bottom = -244.0
+	$Portal/Legenda.offset_top = -268.0; $Portal/Legenda.offset_bottom = -244.0; $Portal/Legenda.offset_left = -150.0; $Portal/Legenda.offset_right = 110.0  # recuado para a esquerda: a coluna da frente cobre a borda direita
 	jogador.global_position = INICIO_JOGADOR; jogador.ponto_de_retorno = INICIO_JOGADOR
 	_vida_espinheiro = inimigo.vida; _vida_jogador = jogador.vida
 	_atualizar_objetivo(7.0)
-	if not EstadoTeste.dica_mostrada:
-		EstadoTeste.dica_mostrada = true; hud.mostrar_dica_controles()
+	hud.dica("A / D · mover      Espaço · pular", 4.0, "mover")  # controles aparecem quando são necessários; a lista completa fica na pausa
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	hud.pedido_reiniciar_area.connect(func(): $Encontro.reiniciar())
 	hud.pedido_menu.connect(func(): $Encontro.voltar_menu())
@@ -63,7 +62,18 @@ func _atualizar_objetivo(dur: float = 5.0) -> void:
 func _espelho_ativado() -> void:
 	EstadoTeste.espelho_resolvido = true; EstadoTeste.salvar()
 	hud.dica("A luz chegou ao disco do portal!", 3.0)
+	_portal_parcial(true)
 	_atualizar_objetivo(6.0)
+
+## Disco aceso: o portal desperta pela metade (brilho rosado) e a legenda diz o que ainda falta.
+func _portal_parcial(animar: bool) -> void:
+	if inimigo.derrotado: return
+	var v: Node2D = $Portal/Visual
+	var alvo := Color(0.62, 0.45, 0.62, 0.85)  # meio aceso (aberto = branco)
+	if animar:
+		var tw := create_tween(); tw.tween_property(v, "modulate", Color(1.4, 1.1, 1.3, 1.0), 0.25); tw.tween_property(v, "modulate", alvo, 0.6)
+	else: v.modulate = alvo
+	$Portal/Legenda.text = "FALTA O ESPINHEIRO"
 
 ## Tutorial do ciclo de combate com o Espinheiro: observar o aviso → evitar → contra-atacar.
 func _tutorial_combate() -> void:

@@ -31,6 +31,7 @@ var objetivo: String = ""
 var bloquear_pausa: bool = false
 var reinicio_gasta_tentativa: bool = true  # false no Jardim (tutorial, tentativas livres)
 var _livres: Label
+var _tw_objetivo: Tween
 
 func _ready() -> void:
 	layer = 5; process_mode = Node.PROCESS_MODE_ALWAYS
@@ -119,7 +120,8 @@ func set_contador(restantes: int, total: int) -> void:
 
 func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
 	objetivo = texto; _objetivo_txt.text = texto
-	var tw := create_tween(); tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
+	if _tw_objetivo and _tw_objetivo.is_valid(): _tw_objetivo.kill()  # objetivo novo substitui o anterior sem piscar
+	var tw := create_tween(); _tw_objetivo = tw; tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
 	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.8)
 
 func mostrar_dica_controles() -> void:

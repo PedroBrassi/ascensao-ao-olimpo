@@ -152,3 +152,9 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Estátua de Ares atenuada:** `arena_chefe.gd` ganhou `@export atenuar: Array[Rect2]` → `shaders/atenuar.gdshader` (lê a tela, escurece, dessatura e achata o contraste com borda elíptica). Na arena de Ares: `Rect2(730, 90, 250, 360)`.
 - **Onda de Poseidon** (`onda.gd`): corpo = exatamente a área de dano (rampa baixa atrás → crista que se enrola na frente), contorno escuro para ler no azul, crista branca com balanço lateral, respingos à frente, traço claro na borda dianteira (onde começa o perigo) e rastro baixo e apagado atrás (inofensivo: dá para cair ali).
 - Capturas antes/depois: `Drive/08_validacao/rodada2_etapa2/` (`antes_depois.jpg`, `zoom_cruza.jpg`, `zoom_onda.jpg`).
+
+## Rodada 2 — Etapa 3 (23/11): interface enxuta
+- **Espelho:** "[E] Girar espelho" (tecla desenhada + texto medido) aparece junto ao objeto só quando dá para interagir. Na ativação: feixe engrossa e clareia, anel se expande no receptor, receptor fica com halo pulsando, e o portal passa a "meio aceso" com a legenda "FALTA O ESPINHEIRO" (aberto = branco, "SAÍDA LIBERADA"). Depois do flash o feixe fica fino para não disputar com o combate.
+- **Objetivo** muda por passo (espelho → Espinheiro → portal) e um objetivo novo substitui o anterior sem piscar (`hud.mostrar_objetivo` cancela o tween anterior).
+- **Controles:** a linha completa saiu da tela durante o jogo (fica na pausa). Dicas sob demanda: "A / D · mover  Espaço · pular" no início do Jardim, "J" nas dicas de combate, "E" no espelho, e "Esc · pausa" uma vez por sessão nas arenas.
+- **Camadas da tela:** HUD de vida/tentativas no canto, objetivo à esquerda (some sozinho), dica na faixa do topo central, avisos de perigo no chão/mundo. Conferido numa captura com os três ao mesmo tempo (`Drive/08_validacao/rodada2_etapa3/jardim_juntos.jpg`).
