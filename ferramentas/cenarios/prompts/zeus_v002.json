@@ -1,0 +1,34 @@
+[
+ {
+  "nome": "zeus_v002_09a_pontes",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Ascent to Olympus', domain of Zeus: 'Gates of Olympus', suspended marble and gold bridges hanging between floating rock islands above a sea of clouds, some bridges cracked and broken, golden columns trembling, dried empty fountains and cracked marble statues of gods, a long grand staircase rising to a colossal palace gate far above, violent storm clouds cut by bright lightning bolts, golden sunlight breaking through. Palette gold, white marble, storm purple-grey, electric blue-white.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6001,
+  "prefixo": "Ascensao_Cenarios/zeus_v002_09a_pontes"
+ },
+ {
+  "nome": "zeus_v002_09b_patio",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Ascent to Olympus', domain of Zeus: the outer courtyards of Mount Olympus in crisis, broken golden statues and toppled columns, a dry fountain basin, ancient Greek inscriptions on the walls glowing with crackling electric energy, laurel trees bent by the wind, a huge bronze palace gate with a lightning bolt emblem at the end, dark thunderclouds swirling above the mountain peak, sparks and lightning. Palette gold, ivory marble, deep violet storm, electric cyan.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6002,
+  "prefixo": "Ascensao_Cenarios/zeus_v002_09b_patio"
+ },
+ {
+  "nome": "zeus_v002_10a_trono",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Final Arena', throne of Zeus: an immense celestial throne hall high above the clouds, supported by gigantic pillars of pure golden light, a colossal golden throne with an eagle and lightning bolt crest at the top of wide steps, a glowing circular ritual seal of containment with ancient runes on the flat marble floor for a boss battle, open sky with a raging storm and lightning visible through the open sides. Palette radiant gold, white marble, stormy purple, electric blue.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6003,
+  "prefixo": "Ascensao_Cenarios/zeus_v002_10a_trono"
+ },
+ {
+  "nome": "zeus_v002_10b_cume",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape with strong depth and clear readable ground in the lower part of the image, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Final Arena', domain of Zeus: the very summit of Mount Olympus, a vast round marble platform floating in the eye of a gigantic thunderstorm, a ring of tall broken golden columns around it, a huge golden eagle statue, a circular ritual seal glowing with lightning on the flat floor, a spiraling vortex of dark clouds and countless lightning bolts above, the world far below. Palette gold, white, dark violet, blinding electric white.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6004,
+  "prefixo": "Ascensao_Cenarios/zeus_v002_10b_cume"
+ }
+]

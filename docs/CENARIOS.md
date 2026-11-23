@@ -27,7 +27,7 @@ seguindo a identidade visual do cenário de Afrodite (fase 1).
 | Etapa | O quê | Prompts | Situação |
 |---|---|---|---|
 | A | Conceitos v001 com referência de Afrodite (rejeitado: copiava o template) | `prompts/conceitos_v001.json` | descartado |
-| A2 | Conceitos v002 por fase, só pela temática do deus, sem referência, 3 opções por fase, entregue fase por fase | `prompts/<deus>_v002.json` | Ares aprovado (A área 03, B área 04); Hades aprovado (05 A editada sem almas, 06 A); Poseidon gerado, aguardando aprovação |
+| A2 | Conceitos v002 por fase, só pela temática do deus, sem referência, 3 opções por fase, entregue fase por fase | `prompts/<deus>_v002.json` | Ares aprovado (A área 03, B área 04); Hades aprovado (05 A editada sem almas, 06 A); Poseidon aprovado (07 B, 08 A grega); Zeus gerado, aguardando aprovação |
 | B | Camadas de parallax a partir do conceito aprovado (recorte de fundo) | — | pendente |
 | C | Piso/plataformas e importação nas arenas dos chefes | — | pendente |
 
