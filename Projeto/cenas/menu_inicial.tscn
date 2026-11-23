@@ -1,0 +1,113 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/menu_inicial.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/01_ceu_mar.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/02_montanhas.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/03_jardins.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/04_colunata.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/cenario/fundos/05_primeiro_plano.png" id="6"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.04, 0.065, 0.07, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.74, 0.61, 0.35, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[node name="MenuInicial" type="Control"]
+process_mode = 3
+offset_right = 1280.0
+offset_bottom = 720.0
+script = ExtResource("1")
+[node name="Cenario" type="Node2D" parent="."]
+
+[node name="Camada2" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("2")
+centered = false
+
+[node name="Camada3" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("3")
+centered = false
+
+[node name="Camada4" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("4")
+centered = false
+
+[node name="Camada5" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("5")
+centered = false
+
+[node name="Camada6" type="Sprite2D" parent="Cenario"]
+texture = ExtResource("6")
+centered = false
+
+[node name="Escurecer" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.02, 0.035, 0.04, 0.45)
+[node name="Caixa" type="Panel" parent="."]
+offset_left = 310.0
+offset_top = 120.0
+offset_right = 970.0
+offset_bottom = 620.0
+theme_override_styles/panel = SubResource("Panel")
+[node name="Titulo" type="Label" parent="."]
+offset_left = 330.0
+offset_top = 155.0
+offset_right = 950.0
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.95, 0.84, 0.6, 1)
+horizontal_alignment = 1
+text = "ASCENSÃO AO OLIMPO"
+[node name="Subtitulo" type="Label" parent="."]
+offset_left = 330.0
+offset_top = 213.0
+offset_right = 950.0
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+text = "Afrodite · Jardim do Espinheiro"
+[node name="Continuar" type="Button" parent="."]
+offset_left = 440.0
+offset_top = 285.0
+offset_right = 840.0
+offset_bottom = 340.0
+theme_override_font_sizes/font_size = 23
+text = "Continuar do checkpoint"
+[node name="Novo" type="Button" parent="."]
+offset_left = 440.0
+offset_top = 355.0
+offset_right = 840.0
+offset_bottom = 410.0
+theme_override_font_sizes/font_size = 23
+text = "Novo jogo"
+[node name="Sair" type="Button" parent="."]
+offset_left = 440.0
+offset_top = 425.0
+offset_right = 840.0
+offset_bottom = 475.0
+theme_override_font_sizes/font_size = 21
+text = "Sair"
+[node name="Estado" type="Label" parent="."]
+offset_left = 335.0
+offset_top = 500.0
+offset_right = 945.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.72, 0.85, 0.77, 1)
+horizontal_alignment = 1
+[node name="Controles" type="Label" parent="."]
+offset_left = 330.0
+offset_top = 548.0
+offset_right = 950.0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "A/D: mover · Espaço: pular · J: atacar · Esc: pausa"
+[node name="ConfirmarNovo" type="ConfirmationDialog" parent="."]
+title = "Começar do zero?"
+size = Vector2i(520, 150)
+dialog_text = "O checkpoint salvo será substituído por uma nova tentativa."
+ok_button_text = "Começar do zero"
+cancel_button_text = "Cancelar"

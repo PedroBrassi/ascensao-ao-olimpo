@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador_referencia.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ataque_jogador.gd" id="2_attack"]
+
+[sub_resource type="RectangleShape2D" id="AttackShape"]
+size = Vector2(84, 64)
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(32, 64)
+
+[node name="JogadorReferencia" type="CharacterBody2D" groups=["jogador"]]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1")
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+position = Vector2(0, -32)
+shape = SubResource("Shape")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Corpo" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-16, -64, 16, -64, 16, 0, -16, 0)
+color = Color(0.93, 0.78, 0.35, 1)
+
+[node name="Frente" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(6, -56, 16, -56, 16, -46, 6, -46)
+color = Color(0.15, 0.13, 0.2, 1)
+
+
+[node name="Ataque" type="Node2D" parent="."]
+process_physics_priority = -20
+script = ExtResource("2_attack")
+
+[node name="Zona" type="Area2D" parent="Ataque"]
+position = Vector2(58, -32)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Colisao" type="CollisionShape2D" parent="Ataque/Zona"]
+shape = SubResource("AttackShape")
