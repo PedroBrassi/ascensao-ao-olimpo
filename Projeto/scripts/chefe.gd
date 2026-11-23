@@ -8,7 +8,7 @@ signal morreu
 @export var personagem: String = "afrodite"
 @export var indice_essencia: int = 1
 @export var vida_maxima: int = 12
-@export var escala: float = 0.7
+@export var escala: float = 0.95
 @export var velocidade: float = 70.0
 @export var tipo_ataque: String = "projetil"
 @export var distancia_preferida: float = 300.0
@@ -107,13 +107,13 @@ func _iniciar(j: Node2D) -> void:
 func _zona_golpe() -> Rect2:
 	if tipo_ataque == "raio":
 		return Rect2(alvo_raio.x - 45 - global_position.x, -400, 90, 400)
-	return Rect2(20 if lado > 0 else -20 - alcance_corpo, -110, alcance_corpo, 110)
+	return Rect2(20 if lado > 0 else -20 - alcance_corpo, -110 * escala / 0.7, alcance_corpo, 110 * escala / 0.7)
 
 func _aplicar_golpe(j: Node2D) -> void:
 	if tipo_ataque == "projetil" or _atingidos.has(j.get_instance_id()):
 		return
 	var z := _zona_golpe(); z.position += global_position
-	var cj := Rect2(j.global_position + Vector2(-18, -104), Vector2(36, 104))
+	var cj := Rect2(j.global_position + Vector2(-25, -146), Vector2(50, 146))
 	if z.intersects(cj) and j.has_method("receber_dano"):
 		_atingidos[j.get_instance_id()] = true
 		j.receber_dano(dano)
@@ -121,7 +121,7 @@ func _aplicar_golpe(j: Node2D) -> void:
 func _disparar() -> void:
 	var p := preload("res://scripts/projetil.gd").new()
 	p.direcao = lado; p.velocidade = velocidade_projetil; p.cor = cor_ataque; p.dano = dano
-	p.global_position = global_position + Vector2(lado * 60, -70)
+	p.global_position = global_position + Vector2(lado * 60, -70 * escala / 0.7)
 	get_parent().add_child(p)
 
 func receber_dano(quantidade: int) -> bool:
@@ -147,7 +147,7 @@ func _draw() -> void:
 	if fase == Fase.PREPARANDO:
 		var k: float = 1.0 - tempo / maxf(preparacao, 0.01)
 		if tipo_ataque == "projetil":
-			draw_circle(Vector2(lado * 60, -70), 6 + 14 * k, Color(cor_ataque, 0.35 + 0.5 * k))
+			draw_circle(Vector2(lado * 60, -70 * escala / 0.7), 6 + 14 * k, Color(cor_ataque, 0.35 + 0.5 * k))
 		else:
 			draw_rect(z, Color(cor_ataque, 0.12 + 0.2 * k))
 			draw_rect(z, Color(cor_ataque, 0.9), false, 2)

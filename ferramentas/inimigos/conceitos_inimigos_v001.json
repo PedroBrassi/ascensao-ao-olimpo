@@ -1,0 +1,90 @@
+[
+ {
+  "nome": "inimigo_ares_a_hoplita",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. An undead Greek hoplite soldier from an endless ancient battle: skeletal warrior with dried skin, bronze Corinthian helmet with a red crest, cracked bronze cuirass, torn crimson cloak, round bronze shield on one arm and a spear in the other hand, glowing red eyes.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9001,
+  "prefixo": "Ascensao_Inimigos/ares_a_hoplita"
+ },
+ {
+  "nome": "inimigo_ares_b_brasa",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A Spartan warrior made of ash and embers: charcoal-black body with glowing orange lava cracks, bronze helmet and greaves, short sword (xiphos) in the hand, smoke rising from the shoulders, red war paint.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9002,
+  "prefixo": "Ascensao_Inimigos/ares_b_brasa"
+ },
+ {
+  "nome": "inimigo_ares_c_autômato",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A bronze war automaton of Ares: humanoid mechanical soldier made of riveted bronze plates, glowing red core in the chest, horsehair crest on its head, a heavy war hammer in its hands, scratches and dents from battle.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9003,
+  "prefixo": "Ascensao_Inimigos/ares_c_autômato"
+ },
+ {
+  "nome": "inimigo_hades_a_sombra",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A hooded shadow wraith of the Greek underworld: tall dark translucent figure in a tattered black robe, glowing green eyes under the hood, wisps of black smoke at its feet, holding a curved scythe, thin long arms.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9004,
+  "prefixo": "Ascensao_Inimigos/hades_a_sombra"
+ },
+ {
+  "nome": "inimigo_hades_b_acorrentada",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A chained lost soul of the underworld: pale ghostly green spectral humanoid with a sorrowful face, rusty iron shackles and broken chains around wrists and neck, swinging a chain as a weapon, ragged burial cloth.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9005,
+  "prefixo": "Ascensao_Inimigos/hades_b_acorrentada"
+ },
+ {
+  "nome": "inimigo_hades_c_carcereiro",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A skeleton jailer of Hades: armored skeleton in black iron armor with a skull pauldron, carrying a lantern with green fire in one hand and a large iron key-mace in the other, ragged dark cape.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9006,
+  "prefixo": "Ascensao_Inimigos/hades_c_carcereiro"
+ },
+ {
+  "nome": "inimigo_poseidon_a_tritao",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A triton warrior of Poseidon: muscular fish-man humanoid with blue-green scales, fins on arms and head, webbed hands, coral and shell armor, holding a barbed harpoon, yellow fish eyes.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9007,
+  "prefixo": "Ascensao_Inimigos/poseidon_a_tritao"
+ },
+ {
+  "nome": "inimigo_poseidon_b_caranguejo",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A coral crab-man soldier of Atlantis: humanoid with a hard red-orange crab shell carapace, one giant pincer claw arm and one normal arm holding a shell shield, barnacles and coral growths, small stalk eyes.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9008,
+  "prefixo": "Ascensao_Inimigos/poseidon_b_caranguejo"
+ },
+ {
+  "nome": "inimigo_poseidon_c_afogado",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A drowned sailor revenant from a sunken Greek ship: bloated pale blue undead sailor covered in seaweed and barnacles, dripping water, broken oar used as a club, torn tunic, glowing cyan eyes.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9009,
+  "prefixo": "Ascensao_Inimigos/poseidon_c_afogado"
+ },
+ {
+  "nome": "inimigo_zeus_a_sentinela",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A celestial sentinel of Olympus: golden armored automaton guard with white feathered wings, marble-white face mask, lightning crackling along its arms, holding a golden spear and small round shield with an eagle emblem.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9010,
+  "prefixo": "Ascensao_Inimigos/zeus_a_sentinela"
+ },
+ {
+  "nome": "inimigo_zeus_b_harpia",
+  "prompt": "Stylized 3D video game enemy character concept for a Greek mythology action platformer, hand-painted textures, full body visible from head to feet, standing in a relaxed A-pose with arms slightly away from the body, front three-quarter view, centered, plain uniform light gray background, soft even lighting, no shadows on the ground, single character, no text. A storm harpy of Zeus: half-woman half-bird creature with grey and violet feathered wings as arms, sharp talons, wild white hair crackling with static electricity, bronze circlet, standing upright on bird legs.",
+  "w": 1024,
+  "h": 1024,
+  "seed": 9011,
+  "prefixo": "Ascensao_Inimigos/zeus_b_harpia"
+ }
+]

@@ -127,5 +127,5 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _brilho > 0 and is_instance_valid(jogador):
 		var c: Color = chefe.cor_ataque
-		draw_circle(jogador.global_position + Vector2(0, -60), 40 + 260 * (1.0 - _brilho), Color(c, 0.45 * _brilho))
-		draw_line(chefe.global_position + Vector2(0, -60), jogador.global_position + Vector2(0, -60), Color(c, _brilho), 6)
+		draw_circle(jogador.global_position + Vector2(0, -85), 40 + 260 * (1.0 - _brilho), Color(c, 0.45 * _brilho))
+		draw_line(chefe.global_position + Vector2(0, -85), jogador.global_position + Vector2(0, -85), Color(c, _brilho), 6)
