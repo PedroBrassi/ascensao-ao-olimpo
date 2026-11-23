@@ -1,0 +1,11 @@
+[
+ {
+  "nome": "inimigo_ares_v002_sem_fumaca",
+  "seed": 9101,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_inimigo_ares_b.png",
+  "prefixo": "Ascensao_Inimigos/ares_b_brasa_sem_fumaca",
+  "prompt": "Edit this character concept image: remove all the smoke and vapor rising from the shoulders and around the body, showing clean shoulders and a clean plain light gray background. Keep the character exactly identical: same pose, same charcoal-black body with glowing orange lava cracks, bronze crested helmet, belt, greaves, sword, proportions, lighting and painted style. No smoke, no particles, no text."
+ }
+]

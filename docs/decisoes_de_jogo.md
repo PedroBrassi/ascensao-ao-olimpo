@@ -9,3 +9,8 @@
 - **Geração 2D auxiliar:** ComfyUI + Flux 3 Klein (cenários, retratos, interface) e CG_Dev/Wan2.2 (idle).
 - **Fluxo de trabalho:** uma etapa por vez, com aprovação do Pedro antes da seguinte.
 - **Pendentes do guia (D1–D8):** áreas por fase, saúde × vidas e tamanho dos quadros — a confirmar.
+
+## 23/11 — Inimigos comuns e estrutura das fases
+- Inimigos escolhidos pelo Pedro: Ares B (espartano de brasas), Hades B (alma acorrentada), Poseidon C (marinheiro afogado), Zeus A (sentinela celestial).
+- Cada fase = área de exploração (inimigos comuns + portal) + arena do chefe; a área 09 mistura inimigos já vistos com a sentinela, como pede o pré-projeto.
+- Todas as telas são fixas 1280×720; personagens 40% maiores que na primeira versão (protagonista 0.78, chefes 0.95, inimigos 0.8).

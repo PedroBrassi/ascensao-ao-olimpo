@@ -1,0 +1,11 @@
+[
+ {
+  "nome": "inimigo_ares_v003_sem_fumaca",
+  "seed": 9102,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_inimigo_ares_b.png",
+  "prefixo": "Ascensao_Inimigos/ares_b_brasa_sem_fumaca_v3",
+  "prompt": "Edit this character concept image with minimal changes: erase only the grey smoke clouds next to the shoulders and replace them with the plain light gray background. The warrior keeps holding the short sword firmly in his right hand exactly as in the image, blade pointing down beside his leg. Everything else stays identical: pose, body with glowing lava cracks, bronze crested helmet, belt, greaves, hands, proportions, lighting and painted style. No smoke, no text."
+ }
+]

@@ -25,6 +25,16 @@ case "$1" in
   zeus) D="$P/fase_05_zeus/zeus/tripo/v001"; GLB="$D/zeus.glb"
         ARGS=(--arma "$D/zeus_cajado_base_v01.glb" --pivo 0.5,0.5,0.35 --eixo z --arma_tam 0.9 --arma_ang_extra -10)
         ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
+  # Inimigos comuns (Tripo imagem→3D, ver docs/PROMPTS.md). A arma já vem modelada no corpo, exceto o espartano,
+  # que recebe a espada do protagonista na mão (a dele fica presa ao cinto).
+  inimigo_ares) GLB="$P/fase_02_ares/inimigo_espartano_brasas/tripo/v001/inimigo_ares.glb"; ARGS=(--arma "$P/00_principal/tripo/v002/espada_pivo_no_cabo.glb")
+                ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
+  inimigo_hades) GLB="$P/fase_03_hades/inimigo_alma_acorrentada/tripo/v001/inimigo_hades.glb"; ARGS=()
+                 ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
+  inimigo_poseidon) GLB="$P/fase_04_poseidon/inimigo_marinheiro_afogado/tripo/v001/inimigo_poseidon.glb"; ARGS=()
+                    ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
+  inimigo_zeus) GLB="$P/fase_05_zeus/inimigo_sentinela_celestial/tripo/v001/inimigo_zeus.glb"; ARGS=()
+                ANIMS="idle,walk,chop,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
   *) echo "personagem desconhecido: $1"; exit 1 ;;
 esac
 ANIMS="${2:-$ANIMS}"

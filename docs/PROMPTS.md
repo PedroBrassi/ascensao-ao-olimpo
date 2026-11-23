@@ -75,3 +75,12 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 ## Inimigos comuns — conceitos (ComfyUI, sem créditos)
 - v001 (23/11): `ferramentas/inimigos/conceitos_inimigos_v001.json` — 11 opções (Ares: hoplita morto-vivo, espartano de brasas, autômato de bronze; Hades: sombra com foice, alma acorrentada, esqueleto carcereiro; Poseidon: tritão, homem-caranguejo, marinheiro afogado; Zeus: sentinela celestial, harpia). Pose A, 3/4 frente, fundo cinza (formato bom para imagem→3D no Tripo). Seeds 9001–9011.
 - Saídas: `Drive/02_personagens/_inimigos_conceitos/v001/` e `prancha_inimigos_v001.jpg`.
+- **Escolha do Pedro (23/11):** Ares B espartano de brasas · Hades B alma acorrentada · Poseidon C marinheiro afogado · Zeus A sentinela celestial.
+- Tripo imagem→3D (Modelo HD, 30 créditos cada), imagens em `Drive/02_personagens/_inimigos_conceitos/para_tripo/`:
+  - Ares espartano de brasas: 93058627-2af2-45ae-ab89-cf35c32ae4ba
+  - Hades alma acorrentada: 0ea97dfa-a914-48c3-a903-82c19a027e04
+  - Poseidon marinheiro afogado: cca92024-a33f-4781-9923-04d0ff4bd9cf
+  - Zeus sentinela celestial: de584fa0-4f2f-44a6-b665-062d0275c94d
+- Espartano: a fumaça do desenho virou volume nos ombros → imagem limpa com Flux (`ferramentas/inimigos/inimigo_ares_v002_sem_fumaca.json`, seed 9101; v003 e a máscara manual foram descartadas) e novo modelo Tripo **358c326d-0dd3-472e-a75b-c409c44f1577** (substitui 93058627).
+- Os 4: Auto Rig Humanoide/Mixamo (20 cada) + predefinições ocioso, caminhar, golpear, golpe_no_corpo_01, derrota_02; exportados GLB com esqueleto, 5 animações, sem "Animação no Lugar". GLBs em `Drive/02_personagens/fase_XX/inimigo_*/tripo/v001/inimigo_<fase>.glb`.
+- Créditos gastos com inimigos: 5×30 (modelos) + 4×20 (rig) = 230 → saldo 2 355.

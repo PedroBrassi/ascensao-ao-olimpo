@@ -1,7 +1,7 @@
 extends SceneTree
 ## Teste visual automatizado: abre uma cena, simula entradas e salva capturas.
 ## Uso: godot --path Projeto -s res://testes/captura.gd -- <cena> <pasta_saida> [roteiro]
-## roteiro: lista "quadro:acao" separada por vírgula (acao = direita, esquerda, soltar, pular, atacar, cap, essencia, vencer, botao)
+## roteiro: lista "quadro:acao" separada por vírgula (acao = direita, esquerda, soltar, pular, atacar, cap, essencia, vencer, botao, log, cena)
 var cena: String; var saida: String; var roteiro: Dictionary = {}; var quadro: int = 0; var ultimo: int = 0
 
 func _initialize() -> void:
@@ -31,6 +31,7 @@ func _process(_d: float) -> bool:
 			"log":
 				for i in root.get_tree().get_nodes_in_group(&"inimigos"): print("LOG t=", Engine.get_physics_frames()/60.0, " inimigo vida=", i.vida)
 				for j in root.get_tree().get_nodes_in_group(&"jogador"): print("LOG t=", Engine.get_physics_frames()/60.0, " jogador vida=", j.vida)
+			"cena": print("CENA ", root.get_tree().current_scene.scene_file_path if root.get_tree().current_scene else "-")
 			"vencer":
 				for i in root.get_tree().get_nodes_in_group(&"inimigos"): i.receber_dano(999)
 			"botao":

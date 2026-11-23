@@ -14,5 +14,5 @@ fundos = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"),
 piso = ExtResource("7")
 primeiro_plano = ExtResource("6")
 chefe_config = {"nome_exibicao": "Afrodite", "personagem": "afrodite", "indice_essencia": 1, "vida_maxima": 12, "tipo_ataque": "projetil", "distancia_preferida": 320.0, "preparacao": 0.9, "recuperacao": 1.1, "intervalo": 0.8, "cor_ataque": Color(1, 0.45, 0.8, 1), "velocidade_projetil": 380.0}
-proxima_cena = "res://cenas/chefes/chefe_ares.tscn"
+proxima_cena = "res://cenas/areas/area03_ares.tscn"
 titulo = "Santuário de Afrodite"

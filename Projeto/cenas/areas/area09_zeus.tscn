@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/area09_L1_ceu.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/area09_L2_meio.png" id="f1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/piso.png" id="p"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/area09_L3_frente.png" id="pp"]
+
+[node name="Area09" type="Node2D"]
+script = ExtResource("1")
+fundos = Array[Texture2D]([ExtResource("f0"), ExtResource("f1")])
+piso = ExtResource("p")
+primeiro_plano = ExtResource("pp")
+proxima_cena = "res://cenas/chefes/chefe_zeus.tscn"
+titulo = "Subida ao Olimpo"
+paralaxe = Array[float]([0.0, 0.02])
+paralaxe_frente = 0.05
+cor_fundo = Color(0.15, 0.12, 0.22, 1)
+inimigos_config = [{"nome_exibicao": "Espartano de Brasas", "personagem": "inimigo_ares", "vida_maxima": 3, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 85.0, "alcance_corpo": 175.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.3, "cor_ataque": Color(0.95, 0.3, 0.12, 1), "x": 720.0}, {"nome_exibicao": "Alma Acorrentada", "personagem": "inimigo_hades", "vida_maxima": 3, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 85.0, "alcance_corpo": 200.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.7, "cor_ataque": Color(0.35, 1, 0.55, 1), "x": 880.0}, {"nome_exibicao": "Sentinela Celestial", "personagem": "inimigo_zeus", "vida_maxima": 4, "escala": 0.8, "tipo_ataque": "projetil", "velocidade": 85.0, "alcance_corpo": 175.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.6, "cor_ataque": Color(1, 0.85, 0.3, 1), "x": 1040.0, "distancia_preferida": 320.0, "velocidade_projetil": 380.0}]
+cor_portal = Color(1, 0.85, 0.3, 1)
