@@ -99,7 +99,7 @@ func dica(texto: String, duracao: float = 4.0, chave: String = "") -> void:
 	var l := Label.new(); l.text = texto; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", UiEstilo.fonte_titulo(700)); l.add_theme_font_size_override("font_size", 22); l.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
 	faixa.add_child(l); $Raiz.add_child(faixa); $Raiz.move_child(faixa, _pausa.get_index())
-	faixa.reset_size(); faixa.position = Vector2((1280 - faixa.size.x) / 2, 150)
+	faixa.reset_size(); faixa.position = Vector2((1280 - faixa.size.x) / 2, 14)  # faixa no topo: longe dos personagens e dos avisos
 	faixa.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(faixa, "modulate:a", 1.0, 0.2); tw.tween_interval(duracao); tw.tween_property(faixa, "modulate:a", 0.0, 0.5); tw.tween_callback(faixa.queue_free)
 

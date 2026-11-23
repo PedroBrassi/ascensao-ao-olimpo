@@ -11,6 +11,8 @@ signal vida_alterada(atual: int, maxima: int)
 signal morreu
 signal bloqueou
 signal furia  # meia vida (Zeus passa a lançar dois raios)
+signal preparando   # começou o aviso de um ataque
+signal abriu_guarda # entrou na recuperação (abertura)
 
 @export var nome_exibicao: String = "Afrodite"
 @export var personagem: String = "afrodite"
@@ -56,6 +58,10 @@ var sprite: AnimatedSprite2D
 var _recuo: float = 0.0
 var _t: float = 0.0
 var bloqueios_total: int = 0
+## Inimigos comuns atacam um de cada vez: ninguém começa a preparar enquanto outro ainda prepara/golpeia,
+## e há uma folga mínima entre ataques (assim dá para ver quem ataca primeiro).
+static var _proximo_comum_ms: int = 0  # em ms de tempo de jogo (quadros de física)
+const FOLGA_ENTRE_COMUNS_MS := 450
 var gravidade: float = float(ProjectSettings.get_setting("physics/2d/default_gravity", 980.0))
 
 func _ready() -> void:
@@ -97,9 +103,19 @@ func _physics_process(delta: float) -> void:
 	velocity.x = _recuo
 	_recuo = move_toward(_recuo, 0.0, 1600.0 * delta)
 	_t += delta
+	# linguagem corporal por fase: preparação = recua e brilha quente; golpe = avança e clareia; recuperação = azulado e inclinado
 	var aberto: bool = fase == Fase.RECUPERANDO and not derrotado
-	sprite.modulate = Color(1, 0.6, 0.6) if _flash > 0 else (Color(0.72, 0.8, 1.0) if aberto else Color.WHITE)
-	sprite.rotation = lerpf(sprite.rotation, (-lado * 0.14) if aberto else 0.0, 0.2)
+	var prep: bool = fase == Fase.PREPARANDO and not derrotado
+	var ativo: bool = fase == Fase.GOLPE and not derrotado
+	var cor := Color.WHITE
+	if _flash > 0: cor = Color(1, 0.6, 0.6)
+	elif aberto: cor = Color(0.72, 0.8, 1.0)
+	elif prep: cor = Color(1.0, 0.92, 0.78).lerp(Color(1.35, 1.1, 0.75), 0.5 + 0.5 * sin(_t * 18.0))
+	elif ativo: cor = Color(1.45, 1.4, 1.3)
+	sprite.modulate = cor
+	sprite.rotation = lerpf(sprite.rotation, (-lado * 0.14) if aberto else ((-lado * 0.06) if prep else 0.0), 0.2)
+	var desloc: float = (-lado * 8.0) if prep else ((lado * 14.0) if ativo else 0.0)
+	sprite.position.x = lerpf(sprite.position.x, desloc * _k(), 0.3)
 	if derrotado:
 		move_and_slide(); return
 	var j := _jogador()
@@ -113,12 +129,17 @@ func _physics_process(delta: float) -> void:
 		if plano == "estocada": desejada = alcance_corpo + avanco_estocada * 0.5
 		if absf(absf(dx) - desejada) > 30.0:
 			velocity.x = signf(dx) * velocidade * (1.0 if absf(dx) > desejada else -1.0)
+		if _comum():  # não empilhar: inimigos comuns mantêm ~70 px entre si
+			for o in get_tree().get_nodes_in_group(&"inimigos"):
+				if o != self and absf(o.global_position.x - global_position.x) < 70.0:
+					velocity.x += signf(global_position.x - o.global_position.x + 0.01) * velocidade * 0.8
 		tempo -= delta
 		var pronto: bool = true
 		if plano == "corpo": pronto = absf(dx) <= alcance_corpo
 		elif plano == "estocada": pronto = absf(dx) <= alcance_corpo + avanco_estocada
 		if tempo <= 0 and pronto and is_on_floor():
-			_iniciar(j, plano)
+			if _comum() and not _vez_do_comum(): tempo = 0.12  # espera a vez
+			else: _iniciar(j, plano)
 	else:
 		tempo -= delta
 		if fase == Fase.GOLPE:
@@ -142,7 +163,7 @@ func _physics_process(delta: float) -> void:
 						alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
 						Audio.tocar("raio_aviso", -3.0)
 					else:
-						fase = Fase.RECUPERANDO; tempo = recuperacao
+						fase = Fase.RECUPERANDO; tempo = recuperacao; abriu_guarda.emit()
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
 	sprite.flip_h = lado < 0
@@ -161,9 +182,23 @@ func _animar(nome: String, vel: float = 1.0) -> void:
 	if sprite.animation != nome:
 		sprite.play(nome)
 
+func _agora_ms() -> int:
+	return int(Engine.get_physics_frames() * 1000 / Engine.physics_ticks_per_second)
+
+func _comum() -> bool:
+	return vida_maxima <= 6
+
+func _vez_do_comum() -> bool:
+	if _agora_ms() < _proximo_comum_ms: return false
+	for o in get_tree().get_nodes_in_group(&"inimigos"):
+		if o != self and o.has_method("_comum") and o._comum() and o.fase in [Fase.PREPARANDO, Fase.GOLPE]: return false
+	return true
+
 func _iniciar(j: Node2D, plano: String) -> void:
 	atual = plano; _raios = 0
 	fase = Fase.PREPARANDO; tempo = preparacao; _atingidos.clear()
+	if _comum(): _proximo_comum_ms = _agora_ms() + int((preparacao + duracao_golpe) * 1000.0) + FOLGA_ENTRE_COMUNS_MS
+	preparando.emit()
 	var comum: bool = vida_maxima <= 6
 	Audio.tocar("raio_aviso" if atual == "raio" else "aviso_carga", -10.0 if comum else -3.0)
 	alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
@@ -272,9 +307,18 @@ func _draw() -> void:
 			if fase == Fase.PREPARANDO:  # água se junta aos pés + faixa baixa no chão até a borda (= pular)
 				var comp: float = 1100.0
 				var r := Rect2(lado * 50 if lado > 0 else -50 - comp, -ALTURA_ONDA, comp, ALTURA_ONDA)
-				draw_rect(r, Color(cor_ataque, 0.06 + 0.12 * k))
-				draw_line(Vector2(r.position.x, -ALTURA_ONDA), Vector2(r.end.x, -ALTURA_ONDA), Color(0, 0, 0, 0.5), 7.0, true)
-				draw_line(Vector2(r.position.x, -ALTURA_ONDA), Vector2(r.end.x, -ALTURA_ONDA), Color(cor_ataque.lightened(0.55), 0.5 + 0.5 * k * pulso), 3.0, true)
+				draw_rect(r, Color(cor_ataque, 0.05 + 0.1 * k))
+				var crista := PackedVector2Array()  # linha de crista ondulada que corre pela faixa
+				var x0: float = r.position.x
+				while x0 <= r.end.x:
+					crista.append(Vector2(x0, -ALTURA_ONDA + 6.0 * sin(x0 * 0.05 - _t * 9.0 * lado)))
+					x0 += 12.0
+				draw_polyline(crista, Color(0, 0, 0, 0.45), 7.0, true)
+				draw_polyline(crista, Color(0.9, 0.97, 1.0, 0.45 + 0.5 * k * pulso), 3.0, true)
+				for i in 10:  # espuma
+					var fx: float = fmod(i * 0.1 + _t * 0.35, 1.0)
+					var ex: float = (r.position.x + fx * r.size.x) if lado > 0 else (r.end.x - fx * r.size.x)
+					draw_circle(Vector2(ex, -ALTURA_ONDA + 4 + 3 * sin(i * 2.3)), 3.0 + 2.0 * k, Color(1, 1, 1, 0.35 + 0.35 * k))
 				_elipse(Vector2(lado * 40, 0), 30 + 40 * k, 10 + 4 * k, Color(cor_ataque, 0.3 + 0.4 * k), true)
 				_seta_pular(Vector2(lado * 170, -ALTURA_ONDA - 50), k)
 		"raio":
@@ -286,6 +330,12 @@ func _draw() -> void:
 				draw_rect(Rect2(z.position.x, -400, z.size.x, 400), Color(cor_ataque, 0.05 + 0.12 * k))
 				draw_rect(Rect2(x - 3, -400, 6, 400), Color(cor_ataque, 0.15 + 0.2 * k))
 				_borda_elipse(Vector2(x, 0), meia, 12.0, 0.5 + 0.5 * k * pulso)
+				var cm := Color(1, 1, 0.9, 0.5 + 0.5 * k)  # mira no chão: cruz + 4 marcas nas bordas da área
+				draw_line(Vector2(x - meia * 0.6, 0), Vector2(x + meia * 0.6, 0), Color(0, 0, 0, 0.5), 5.0); draw_line(Vector2(x - meia * 0.6, 0), Vector2(x + meia * 0.6, 0), cm, 2.0)
+				draw_line(Vector2(x, -8), Vector2(x, 8), cm, 2.0)
+				for sx in [-1.0, 1.0]:
+					draw_line(Vector2(x + sx * meia, -16), Vector2(x + sx * meia, 6), Color(0, 0, 0, 0.5), 6.0)
+					draw_line(Vector2(x + sx * meia, -16), Vector2(x + sx * meia, 6), cm, 3.0)
 				if _raios == 1: _texto_aviso(Vector2(x, -300), "2º RAIO!")
 			elif fase == Fase.GOLPE:
 				var pts := PackedVector2Array([Vector2(x + 8, -420), Vector2(x - 22, -300), Vector2(x + 18, -190), Vector2(x - 16, -90), Vector2(x, 0)])
@@ -298,9 +348,21 @@ func _draw() -> void:
 				draw_rect(Rect2(z.position.x, -14, z.size.x, 14), Color(cor_ataque, 0.15 + 0.4 * k))
 				draw_rect(z, Color(cor_ataque, 0.03 + 0.1 * k))
 				_borda(z, 0.4 + 0.6 * k * pulso)
-				for i in 5:
+				for i in 4:  # rachaduras em zigue-zague pelo chão, crescendo das bordas para o centro
+					var y0: float = -3.0 - i * 3.0
+					var pts := PackedVector2Array()
+					var passos: int = 9
+					for s2 in passos + 1:
+						var fx: float = float(s2) / passos
+						if fx > 0.35 + 0.65 * k: break
+						pts.append(Vector2(z.position.x + fx * z.size.x, y0 + (5.0 if s2 % 2 == 0 else -4.0) * (1 + i % 2)))
+					if pts.size() > 1:
+						draw_polyline(pts, Color(0, 0, 0, 0.6), 6.0, true)
+						draw_polyline(pts, Color(cor_ataque.lightened(0.5), 0.5 + 0.5 * k), 2.5, true)
+				for i in 5:  # elos de corrente surgindo
 					var xx: float = z.position.x + z.size.x * (i + 0.5) / 5.0
-					draw_line(Vector2(xx, 0), Vector2(xx + 10 * sin(i * 2.1), -20 - 30 * k), Color(cor_ataque, 0.4 + 0.5 * k), 3.0, true)
+					var yy: float = -12.0 - 22.0 * k
+					_elipse_linha(Vector2(xx, yy), 6.0, 9.0, Color(cor_ataque.lightened(0.4), 0.3 + 0.6 * k), 3.0)
 				draw_line(Vector2(0, -150 * _k()), Vector2(cx, -8), Color(cor_ataque, 0.15 + 0.2 * k), 2.0, true)  # Hades aponta
 			elif fase == Fase.GOLPE:  # correntes espectrais sobem do chão
 				draw_rect(z, Color(cor_ataque, 0.22))
@@ -314,9 +376,19 @@ func _draw() -> void:
 			if fase == Fase.PREPARANDO:  # faixa longa na altura do tronco + ponta de seta (= recuar)
 				draw_rect(zt, Color(cor_ataque, 0.08 + 0.16 * k))
 				_borda(zt, 0.45 + 0.55 * k * pulso)
-				var ponta := Vector2(zt.end.x if lado > 0 else zt.position.x, zt.get_center().y)
-				draw_colored_polygon(PackedVector2Array([ponta + Vector2(lado * 22, 0), ponta + Vector2(-lado * 6, -18), ponta + Vector2(-lado * 6, 18)]), Color(1, 0.95, 0.85, 0.5 + 0.5 * k))
-				_texto_aviso(Vector2(zt.get_center().x, zt.position.y - 18), "RECUE OU PASSE!")
+				var cy: float = zt.get_center().y; var hh: float = zt.size.y * 0.32
+				var n: int = int(zt.size.x / 46.0)
+				for i in n:  # setas na direção da estocada, deslizando
+					var fx: float = fmod(float(i) / n + _t * 0.9, 1.0)
+					var x: float = (zt.position.x + 18 + fx * (zt.size.x - 36)) if lado > 0 else (zt.end.x - 18 - fx * (zt.size.x - 36))
+					var a: float = (0.25 + 0.6 * k) * sin(fx * PI)
+					draw_polyline(PackedVector2Array([Vector2(x - lado * 10, cy - hh), Vector2(x + lado * 6, cy), Vector2(x - lado * 10, cy + hh)]), Color(0, 0, 0, 0.5 * a), 7.0, true)
+					draw_polyline(PackedVector2Array([Vector2(x - lado * 10, cy - hh), Vector2(x + lado * 6, cy), Vector2(x - lado * 10, cy + hh)]), Color(1, 0.95, 0.85, a), 3.5, true)
+				var ponta := Vector2(zt.end.x if lado > 0 else zt.position.x, cy)
+				draw_colored_polygon(PackedVector2Array([ponta + Vector2(lado * 24, 0), ponta + Vector2(-lado * 6, -20), ponta + Vector2(-lado * 6, 20)]), Color(1, 0.95, 0.85, 0.5 + 0.5 * k))
+				var tp := Vector2(zt.get_center().x, zt.position.y - 20)
+				_texto_aviso(tp, "RECUE")
+				_seta(tp + Vector2(lado * 62, -7), lado, Color(1, 0.95, 0.8, 0.9), 14.0)
 			elif fase == Fase.GOLPE:
 				draw_rect(z, Color(cor_ataque, 0.35))
 				draw_line(Vector2(0, z.get_center().y), Vector2(z.end.x if lado > 0 else z.position.x, z.get_center().y), Color(1, 1, 0.9, 0.9), 5.0, true)
@@ -353,10 +425,18 @@ func _elipse_linha(centro: Vector2, rx: float, ry: float, cor: Color, w: float) 
 		pts.append(centro + Vector2(cos(a) * rx, sin(a) * ry))
 	draw_polyline(pts, cor, w, true)
 
-func _texto_aviso(pos: Vector2, texto: String) -> void:
+## Texto centrado pela largura real (nunca corta), com contorno.
+func _texto_aviso(pos: Vector2, texto: String, tam: int = 20) -> void:
 	var f: Font = UiEstilo.fonte_titulo(800)
-	draw_string_outline(f, pos + Vector2(-70, 0), texto, HORIZONTAL_ALIGNMENT_CENTER, 140, 20, 6, Color(0.08, 0.04, 0.02))
-	draw_string(f, pos + Vector2(-70, 0), texto, HORIZONTAL_ALIGNMENT_CENTER, 140, 20, Color(1, 0.95, 0.8))
+	var w: float = f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var p := pos + Vector2(-w / 2.0, 0)
+	draw_string_outline(f, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.08, 0.04, 0.02))
+	draw_string(f, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 0.95, 0.8))
+
+## Seta horizontal (direção para onde ir).
+func _seta(c: Vector2, d: float, cor: Color, tam: float = 18.0) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(d * tam, 0), c + Vector2(-d * tam * 0.2, -tam * 0.8), c + Vector2(-d * tam * 0.2, tam * 0.8)]), cor)
+	draw_line(c - Vector2(d * tam * 1.1, 0), c, cor, tam * 0.55)
 
 ## Seta para cima + "PULE!" (ataques rentes ao chão).
 func _seta_pular(pos: Vector2, k: float) -> void:

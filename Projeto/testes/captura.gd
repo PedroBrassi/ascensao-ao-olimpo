@@ -44,6 +44,10 @@ func _process(_d: float) -> bool:
 				for j in root.get_tree().get_nodes_in_group(&"jogador"): j.vida = 1; j._protecao = 0.0; j.receber_dano(1)
 			"dir":
 				for j in root.get_tree().get_nodes_in_group(&"jogador"): print("DIR visual=", j.get_node("Visual").scale.x, " zona_x=", j.get_node("Ataque/Zona").position.x, " fase=", j.get_node("Ataque").fase, " vel_x=", snappedf(j.velocity.x, 1))
+			"fases":
+				var tx := ""
+				for i in root.get_tree().get_nodes_in_group(&"inimigos"): tx += " x%.0f:f%d" % [i.global_position.x, i.fase]
+				print("FASES t=%.2f%s" % [Engine.get_physics_frames() / 60.0, tx])
 			"estado":
 				var e = root.get_node("/root/EstadoTeste"); var c = root.get_tree().current_scene
 				print("ESTADO cena=", c.scene_file_path if c else "-", " salva=", e.cena_atual, " fase=", e.fase_id, " tent=", e.tentativas, " essencia=", e.fase_essencia, " concluida=", e.jornada_concluida, " continuar=", (c.get_node("Continuar").text + (" (off)" if c.get_node("Continuar").disabled else "")) if c and c.has_node("Continuar") else "-")

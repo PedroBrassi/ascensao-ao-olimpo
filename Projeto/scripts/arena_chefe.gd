@@ -68,6 +68,7 @@ func _ready() -> void:
 		for cfg in inimigos_config:
 			var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)))
 			e.morreu.connect(_inimigo_caiu)
+			_ligar_dicas(e)
 			if chefe == null: chefe = e  # referência para nome, cor e HUD
 		_restantes = inimigos_config.size()
 	if primeiro_plano:
@@ -78,6 +79,7 @@ func _ready() -> void:
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
 		chefe.morreu.connect(_vitoria)
+		_ligar_dicas(chefe)
 		chefe.bloqueou.connect(func(): hud.dica("O escudo bloqueia pela frente! Espere a estocada e ataque na abertura.", 3.5, "escudo_ares"))
 		chefe.furia.connect(func(): hud.dica("%s se enfurece: dois raios seguidos!" % chefe.nome_exibicao, 3.5); Efeitos.tremer(12.0, 0.5); Audio.tocar("raio_queda", -2.0))
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
@@ -103,6 +105,11 @@ func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 		if k != "x": e.set(k, cfg[k])
 	e.position = Vector2(x, 520); add_child(e)
 	return e
+
+## Dicas escritas só na primeira ocorrência (as mesmas chaves do tutorial do Jardim: quem já viu lá não vê de novo).
+func _ligar_dicas(e: Node) -> void:
+	e.preparando.connect(func(): if hud: hud.dica("Área marcada no chão = golpe chegando. Saia dela!", 3.0, "aviso"))
+	e.abriu_guarda.connect(func(): if hud: hud.dica("Azulado e inclinado = guarda aberta. ATAQUE!", 3.0, "abertura"))
 
 func _inimigo_caiu() -> void:
 	_restantes -= 1
