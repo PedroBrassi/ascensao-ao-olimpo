@@ -94,3 +94,8 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Tentativas:** 3 por fase (`EstadoTeste.tentativas`, `fase_id`); cada cena tem `fase_id`, `inicio_fase` e `objetivo` exportados. `cena_atual` é salva → o menu "Continuar" volta à última área.
 - Menu principal refeito (Olimpo ao fundo com deriva, título Cinzel, Créditos). `menu_inicial.gd -- --creditos` abre os créditos (para captura).
 - `testes/captura.gd`: novas ações `esc`, `morrer`, `cena` (imprime cena e tentativas). Em `--headless`, a pausa de impacto conta tempo real: deixe intervalos maiores entre `morrer` e `botao`.
+
+## Áudio (23/11)
+- Autoload **Audio** (`scripts/audio.gd`): `Audio.tocar(nome, db, variacao)` (efeitos em `assets/audio/sfx/<nome>.ogg`), `Audio.musica(nome)` (faixas em `assets/audio/musica/<nome>.ogg`, transição suave, loop), `Audio.ligar_botoes(no)`, `Audio.criar_controles_volume()`; volumes em `user://opcoes.cfg` (canais Musica/Efeitos).
+- Cada cena toca a música da fase (`fase_id`) ou a do `@export musica` (chefe_zeus = `batalha_zeus`); menu = `menu`. `encerramento` fica pronta para a tela final.
+- Gerar música: ComfyUI aberto + `python3 ferramentas/audio/musica_comfy.py ferramentas/audio/faixas_v001.json "$HOME/mnt/Agents/_fila_comfy/pendentes"`; depois `processar_musica.py`. Detalhes e a armadilha do ACE-Step em `docs/PROMPTS.md`.

@@ -90,3 +90,10 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Recorte com `ferramentas/cenarios/recortar_magenta.py --corte_vazio`; `vida_vazia` derivada da `vida` (cinza e escurecida).
 - Fontes OFL: Cinzel (títulos) e Alegreya Sans Medium (texto), em `Projeto/assets/fontes/` com as licenças.
 - Arquivos: `Drive/04_interface/global/hud_v001/`, prévias `previa_hud_v001.jpg` e `kit_hud_v001.jpg`.
+
+## Áudio (23/11)
+- **Efeitos (21):** síntese com numpy + ffmpeg, `ferramentas/audio/sfx.py` (seed fixa). Saída `Drive/05_audio/global/sfx/v001/` e `Projeto/assets/audio/sfx/`; prévia `Drive/05_audio/global/sfx/sfx_previa_v001.ogg`. Aprovados pelo Pedro ("pode adicionar").
+- **Músicas (8):** ACE-Step 1.5 turbo AIO no ComfyUI (`ace_step_1.5_turbo_aio.safetensors`, 9,34 GB, baixado pelo Pedro em `ComfyUI/models/checkpoints`). Pedidos: `ferramentas/audio/faixas_v001.json` + `musica_comfy.py` (2 variações por faixa, seeds `seed + 1000·v`).
+  - Lição: com letra só "[Instrumental]" e `generate_audio_codes` ligado, o modelo planeja ~40 s e deixa o resto mudo; com seções marcadas e códigos ligados saiu **mudo**. Solução: `"codigos": false` (o DiT preenche a duração toda).
+  - Pós-processamento `processar_musica.py`: corta silêncio das pontas, -16 LUFS, emenda final→início (3 s) para loop, Ogg Vorbis.
+  - Saídas: `Drive/05_audio/global/musica/v001/<faixa>_v1|v2.ogg` e prévias v1×v2 em `.../previas/`. No jogo está a **v1** de cada (`Projeto/assets/audio/musica/<faixa>.ogg`) até o Pedro escolher.

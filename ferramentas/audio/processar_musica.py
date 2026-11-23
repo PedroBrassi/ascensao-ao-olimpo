@@ -1,4 +1,4 @@
-"""Prepara as faixas do ACE-Step para o jogo: volume padronizado (-16 LUFS), início e fim emendados
+"""Prepara as faixas do ACE-Step para o jogo: silêncio das pontas cortado, volume padronizado (-16 LUFS), início e fim emendados
 (o final é sobreposto ao início com fade para o loop não ter corte) e conversão para Ogg Vorbis.
 
 Uso: python processar_musica.py <entrada.flac> <saida.ogg> [--emenda 3.0]
@@ -9,7 +9,7 @@ import numpy as np
 ent, sai = sys.argv[1], sys.argv[2]
 emenda = float(sys.argv[sys.argv.index("--emenda") + 1]) if "--emenda" in sys.argv else 3.0
 tmp = tempfile.mkdtemp(); a = os.path.join(tmp, "a.wav"); b = os.path.join(tmp, "b.wav")
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ent, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "2", a], check=True)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ent, "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "2", a], check=True)
 with wave.open(a) as w:
     x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32)
 n = int(44100 * emenda)

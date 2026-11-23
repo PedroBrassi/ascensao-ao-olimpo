@@ -2,16 +2,19 @@
 
 Uso: python musica_comfy.py <faixas.json> <pasta_pendentes> [--variacoes 2]
 faixas.json: lista de {nome, tags, bpm, duracao, tom, seed}. Saída: ComfyUI/output/Ascensao_Musica/<nome>_vN_*.flac
-Todas instrumentais (lyrics "[Instrumental]").
+Todas instrumentais, com seções marcadas (ESTRUTURA); "codigos": false desliga o planejamento por códigos do LM.
 """
 import json, sys, os
+
+# Seções instrumentais: com só "[Instrumental]" o modelo planeja ~40 s e deixa o resto em silêncio.
+ESTRUTURA = "[Intro - instrumental]\n\n[Theme A - instrumental]\n\n[Theme B - instrumental]\n\n[Bridge - instrumental]\n\n[Theme A - instrumental]\n\n[Climax - instrumental]\n\n[Outro - instrumental]"
 
 def workflow(f, seed, prefixo):
     return {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "ace_step_1.5_turbo_aio.safetensors"}},
-        "2": {"class_type": "TextEncodeAceStepAudio1.5", "inputs": {"clip": ["1", 1], "tags": f["tags"], "lyrics": "[Instrumental]",
+        "2": {"class_type": "TextEncodeAceStepAudio1.5", "inputs": {"clip": ["1", 1], "tags": f["tags"], "lyrics": f.get("estrutura", ESTRUTURA),
               "seed": seed, "bpm": f["bpm"], "duration": float(f["duracao"]), "timesignature": f.get("compasso", "4"), "language": "en",
-              "keyscale": f["tom"], "generate_audio_codes": True, "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9, "top_k": 0, "min_p": 0.0}},
+              "keyscale": f["tom"], "generate_audio_codes": f.get("codigos", True), "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9, "top_k": 0, "min_p": 0.0}},
         "3": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": 3.0}},
         "4": {"class_type": "EmptyAceStep1.5LatentAudio", "inputs": {"seconds": float(f["duracao"]), "batch_size": 1}},
         "5": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["2", 0]}},
