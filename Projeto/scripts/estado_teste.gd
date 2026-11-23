@@ -14,13 +14,14 @@ func _ready() -> void:
 	carregar()
 
 func limpar() -> void:
+	fase_essencia = 0
 	checkpoint_ativo = false
 	inimigo_derrotado = false
 	carregado = false
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -65,6 +66,7 @@ func _falha(erro: int) -> bool:
 	return false
 
 func carregar() -> bool:
+	fase_essencia = 0
 	checkpoint_ativo = false
 	inimigo_derrotado = false
 	carregado = false
@@ -79,6 +81,8 @@ func carregar() -> bool:
 		return false
 	checkpoint_ativo = dados.checkpoint_ativo
 	inimigo_derrotado = dados.inimigo_derrotado
+	var fe = dados.get("fase_essencia", 0)  # opcional: saves antigos não têm
+	fase_essencia = clampi(int(fe), 0, 6) if typeof(fe) in [TYPE_INT, TYPE_FLOAT] else 0
 	carregado = true
 	if recuperado:
 		var reparado: bool = salvar()

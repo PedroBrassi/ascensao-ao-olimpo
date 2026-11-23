@@ -1,0 +1,28 @@
+[
+ {
+  "nome": "area03_L2_meio_verde",
+  "ref": "ascensao_area03_campo_de_treinamento.png",
+  "seed": 7002,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area03_L2_meio_verde",
+  "prompt": "Edit this painted game background: replace the entire sky with a perfectly flat solid pure bright green chroma key color (#00FF00), and remove the large shields, swords and spears in the closest foreground at the bottom, replacing them with the same muddy ground and trenches. Keep the mountains, fortress, battlefield, siege towers, banners and smoke on the land unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area03_L3_frente_verde",
+  "ref": "ascensao_area03_campo_de_treinamento.png",
+  "seed": 7003,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area03_L3_frente_verde",
+  "prompt": "Edit this painted game background: keep only the closest foreground objects at the bottom of the image (the large bronze shields, swords and spears stuck in the ground and the bit of ground under them) and replace everything else, including the sky, mountains, fortress and the rest of the battlefield, with a perfectly flat solid pure bright green chroma key color (#00FF00). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "ares_piso_verde",
+  "seed": 7004,
+  "w": 1536,
+  "h": 384,
+  "prefixo": "Ascensao_Camadas/ares_piso_verde",
+  "prompt": "Hand-painted 2D fantasy video game asset, side view of a long horizontal ground platform strip for a platformer level in the war domain of Ares: packed dark red-brown earth and cracked stone with scattered broken arrows, small bronze shield fragments and embers, a flat walkable top edge, rocky underside fading to dark. The strip spans the full width of the image, centered vertically, isolated on a perfectly flat solid pure bright green chroma key background (#00FF00). Painterly brushwork, same style as a hand-painted fantasy game. No characters, no text."
+ }
+]

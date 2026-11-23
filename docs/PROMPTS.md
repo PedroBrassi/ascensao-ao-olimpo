@@ -70,3 +70,4 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Zeus v002: `prompts/zeus_v002.json` — área 09 (A Pontes suspensas, B Pátios do Olimpo), área 10 (A Salão do trono, B Cume na tempestade). Seeds 6001–6004. Prancha `fase_05_zeus/prancha_zeus_v002.jpg`.
 - Zeus **aprovado** (23/11): área 09 = 09 A Pontes suspensas; área 10 = 10 A com o trono vazio (edição: `prompts/zeus_v003_10a_trono_vazio.json`, seed 6101). Cópias em `fase_05_zeus/aprovados/`.
 - Prancha final: `Drive/03_cenarios/cenarios_aprovados_fases_2a5.jpg`.
+- Camadas v001 (23/11): `prompts/camadas_v001.json` (20 edições Flux: céu / meio sem céu e sem bordas / só objetos de borda, + 3 pisos) e `prompts/camadas_teste_area03_verde.json` (Ares 03 + piso de Ares). Seeds 7001–7004 e 8001–8020. Cor-chave: verde (Ares, Zeus), magenta (Hades, Poseidon). Prévias: `Drive/03_cenarios/camadas_previa_fases_2a5.jpg` e `arenas_chefes_godot.jpg`.

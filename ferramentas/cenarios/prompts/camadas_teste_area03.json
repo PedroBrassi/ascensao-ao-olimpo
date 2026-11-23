@@ -1,0 +1,37 @@
+[
+ {
+  "nome": "area03_L1_ceu",
+  "ref": "ascensao_area03_campo_de_treinamento.png",
+  "seed": 7001,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area03_L1_ceu",
+  "prompt": "Edit this painted game background: remove all the land, mountains, fortress, ground, weapons, banners and smoke columns, leaving only the sky. Extend the sky, clouds and sunset glow naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area03_L2_meio",
+  "ref": "ascensao_area03_campo_de_treinamento.png",
+  "seed": 7002,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area03_L2_meio",
+  "prompt": "Edit this painted game background: replace the entire sky with a perfectly flat solid magenta color (#FF00FF), and remove the large shields, swords and spears in the closest foreground at the bottom, replacing them with the same muddy ground and trenches. Keep the mountains, fortress, battlefield, siege towers, banners and smoke on the land unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area03_L3_frente",
+  "ref": "ascensao_area03_campo_de_treinamento.png",
+  "seed": 7003,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area03_L3_frente",
+  "prompt": "Edit this painted game background: keep only the closest foreground objects at the bottom of the image (the large bronze shields, swords and spears stuck in the ground and the bit of ground under them) and replace everything else, including the sky, mountains, fortress and the rest of the battlefield, with a perfectly flat solid magenta color (#FF00FF). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "ares_piso",
+  "seed": 7004,
+  "w": 1536,
+  "h": 384,
+  "prefixo": "Ascensao_Camadas/ares_piso",
+  "prompt": "Hand-painted 2D fantasy video game asset, side view of a long horizontal ground platform strip for a platformer level in the war domain of Ares: packed dark red-brown earth and cracked stone with scattered broken arrows, small bronze shield fragments and embers, a flat walkable top edge, rocky underside fading to dark. The strip spans the full width of the image, centered vertically, isolated on a perfectly flat solid magenta background (#FF00FF). Painterly brushwork, same style as a hand-painted fantasy game. No characters, no text."
+ }
+]

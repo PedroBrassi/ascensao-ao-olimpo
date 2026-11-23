@@ -79,3 +79,6 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Para gerar: `python3 ferramentas/cenarios/fila_comfy.py <jobs.json> "$HOME/mnt/Agents/_fila_comfy/pendentes"`; resultados em `ComfyUI/output/Ascensao_Cenarios/`; erros em `_fila_comfy/erros/`.
 - Não usar computer use nem o Chrome para o ComfyUI (o Chrome não abre 127.0.0.1:8188 e o Pedro não quer a tela bloqueada).
 - Detalhes, identidade visual e etapas: `docs/CENARIOS.md`.
+- **Camadas dos cenários (fases 2–5):** prontas em `Projeto/assets/cenario/<fase>/` (L1 céu/fundo, L2 meio, L3 frente, piso). Regerar: pôr os pedidos de `ferramentas/cenarios/prompts/camadas_v001.json` na fila e rodar `ferramentas/cenarios/processar_camadas.py` (ver `docs/CENARIOS.md`).
+- **Arenas dos chefes:** `cenas/chefes/chefe_{afrodite,ares,hades,poseidon,zeus}.tscn`, encadeadas por `proxima_cena` (Afrodite → Ares → Hades → Poseidon → Zeus → menu). `arena_chefe.gd` tem paralaxe guiada pelo jogador. `fase_essencia` agora é salva no arquivo de progresso.
+- Teste do robô (anda + ataca sem desviar): vence Afrodite, perde dos outros 4 deixando o chefe com 5–9 de vida → falta teste humano e ajuste fino de dificuldade.

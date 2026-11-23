@@ -28,7 +28,7 @@ seguindo a identidade visual do cenário de Afrodite (fase 1).
 |---|---|---|---|
 | A | Conceitos v001 com referência de Afrodite (rejeitado: copiava o template) | `prompts/conceitos_v001.json` | descartado |
 | A2 | Conceitos v002 por fase, só pela temática do deus, sem referência, 2 opções por área, entregue fase por fase | `prompts/<deus>_v002.json` (+ edições v003) | **concluída e aprovada** |
-| B | Camadas de parallax a partir do conceito aprovado (recorte de fundo) | — | pendente |
+| B | Camadas a partir das imagens aprovadas (edição Flux + recorte por cor) | `prompts/camadas_v001.json` (+ `camadas_teste_area03*.json`) | **concluída** (8 áreas + 4 pisos) |
 | C | Piso/plataformas e importação nas arenas dos chefes | — | pendente |
 
 Plano B (se os conceitos ficarem ruins): gerar elementos em 3D no Tripo e renderizar no Blender.
@@ -46,3 +46,18 @@ Plano B (se os conceitos ficarem ruins): gerar elementos em 3D no Tripo e render
 | 10 Trono de Zeus | `area10_trono_de_zeus.png` | zeus_v002 10A + edição trono vazio (v003) |
 
 Edições pontuais: a própria imagem vai como ReferenceLatent e o prompt pede só a mudança ("Keep everything else identical").
+
+## Etapa B — camadas, piso e paralaxe
+Todas as áreas do jogo são **telas fixas 1280×720** (como Afrodite). Cada área recebe:
+- `L1_ceu` (cenas abertas: 03, 04, 07, 09, 10) ou `L1_fundo` (cenas fechadas: 05, 06, 08) — opaco;
+- `L2_meio` (só nas cenas abertas) — o cenário sem o céu e sem os objetos de borda, recortado;
+- `L3_frente` — objetos das bordas, desenhados **na frente** do personagem (papel das colunas de Afrodite); a área 10 não tem;
+- `piso.png` da fase — faixa de chão onde o personagem pisa (y = 574 na arena, largura 930 px).
+
+Como é feito (sem desenhar à mão):
+1. Edição Flux por referência da imagem aprovada: "só o céu", "sem o céu e sem os objetos de borda" e "só os objetos de borda", com o resto pintado de uma **cor-chave sólida**.
+2. Cor-chave longe da paleta do deus: **verde** em Ares e Zeus, **magenta** em Hades e Poseidon (o rosa do Flux se confundia com o vermelho de Ares).
+3. `ferramentas/cenarios/recortar_magenta.py`: mede a cor-chave real na borda (o Flux nunca pinta o valor exato), alfa pela distância de cor, desmistura (fumaça e bordas semitransparentes ficam sem reflexo da cor-chave).
+4. `ferramentas/cenarios/processar_camadas.py`: recorta, redimensiona e copia para `Drive/03_cenarios/fase_XX/camadas/`, `Drive/06_prontos_para_o_jogo/cenarios/<fase>/v001/` e `Projeto/assets/cenario/<fase>/`, além de uma prévia composta por área.
+
+Na Godot (`scripts/arena_chefe.gd`): `fundos` (camadas de trás), `primeiro_plano` (L3), `piso`, e **paralaxe leve guiada pela posição do jogador** (`paralaxe` por camada, `paralaxe_frente`), porque a câmera é fixa; as camadas são ampliadas o suficiente para não mostrar borda. Sem `paralaxe`, o comportamento antigo (Afrodite) é mantido.

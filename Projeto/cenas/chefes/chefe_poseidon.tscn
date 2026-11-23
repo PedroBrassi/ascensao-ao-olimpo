@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area08_L1_fundo.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/piso.png" id="p"]
+[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area08_L3_frente.png" id="pp"]
+
+[node name="ChefePoseidon" type="Node2D"]
+script = ExtResource("1")
+fundos = Array[Texture2D]([ExtResource("f0")])
+piso = ExtResource("p")
+primeiro_plano = ExtResource("pp")
+chefe_config = {"nome_exibicao": "Poseidon", "personagem": "poseidon", "indice_essencia": 4, "vida_maxima": 18, "tipo_ataque": "corpo", "velocidade": 95.0, "distancia_preferida": 150.0, "alcance_corpo": 210.0, "preparacao": 0.75, "duracao_golpe": 0.25, "recuperacao": 0.9, "intervalo": 0.7, "cor_ataque": Color(0.25, 0.65, 1, 1)}
+proxima_cena = "res://cenas/chefes/chefe_zeus.tscn"
+titulo = "Abismo de Atlântida"
+paralaxe = Array[float]([0.015])
+paralaxe_frente = 0.045
+cor_fundo = Color(0.02, 0.1, 0.18, 1)

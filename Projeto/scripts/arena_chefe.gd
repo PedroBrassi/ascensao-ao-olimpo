@@ -7,6 +7,11 @@ extends Node2D
 @export var chefe_config: Dictionary = {}
 @export var proxima_cena: String = "res://cenas/menu_inicial.tscn"
 @export var titulo: String = "Santuário de Afrodite"
+## Paralaxe leve guiada pela posição do jogador (câmera fixa): um fator por fundo e outro para o primeiro plano.
+## Vazio = sem paralaxe (cenário de Afrodite). Ex.: [0.0, 0.015, 0.03] e paralaxe_frente = 0.06.
+@export var paralaxe: Array[float] = []
+@export var paralaxe_frente: float = 0.0
+@export var cor_fundo: Color = Color(0.05, 0.05, 0.07)
 
 var jogador: CharacterBody2D
 var chefe: CharacterBody2D
@@ -15,6 +20,8 @@ var vida_jogador: Label
 var tela: Control
 var resultado: String = ""
 var _brilho: float = 0.0
+var _camadas: Array = []  # [Sprite2D, fator]
+const TELA := Vector2(1280, 720)
 
 func _enter_tree() -> void:
 	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]]]:
@@ -25,11 +32,15 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	var cen := Node2D.new(); cen.z_index = -10; add_child(cen)
-	for f in fundos:
-		var s := Sprite2D.new(); s.texture = f; s.centered = false; cen.add_child(s)
+	var bg := ColorRect.new(); bg.color = cor_fundo; bg.size = TELA; bg.z_index = -1; cen.add_child(bg)
+	for i in fundos.size():
+		var fator: float = paralaxe[i] if i < paralaxe.size() else 0.0
+		cen.add_child(_camada(fundos[i], fator))
 	var chao := StaticBody2D.new(); chao.position = Vector2(190, 574); chao.collision_mask = 6; add_child(chao)
 	if piso:
-		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4); chao.add_child(v)
+		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4)
+		var esc: float = 930.0 / piso.get_width()  # o piso sempre cobre a largura da arena
+		v.scale = Vector2(esc, esc); chao.add_child(v)
 	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(897, 52); col.shape = rs; col.position = Vector2(464.5, 26); chao.add_child(col)
 	for x in [200.0, 1110.0]:  # paredes invisíveis nas bordas da arena
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 700); c.shape = r; p.add_child(c); add_child(p)
@@ -40,12 +51,20 @@ func _ready() -> void:
 	for k in chefe_config: chefe.set(k, chefe_config[k])
 	chefe.position = Vector2(960, 520); add_child(chefe)
 	if primeiro_plano:
-		var pp := Sprite2D.new(); pp.texture = primeiro_plano; pp.centered = false; pp.z_index = 10; add_child(pp)
+		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
 	_montar_hud()
 	chefe.vida_alterada.connect(func(a, m): barra.value = a)
 	chefe.morreu.connect(_vitoria)
 	jogador.vida_alterada.connect(func(a, m): vida_jogador.text = "VIDA %d / %d" % [a, m])
 	jogador.morreu.connect(_derrota)
+
+## Sprite que cobre a tela; com paralaxe fica um pouco maior para não mostrar a borda ao deslocar.
+func _camada(tex: Texture2D, fator: float) -> Sprite2D:
+	var s := Sprite2D.new(); s.texture = tex; s.centered = true; s.position = TELA / 2
+	var folga: float = 1.0 + absf(fator) * 1.4
+	s.scale = Vector2(TELA.x / tex.get_width(), TELA.y / tex.get_height()) * folga
+	if fator != 0.0: _camadas.append([s, fator])
+	return s
 
 func _montar_hud() -> void:
 	var hud := CanvasLayer.new(); add_child(hud)
@@ -97,6 +116,10 @@ func _continuar() -> void:
 		get_tree().reload_current_scene()
 
 func _process(delta: float) -> void:
+	if is_instance_valid(jogador):
+		var dx: float = jogador.global_position.x - TELA.x / 2
+		for c in _camadas:
+			c[0].position.x = lerpf(c[0].position.x, TELA.x / 2 - dx * c[1], 0.15)
 	if _brilho > 0:
 		_brilho = maxf(_brilho - delta * 0.6, 0.0)
 		queue_redraw()

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/area10_L1_ceu.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/area10_L2_meio.png" id="f1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/zeus/piso.png" id="p"]
+
+[node name="ChefeZeus" type="Node2D"]
+script = ExtResource("1")
+fundos = Array[Texture2D]([ExtResource("f0"), ExtResource("f1")])
+piso = ExtResource("p")
+chefe_config = {"nome_exibicao": "Zeus", "personagem": "zeus", "indice_essencia": 5, "vida_maxima": 20, "tipo_ataque": "raio", "velocidade": 70.0, "distancia_preferida": 300.0, "preparacao": 0.9, "duracao_golpe": 0.25, "recuperacao": 0.9, "intervalo": 0.6, "cor_ataque": Color(1, 0.85, 0.3, 1)}
+proxima_cena = "res://cenas/menu_inicial.tscn"
+titulo = "Trono dos Céus"
+paralaxe = Array[float]([0.0, 0.02])
+paralaxe_frente = 0.0
+cor_fundo = Color(0.12, 0.08, 0.2, 1)

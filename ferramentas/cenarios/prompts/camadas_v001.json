@@ -1,0 +1,179 @@
+[
+ {
+  "nome": "area04_L1_ceu",
+  "ref": "ascensao_area04_arena_de_ares.png",
+  "seed": 8001,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area04_L1_ceu",
+  "prompt": "Edit this painted game background: remove the fortress walls, towers, gate, statue, mountains, floor and all objects, leaving only the sky. Extend the sky and clouds naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area04_L2_meio",
+  "ref": "ascensao_area04_arena_de_ares.png",
+  "seed": 8002,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area04_L2_meio",
+  "prompt": "Edit this painted game background: replace the entire sky with a perfectly flat solid pure bright green chroma key color (#00FF00), and remove the weapon racks full of spears and the large round bronze shields on the far left edge, and the fire braziers and small cart on the far right edge, filling those spots with the scenery that would be behind them. Keep everything else on the land unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area04_L3_frente",
+  "ref": "ascensao_area04_arena_de_ares.png",
+  "seed": 8003,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area04_L3_frente",
+  "prompt": "Edit this painted game background: keep only the weapon racks full of spears and the large round bronze shields on the far left edge, and the fire braziers and small cart on the far right edge, exactly as they are, and replace everything else in the image with a perfectly flat solid pure bright green chroma key color (#00FF00). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area05_L1_fundo",
+  "ref": "ascensao_area05_margens_do_estige.png",
+  "seed": 8004,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area05_L1_fundo",
+  "prompt": "Edit this painted game background: remove the dark jagged rocks in the bottom-left and bottom-right corners and the stone gate with the skull on the far left and far right edges, filling those spots naturally with the scenery that would be behind them. Keep everything else unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area05_L3_frente",
+  "ref": "ascensao_area05_margens_do_estige.png",
+  "seed": 8005,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area05_L3_frente",
+  "prompt": "Edit this painted game background: keep only the dark jagged rocks in the bottom-left and bottom-right corners and the stone gate with the skull on the far left and far right edges, exactly as they are, and replace everything else in the image with a perfectly flat solid pure magenta chroma key color (#FF00FF). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area06_L1_fundo",
+  "ref": "ascensao_area06_trono_de_hades.png",
+  "seed": 8006,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area06_L1_fundo",
+  "prompt": "Edit this painted game background: remove the stone shelves with scrolls on the far left edge and the black three-headed dog statue on the far right edge, filling those spots naturally with the scenery that would be behind them. Keep everything else unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area06_L3_frente",
+  "ref": "ascensao_area06_trono_de_hades.png",
+  "seed": 8007,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area06_L3_frente",
+  "prompt": "Edit this painted game background: keep only the stone shelves with scrolls on the far left edge and the black three-headed dog statue on the far right edge, exactly as they are, and replace everything else in the image with a perfectly flat solid pure magenta chroma key color (#FF00FF). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area07_L1_ceu",
+  "ref": "ascensao_area07_ruinas_alagadas.png",
+  "seed": 8008,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area07_L1_ceu",
+  "prompt": "Edit this painted game background: remove the temple, statue, ruins, sea, waves and all objects, leaving only the sky. Extend the sky and clouds naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area07_L2_meio",
+  "ref": "ascensao_area07_ruinas_alagadas.png",
+  "seed": 8009,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area07_L2_meio",
+  "prompt": "Edit this painted game background: replace the entire sky with a perfectly flat solid pure magenta chroma key color (#FF00FF), and remove the large seashells, coral and broken stone blocks in the closest foreground at the bottom-left and bottom-right corners, filling those spots with the scenery that would be behind them. Keep everything else on the land unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area07_L3_frente",
+  "ref": "ascensao_area07_ruinas_alagadas.png",
+  "seed": 8010,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area07_L3_frente",
+  "prompt": "Edit this painted game background: keep only the large seashells, coral and broken stone blocks in the closest foreground at the bottom-left and bottom-right corners, exactly as they are, and replace everything else in the image with a perfectly flat solid pure magenta chroma key color (#FF00FF). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area08_L1_fundo",
+  "ref": "ascensao_area08_atlantida.png",
+  "seed": 8011,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area08_L1_fundo",
+  "prompt": "Edit this painted game background: remove the coral, rocks and small golden treasures in the closest foreground at the bottom-left and bottom-right corners, filling those spots naturally with the scenery that would be behind them. Keep everything else unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area08_L3_frente",
+  "ref": "ascensao_area08_atlantida.png",
+  "seed": 8012,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area08_L3_frente",
+  "prompt": "Edit this painted game background: keep only the coral, rocks and small golden treasures in the closest foreground at the bottom-left and bottom-right corners, exactly as they are, and replace everything else in the image with a perfectly flat solid pure magenta chroma key color (#FF00FF). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area09_L1_ceu",
+  "ref": "ascensao_area09_subida_ao_olimpo.png",
+  "seed": 8013,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area09_L1_ceu",
+  "prompt": "Edit this painted game background: remove the floating islands, palace, bridges, staircase, statues, columns and all rocks, leaving only the sky. Extend the sky and clouds naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area09_L2_meio",
+  "ref": "ascensao_area09_subida_ao_olimpo.png",
+  "seed": 8014,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area09_L2_meio",
+  "prompt": "Edit this painted game background: replace the entire sky with a perfectly flat solid pure bright green chroma key color (#00FF00), and remove the rocky cliff edge with the tree in the closest foreground at the bottom-left corner and the floating rocks in the bottom foreground, filling those spots with the scenery that would be behind them. Keep everything else on the land unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area09_L3_frente",
+  "ref": "ascensao_area09_subida_ao_olimpo.png",
+  "seed": 8015,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area09_L3_frente",
+  "prompt": "Edit this painted game background: keep only the rocky cliff edge with the tree in the closest foreground at the bottom-left corner and the floating rocks in the bottom foreground, exactly as they are, and replace everything else in the image with a perfectly flat solid pure bright green chroma key color (#00FF00). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area10_L1_ceu",
+  "ref": "ascensao_area10_trono_de_zeus.png",
+  "seed": 8016,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area10_L1_ceu",
+  "prompt": "Edit this painted game background: remove the throne, pillars, hall walls, steps, marble platform and the ritual circle, leaving only the sky. Extend the sky and clouds naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "area10_L2_meio",
+  "ref": "ascensao_area10_trono_de_zeus.png",
+  "seed": 8017,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/area10_L2_meio",
+  "prompt": "Edit this painted game background: replace the entire sky with a perfectly flat solid pure bright green chroma key color (#00FF00), and remove nothing else, filling those spots with the scenery that would be behind them. Keep everything else on the land unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "hades_piso",
+  "seed": 8018,
+  "w": 1536,
+  "h": 384,
+  "prefixo": "Ascensao_Camadas/hades_piso",
+  "prompt": "Hand-painted 2D fantasy video game asset, side view of a long horizontal ground platform strip for a platformer level in the underworld domain of Hades: dark wet obsidian and old necropolis flagstones with cracks, small bones, faint glowing green moss and wisps of mist, a flat walkable top edge, rocky underside fading to dark. The strip spans the full width of the image, centered vertically, isolated on a perfectly flat solid pure magenta chroma key color (#FF00FF) background. Painterly brushwork. No characters, no text."
+ },
+ {
+  "nome": "poseidon_piso",
+  "seed": 8019,
+  "w": 1536,
+  "h": 384,
+  "prefixo": "Ascensao_Camadas/poseidon_piso",
+  "prompt": "Hand-painted 2D fantasy video game asset, side view of a long horizontal ground platform strip for a platformer level in the sea domain of Poseidon: wet white marble blocks with shallow tide water on top, barnacles, small shells, starfish and seaweed, a flat walkable top edge, rocky underside fading to dark. The strip spans the full width of the image, centered vertically, isolated on a perfectly flat solid pure magenta chroma key color (#FF00FF) background. Painterly brushwork. No characters, no text."
+ },
+ {
+  "nome": "zeus_piso",
+  "seed": 8020,
+  "w": 1536,
+  "h": 384,
+  "prefixo": "Ascensao_Camadas/zeus_piso",
+  "prompt": "Hand-painted 2D fantasy video game asset, side view of a long horizontal ground platform strip for a platformer level in the sky domain of Zeus: polished white marble with gold inlays and lightning-bolt engravings, slightly cracked, a few wisps of cloud below, a flat walkable top edge, rocky underside fading to dark. The strip spans the full width of the image, centered vertically, isolated on a perfectly flat solid pure bright green chroma key color (#00FF00) background. Painterly brushwork. No characters, no text."
+ }
+]
