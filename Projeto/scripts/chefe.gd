@@ -41,6 +41,8 @@ func _ready() -> void:
 	vida = vida_maxima
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = load("res://assets/characters/%s/personagem.tres" % personagem)
+	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/essencia.gdshader")  # realce de leitura (fase 0)
+	sprite.material = mat
 	sprite.scale = Vector2(escala, escala)
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)

@@ -23,7 +23,7 @@ p.add_argument('--anims', default=''); p.add_argument('--max', type=int, default
 p.add_argument('--range', default='', help='anim:ini:fim:passo,...')
 p.add_argument('--test', action='store_true'); p.add_argument('--close', action='store_true')
 p.add_argument('--yaw', type=float, default=90.0); p.add_argument('--ref_anim', default='idle')
-p.add_argument('--curl', type=float, default=70.0); p.add_argument('--palma', type=float, default=0.35)
+p.add_argument('--luz', default='3pontos'); p.add_argument('--curl', type=float, default=70.0); p.add_argument('--palma', type=float, default=0.35)
 p.add_argument('--zoom', type=float, default=1.3, help='enquadramento: altura do quadro / altura do personagem')
 for s in ('', '2'):
     p.add_argument(f'--arma{s}'); p.add_argument(f'--pivo{s}', default=''); p.add_argument(f'--eixo{s}', default='')
@@ -191,9 +191,21 @@ cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.ca
 cam.location = (0, -10, cam_d.ortho_scale * (0.5 - pad)); cam.rotation_euler = (math.radians(90), 0, 0)
 if a.close and ARMAS:
     m = ARMAS[0]['mao_ref']; cam_d.ortho_scale = 0.28; cam.location = (m.x, -10, m.z)
-sol = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN'))
-sol.data.energy = 5.0; sol.rotation_euler = (math.radians(50), math.radians(-35), math.radians(-30))
-sc.collection.objects.link(sol)
+# Iluminação de 3 pontos (v2, 23/11): principal pela frente-esquerda (lado da câmera), preenchimento suave
+# do outro lado e contraluz por trás para destacar o contorno sobre os cenários pintados.
+# --luz antiga = sol único de cima/trás (deixava o lado da câmera na sombra).
+def _sol(nome, energia, rx, rz, cor=(1, 1, 1)):
+    l = bpy.data.lights.new(nome, 'SUN'); l.energy = energia; l.color = cor; l.angle = math.radians(8)
+    o = bpy.data.objects.new(nome, l); o.rotation_euler = (math.radians(rx), 0, math.radians(rz)); sc.collection.objects.link(o)
+if a.luz == 'antiga':
+    sol = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN'))
+    sol.data.energy = 5.0; sol.rotation_euler = (math.radians(50), math.radians(-35), math.radians(-30))
+    sc.collection.objects.link(sol)
+else:
+    _sol('principal', 4.0, 55, 30, (1.0, 0.96, 0.9))
+    _sol('preenchimento', 1.6, 70, -45, (0.85, 0.9, 1.0))
+    _sol('contraluz', 3.5, -55, 160, (1.0, 0.95, 0.85))
+    w.node_tree.nodes['Background'].inputs[1].default_value = 1.3
 
 def encaixar(A):
     o = A['obj']

@@ -14,3 +14,4 @@
 - Inimigos escolhidos pelo Pedro: Ares B (espartano de brasas), Hades B (alma acorrentada), Poseidon C (marinheiro afogado), Zeus A (sentinela celestial).
 - Cada fase = área de exploração (inimigos comuns + portal) + arena do chefe; a área 09 mistura inimigos já vistos com a sentinela, como pede o pré-projeto.
 - Todas as telas são fixas 1280×720; personagens 40% maiores que na primeira versão (protagonista 0.78, chefes 0.95, inimigos 0.8).
+- 23/11 — Leitura dos personagens: os 10 personagens foram re-renderizados com **iluminação de 3 pontos** (principal pela frente, preenchimento e contraluz; `render_sprites.py --luz`, padrão `3pontos`), e o shader `essencia.gdshader` aplica a todos um realce leve (brilho/gama/saturação) e um **contorno escuro fino** para separar a figura do cenário. O piscar de dano passa pelo `COLOR` do shader.
