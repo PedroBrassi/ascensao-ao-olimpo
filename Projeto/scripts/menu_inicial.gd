@@ -43,13 +43,16 @@ func _ready() -> void:
 	info.position = Vector2(0, 654); info.size = Vector2(1280, 30); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size", 18)
 	info.text = "Jornada concluída · 5 de 5 essências · Novo jogo recomeça no Jardim" if concluida else ("Jornada salva · Fase de %s · %d de 5 essências" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia]) if tem_jogo else "Nenhuma jornada salva"
-	var ajuda := Label.new(); ajuda.text = "A / D  mover     Espaço  pular     J  atacar     Esc  pausa"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
+	var ajuda := Label.new(); ajuda.text = "A / D  mover     Espaço  pular     J  atacar     E  interagir     Esc  pausa"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
 	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ajuda.modulate = Color(1, 1, 1, 0.7); ajuda.add_theme_font_size_override("font_size", 17); add_child(ajuda)
 	_montar_creditos()
 	var vol := Audio.criar_controles_volume(); vol.position = Vector2(640 - 190, 578); add_child(vol)
+	move_child(_creditos, -1)  # créditos por cima de tudo
 	Audio.ligar_botoes(self); Audio.musica("menu")
 	(($Continuar as Button) if tem_jogo else ($Novo as Button)).grab_focus()
-	if OS.get_cmdline_user_args().has("--creditos"): _creditos.show()  # captura de teste
+	if OS.get_cmdline_user_args().has("--creditos") or estado.abrir_creditos:  # fim do epílogo (ou captura de teste)
+		if estado.abrir_creditos: _creditos.get_node("Fim").show()
+		estado.abrir_creditos = false; _creditos.show(); _creditos.get_node("Voltar").grab_focus()
 
 func _montar_fundo() -> void:
 	# Olimpo (área 09) em camadas, com deriva lenta
@@ -78,12 +81,14 @@ func _montar_creditos() -> void:
 		+ "Motor: Godot 4.7\n\n" \
 		+ "Fontes: Cinzel (The Cinzel Project Authors) e Alegreya Sans (The Alegreya Sans Project Authors), SIL Open Font License 1.1"
 	p.add_child(txt)
+	var fim := UiEstilo.rotulo_titulo("FIM DA JORNADA · OBRIGADO POR JOGAR", 20); fim.name = "Fim"; fim.position = Vector2(240, 40); fim.size = Vector2(800, 30)
+	fim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; fim.hide(); _creditos.add_child(fim)
 	var v := Button.new(); v.name = "Voltar"; v.text = "Voltar"; v.position = Vector2(470, 550); v.size = Vector2(340, 56); _creditos.add_child(v)
 	v.pressed.connect(func(): _creditos.hide(); $Novo.grab_focus())
 
 func continuar() -> void:
-	if estado.jornada_concluida:  # o final (epílogo entra na Etapa 2); por ora, os créditos
-		_creditos.show(); _creditos.get_node("Voltar").grab_focus(); return
+	if estado.jornada_concluida:  # rever o epílogo (com a escolha final)
+		estado.ramo_final = ""; get_tree().change_scene_to_file("res://cenas/historia/epilogo.tscn"); return
 	if estado.cena_atual != "":
 		get_tree().change_scene_to_file(estado.cena_atual)
 	elif estado.checkpoint_ativo:
@@ -97,4 +102,4 @@ func novo() -> void:
 
 func _iniciar_novo() -> void:
 	estado.limpar()
-	get_tree().change_scene_to_file("res://cenas/teste_afrodite.tscn")
+	get_tree().change_scene_to_file("res://cenas/historia/abertura.tscn")  # abertura → Jardim

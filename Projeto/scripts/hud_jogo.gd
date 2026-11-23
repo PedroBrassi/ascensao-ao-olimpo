@@ -8,7 +8,7 @@ signal botao_resultado
 
 const SELOS := ["afrodite", "ares", "hades", "poseidon", "zeus"]
 const NOMES_SELO := ["Afrodite", "Ares", "Hades", "Poseidon", "Zeus"]
-const CONTROLES := "A / D  mover     Espaço  pular     J  atacar     Esc  pausa"
+const CONTROLES := "A / D  mover     Espaço  pular     J  atacar     E  interagir     Esc  pausa"
 
 var _vidas: Array[TextureRect] = []
 var _folhas: Array[TextureRect] = []
@@ -81,6 +81,23 @@ func set_vida(atual: int, maxima: int) -> void:
 func set_tentativas(n: int) -> void:
 	for i in _folhas.size():
 		_folhas[i].modulate = Color.WHITE if i < n else Color(0.25, 0.22, 0.2, 0.6)
+
+## Dica de tutorial no alto da tela (uma faixa com texto grande). `chave` evita repetir na mesma sessão.
+func dica(texto: String, duracao: float = 4.0, chave: String = "") -> void:
+	if chave != "":
+		if EstadoTeste.dicas_vistas.has(chave): return
+		EstadoTeste.dicas_vistas[chave] = true
+	var antiga := $Raiz.get_node_or_null("Dica")
+	if antiga: antiga.free()
+	var faixa := PanelContainer.new(); faixa.name = "Dica"
+	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.05, 0.03, 0.02, 0.78); sb.border_color = UiEstilo.OURO; sb.border_width_top = 2; sb.border_width_bottom = 2
+	sb.content_margin_left = 28; sb.content_margin_right = 28; sb.content_margin_top = 10; sb.content_margin_bottom = 10; faixa.add_theme_stylebox_override("panel", sb)
+	var l := Label.new(); l.text = texto; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", UiEstilo.fonte_titulo(700)); l.add_theme_font_size_override("font_size", 22); l.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
+	faixa.add_child(l); $Raiz.add_child(faixa); $Raiz.move_child(faixa, _pausa.get_index())
+	faixa.reset_size(); faixa.position = Vector2((1280 - faixa.size.x) / 2, 150)
+	faixa.modulate.a = 0.0
+	var tw := create_tween(); tw.tween_property(faixa, "modulate:a", 1.0, 0.2); tw.tween_interval(duracao); tw.tween_property(faixa, "modulate:a", 0.0, 0.5); tw.tween_callback(faixa.queue_free)
 
 ## Jardim (tutorial): as folhas somem e um rótulo explica que morrer não gasta tentativa.
 func set_tentativas_livres() -> void:

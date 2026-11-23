@@ -34,7 +34,9 @@ func _physics_process(_delta: float) -> void:
 	if estado.checkpoint_ativo and inimigo.derrotado and not estado.inimigo_derrotado:
 		estado.inimigo_derrotado = true
 		estado.salvar()
-	if inimigo.derrotado and not portal_aberto:
+	if inimigo.derrotado and not portal_aberto and not cena.espelho.resolvido:
+		portal.get_node("Legenda").text = "ACENDA O DISCO"
+	if inimigo.derrotado and not portal_aberto and cena.espelho.resolvido:
 		portal_aberto = true
 		portal.get_node("Visual").modulate = Color.WHITE
 		portal.get_node("Legenda").text = "SAÍDA LIBERADA"
@@ -54,7 +56,7 @@ func _finalizar(tipo: String) -> void:
 	inimigo.process_mode = Node.PROCESS_MODE_DISABLED
 	if tipo == "vitoria":
 		tela.get_node("Titulo").text = "TRECHO CONCLUÍDO"
-		tela.get_node("Descricao").text = "Espinheiro derrotado e saída alcançada.\nAfrodite aguarda no santuário."
+		tela.get_node("Descricao").text = "O disco do portal acendeu e o Espinheiro caiu.\nAfrodite aguarda no santuário."
 		tela.get_node("Reiniciar").text = "Seguir para o Santuário"
 		_concluir_jardim()
 	else:
@@ -78,7 +80,7 @@ func reiniciar() -> void:
 
 ## Trecho concluído: o checkpoint do Jardim deixa de valer e "Continuar" leva ao santuário.
 func _concluir_jardim() -> void:
-	estado.checkpoint_ativo = false; estado.inimigo_derrotado = false
+	estado.checkpoint_ativo = false; estado.inimigo_derrotado = false; estado.espelho_resolvido = false
 	estado.cena_atual = SANTUARIO
 	estado.salvar()
 

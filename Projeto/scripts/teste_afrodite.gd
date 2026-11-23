@@ -5,6 +5,13 @@ extends Node2D
 var mostrar_guias: bool = false
 var hud: CanvasLayer
 var _contou_derrota: bool = false
+var espelho: Node2D
+var _fase_combate: int = 0
+var _vida_espinheiro: int = 0
+var _vida_jogador: int = 0
+var _apanhou_no_golpe: bool = false
+const INICIO_JOGADOR := Vector2(230, 510)
+const POS_ESPELHO := Vector2(345, 574)
 
 func _enter_tree() -> void:
 	# Ações locais deste projeto isolado, disponíveis também nos testes sem editor.
@@ -12,6 +19,7 @@ func _enter_tree() -> void:
 	_configurar_acao("mover_direita", [KEY_D, KEY_RIGHT])
 	_configurar_acao("pular", [KEY_SPACE, KEY_W, KEY_UP])
 	_configurar_acao("atacar", [KEY_J])
+	_configurar_acao("interagir", [KEY_E])
 
 func _ready() -> void:
 	$Guias.visible = false
@@ -22,7 +30,14 @@ func _ready() -> void:
 	EstadoTeste.entrar_cena(scene_file_path, "jardim")  # "Continuar" volta aqui; o santuário começa com 3 tentativas
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas_livres()
 	hud.set_contador(0 if inimigo.derrotado else 1, 1)
-	hud.mostrar_objetivo("Derrote o Espinheiro e siga até o portal à direita.", 6.0)
+	# Puzzle do espelho (antes do santuário): a luz precisa acender o disco sobre o portal
+	espelho = Node2D.new(); espelho.set_script(load("res://scripts/espelho_luz.gd")); espelho.position = POS_ESPELHO; add_child(espelho)
+	if EstadoTeste.espelho_resolvido: espelho.ja_resolvido()
+	espelho.ativado.connect(_espelho_ativado)
+	$Portal/Legenda.offset_top = -268.0; $Portal/Legenda.offset_bottom = -244.0
+	jogador.global_position = INICIO_JOGADOR; jogador.ponto_de_retorno = INICIO_JOGADOR
+	_vida_espinheiro = inimigo.vida; _vida_jogador = jogador.vida
+	_atualizar_objetivo(7.0)
 	if not EstadoTeste.dica_mostrada:
 		EstadoTeste.dica_mostrada = true; hud.mostrar_dica_controles()
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
@@ -36,6 +51,39 @@ func _ready() -> void:
 	if estado.checkpoint_ativo:
 		jogador.ponto_de_retorno = estado.posicao_checkpoint
 		jogador.global_position = estado.posicao_checkpoint
+
+func _atualizar_objetivo(dur: float = 5.0) -> void:
+	if not espelho.resolvido:
+		hud.mostrar_objetivo("O portal está apagado. Gire o espelho (E) até a luz acender o disco sobre ele.", dur)
+	elif not inimigo.derrotado:
+		hud.mostrar_objetivo("O disco acendeu. Derrote o Espinheiro: observe o aviso, desvie e contra-ataque.", dur)
+	else:
+		hud.mostrar_objetivo("O caminho está livre: alcance o portal à direita.", dur)
+
+func _espelho_ativado() -> void:
+	EstadoTeste.espelho_resolvido = true; EstadoTeste.salvar()
+	hud.dica("A luz chegou ao disco do portal!", 3.0)
+	_atualizar_objetivo(6.0)
+
+## Tutorial do ciclo de combate com o Espinheiro: observar o aviso → evitar → contra-atacar.
+func _tutorial_combate() -> void:
+	if inimigo.derrotado or not is_instance_valid(jogador): return
+	var combate = inimigo.get_node("Combate")
+	if inimigo.em_alerta: hud.dica("O Espinheiro te viu. Observe antes de atacar.", 3.0, "alerta")
+	var f: int = combate.fase
+	if f != _fase_combate:
+		match f:
+			1: hud.dica("Chão LARANJA = golpe chegando!  Pule (Espaço) ou recue.", 3.5, "aviso")
+			2: _apanhou_no_golpe = false
+			3:
+				if _apanhou_no_golpe: hud.dica("Saia da área laranja antes do golpe. Depois contra-ataque.", 3.5)
+				else: hud.dica("Agora!  Ataque com J enquanto aparece ATAQUE!", 3.0, "abertura")
+		_fase_combate = f
+	if jogador.vida < _vida_jogador and f == 2: _apanhou_no_golpe = true
+	_vida_jogador = jogador.vida
+	if inimigo.vida < _vida_espinheiro:
+		if f == 3: hud.dica("Isso!  Observar → evitar → contra-atacar.", 3.5, "acerto")
+		_vida_espinheiro = inimigo.vida
 
 func _estilizar_resultado() -> void:
 	var t: Control = $HUD/Resultado
@@ -79,7 +127,8 @@ func _draw() -> void:
 func _process(_delta: float) -> void:
 	if hud and inimigo.derrotado and not _contou_derrota:
 		_contou_derrota = true; hud.set_contador(0, 1)
-		hud.mostrar_objetivo("O caminho está livre: alcance o portal à direita.", 3.5)
+		_atualizar_objetivo(4.5)
+	if hud: _tutorial_combate()
 	if hud: hud.bloquear_pausa = $Encontro.resultado != ""
 	var sensor = inimigo.get_node("DeteccaoJogador")
 	var estado: String = "PATRULHA"

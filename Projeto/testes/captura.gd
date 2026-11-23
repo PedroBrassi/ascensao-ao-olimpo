@@ -21,16 +21,23 @@ func _acao(nome: String, pressionar: bool) -> void:
 func _process(_d: float) -> bool:
 	quadro += 1
 	for a in roteiro.get(quadro, []):
+		if a.begins_with("x") and a.substr(1).is_valid_int():  # teleporta o jogador: x300
+			for j in root.get_tree().get_nodes_in_group(&"jogador"): j.global_position.x = float(a.substr(1)); j.velocity = Vector2.ZERO
+			continue
 		match a:
 			"direita": _acao("mover_direita", true)
 			"esquerda": _acao("mover_esquerda", true)
 			"soltar": _acao("mover_direita", false); _acao("mover_esquerda", false)
 			"pular": _acao("pular", true); _acao("pular", false)
 			"atacar": _acao("atacar", true); _acao("atacar", false)
+			"interagir": _acao("interagir", true); _acao("interagir", false)
 			"essencia": root.get_node_or_null("/root/EstadoTeste").fase_essencia += 1
 			"log":
 				for i in root.get_tree().get_nodes_in_group(&"inimigos"): print("LOG t=", Engine.get_physics_frames()/60.0, " inimigo vida=", i.vida)
 				for j in root.get_tree().get_nodes_in_group(&"jogador"): print("LOG t=", Engine.get_physics_frames()/60.0, " jogador vida=", j.vida)
+			"espaco":
+				var k2 := InputEventKey.new(); k2.keycode = KEY_SPACE; k2.pressed = true; Input.parse_input_event(k2)
+				var k3 := InputEventKey.new(); k3.keycode = KEY_SPACE; k3.pressed = false; Input.parse_input_event(k3)
 			"esc":
 				var k := InputEventKey.new(); k.keycode = KEY_ESCAPE; k.pressed = true; Input.parse_input_event(k)
 			"morrer":

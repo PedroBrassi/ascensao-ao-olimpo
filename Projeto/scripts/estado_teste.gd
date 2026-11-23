@@ -13,6 +13,10 @@ var dica_mostrada: bool = false  # dica de controles só na primeira vez
 var checkpoint_ativo: bool = false
 var posicao_checkpoint: Vector2 = Vector2(470, 574)
 var inimigo_derrotado: bool = false
+var espelho_resolvido: bool = false   # puzzle do Jardim
+var dicas_vistas: Dictionary = {}     # dicas do tutorial já mostradas nesta sessão
+var ramo_final: String = ""           # escolha do epílogo (não salva)
+var abrir_creditos: bool = false      # menu abre direto nos créditos (fim do epílogo)
 var carregado: bool = false
 var mensagem: String = "Sem progresso salvo"
 var ultimo_erro: int = OK
@@ -51,12 +55,12 @@ func limpar() -> void:
 	fase_essencia = 0; jornada_concluida = false
 	tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
 	checkpoint_ativo = false
-	inimigo_derrotado = false
+	inimigo_derrotado = false; espelho_resolvido = false
 	carregado = false
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -101,7 +105,7 @@ func _falha(erro: int) -> bool:
 	return false
 
 func carregar() -> bool:
-	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false
+	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false; espelho_resolvido = false
 	checkpoint_ativo = false
 	inimigo_derrotado = false
 	carregado = false
@@ -123,6 +127,7 @@ func carregar() -> bool:
 	var fi = dados.get("fase_id", ""); fase_id = fi if fi is String else ""
 	var c = dados.get("cena", "")
 	cena_atual = c if c is String and c.begins_with("res://cenas/") and ResourceLoader.exists(c) else ""
+	espelho_resolvido = dados.get("espelho_resolvido", false) == true
 	var jc = dados.get("jornada_concluida", false)
 	jornada_concluida = (jc == true) or fase_essencia >= 5  # compatível com saves anteriores
 	if jornada_concluida: cena_atual = ""  # não reabre a luta com Zeus

@@ -14,9 +14,9 @@ func _ready() -> void:
 	play("parado")
 
 func _unhandled_input(evento: InputEvent) -> void:
-	# Tecla E: alterna a essência (demonstração do shader na apresentação)
+	# Tecla F9 (só no editor): alterna a essência (demonstração do shader na apresentação)
 	if not EstadoTeste.modo_dev(): return  # atalho só no editor (fora da versão exportada)
-	if evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_E:
+	if evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_F9:
 		EstadoTeste.fase_essencia = (EstadoTeste.fase_essencia + 1) % 7
 
 func _process(delta: float) -> void:
