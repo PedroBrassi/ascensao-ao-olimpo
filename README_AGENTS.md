@@ -73,3 +73,9 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 | Hades | machado | `hades_machado_base_v01.glb` |
 | Poseidon | tridente | `poseidon_tridente_base_v01.glb` |
 | Zeus | cajado de raio | `zeus_cajado_base_v01.glb` |
+
+## Cenários (ComfyUI sem usar a tela)
+- O ComfyUI roda no Windows (`Agents/ComfyUI_windows_portable/run_nvidia_gpu.bat`, aberto pelo Pedro). O nó `custom_nodes/fila_por_arquivos.py` (cópia em `ferramentas/cenarios/`) vigia `Agents/_fila_comfy/pendentes/`.
+- Para gerar: `python3 ferramentas/cenarios/fila_comfy.py <jobs.json> "$HOME/mnt/Agents/_fila_comfy/pendentes"`; resultados em `ComfyUI/output/Ascensao_Cenarios/`; erros em `_fila_comfy/erros/`.
+- Não usar computer use nem o Chrome para o ComfyUI (o Chrome não abre 127.0.0.1:8188 e o Pedro não quer a tela bloqueada).
+- Detalhes, identidade visual e etapas: `docs/CENARIOS.md`.

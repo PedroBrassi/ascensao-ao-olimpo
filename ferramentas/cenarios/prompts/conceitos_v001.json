@@ -1,0 +1,74 @@
+[
+ {
+  "nome": "conceito_ares_v1",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Fields of Carnage', the war domain of Ares in ancient Greece. Scorched battlefield with trenches, broken spears, swords and round bronze shields stuck in the ground, tattered crimson war banners on poles, smoke and floating embers, a dark stone fortress with spiked walls controlling a mountain pass in the distance, jagged red-brown mountains, blood-red and orange sunset sky with heavy smoke clouds. Foreground framing: cracked dark stone pillars wrapped with chains and torn red cloth, bronze braziers with fire. Dominant palette crimson red, bronze, charcoal and ember orange.",
+  "w": 1536,
+  "h": 864,
+  "seed": 1001,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_ares_v1"
+ },
+ {
+  "nome": "conceito_ares_v2",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Fields of Carnage', the war domain of Ares in ancient Greece. Scorched battlefield with trenches, broken spears, swords and round bronze shields stuck in the ground, tattered crimson war banners on poles, smoke and floating embers, a dark stone fortress with spiked walls controlling a mountain pass in the distance, jagged red-brown mountains, blood-red and orange sunset sky with heavy smoke clouds. Foreground framing: cracked dark stone pillars wrapped with chains and torn red cloth, bronze braziers with fire. Dominant palette crimson red, bronze, charcoal and ember orange.",
+  "w": 1536,
+  "h": 864,
+  "seed": 2001,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_ares_v2"
+ },
+ {
+  "nome": "conceito_hades_v1",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Shores of the Styx', the underworld domain of Hades in ancient Greek myth. A forgotten necropolis under a cavern sky, black river with dark still water and mist, a small ferry pier, ghostly green soul lights floating, rows of ancient tombs and obsidian columns, a distant throne hall carved into the rock with eerie green fire, stalactites, dead trees. Foreground framing: dark obsidian columns with skull and bone ornaments, green-flamed iron lanterns. Dominant palette deep teal, emerald ghost green, black and cold grey.",
+  "w": 1536,
+  "h": 864,
+  "seed": 1002,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_hades_v1"
+ },
+ {
+  "nome": "conceito_hades_v2",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Shores of the Styx', the underworld domain of Hades in ancient Greek myth. A forgotten necropolis under a cavern sky, black river with dark still water and mist, a small ferry pier, ghostly green soul lights floating, rows of ancient tombs and obsidian columns, a distant throne hall carved into the rock with eerie green fire, stalactites, dead trees. Foreground framing: dark obsidian columns with skull and bone ornaments, green-flamed iron lanterns. Dominant palette deep teal, emerald ghost green, black and cold grey.",
+  "w": 1536,
+  "h": 864,
+  "seed": 2002,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_hades_v2"
+ },
+ {
+  "nome": "conceito_poseidon_v1",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Abyss of Atlantis', the underwater domain of Poseidon. A sunken ancient Greek city under a giant translucent protective dome, marble temples and columns covered with coral and seaweed, shafts of light from the surface, schools of fish and bubbles, the dark deep ocean pressing outside the dome, a great temple with a sacred elevator in the distance. Foreground framing: white marble columns with trident reliefs, coral, shells and sea anemones. Dominant palette ocean blue, turquoise, aquamarine and pearl white.",
+  "w": 1536,
+  "h": 864,
+  "seed": 1003,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_poseidon_v1"
+ },
+ {
+  "nome": "conceito_poseidon_v2",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Abyss of Atlantis', the underwater domain of Poseidon. A sunken ancient Greek city under a giant translucent protective dome, marble temples and columns covered with coral and seaweed, shafts of light from the surface, schools of fish and bubbles, the dark deep ocean pressing outside the dome, a great temple with a sacred elevator in the distance. Foreground framing: white marble columns with trident reliefs, coral, shells and sea anemones. Dominant palette ocean blue, turquoise, aquamarine and pearl white.",
+  "w": 1536,
+  "h": 864,
+  "seed": 2003,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_poseidon_v2"
+ },
+ {
+  "nome": "conceito_zeus_v1",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Gates of Olympus', the sky domain of Zeus. Floating golden palaces on clouds, suspended stone bridges, a grand palace gate at the top of a staircase, dried fountains and cracked marble statues, a stormy sky with dark clouds cut by bright lightning bolts, golden light breaking through. Foreground framing: tall white marble columns with gold capitals and lightning-bolt ornaments, some cracked. Dominant palette gold, white marble, storm purple-grey and electric blue-white light.",
+  "w": 1536,
+  "h": 864,
+  "seed": 1004,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_zeus_v1"
+ },
+ {
+  "nome": "conceito_zeus_v2",
+  "prompt": "Use the reference image only as an art-style guide: same hand-painted 2D fantasy game background style, same soft painterly brushwork, same wide side-scrolling platformer composition with a deep layered parallax landscape, large framing elements on the left and right edges, a stone balustrade or ledge across the bottom foreground, and an open central area for gameplay. Do not copy the garden, roses or sky of the reference. No characters, no people, no text, no logo, no UI. New scene: 'Gates of Olympus', the sky domain of Zeus. Floating golden palaces on clouds, suspended stone bridges, a grand palace gate at the top of a staircase, dried fountains and cracked marble statues, a stormy sky with dark clouds cut by bright lightning bolts, golden light breaking through. Foreground framing: tall white marble columns with gold capitals and lightning-bolt ornaments, some cracked. Dominant palette gold, white marble, storm purple-grey and electric blue-white light.",
+  "w": 1536,
+  "h": 864,
+  "seed": 2004,
+  "ref": "ascensao_ref_afrodite.jpg",
+  "prefixo": "Ascensao_Cenarios/conceito_zeus_v2"
+ }
+]

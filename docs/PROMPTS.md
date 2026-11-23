@@ -52,3 +52,11 @@ pack: idle:parado,walk:andar,cast_a_spell:atacar,hit_to_body_01:dano,defeat_03:d
 | Poseidon | "The character holds a long trident in the right hand, pulls it back, then thrusts it forward powerfully with both hands toward an enemy in front, and returns to a ready stance. Standing in place, no walking." | Gerado, não exportado (ficou o "golpear") |
 
 Observação: a predefinição "cortar" (slash) é a mesma animação de "golpear" (chop).
+
+## Cenários — ComfyUI Flux 3 Klein (fases 2–5)
+- Etapa A, conceitos v001 (23/11/2026): `ferramentas/cenarios/prompts/conceitos_v001.json` (8 prompts completos).
+  - Prefixo comum: usar a referência (`previa_composicao.jpg` de Afrodite) só como guia de estilo; mesma composição de plataforma lateral com parallax, moldura de pilares nas bordas, balaustrada embaixo, centro livre; sem personagens/texto.
+  - Ares "Fields of Carnage" · Hades "Shores of the Styx" · Poseidon "Abyss of Atlantis" · Zeus "Gates of Olympus".
+  - Seeds: v1 = 1001..1004, v2 = 2001..2004. 1536×864, 16 passos, cfg 1, euler/simple, ReferenceLatent.
+  - Saídas: `Drive/03_cenarios/fase_XX_<deus>/conceitos/v001/`; prancha `Drive/03_cenarios/conceitos_fases_2a5_v001.jpg`.
+  - Observação: Poseidon herdou rosas e trepadeiras da referência de Afrodite (corrigir na próxima versão).
