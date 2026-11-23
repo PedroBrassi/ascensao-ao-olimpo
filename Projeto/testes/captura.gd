@@ -1,7 +1,7 @@
 extends SceneTree
 ## Teste visual automatizado: abre uma cena, simula entradas e salva capturas.
 ## Uso: godot --path Projeto -s res://testes/captura.gd -- <cena> <pasta_saida> [roteiro]
-## roteiro: lista "quadro:acao" separada por vírgula (acao = direita, esquerda, soltar, pular, atacar, cap, essencia)
+## roteiro: lista "quadro:acao" separada por vírgula (acao = direita, esquerda, soltar, pular, atacar, cap, essencia, vencer, botao)
 var cena: String; var saida: String; var roteiro: Dictionary = {}; var quadro: int = 0; var ultimo: int = 0
 
 func _initialize() -> void:
@@ -28,6 +28,13 @@ func _process(_d: float) -> bool:
 			"pular": _acao("pular", true); _acao("pular", false)
 			"atacar": _acao("atacar", true); _acao("atacar", false)
 			"essencia": root.get_node_or_null("/root/EstadoTeste").fase_essencia += 1
+			"log":
+				for i in root.get_tree().get_nodes_in_group(&"inimigos"): print("LOG t=", Engine.get_physics_frames()/60.0, " inimigo vida=", i.vida)
+				for j in root.get_tree().get_nodes_in_group(&"jogador"): print("LOG t=", Engine.get_physics_frames()/60.0, " jogador vida=", j.vida)
+			"vencer":
+				for i in root.get_tree().get_nodes_in_group(&"inimigos"): i.receber_dano(999)
+			"botao":
+				var b = root.get_viewport().gui_get_focus_owner(); if b is BaseButton: b.pressed.emit()
 			"cap":
 				var img := root.get_texture().get_image()
 				img.save_png("%s/cap_%04d.png" % [saida, quadro])

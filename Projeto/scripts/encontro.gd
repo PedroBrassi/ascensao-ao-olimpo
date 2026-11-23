@@ -54,7 +54,8 @@ func _finalizar(tipo: String) -> void:
 	inimigo.process_mode = Node.PROCESS_MODE_DISABLED
 	if tipo == "vitoria":
 		tela.get_node("Titulo").text = "TRECHO CONCLUÍDO"
-		tela.get_node("Descricao").text = "Espinheiro derrotado e saída alcançada.\nVida restante: %d / %d" % [jogador.vida, jogador.vida_maxima]
+		tela.get_node("Descricao").text = "Espinheiro derrotado e saída alcançada.\nAfrodite aguarda no santuário."
+		tela.get_node("Reiniciar").text = "Seguir para o Santuário"
 	else:
 		tela.get_node("Titulo").text = "TENTE NOVAMENTE"
 		tela.get_node("Descricao").text = "Salte para evitar as raízes.\nAtaque com J durante a preparação ou a recuperação."
@@ -65,6 +66,10 @@ func _finalizar(tipo: String) -> void:
 	tela.get_node("Reiniciar").grab_focus()
 
 func reiniciar() -> void:
+	if resultado == "vitoria":
+		estado.limpar()
+		get_tree().change_scene_to_file("res://cenas/chefes/chefe_afrodite.tscn")
+		return
 	if resultado == "vitoria" or not estado.checkpoint_ativo:
 		estado.limpar()
 	get_tree().reload_current_scene()
