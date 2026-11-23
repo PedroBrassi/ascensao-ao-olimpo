@@ -36,6 +36,7 @@ root = arm
 root.rotation_mode = 'XYZ'; root.rotation_euler.z += math.radians(a.yaw)
 altura = max(o.dimensions.z for o in meshes)
 
+ENCAIXE = None
 if a.arma:
     antes = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.arma))
@@ -115,6 +116,18 @@ if a.arma:
     arma.matrix_parent_inverse = Matrix()
     arma.matrix_basis = M_osso.inverted() @ W
     mao_ref = H('RightHand')
+    ENCAIXE = (pb.name, arma.matrix_basis.copy())
+    # pose de repouso no chão: maior eixo da arma -> X do mundo, menor eixo -> vertical
+    vs2 = [v.co for v in arma.data.vertices]
+    dims = [max(v[i] for v in vs2) - min(v[i] for v in vs2) for i in range(3)]
+    i_long = dims.index(max(dims)); i_fino = dims.index(min(dims))
+    i_mid = 3 - i_long - i_fino
+    cols = [None, None, None]
+    cols[i_long] = Vector((1, 0, 0)); cols[i_fino] = Vector((0, 1, 0)); cols[i_mid] = Vector((0, 0, 1))
+    if Matrix(cols).determinant() < 0: cols[i_fino] = Vector((0, -1, 0))
+    ROT_CHAO = Matrix(cols).transposed().to_quaternion()
+    CENTRO_LOCAL = Vector([(max(v[i] for v in vs2) + min(v[i] for v in vs2)) / 2 for i in range(3)])
+    ESPESSURA = dims[i_mid] * esc  # altura da arma apoiada de lado
 
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24
@@ -158,7 +171,41 @@ for nome in nomes:
     pasta = os.path.join(a.out, nome); os.makedirs(pasta, exist_ok=True)
     hips = next((b for b in arm.pose.bones if b.name.lower().endswith('hips')), None)
     x0 = (arm.matrix_world @ hips.bone.head_local).x if hips else 0.0
+    # derrota: arma solta da mão no meio da queda e fica deitada ao lado do corpo
+    soltar = None
+    if ENCAIXE and 'defeat' in nome and hips:
+        sc.frame_set(f0); z0 = (arm.matrix_world @ hips.head).z
+        for fr in range(f0, f1 + 1):
+            sc.frame_set(fr)
+            if (arm.matrix_world @ hips.head).z < z0 * 0.8:
+                break
+        tr = fr; bpy.context.view_layer.update()
+        Mw = arma.matrix_world.copy()
+        p0, q0 = Mw.to_translation(), Mw.to_quaternion()
+        n_queda = 16
+        sc.frame_set(min(tr + n_queda, f1)); hx = (arm.matrix_world @ hips.head).x
+        mao = arm.matrix_world @ next(b for b in arm.pose.bones if b.name == ENCAIXE[0]).head
+        sc.frame_set(f1)
+        cab = next(b for b in arm.pose.bones if b.name.lower().endswith('head'))
+        mao_f = arm.matrix_world @ next(b for b in arm.pose.bones if b.name == ENCAIXE[0]).head
+        frente = max((arm.matrix_world @ cab.head).x, mao_f.x)
+        destino_x = (arm.matrix_world @ hips.head).x + (frente - (arm.matrix_world @ hips.head).x) * 0.35
+        soltar = (tr, n_queda, p0, q0, destino_x)
     for i, f in enumerate(quadros):
+        if ENCAIXE:
+            if soltar and f >= soltar[0]:
+                tr, nq, p0, q0, dx = soltar
+                t = min(1.0, (f - tr) / nq)
+                q = q0.slerp(ROT_CHAO, min(1.0, t * 1.3))
+                M_rot = q.to_matrix().to_4x4() @ Matrix.Diagonal((esc, esc, esc, 1))
+                centro_mundo_off = (q.to_matrix() @ (CENTRO_LOCAL * esc))
+                alvo = Vector((dx, -0.35, ESPESSURA / 2)) - centro_mundo_off
+                pos = Vector((p0.x + (alvo.x - p0.x) * t, p0.y + (alvo.y - p0.y) * t, p0.z + (alvo.z - p0.z) * t * t))
+                arma.parent = None
+                arma.matrix_world = Matrix.Translation(pos) @ M_rot
+            elif arma.parent is None:
+                arma.parent = arm; arma.parent_type = 'BONE'; arma.parent_bone = ENCAIXE[0]
+                arma.matrix_parent_inverse = Matrix(); arma.matrix_basis = ENCAIXE[1]
         sc.frame_set(f)
         if hips and not a.close:  # anula deslocamento horizontal (root motion): câmera acompanha o quadril
             cam.location.x = (arm.matrix_world @ hips.head).x - x0
