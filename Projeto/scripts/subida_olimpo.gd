@@ -44,8 +44,13 @@ func _ready() -> void:
 	for i in fundos.size():
 		var t: Texture2D = fundos[i]
 		var s := Sprite2D.new(); s.texture = t; s.position = TELA / 2; s.scale = Vector2(TELA.x / t.get_width(), TELA.y / t.get_height()); cen.add_child(s)
-		if i > 0: s.modulate = Color(0.62, 0.62, 0.78, 0.5)  # pontes do fundo afastadas: não parecem caminho
+		if i > 0:  # pontes do fundo afastadas (não parecem caminho); o templo perto da saída fica nítido
+			var m := ShaderMaterial.new(); m.shader = load("res://shaders/distancia_subida.gdshader"); s.material = m
+	var nuv := Node2D.new(); nuv.name = "Nuvens"; nuv.z_index = -9; add_child(nuv)  # banco de nuvens sob as plataformas do meio
+	nuv.draw.connect(_desenhar_nuvens.bind(nuv))
 	for i in PLATAFORMAS.size(): _plataforma(i)
+	var dest := Node2D.new(); dest.name = "Destaques"; add_child(dest)  # quinas caminháveis e pontos de pouso
+	dest.draw.connect(_desenhar_destaques.bind(dest))
 	for x in [130.0, 1250.0]:
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 900); c.shape = r; p.add_child(c); add_child(p)
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
@@ -95,6 +100,7 @@ func _physics_process(delta: float) -> void:
 		print("SUBIDA fim t=%.1fs raios=%d acertos=%d quedas=%d" % [_t, raios, acertos, quedas])
 		get_tree().change_scene_to_file(proxima_cena)
 	queue_redraw()
+	for nome in ["Nuvens", "Destaques"]: get_node(nome).queue_redraw()
 
 ## Primeiro raio: demonstração no meio da 1ª plataforma (o jogador ainda no patamar seguro).
 ## Depois: onde o jogador está, se ele estiver numa plataforma de subida (1 e 2) ou no ar sobre elas.
@@ -113,7 +119,8 @@ func _escolher_alvo() -> Vector2:
 
 func _raio(pos: Vector2) -> void:
 	var r := Node2D.new(); r.set_script(load("res://scripts/raio_marcado.gd"))
-	r.preparacao = preparacao_raio; r.cor = cor; r.position = pos; add_child(r)
+	r.preparacao = preparacao_raio; r.position = pos; add_child(r)
+	move_child(r, jogador.get_index())  # por cima das plataformas, atrás do herói (o herói continua visível no clarão)
 	r.caiu.connect(func(ac): if ac: acertos += 1)
 	raios += 1
 
@@ -144,6 +151,44 @@ func _reiniciar_area() -> void:
 func _continuar() -> void:
 	if resultado == "fim_tentativas": get_tree().change_scene_to_file(inicio_fase)
 	else: get_tree().reload_current_scene()
+
+## Nuvens: banco denso sob as plataformas do meio (a altura aparece: abaixo delas só céu), mais ralo nas pontas.
+var _puf: GradientTexture2D
+
+func _desenhar_nuvens(n: Node2D) -> void:
+	if _puf == null:  # tufo macio (gradiente radial): nuvem pintada, não bolhas
+		var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)]); g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		_puf = GradientTexture2D.new(); _puf.gradient = g; _puf.fill = GradientTexture2D.FILL_RADIAL
+		_puf.fill_from = Vector2(0.5, 0.5); _puf.fill_to = Vector2(1.0, 0.5); _puf.width = 128; _puf.height = 128
+	for camada in 3:
+		for i in 18:
+			var base_x: float = 300.0 + i * 42.0
+			var x: float = base_x + fmod(_t * (5.0 + camada * 4.0) + i * 17.0, 70.0) - 35.0
+			var meio: float = clampf(1.0 - absf(base_x - 680.0) / 440.0, 0.0, 1.0)   # mais denso sob as plataformas do meio
+			var y: float = 610.0 + camada * 38.0 + 12.0 * sin(i * 1.9 + _t * 0.3)
+			var r: float = (70.0 + 30.0 * sin(i * 2.7 + camada)) * (0.75 + 0.45 * meio)
+			var c := Color(0.95, 0.93, 0.98, (0.32 + 0.16 * camada) * (0.25 + 0.75 * meio))
+			if camada == 0: c = Color(1.0, 0.93, 0.82, c.a)  # topo das nuvens pega a luz quente
+			n.draw_texture_rect(_puf, Rect2(x - r, y - r * 0.62, r * 2, r * 1.24), false, c)
+
+## Quinas caminháveis com brilho dourado fino (topo = colisão) e, em cada plataforma, a faixa de pouso logo
+## depois da borda de chegada (onde o pulo termina) com um brilho calmo; patamar e topo ganham o halo de lugar seguro.
+func _desenhar_destaques(n: Node2D) -> void:
+	for i in PLATAFORMAS.size():
+		var p: Array = PLATAFORMAS[i]
+		var y: float = p[2] + 4.0
+		n.draw_line(Vector2(p[0] + 6, y), Vector2(p[1] - 6, y), Color(1.0, 0.92, 0.7, 0.35 + 0.1 * sin(_t * 1.5 + i)), 2.0, true)
+		var px: float = p[0] + fmod(_t * 70.0 + i * 80.0, p[1] - p[0])
+		n.draw_line(Vector2(px - 12, y), Vector2(px + 12, y), Color(1, 1, 1, 0.45), 2.0, true)
+		if i > 0:  # faixa de pouso
+			var pulso: float = 0.5 + 0.5 * sin(_t * 2.4 + i)
+			n.draw_rect(Rect2(p[0] + 8, y - 2, 64, 5), Color(1.0, 0.9, 0.55, 0.18 + 0.14 * pulso))
+			for k in 3: n.draw_line(Vector2(p[0] + 16 + k * 18, y + 2), Vector2(p[0] + 24 + k * 18, y - 5), Color(1, 0.95, 0.75, 0.35 + 0.3 * pulso), 1.5, true)
+		if i == 0 or i == 3:
+			var c := Vector2((p[0] + p[1]) / 2.0 if i == 0 else p[0] + 70.0, p[2] + 12.0)
+			var halo := PackedVector2Array()
+			for a in 25: halo.append(c + Vector2(cos(TAU * a / 24.0) * 34.0, sin(TAU * a / 24.0) * 6.0))
+			n.draw_colored_polygon(halo, Color(1.0, 0.9, 0.6, 0.1 + 0.05 * sin(_t * 2.0)))
 
 func _draw() -> void:
 	var c := Vector2(PORTAL_X, 312); var pulso := 0.5 + 0.5 * sin(_t * 4.0)  # portal no topo

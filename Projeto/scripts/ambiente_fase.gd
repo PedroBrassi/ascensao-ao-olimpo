@@ -92,5 +92,12 @@ func _process(d: float) -> void:
 		_clarao = maxf(_clarao - d * 1.6, 0.0); queue_redraw()
 
 func _draw() -> void:
-	if _clarao > 0.0:  # clarão frio e fraco no céu inteiro (não marca o chão)
-		draw_rect(Rect2(Vector2(-50, -50), TELA + Vector2(100, 100)), Color(0.8, 0.85, 1.0, 0.07 * _clarao))
+	if _clarao > 0.0:  # trovão AMBIENTE: só no alto do céu, violeta-acinzentado e difuso, com um raio fino e distante
+		# (o raio que fere é azul-elétrico, cai até o chão, tem marca, som agudo de carga e estalo seco)
+		for i in 6:
+			draw_rect(Rect2(-50, -50 + i * 45, TELA.x + 100, 45), Color(0.78, 0.74, 0.95, 0.09 * _clarao * (1.0 - i / 6.0)))
+		if _clarao > 0.55:
+			var rng := RandomNumberGenerator.new(); rng.seed = int(_prox_trovao * 1000.0)
+			var x0: float = rng.randf_range(150, 1130); var pts := PackedVector2Array([Vector2(x0, 0)])
+			for i in 6: pts.append(Vector2(x0 + rng.randf_range(-25, 25), 30.0 + i * 28.0))
+			draw_polyline(pts, Color(0.85, 0.8, 1.0, 0.35 * (_clarao - 0.55) / 0.45), 1.5, true)
