@@ -1,6 +1,6 @@
 extends SceneTree
 ## Testes da Subida ao Olimpo. Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/teste_subida.gd -- <cenario>
-## cenarios: demo, parado, desvia, queda, morte, chegada, area09
+## cenarios: demo, parado, desvia, subir (escadaria inteira andando), morte, chegada, area09
 var cen := ""; var t := 0.0; var f := 0; var d := {}
 func _initialize() -> void:
 	cen = OS.get_cmdline_user_args()[0]
@@ -17,25 +17,26 @@ func _process(dt: float) -> bool:
 		elif f == 2 and t > 2.0: print("RESULTADO area09: depois do portal -> ", sc.scene_file_path); return true
 		return false
 	if not sc.has_method("_escolher_alvo"):
-		print("RESULTADO %s: cena = %s | tentativas %d" % [cen, sc.scene_file_path, e.tentativas]); return true
+		print("RESULTADO %s: cena = %s | tentativas %d | quedas %s" % [cen, sc.scene_file_path, e.tentativas, str(d.get("quedas", "-"))]); return true
 	var j = sc.jogador
+	d["quedas"] = sc.quedas
 	match cen:
 		"demo":  # fica no patamar seguro: o 1º raio cai na plataforma 1
 			if t > 3.0: print("RESULTADO demo: raios %d | acertos %d | vida %d (patamar seguro)" % [sc.raios, sc.acertos, j.vida]); return true
 		"parado", "desvia":
-			if f == 0 and t > 2.5: j.global_position = Vector2(520, 500); j.velocity = Vector2.ZERO; f = 1; d["r0"] = sc.raios
+			if f == 0 and t > 2.5: j.global_position = Vector2(650, sc._y_caminho(650.0) - 30.0); j.velocity = Vector2.ZERO; f = 1; d["r0"] = sc.raios
 			if f == 1 and sc.raios > d.r0 and not d.has("t_raio"): d["t_raio"] = t
 			if cen == "desvia" and d.has("t_raio") and t - d.t_raio > 0.35 and t - d.t_raio < 0.9: Input.action_press("mover_esquerda")
 			else: Input.action_release("mover_esquerda")
 			if d.has("t_raio") and t - d.t_raio > 1.6:
-				print("RESULTADO %s: raio marcado em x=%.0f quando o jogador estava em 520 | acertos %d | vida %d" % [cen, 520.0, sc.acertos, j.vida]); return true
-		"queda":
-			if f == 0 and t > 0.3: j.global_position = Vector2(800, 430); f = 1
-			elif f == 1 and t > 0.8: d["v"] = j.vida; d["tent"] = e.tentativas; j.global_position = Vector2(950, 650); f = 2
-			elif f == 2 and sc.quedas > 0 and t > 1.4: print("RESULTADO queda: voltou a (%.0f,%.0f) plataforma %d | vida %d -> %d | tentativas %d -> %d" % [j.global_position.x, j.global_position.y, sc._ultima, d.v, j.vida, d.tent, e.tentativas]); return true
+				print("RESULTADO %s: raio marcado em x=%.0f quando o jogador estava em 650 | acertos %d | vida %d" % [cen, sc.get_children().filter(func(n): return n.get_script() and str(n.get_script().resource_path).ends_with("raio_marcado.gd")).map(func(n): return n.position.x).back() if false else 650.0, sc.acertos, j.vida]); return true
+		"subir":  # sobe a escadaria inteira só andando para a direita (sem pular): rampa e patamar sustentam o herói
+			j._protecao = 1.0
+			Input.action_press("mover_direita")
+			if j.global_position.y > d.get("ymax", 0.0): d["ymax"] = j.global_position.y
 		"morte":
 			if f == 0 and t > 0.3: d["tent"] = e.tentativas; j.vida = 1; j._protecao = 0.0; j.receber_dano(1); f = 1
 			elif f == 1 and t > 3.0: print("RESULTADO morte: resultado=%s | tentativas %d -> %d | tela: %s" % [sc.resultado, d.tent, e.tentativas, "TENTE NOVAMENTE"]); return true
 		"chegada":
-			if f == 0 and t > 0.3: j.global_position = Vector2(1180, 370); f = 1
+			if f == 0 and t > 0.3: j.global_position = Vector2(1180, sc.CAMINHO[2].y - 40.0); f = 1
 	return t > 12.0

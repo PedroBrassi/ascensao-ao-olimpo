@@ -1,6 +1,6 @@
 extends SceneTree
 ## Teste visual automatizado: abre uma cena, simula entradas e salva capturas.
-## Uso: godot --path Projeto -s res://testes/captura.gd -- <cena> <pasta_saida> [roteiro]
+## Uso: godot --path Projeto -s res://testes/visuais/captura.gd -- <cena> <pasta_saida> [roteiro]
 ## roteiro: lista "quadro:acao" separada por vírgula (acao = direita, esquerda, soltar, pular, atacar, cap, essencia, vencer, botao, log, cena, esc, morrer)
 var cena: String; var saida: String; var roteiro: Dictionary = {}; var quadro: int = 0; var ultimo: int = 0
 

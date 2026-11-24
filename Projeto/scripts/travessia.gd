@@ -56,6 +56,7 @@ func _ready() -> void:
 		_plataforma(i, PLATAFORMAS[i][0], PLATAFORMAS[i][1], PLATAFORMAS[i][2])
 	var dest := Node2D.new(); dest.name = "Destaques"; add_child(dest)  # quina molhada das plataformas + marcas de ponto seguro
 	dest.draw.connect(_desenhar_destaques.bind(dest))
+	_altar()  # altar pintado (concha de pedra, tridente de bronze, rochas) — os efeitos de água vêm por cima
 	var fonte := Node2D.new(); fonte.name = "Fonte"; add_child(fonte)  # fonte das ondas (por cima da plataforma longa)
 	fonte.draw.connect(_desenhar_fonte.bind(fonte))
 	var frente := Node2D.new(); frente.name = "AguaFrente"; add_child(frente)  # água e espuma por cima das bases
@@ -187,36 +188,30 @@ func _lancar_onda() -> void:
 	ondas_lancadas += 1
 	Audio.tocar("onda_impacto", -7.0, 0.0); _jorro = 0.0
 
-## Fonte das ondas: bacia de pedra em concha com um pilar e a cabeça de um tridente esculpido. Mesma linguagem da
-## preparação de Poseidon: na contagem a água sobe em espiral até uma esfera sobre o tridente e a bacia transborda;
-## ao lançar, jorro + anel de espuma e a onda nasce ali.
+## Fonte das ondas: altar pintado (assets/cenario/poseidon/fonte_ondas.png) — tridente de bronze sobre uma concha de
+## pedra em rochas molhadas. Mesma linguagem da preparação de Poseidon: na contagem a água sobe em espiral até uma
+## esfera sobre o tridente e a concha transborda; ao lançar, jorro + anel de espuma e a onda nasce ali.
+const FONTE_ALTURA := 185.0   # altura do altar na tela
+const FONTE_BORDA := 0.684    # borda da concha (fração da altura da arte)
+const FONTE_EIXO := 0.51      # eixo do tridente (fração da largura da arte)
+
+func _altar() -> void:
+	var p: Array = PLATAFORMAS[LONGA]
+	var fx: float = p[1] - 24.0; var fy: float = p[2] + 9.0
+	var s := Sprite2D.new(); s.name = "Altar"; s.texture = load("res://assets/cenario/poseidon/fonte_ondas.png"); s.centered = false
+	var esc: float = FONTE_ALTURA / s.texture.get_height(); s.scale = Vector2.ONE * esc
+	s.position = Vector2(fx - FONTE_EIXO * s.texture.get_width() * esc, fy - 22.0 - FONTE_BORDA * FONTE_ALTURA); add_child(s)
+
 func _desenhar_fonte(n: Node2D) -> void:
 	var p: Array = PLATAFORMAS[LONGA]
 	var fx: float = p[1] - 24.0; var fy: float = p[2] + 9.0  # base da bacia sobre a face superior visível da pedra
 	var forca: float = clampf(1.0 - _relogio_onda / aviso_onda, 0.0, 1.0) if _anunciando else 0.0
-	var pedra := Color(0.42, 0.5, 0.47); var escura := Color(0.16, 0.22, 0.22)
-	# pilar e tridente de pedra
-	n.draw_rect(Rect2(fx - 5, fy - 92, 10, 70), escura)
-	n.draw_rect(Rect2(fx - 3, fy - 92, 6, 70), pedra)
-	for dx in [-12.0, 0.0, 12.0]:
-		n.draw_rect(Rect2(fx + dx - 2.5, fy - 112 + absf(dx) * 0.4, 5, 22 - absf(dx) * 0.4), pedra)
-		n.draw_colored_polygon(PackedVector2Array([Vector2(fx + dx - 4, fy - 112 + absf(dx) * 0.4), Vector2(fx + dx + 4, fy - 112 + absf(dx) * 0.4), Vector2(fx + dx, fy - 122 + absf(dx) * 0.4)]), pedra)
-	n.draw_rect(Rect2(fx - 15, fy - 92, 30, 5), escura)
-	# bacia em concha (borda recortada)
-	var bacia := PackedVector2Array()
-	for i in 17:
-		var a: float = PI * i / 16.0
-		bacia.append(Vector2(fx + cos(a) * 34.0, fy - 22 + sin(a) * 20.0))
-	n.draw_colored_polygon(bacia, escura)
-	for i in 7:
-		var x: float = fx - 30 + i * 10.0
-		n.draw_arc(Vector2(x, fy - 22), 5.5, PI, TAU, 8, pedra, 3.0, true)
 	var nivel: float = 4.0 + 8.0 * forca  # água na bacia sobe na contagem
-	n.draw_rect(Rect2(fx - 30, fy - 22 - nivel * 0.3, 60, 4), Color(0.35, 0.7, 1.0, 0.75))
+	n.draw_rect(Rect2(fx - 26, fy - 24 - nivel * 0.3, 52, 3), Color(0.55, 0.85, 1.0, 0.35 + 0.35 * forca))  # a água da concha sobe na contagem
 	for k in 3:  # borbulhas de sempre (a fonte está viva)
 		n.draw_circle(Vector2(fx + 10 * sin(_t * 4 + k * 2.0), fy - 26 - fmod(_t * 30.0 + k * 9.0, 18.0)), 2.5 + forca, Color(0.85, 0.95, 1, 0.55))
 	if forca > 0.0:  # espiral de gotas até a esfera sobre o tridente
-		var cab := Vector2(fx, fy - 140)
+		var cab := Vector2(fx, fy - 22.0 - FONTE_BORDA * FONTE_ALTURA - 14.0)  # logo acima das pontas do tridente
 		for i in 14:
 			var f: float = fmod(i / 14.0 + _t * (0.9 + forca), 1.0)
 			if f > 0.25 + 0.75 * forca: continue

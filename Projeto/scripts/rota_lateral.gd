@@ -15,7 +15,7 @@ const RUINAS := [
 	[700.0, 830.0, 305.0, "ruina_capitel", 425.0, false],     # pórtico diante da porta do templo
 ]
 ## medidas da arte: largura da tex, x0 e x1 do capitel (parte caminhável), y do topo plano (px da textura)
-const ARTE := {"ruina_coluna_a": [171.0, 486.0, 2.0], "ruina_coluna_b": [12.0, 423.0, 22.0], "ruina_capitel": [83.0, 885.0, 6.0]}
+const ARTE := {"ruina_coluna_a": [114.0, 396.0, 119.0], "ruina_coluna_b": [13.0, 428.0, 30.0], "ruina_capitel": [78.0, 938.0, 55.0]}  # medido no alfa (faixa >60% opaca)
 const SAIDA_X := 790.0
 var _ang_alavanca: float = -0.6
 var arena: Node2D

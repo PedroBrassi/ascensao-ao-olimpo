@@ -1,0 +1,66 @@
+[
+ {
+  "nome": "travessia_v005_fonte_s31",
+  "prompt": "A sacred sea shrine of Poseidon seen straight from the side: a large carved bronze trident standing upright on a round stone altar shaped like a giant scallop shell, the altar sits on a cluster of wet dark sea rocks with barnacles, small shells and seaweed, water spilling over the shell basin edge in thin streams, turquoise glints, cool aqua light. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/travessia_v005_fonte_s31"
+ },
+ {
+  "nome": "travessia_v005_fonte_s47",
+  "prompt": "A sacred sea shrine of Poseidon seen straight from the side: a large carved bronze trident standing upright on a round stone altar shaped like a giant scallop shell, the altar sits on a cluster of wet dark sea rocks with barnacles, small shells and seaweed, water spilling over the shell basin edge in thin streams, turquoise glints, cool aqua light. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/travessia_v005_fonte_s47"
+ },
+ {
+  "nome": "travessia_v005_fonte_s59",
+  "prompt": "A sacred sea shrine of Poseidon seen straight from the side: a large carved bronze trident standing upright on a round stone altar shaped like a giant scallop shell, the altar sits on a cluster of wet dark sea rocks with barnacles, small shells and seaweed, water spilling over the shell basin edge in thin streams, turquoise glints, cool aqua light. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 59,
+  "prefixo": "Ascensao_Cenarios/travessia_v005_fonte_s59"
+ },
+ {
+  "nome": "travessia_v005_fonte_s73",
+  "prompt": "A sacred sea shrine of Poseidon seen straight from the side: a large carved bronze trident standing upright on a round stone altar shaped like a giant scallop shell, the altar sits on a cluster of wet dark sea rocks with barnacles, small shells and seaweed, water spilling over the shell basin edge in thin streams, turquoise glints, cool aqua light. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 73,
+  "prefixo": "Ascensao_Cenarios/travessia_v005_fonte_s73"
+ },
+ {
+  "nome": "subida_v005_escadaria_s31",
+  "prompt": "A monumental white marble staircase seen straight from the side, rising in a straight diagonal from the lower left corner to the upper right, many even steps with gold-bronze trim on each step edge, a wide flat marble landing at the top right with gold finials, the whole staircase rests on a solid massive marble and stone base with arches that fills everything under the steps down to the bottom edge of the image, warm golden sunlight from above. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 1536,
+  "h": 896,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/subida_v005_escadaria_s31"
+ },
+ {
+  "nome": "subida_v005_escadaria_s47",
+  "prompt": "A monumental white marble staircase seen straight from the side, rising in a straight diagonal from the lower left corner to the upper right, many even steps with gold-bronze trim on each step edge, a wide flat marble landing at the top right with gold finials, the whole staircase rests on a solid massive marble and stone base with arches that fills everything under the steps down to the bottom edge of the image, warm golden sunlight from above. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 1536,
+  "h": 896,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/subida_v005_escadaria_s47"
+ },
+ {
+  "nome": "subida_v005_escadaria_s59",
+  "prompt": "A monumental white marble staircase seen straight from the side, rising in a straight diagonal from the lower left corner to the upper right, many even steps with gold-bronze trim on each step edge, a wide flat marble landing at the top right with gold finials, the whole staircase rests on a solid massive marble and stone base with arches that fills everything under the steps down to the bottom edge of the image, warm golden sunlight from above. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 1536,
+  "h": 896,
+  "seed": 59,
+  "prefixo": "Ascensao_Cenarios/subida_v005_escadaria_s59"
+ },
+ {
+  "nome": "subida_v005_escadaria_s73",
+  "prompt": "A monumental white marble staircase seen straight from the side, rising in a straight diagonal from the lower left corner to the upper right, many even steps with gold-bronze trim on each step edge, a wide flat marble landing at the top right with gold finials, the whole staircase rests on a solid massive marble and stone base with arches that fills everything under the steps down to the bottom edge of the image, warm golden sunlight from above. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background, no sky, no text",
+  "w": 1536,
+  "h": 896,
+  "seed": 73,
+  "prefixo": "Ascensao_Cenarios/subida_v005_escadaria_s73"
+ }
+]

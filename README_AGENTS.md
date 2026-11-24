@@ -51,15 +51,15 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 ## 5. Ambiente
 - O shell do agente é **Linux** (VM no notebook do Pedro); não roda .exe do Windows. Ferramentas instaladas em `$HOME/tools`: `Godot_v4.7.2-stable_linux.x86_64`, venv `bpyenv` (bpy 5.3 + pillow). Se sumirem: Godot do GitHub `godot-builds`, `bpy` via `uv` (Python 3.13). O site do Blender é bloqueado pelo proxy.
 - Teste rápido do jogo: `Godot --headless --path Projeto --quit-after 300`. Importar sprites novos: `--headless --import` (pode precisar rodar 2× por causa do limite de 180 s).
-- **Teste visual automatizado** (renderiza de verdade com Mesa/llvmpipe): `xvfb-run -a -s "-screen 0 1280x720x24" Godot --path Projeto --rendering-driver opengl3 --resolution 1280x720 -s res://testes/captura.gd -- <cena> <pasta> "quadro:acao,..."` (ações: direita, esquerda, soltar, pular, atacar, essencia, cap).
-- `testes/vitrine.tscn`: todos os personagens animados + os 7 estágios do shader (teclas 1–7 trocam a animação) — serve de evidência de CG.
+- **Teste visual automatizado** (renderiza de verdade com Mesa/llvmpipe): `xvfb-run -a -s "-screen 0 1280x720x24" Godot --path Projeto --rendering-driver opengl3 --resolution 1280x720 -s res://testes/visuais/captura.gd -- <cena> <pasta> "quadro:acao,..."` (ações: direita, esquerda, soltar, pular, atacar, essencia, cap).
+- `testes/visuais/vitrine.tscn`: todos os personagens animados + os 7 estágios do shader (teclas 1–7 trocam a animação) — serve de evidência de CG.
 - Downloads do Tripo caem em `C:\Users\pedro\Downloads` (renomear e copiar para o Drive).
 - Notebook: RTX 3070 8 GB, 32 GB RAM, Windows.
 
 ## 6. Estado atual (resumo — detalhes no documento de situação)
 - **Feito:** projeto Godot com menu, pausa, encontro com Espinheiro, checkpoint, salvamento; **6 personagens em sprites com armas** (validados na Godot): protagonista v002 (7 anim.), Afrodite v001, Ares v001 (lança + escudo), Hades v001, Poseidon v002, Zeus v001 (5 anim. cada: parado, andar, atacar, dano, derrota). Prancha: `Drive/02_personagens/_previas/prancha_personagens.png`.
 - **Etapa 07 (em andamento):** protagonista integrado ao jogo (`scripts/visual_personagem.gd`: parado/andar/correr/pular/atacar/dano/derrota; ~110 px, colisão 36×104); shader `shaders/essencia.gdshader` (contorno + marcas por fase, 0 mortal … 6 Cronos; `EstadoTeste.fase_essencia`; tecla E alterna na demo); 6 pacotes copiados para `Projeto/assets/characters`. Chefe genérico `scripts/chefe.gd` (ataques "corpo", "projetil", "raio"; aviso visível na preparação; animações do pacote) + `scripts/arena_chefe.gd` (arena montada por código: fundos, chão, paredes, jogador, chefe, barra de vida, tela de vitória/derrota; vitória → `EstadoTeste.fase_essencia = indice_essencia`). **Afrodite pronta**: `cenas/chefes/chefe_afrodite.tscn` (projétil rosa, 12 de vida); o trecho do Espinheiro leva ao santuário. Para criar Ares…Zeus basta uma cena igual com outro `chefe_config` e `fundos`. Falta: inimigo-base comum, fases 2–5, salvar a essência no arquivo.
-- Teste de jogabilidade sem render (física em tempo real): `Godot --headless --path Projeto -s res://testes/captura.gd -- <cena> /tmp/x "10:direita,60:atacar,...,300:log"` (ação `log` imprime a vida de jogador e inimigos).
+- Teste de jogabilidade sem render (física em tempo real): `Godot --headless --path Projeto -s res://testes/visuais/captura.gd -- <cena> /tmp/x "10:direita,60:atacar,...,300:log"` (ação `log` imprime a vida de jogador e inimigos).
 - **Falta:** inimigos comuns (guerreiro, sombra, criatura aquática), cenários das fases 2–5, programação das fases, interface, áudio, narrativa, testes, build, apresentação.
 - **Pendências de decisão:** shader de visual por fase do protagonista (7 estágios, imagem de referência do Pedro); inimigos comuns via Tripo (créditos) ou 2D local; tamanho de sprite dos chefes.
 - **Tripo:** plano pago desde 23/11 (≈2 625 créditos). Rig = 20, retopologia = 35, gerar modelo = 30; predefinições e exportação grátis. No plano gratuito a exportação é limitada.
@@ -84,7 +84,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Teste do robô (anda + ataca sem desviar): vence Afrodite, perde dos outros 4 deixando o chefe com 5–9 de vida → falta teste humano e ajuste fino de dificuldade.
 - **Inimigos comuns:** `inimigo_ares` (espartano de brasas, espada do protagonista na mão), `inimigo_hades` (alma acorrentada), `inimigo_poseidon` (marinheiro afogado), `inimigo_zeus` (sentinela celestial, ataca com projétil). Configurados em `ferramentas/sprites/personagens.sh`; pacotes em `Drive/06_prontos_para_o_jogo/personagens/inimigo_*/v001` e `Projeto/assets/characters/inimigo_*`. Usam o mesmo `chefe.gd` (vida 3–4, escala 0.8).
 - **Áreas de exploração:** `cenas/areas/area03_ares, area05_hades, area07_poseidon, area09_zeus.tscn` (`arena_chefe.gd` com `inimigos_config`: derrotados todos, abre um portal à direita). Ordem do jogo: Espinheiro → Afrodite → área 03 → Ares → área 05 → Hades → área 07 → Poseidon → área 09 → Zeus → menu.
-- `testes/captura.gd` ganhou a ação `cena` (imprime a cena atual) para testar o encadeamento.
+- `testes/visuais/captura.gd` ganhou a ação `cena` (imprime a cena atual) para testar o encadeamento.
 
 ## Interface e sensação de jogo (23/11)
 - **Prazo do jogo adiado para 30/11/2026** (entrega acadêmica continua 03/12). Foco: deixar o jogo bom de jogar.
@@ -93,7 +93,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `scripts/efeitos.gd` (autoload **Efeitos**): `impacto(pos, cor, forte)` = pausa de impacto + tremor (Camera2D da cena) + faíscas.
 - **Tentativas:** 3 por fase (`EstadoTeste.tentativas`, `fase_id`); cada cena tem `fase_id`, `inicio_fase` e `objetivo` exportados. `cena_atual` é salva → o menu "Continuar" volta à última área.
 - Menu principal refeito (Olimpo ao fundo com deriva, título Cinzel, Créditos). `menu_inicial.gd -- --creditos` abre os créditos (para captura).
-- `testes/captura.gd`: novas ações `esc`, `morrer`, `cena` (imprime cena e tentativas). Em `--headless`, a pausa de impacto conta tempo real: deixe intervalos maiores entre `morrer` e `botao`.
+- `testes/visuais/captura.gd`: novas ações `esc`, `morrer`, `cena` (imprime cena e tentativas). Em `--headless`, a pausa de impacto conta tempo real: deixe intervalos maiores entre `morrer` e `botao`.
 
 ## Áudio (23/11)
 - Autoload **Audio** (`scripts/audio.gd`): `Audio.tocar(nome, db, variacao)` (efeitos em `assets/audio/sfx/<nome>.ogg`), `Audio.musica(nome)` (faixas em `assets/audio/musica/<nome>.ogg`, transição suave, loop), `Audio.ligar_botoes(no)`, `Audio.criar_controles_volume()`; volumes em `user://opcoes.cfg` (canais Musica/Efeitos).
@@ -107,7 +107,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Jardim = tutorial:** tentativas livres. A HUD mostra "TUTORIAL · TENTATIVAS LIVRES" (`hud.set_tentativas_livres()`), a derrota diz isso e o reinício não gasta nada. O Jardim registra `fase_id = "jardim"`, então o Santuário de Afrodite começa com 3 tentativas. Vencer o Jardim desativa o checkpoint e "Continuar" leva ao santuário (antes o progresso era apagado).
 - **Atalhos de desenvolvimento** (E essência, G guias, N apagar progresso, R reiniciar) só funcionam rodando pelo editor: `EstadoTeste.modo_dev()` = `OS.has_feature("editor")`; no executável exportado não existem.
 - **Jornada concluída:** `EstadoTeste.concluir_jornada()` após vencer Zeus (salva `jornada_concluida`, limpa a cena). No menu, "Continuar" vira "Rever o final" (por ora abre os créditos; o epílogo entra na Etapa 2). Saves antigos: `fase_essencia >= 5` conta como concluído, sem reabrir a luta.
-- **Validação:** `testes/captura.gd` ganhou `dir` (lado do visual × zona do golpe), `esquerda_so` e `estado` (save + botão Continuar). Capturas em `Drive/08_validacao/etapa1/`.
+- **Validação:** `testes/visuais/captura.gd` ganhou `dir` (lado do visual × zona do golpe), `esquerda_so` e `estado` (save + botão Continuar). Capturas em `Drive/08_validacao/etapa1/`.
 
 ## Rodada de melhorias — Etapa 2 (23/11): abertura e encerramento
 - **Ilustrações** em `assets/historia/` (ver docs/PROMPTS.md). **Abertura** (`cenas/historia/abertura.tscn`, `scripts/historia.gd`, modo `abertura`): 4 telas resumidas do prólogo de `Historia_Completa.pdf` (oficina, sonhos, ataque de Zeus, a voz e as essências). "Novo jogo" → abertura → Jardim. Espaço/J/Enter/clique avança (o 1º toque completa o texto), Esc pula.
@@ -115,7 +115,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Tutorial do combate** (`teste_afrodite.gd: _tutorial_combate()`): dicas no alto da tela (`hud.dica(texto, dur, chave)`) no alerta, no aviso laranja ("pule ou recue"), na abertura ("Agora! Ataque com J…") e no primeiro contra-ataque certo; se apanhar no golpe, a dica explica o erro. Objetivo muda: espelho → Espinheiro → portal.
 - **Epílogo** (`cenas/historia/epilogo.tscn`): vencer Zeus → epílogo (desfecho do PDF) com a **escolha final**: "Romper o vínculo" (final da história) ou "Entregar as essências" (final alternativo curto). Isso cumpre o "Uma escolha" do subtítulo do menu. Depois: menu com os créditos abertos ("Fim da jornada · obrigado por jogar"). "Rever o final" no menu reabre o epílogo; no epílogo, Esc leva direto à escolha (não a pula).
 - Controles exibidos agora incluem **E interagir**. Atalho de essência do editor passou de E para **F9**.
-- **Testes:** `testes/captura.gd` ganhou `interagir`, `espaco` e `x<num>` (teleporta o jogador). Use `--fixed-fps 60` para tempos estáveis (sem isso, headless roda rápido demais e a renderização lenta pula física). Capturas: `Drive/08_validacao/etapa2/`.
+- **Testes:** `testes/visuais/captura.gd` ganhou `interagir`, `espaco` e `x<num>` (teleporta o jogador). Use `--fixed-fps 60` para tempos estáveis (sem isso, headless roda rápido demais e a renderização lenta pula física). Capturas: `Drive/08_validacao/etapa2/`.
 
 ## Rodada de melhorias — Etapa 3 (23/11): uma mecânica por deus
 `scripts/chefe.gd` ganhou ataques novos (o aviso desenha sempre a área real de dano) e `scripts/onda.gd`:
@@ -127,7 +127,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 | Poseidon | `onda`: onda baixa (44 px) que corre pelo chão até a borda; tridente de perto | pular | vida 14, rec. 1,35 s, dist. 250 |
 | Zeus | `raio` + `raio_duplo`: na metade da vida, sinal de fúria e um 2º raio (aviso de 0,8 s, rótulo "2º RAIO!") onde o jogador estiver | sair do alvo duas vezes | vida 16, rec. 1,4 s |
 - **Piso alinhado à colisão:** `arena_chefe.gd` mede a primeira linha opaca da arte do piso (`_topo_piso`) e sobe o sprite; Poseidon tinha ~19 px de diferença.
-- **Robô de dificuldade:** `testes/bot_chefe.gd` joga lendo os avisos com tempo de reação configurável. `Godot --headless --fixed-fps 60 --path Projeto -s res://testes/bot_chefe.gd -- res://cenas/chefes/chefe_ares.tscn 0.25 150` (`BOTLOG=1` mostra as fases). Resultado final (reação 0,25 s): vence os 5 deuses; Ares é o único que ainda tira 2 de vida; com reação 0,4 s o robô perde para Ares e demora demais com Hades (ele não arrisca chegar perto).
+- **Robô de dificuldade:** `testes/bots/bot_chefe.gd` joga lendo os avisos com tempo de reação configurável. `Godot --headless --fixed-fps 60 --path Projeto -s res://testes/bots/bot_chefe.gd -- res://cenas/chefes/chefe_ares.tscn 0.25 150` (`BOTLOG=1` mostra as fases). Resultado final (reação 0,25 s): vence os 5 deuses; Ares é o único que ainda tira 2 de vida; com reação 0,4 s o robô perde para Ares e demora demais com Hades (ele não arrisca chegar perto).
 - **Depende de pessoas jogando:** se a esfera/onda são puláveis com um toque curto no Espaço, se "passar por trás" de Ares é descoberto sem ler o objetivo, se Ares (2º) está mais difícil que Hades/Poseidon, e a duração total de cada luta (robô: 25–60 s).
 
 ## Rodada de melhorias — Etapa 4 (23/11): polimento e executável
@@ -144,7 +144,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Linguagem corporal por fase: preparação = recua e brilha quente (pulsando); golpe = avança e clareia; recuperação = azulado, inclinado, "ATAQUE!".
 - Inimigos comuns atacam um de cada vez (`_vez_do_comum`, folga de 450 ms em tempo de jogo) e não se empilham (~70 px entre eles). Teste no Estige com o protagonista colado em dois inimigos: os ataques saem alternados.
 - Dicas de 1ª ocorrência nas arenas/áreas (mesmas chaves do Jardim): aviso no chão e guarda aberta. As dicas (`hud.dica`) agora aparecem no topo central, sem cobrir objetivo nem personagens.
-- `testes/captura.gd`: ação `fases` (posição e fase de cada inimigo).
+- `testes/visuais/captura.gd`: ação `fases` (posição e fase de cada inimigo).
 
 ## Rodada 2 — Etapa 2 (23/11): personagens integrados aos cenários
 - **Sombra nos pés** (`scripts/sombra.gd`, criada pelo jogador e por `chefe.gd`): 3 elipses suaves; fica no chão durante o pulo, encolhendo e clareando com a altura.
@@ -164,7 +164,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **Peças existentes:** fundo da área 07 (L1 + L2), plataformas = fatias da arte do piso de Poseidon, onda = `onda.gd` (mesmo visual da arena), avisos na mesma linguagem (faixa baixa, crista ondulada, espuma, "PULE!", som `aviso_carga`).
 - **Trajeto:** chão → plataforma curta → plataforma longa (ondas) → chão com o portal. As ondas saem da fonte à direita da plataforma longa a cada 1,9 s, anunciadas 0,9 s antes, a 260 px/s; somem na borda esquerda (não atingem quem espera na plataforma anterior). Da plataforma curta dá para assisti-las e escolher a hora de entrar.
 - **Sem punição pesada:** a onda daqui tem `dano = 0` e só empurra para trás (`jogador.empurrar()`, 0,45 s sem controle); perto da borda o empurrão joga na água, e a água devolve à última plataforma pisada, sem gastar tentativa. Dicas de 1ª vez: crista/pulo e "caiu na água".
-- **Robô** (`testes/bot_travessia.gd`): "atento" (espera a onda passar e pula as que vêm de frente) atravessa em ~3 s sem empurrões, com reação de 0,2 a 0,5 s; "ingênuo" (só corre) leva ~15 s, 8 empurrões e 4 quedas. Capturas em `Drive/08_validacao/prototipo_travessia/`.
+- **Robô** (`testes/bots/bot_travessia.gd`): "atento" (espera a onda passar e pula as que vêm de frente) atravessa em ~3 s sem empurrões, com reação de 0,2 a 0,5 s; "ingênuo" (só corre) leva ~15 s, 8 empurrões e 4 quedas. Capturas em `Drive/08_validacao/prototipo_travessia/`.
 
 ## Travessia de Poseidon — polimento (23/11)
 - **Reinício grátis:** na travessia a confirmação da pausa diz "Reiniciar sem gastar tentativa?" (`hud.reinicio_gasta_tentativa = false`); reinicia no começo do trecho com o mesmo contador. Cair na água continua devolvendo à última plataforma pisada (mesma vida, mesmas tentativas).
@@ -205,7 +205,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `scripts/controles.gd` (`class_name Controles`): ações `mover_esquerda`, `mover_direita`, `pular`, `atacar`, `magia`, `interagir`, `pausa` com teclas padrão; salva em `user://opcoes.cfg` seção `[controles]` (volumes preservados). `definir()` troca as teclas se a nova já estiver em uso; `restaurar_padrao()`; `resumo()` e `tecla(acao)` para textos.
 - `scripts/tela_controles.gd`: tela "Controles" (clique na ação → aperte a nova tecla), aberta pelo menu inicial e pela pausa.
 - Dicas, objetivos e selos de tecla (espelho, alavanca, ícone da bênção) leem a tecla atual em vez de texto fixo. `historia.gd` continua com Espaço/Esc fixos.
-- Testes: `testes/teste_controles.gd -- passo1` e depois `-- passo2` (redefinição, troca, ataque e pausa com teclas novas, persistência, restaurar). Capturas: `testes/captura_controles.gd` → `Drive/08_validacao/controles/`.
+- Testes: `testes/teste_controles.gd -- passo1` e depois `-- passo2` (redefinição, troca, ataque e pausa com teclas novas, persistência, restaurar). Capturas: `testes/visuais/captura_controles.gd` → `Drive/08_validacao/controles/`.
 
 ## Fase 1 visual — Etapa 1 (23/11): Jardim dos Espelhos
 - Antes/depois: `Drive/08_validacao/fase1/antes/`, `depois_jardim/`, `comparativo_jardim.jpg`.
@@ -365,7 +365,7 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - **`scripts/hud_jogo.gd`:** prioridade do aviso — enquanto há golpe anunciado (inimigo em preparo/golpe ou `raio_marcado` no grupo `raios_marcados`), a faixa de dica e o painel de objetivo recuam para 12% (self_modulate no nó e nos filhos) e dicas novas entram numa fila, mostradas 0,35 s depois que o golpe passa. `dica(..., fixa = true)` para a dica que explica o próprio aviso (raio de demonstração da Subida). Objetivo: texto completo na 1ª vez da sessão; nas seguintes (reinício/nova tentativa) só a 1ª frase, por ≤ 2,5 s; a pausa sempre mostra o completo.
 - **`scripts/arena_chefe.gd`:** dicas de ação mais curtas ("Marca no chão = onde o golpe cai. Saia dela.", "Guarda aberta: ataque agora!", "Zeus furioso: agora são dois raios.").
 - **`scripts/chefe.gd` (Zeus):** na fúria, rótulo "1º DE 2 RAIOS" / "2º RAIO!" e a contagem ◆◇/◆◆ acima da cabeça do herói (atrás dele na ordem de desenho, nunca por cima); contagem ◆◇/◆◆ também sobre Zeus até o 2º impacto (a guarda só abre depois). A marca continua sendo a área real.
-- **`scripts/raio_marcado.gd`:** entra/sai do grupo `raios_marcados`. **`scripts/subida_olimpo.gd`:** dica da demonstração com `fixa`. **`testes/captura.gd`:** ação `esc` também dispara a ação `pausa` (tecla configurável).
+- **`scripts/raio_marcado.gd`:** entra/sai do grupo `raios_marcados`. **`scripts/subida_olimpo.gd`:** dica da demonstração com `fixa`. **`testes/visuais/captura.gd`:** ação `esc` também dispara a ação `pausa` (tecla configurável).
 - Testes: `teste_zeus_ciclo` (com e sem "ficar"), `teste_zeus_final`, `teste_subida` (demo, desvia, chegada), `teste_poseidon_ciclo`, `teste_espada` (6), `teste_entrada_ares` — todos iguais aos anteriores. Capturas antes (`main`) e depois em 1280×720 e na janela padrão 1152×648, e a pausa nas duas: `Drive/08_validacao/polimento/p3_interface/` (`comparativo_interface_zeus.jpg`, `janela_padrao.jpg`).
 
 ### Prioridade 4 — rota lateral do Estige integrada à arquitetura
@@ -411,5 +411,12 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 ## Sem plataformas "voando" em Poseidon e Zeus (24/11, pedido do Pedro; branch `estige`)
 - **Área 07 (Ruínas Alagadas) → praia:** fundo novo `assets/cenario/poseidon/area07_praia.png` (praia v004 s6104, 1536×864 → 1280×720) no lugar das camadas antigas; sem `piso`, sem primeiro plano e sem `atenuar`; a luta acontece na calçada de pedra pintada (`y_chao = 600`). `ambiente_ruinas_poseidon.gd`: pontos de arrebentação movidos para as rochas/ondas da nova pintura. Mesmos inimigos e regras; objetivo "Vença os afogados na praia das ruínas."
 - **Área 09 (entrada de Zeus) → ponte em primeiro plano:** `assets/cenario/zeus/ponte_frente.png` (ponte v004 s47: tampo de mármore com friso dourado e arcos até a borda de baixo), cobrindo a tela toda. `arena_chefe.gd` ganhou `piso_faixa` (x inicial/final do piso; padrão 190–1120, as outras arenas não mudam) e `piso_afundar` (px da textura: o pé no meio do tampo visto de cima). Área 09: faixa −10…1290, afundar 30. Recorte próprio (alfa pela distância ao verde, reflexo verde trocado por min(G, max(R,B))) — o recorte padrão deixava a ponte rosada.
-- **Testes:** `teste_poseidon_fluxo` (área 07 → portal → travessia → arena) e `teste_retomada_subida` OK. `testes/captura_area.gd` (captura de conferência). Prompts em `ferramentas/cenarios/prompts/estige_poseidon_v004.json` e `zeus_v004_ponte_frente.json`; brutos em `Drive/03_cenarios/v004_estige_poseidon_zeus/`.
+- **Testes:** `teste_poseidon_fluxo` (área 07 → portal → travessia → arena) e `teste_retomada_subida` OK. `testes/visuais/captura_area.gd` (captura de conferência). Prompts em `ferramentas/cenarios/prompts/estige_poseidon_v004.json` e `zeus_v004_ponte_frente.json`; brutos em `Drive/03_cenarios/v004_estige_poseidon_zeus/`.
 - Estige refeito, praia de Poseidon e ponte de Zeus integrados ao `main` (24/11, aprovado pelo Pedro; fast-forward do branch `estige`). Executável v7: `Entrega/AscensaoAoOlimpo_Windows/` e `Entrega/AscensaoAoOlimpo_Windows_v7.zip` (LEIA-ME com notas da versão 7).
+
+## Ajustes pedidos pelo Pedro (24/11, branch `ajustes`)
+- **Estige — pé em cima das ruínas:** o topo de cada arte foi medido de novo no alfa depois da limpeza do verde (a coluna_a tinha perdido o topo do capitel: o herói ficava ~45 px acima). `rota_lateral.gd` `ARTE` = coluna_a [114, 396, 119], coluna_b [13, 428, 30], capitel [78, 938, 55]. Conferência: `testes/visuais/captura_estige_ruinas.gd` (pé = topo nas 4 ruínas).
+- **Travessia — fonte das ondas:** o tridente cinza desenhado por código virou arte: `assets/cenario/poseidon/fonte_ondas.png` (altar v005 s73: tridente de bronze numa concha de pedra sobre rochas). `travessia.gd` `_altar()` (altura 185 px, borda da concha 0,684 da arte, eixo 0,51); a espiral de água, a esfera sobre o tridente, o transbordar e o jorro continuam por cima.
+- **Subida ao Olimpo — escadaria:** as 4 plataformas soltas viraram uma escadaria de mármore (`assets/cenario/zeus/escadaria.png`, v005 s59) que sobe das nuvens até o patamar diante do palácio. Colisão = caminho medido no contorno da arte (pé no meio dos degraus): rampa (250, 737)→(918, 314) e patamar até 1270 (`CAMINHO`, `_y_caminho(x)`). Trechos: pé da escada (seguro, raio de demonstração), degraus (raio marca onde o herói está), patamar (seguro, portal). Sem vãos: não há queda (o código de queda ficou só por segurança).
+- **Painel de objetivo menor:** 320 px de largura (antes 400), fonte 15, altura acompanha o texto; depois de alguns segundos vira uma linha curta "▸ 1ª frase" sob o quadro de vida (recua junto durante os avisos); o objetivo completo continua na pausa.
+- **Testes organizados:** `Projeto/testes/` = automáticos; `testes/visuais/` = capturas; `testes/bots/` = robôs; `testes/saves/` = saves de início de fase; `testes/LEIA-ME.md`. Novo `ferramentas/rodar_testes.py --godot <exe> [filtro]`: roda 46 testes com o save certo, mostra PASSOU/FALHOU e devolve o save do jogador (Windows/Linux/mac). Testes de vitória (Afrodite, Ares, Hades, Poseidon) atualizados para entrar no portal; `teste_subida` com cenários da escadaria (demo, desvia, parado, subir, morte, chegada). Resultado: 46/46 passaram.

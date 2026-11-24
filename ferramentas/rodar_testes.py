@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Roda os testes automáticos do jogo (Godot headless) e mostra PASSOU/FALHOU para cada um.
+
+Uso:  python ferramentas/rodar_testes.py --godot <caminho do executável da Godot 4.7.2> [filtro]
+      (o filtro roda só os testes cujo nome contém o texto, ex.: "estige")
+
+O progresso salvo do jogador é guardado antes e devolvido no fim: cada teste começa de um save conhecido
+(Projeto/testes/saves/*.json). Os testes visuais (testes/visuais) e os robôs (testes/bots) não entram aqui.
+"""
+import argparse, os, shutil, subprocess, sys, time
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent / "Projeto"
+SAVES = RAIZ / "testes" / "saves"
+# nome, save inicial, fps, script, argumentos, trechos que precisam aparecer na saída
+TESTES = [
+    ("fase1 jardim", "jardim", 30, "teste_fase1.gd", ["jardim"], ['"portal_liberado": 2', "chefe_afrodite.tscn"]),
+    ("fase1 contato", "afrodite", 30, "teste_fase1.gd", ["contato"], ["vida 3 -> 1"]),
+    ("fase1 vitória", "afrodite", 30, "teste_fase1.gd", ["vitoria"], ["bencao=true", "cena depois = res://cenas/areas/area03_ares.tscn"]),
+    ("portal afrodite→ares", "afrodite", 30, "teste_portal.gd", ["res://cenas/chefes/chefe_afrodite.tscn", "entrar"], ["entrou → res://cenas/areas/area03_ares.tscn"]),
+    ("portal retomada menu", "afrodite", 30, "teste_portal.gd", ["res://cenas/chefes/chefe_afrodite.tscn", "menu"], ["→ res://cenas/areas/area03_ares.tscn"]),
+    ("bênção ensino ares", "afrodite", 60, "teste_bencao.gd", ["ensino_ares"], ["vigia morto=true, fogo=false"]),
+    ("bênção escudo ares", "afrodite", 60, "teste_bencao.gd", ["escudo_ares"], ["vida 12->12, bloqueios 0->1", "na abertura: vida 12->11"]),
+    ("bênção morte/reinício", "afrodite", 60, "teste_bencao.gd", ["morte_reinicio"], ["tem_bencao=true"]),
+    ("bênção save antigo", "afrodite", 60, "teste_bencao.gd", ["save_antigo"], ["tem_bencao=true"]),
+    ("bênção bloqueada", "afrodite", 60, "teste_bencao.gd", ["sem_bencao"], ["tem_bencao=false | projéteis após K = 0"]),
+    ("bênção ganha", "afrodite", 60, "teste_bencao.gd", ["vitoria_afrodite"], ["antes=false depois=true"]),
+    ("ares ciclo", "ares", 60, "teste_ares_ciclo.gd", [], ["estocada evitada=true", "contra-ataque acertou=true", "bloqueado=true"]),
+    ("ares vitória", "ares", 60, "teste_ares_vitoria.gd", [], ["essencia=2", "cena depois = res://cenas/areas/area05_hades.tscn"]),
+    ("estige rota", "hades", 60, "teste_estige.gd", ["lateral"], ["saiu para res://cenas/chefes/chefe_hades.tscn"]),
+    ("estige sem alavanca", "hades", 60, "teste_estige.gd", ["lateral_sem_alavanca"], ["não chegou à saída"]),
+    ("estige trancada", "hades", 60, "teste_estige.gd", ["trancada"], ["alavanca abriu = false"]),
+    ("estige ponte", "hades", 60, "teste_estige.gd", ["ponte"], ["não sai da área = true"]),
+    ("estige reinício", "hades", 60, "teste_estige.gd", ["reinicio"], ["aberta depois de reiniciar = false"]),
+    ("hades ciclo", "hades", 60, "teste_hades_ciclo.gd", [], ["vida herói 3 -> 3", "contra-ataque nas correntes acertou=true", "desviou=true"]),
+    ("hades vitória", "hades", 60, "teste_hades_vitoria.gd", [], ["essencia=3", "cena depois = res://cenas/areas/area07_poseidon.tscn"]),
+    ("poseidon fluxo", "hades", 60, "teste_poseidon_fluxo.gd", [], ["portal da área 07 aberto=true", "mergulho=true", "arena=res://cenas/chefes/chefe_poseidon.tscn"]),
+    ("travessia aviso andando", "hades", 60, "teste_travessia.gd", ["andando"], ["PULE! apareceu"]),
+    ("travessia aviso parado", "hades", 60, "teste_travessia.gd", ["parado"], ["PULE! apareceu"]),
+    ("travessia queda", "hades", 60, "teste_travessia.gd", ["queda"], ["vida 3 -> 3 | tentativas 3 -> 3"]),
+    ("travessia reinício", "hades", 60, "teste_travessia.gd", ["reinicio"], ["tentativas 3 -> 3"]),
+    ("travessia lugar seguro", "hades", 60, "teste_travessia.gd", ["seguro"], ["PULE! nunca apareceu"]),
+    ("travessia chegada", "hades", 60, "teste_travessia.gd", ["chegada"], ["cena atual = res://cenas/chefes/chefe_poseidon.tscn"]),
+    ("poseidon ciclo", "hades", 30, "teste_poseidon_ciclo.gd", ["-"], ["vida herói 3 -> 3", "contra-ataque no tridente acertou=true"]),
+    ("poseidon vitória", "hades", 60, "teste_poseidon_vitoria.gd", [], ["essencia=4", "cena depois = res://cenas/areas/area09_zeus.tscn"]),
+    ("subida demonstração", "zeus", 60, "teste_subida.gd", ["demo"], ["raios 1 | acertos 0 | vida 3"]),
+    ("subida desvia do raio", "zeus", 60, "teste_subida.gd", ["desvia"], ["acertos 0 | vida 3"]),
+    ("subida fica no raio", "zeus", 60, "teste_subida.gd", ["parado"], ["acertos 1 | vida 2"]),
+    ("subida escadaria inteira", "zeus", 60, "teste_subida.gd", ["subir"], ["cena = res://cenas/chefes/chefe_zeus.tscn", "quedas 0"]),
+    ("subida morte", "zeus", 60, "teste_subida.gd", ["morte"], ["tentativas 3 -> 2"]),
+    ("subida retomada", "zeus", 60, "teste_retomada_subida.gd", [], ["→ res://cenas/areas/subida_olimpo.tscn"]),
+    ("zeus ciclo", "zeus", 60, "teste_zeus_ciclo.gd", [], ["saiu da marca (vida herói 3 -> 3)", "fúria=true"]),
+    ("zeus final", "zeus", 30, "teste_zeus_final.gd", ["romper"], ["jornada concluída=true", "Rever o final"]),
+] + [(f"desintegração {d}", s, 30, "teste_desintegrar.gd", [f"res://cenas/chefes/chefe_{d}.tscn"], ["desfaz=1.00 corpo visível=false"])
+     for d, s in [("afrodite", "afrodite"), ("ares", "ares"), ("hades", "hades"), ("poseidon", "hades"), ("zeus", "zeus")]]
+
+def pasta_dados() -> Path:
+    if sys.platform.startswith("win"): return Path(os.environ["APPDATA"]) / "AscensaoOlimpo"
+    if sys.platform == "darwin": return Path.home() / "Library/Application Support/AscensaoOlimpo"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "AscensaoOlimpo"
+
+def main() -> int:
+    ap = argparse.ArgumentParser(); ap.add_argument("--godot", required=True); ap.add_argument("filtro", nargs="?", default="")
+    ap.add_argument("--tempo", type=int, default=90, help="limite por teste (s)")
+    a = ap.parse_args()
+    dados = pasta_dados(); dados.mkdir(parents=True, exist_ok=True); save = dados / "progresso_v1.json"
+    reserva = save.read_bytes() if save.exists() else None
+    falhas = 0; t0 = time.time()
+    try:
+        for nome, sv, fps, script, args, esperado in TESTES:
+            if a.filtro and a.filtro.lower() not in nome.lower(): continue
+            shutil.copyfile(SAVES / f"{sv}.json", save)
+            cmd = [a.godot, "--headless", "--fixed-fps", str(fps), "--path", str(RAIZ), "-s", f"res://testes/{script}"] + (["--"] + args if args else [])
+            try: saida = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=a.tempo).stdout
+            except subprocess.TimeoutExpired as e: saida = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+            ok = "SCRIPT ERROR" not in saida and all(x in saida for x in esperado)
+            falhas += 0 if ok else 1
+            print(f"{'PASSOU' if ok else 'FALHOU'}  {nome}")
+            if not ok:
+                for l in saida.splitlines():
+                    if "RESULTADO" in l or "SCRIPT ERROR" in l: print("        " + l.strip()[:220])
+                print("        esperado: " + " · ".join(esperado))
+    finally:
+        if reserva is None: save.unlink(missing_ok=True)
+        else: save.write_bytes(reserva)
+    print(f"\n{'Tudo certo' if falhas == 0 else f'{falhas} falha(s)'} em {time.time() - t0:.0f} s (progresso salvo do jogador restaurado).")
+    return 1 if falhas else 0
+
+if __name__ == "__main__": sys.exit(main())

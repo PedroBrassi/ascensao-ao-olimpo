@@ -3,7 +3,7 @@ extends SceneTree
 ## jardim : 4 giros do espelho acendem o receptor (portal desperta), vencer o Espinheiro libera o portal, entrar nele leva ao Santuário
 ## pulo   : herói pula na hora certa sobre a esfera de Afrodite → sem dano
 ## contato: herói parado no caminho da esfera → perde 1 de vida; a esfera se desfaz (rastro de pétalas)
-## vitoria: Afrodite vencida → bênção (fase_essencia ≥ 1) e a saída leva à área de Ares
+## vitoria: Afrodite vencida → bênção (fase_essencia ≥ 1) → o portal de Ares cai, abre e leva à área de Ares
 var caso := ""; var q := 0; var dados := {}; var saida := ""  # 2º argumento opcional: pasta de capturas (jardim)
 func _initialize() -> void:
 	caso = OS.get_cmdline_user_args()[0]
@@ -59,6 +59,7 @@ func _process(_d: float) -> bool:
 				print("RESULTADO vitoria: essencia=", root.get_node("/root/EstadoTeste").fase_essencia, " bencao=", root.get_node("/root/EstadoTeste").tem_bencao(), " proxima=", c.proxima_cena)
 				var b = root.get_viewport().gui_get_focus_owner()
 				if b is BaseButton: b.pressed.emit()
-			if q == 260:
+			if q == 230 and "_portal_t" in c and c._portal_t: c._entrar_portal()  # "Continuar" abriu o portal: o herói entra
+			if q == 300:
 				print("RESULTADO vitoria: cena depois = ", c.scene_file_path); return true
 	return q > 400

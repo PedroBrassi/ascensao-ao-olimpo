@@ -1,10 +1,9 @@
 extends Node2D
-## Subida ao Olimpo (entre a área 09 e a arena de Zeus): três plataformas subindo até o portal.
-## Começa num patamar seguro, de onde se vê o primeiro raio cair na 1ª plataforma (demonstração).
-## Depois, enquanto o jogador está numa plataforma de subida, Zeus marca o chão onde ele está e o raio cai
-## após o aviso: é preciso ler a marca e sair dela. Raio = 1 de vida. Queda nas nuvens = 1 de vida e volta à
-## última plataforma pisada (regra diferente da travessia de Poseidon, explicada na tela). Sem vida = gasta
-## 1 tentativa da fase (volta ao começo da subida); sem tentativas, a fase recomeça na área 09.
+## Subida ao Olimpo (entre a área 09 e a arena de Zeus): uma escadaria de mármore que sobe das nuvens até o
+## patamar diante do palácio, onde fica o portal. Começa no pé da escada (seguro), de onde se vê o primeiro raio
+## cair no meio dos degraus (demonstração). Depois, enquanto o jogador está nos degraus, Zeus marca o chão onde ele
+## está e o raio cai após o aviso: é preciso ler a marca e sair dela. Raio = 1 de vida. Sem vãos: não há queda.
+## Sem vida = gasta 1 tentativa da fase (volta ao pé da escada); sem tentativas, a fase recomeça na área 09.
 @export var fundos: Array[Texture2D] = []
 @export var proxima_cena: String = "res://cenas/chefes/chefe_zeus.tscn"
 @export var fase_id: String = "zeus"
@@ -16,8 +15,13 @@ extends Node2D
 const TELA := Vector2(1280, 720)
 const QUEDA_Y := 700.0
 const PORTAL_X := 1175.0
-# plataformas: [x inicial, x final, y da superfície]; 0 = patamar seguro, 3 = topo com o portal (seguro)
-const PLATAFORMAS := [[140.0, 330.0, 574.0], [430.0, 610.0, 515.0], [690.0, 920.0, 450.0], [970.0, 1240.0, 385.0]]
+## Escadaria (assets/cenario/zeus/escadaria.png, arte em 3/4): posição/escala na tela e o caminho dos pés,
+## medido no contorno da arte (pé no meio dos degraus): rampa A→B e patamar B→C.
+const ESCADA_POS := Vector2(140, 220)
+const ESCADA_ESC := 0.8
+const CAMINHO := [Vector2(250, 736.7), Vector2(917.7, 313.6), Vector2(1270, 313.6)]
+const PE_DA_ESCADA_X := 520.0   # antes disto: pé da escada (seguro, de onde se vê o raio de demonstração)
+const PATAMAR_X := 917.7        # depois disto: patamar do palácio (seguro, portal)
 
 var jogador: CharacterBody2D
 var hud: CanvasLayer
@@ -48,39 +52,45 @@ func _ready() -> void:
 			var m := ShaderMaterial.new(); m.shader = load("res://shaders/distancia_subida.gdshader"); s.material = m
 	var nuv := Node2D.new(); nuv.name = "Nuvens"; nuv.z_index = -9; add_child(nuv)  # banco de nuvens sob as plataformas do meio
 	nuv.draw.connect(_desenhar_nuvens.bind(nuv))
-	for i in PLATAFORMAS.size(): _plataforma(i)
+	_escadaria(cen)
 	var dest := Node2D.new(); dest.name = "Destaques"; add_child(dest)  # quinas caminháveis e pontos de pouso
 	dest.draw.connect(_desenhar_destaques.bind(dest))
-	for x in [130.0, 1250.0]:
+	for x in [380.0, 1250.0]:
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 900); c.shape = r; p.add_child(c); add_child(p)
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
-	jogador.position = Vector2(200, 520); add_child(jogador)
+	jogador.position = Vector2(430, _y_caminho(430.0) - 40.0); add_child(jogador)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
 	Audio.musica(fase_id)
 	var amb := Node2D.new(); amb.set_script(load("res://scripts/ambiente_fase.gd")); amb.modo = "zeus"; add_child(amb)
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(EstadoTeste.tentativas)
-	hud.mostrar_objetivo("Suba até o portal. Observe o primeiro raio daqui: a marca no chão mostra onde ele cai.", 7.0)
+	hud.mostrar_objetivo("Suba a escadaria até o portal do palácio. Observe o primeiro raio daqui: a marca no chão mostra onde ele cai.", 7.0)
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(_reiniciar_area)
 	hud.botao_resultado.connect(_continuar)
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(_derrota)
 
-func _plataforma(i: int) -> void:
-	var p: Array = PLATAFORMAS[i]
-	var corpo := StaticBody2D.new(); corpo.position = Vector2(p[0], p[2]); corpo.collision_mask = 6; add_child(corpo)
-	var larg: float = p[1] - p[0]
-	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/zeus/subida_plat_%d.png" % i); s.centered = false
-	s.scale = Vector2.ONE * (larg / s.texture.get_width()); s.position = Vector2(0, 3); corpo.add_child(s)
-	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 40); col.shape = r; col.position = Vector2(larg / 2, 20); corpo.add_child(col)
+func _escadaria(cen: Node2D) -> void:
+	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/zeus/escadaria.png"); s.centered = false
+	s.position = ESCADA_POS; s.scale = Vector2.ONE * ESCADA_ESC; cen.add_child(s)  # atrás das nuvens: a escada sobe delas
+	var corpo := StaticBody2D.new(); corpo.collision_mask = 6; add_child(corpo)
+	for k in CAMINHO.size() - 1:
+		var c := CollisionShape2D.new(); var seg := SegmentShape2D.new(); seg.a = CAMINHO[k]; seg.b = CAMINHO[k + 1]; c.shape = seg; corpo.add_child(c)
 
+## y do chão (caminho dos pés) num x da tela.
+func _y_caminho(x: float) -> float:
+	for k in CAMINHO.size() - 1:
+		var a: Vector2 = CAMINHO[k]; var b: Vector2 = CAMINHO[k + 1]
+		if x <= b.x or k == CAMINHO.size() - 2: return lerpf(a.y, b.y, clampf((x - a.x) / (b.x - a.x), 0.0, 1.0))
+	return CAMINHO[-1].y
+
+## Trecho onde o jogador está: 0 pé da escada, 1 e 2 degraus (metade de baixo/de cima), 3 patamar do palácio.
 func _plataforma_do_jogador() -> int:
 	var x: float = jogador.global_position.x
-	for i in PLATAFORMAS.size():
-		var p: Array = PLATAFORMAS[i]
-		if x >= p[0] - 10 and x <= p[1] + 10 and absf(jogador.global_position.y - p[2]) < 12: return i
-	return -1
+	if x < PE_DA_ESCADA_X: return 0
+	if x >= PATAMAR_X: return 3
+	return 1 if x < (PE_DA_ESCADA_X + PATAMAR_X) / 2.0 else 2
 
 func _physics_process(delta: float) -> void:
 	_t += delta
@@ -88,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	if jogador.is_on_floor():
 		var i := _plataforma_do_jogador()
 		if i >= 0: _ultima = i
-	if jogador.global_position.y > QUEDA_Y: _cair()
+	if jogador.global_position.y > QUEDA_Y: _cair()  # (sem vãos na escadaria: só por segurança)
 	_relogio -= delta
 	if _relogio <= 0.0:
 		var alvo := _escolher_alvo()
@@ -109,13 +119,12 @@ func _escolher_alvo() -> Vector2:
 	if not _demo_feita:
 		_demo_feita = true
 		hud.dica("Marca no chão = o raio vai cair ALI. Saia da marca antes do clarão.", 4.5, "raio_subida", true)
-		var p1: Array = PLATAFORMAS[1]
-		return Vector2((p1[0] + p1[1]) / 2.0, p1[2])
+		var xd: float = PE_DA_ESCADA_X + 140.0
+		return Vector2(xd, _y_caminho(xd))
 	var x: float = jogador.global_position.x
-	for i in [1, 2]:
-		var p: Array = PLATAFORMAS[i]
-		if x >= p[0] - 30 and x <= p[1] + 30:
-			return Vector2(clampf(x, p[0] + 45.0, p[1] - 45.0), p[2])
+	if x >= PE_DA_ESCADA_X - 20.0 and x < PATAMAR_X:
+		var xa: float = clampf(x, PE_DA_ESCADA_X + 20.0, PATAMAR_X - 30.0)
+		return Vector2(xa, _y_caminho(xa))
 	return Vector2.INF
 
 func _raio(pos: Vector2) -> void:
@@ -127,9 +136,8 @@ func _raio(pos: Vector2) -> void:
 
 func _cair() -> void:
 	quedas += 1
-	var p: Array = PLATAFORMAS[_ultima]
-	jogador.global_position = Vector2(p[0] + 40.0, p[2] - 4.0); jogador.velocity = Vector2.ZERO
-	hud.dica("Queda nas nuvens: −1 de vida e volta à última plataforma. Sem vida, gasta 1 tentativa.", 4.0, "queda_subida")
+	var xr: float = [430.0, 600.0, 760.0, 1000.0][_ultima]
+	jogador.global_position = Vector2(xr, _y_caminho(xr) - 30.0); jogador.velocity = Vector2.ZERO
 	jogador._protecao = 0.0
 	jogador.receber_dano(1)
 
@@ -172,27 +180,18 @@ func _desenhar_nuvens(n: Node2D) -> void:
 			if camada == 0: c = Color(1.0, 0.93, 0.82, c.a)  # topo das nuvens pega a luz quente
 			n.draw_texture_rect(_puf, Rect2(x - r, y - r * 0.62, r * 2, r * 1.24), false, c)
 
-## Quinas caminháveis com brilho dourado fino (topo = colisão) e, em cada plataforma, a faixa de pouso logo
-## depois da borda de chegada (onde o pulo termina) com um brilho calmo; patamar e topo ganham o halo de lugar seguro.
+## Lugares seguros: halo calmo no pé da escada e no patamar do palácio; um brilho dourado corre pelos degraus.
 func _desenhar_destaques(n: Node2D) -> void:
-	for i in PLATAFORMAS.size():
-		var p: Array = PLATAFORMAS[i]
-		var y: float = p[2] + 4.0
-		n.draw_line(Vector2(p[0] + 6, y), Vector2(p[1] - 6, y), Color(1.0, 0.92, 0.7, 0.35 + 0.1 * sin(_t * 1.5 + i)), 2.0, true)
-		var px: float = p[0] + fmod(_t * 70.0 + i * 80.0, p[1] - p[0])
-		n.draw_line(Vector2(px - 12, y), Vector2(px + 12, y), Color(1, 1, 1, 0.45), 2.0, true)
-		if i > 0:  # faixa de pouso
-			var pulso: float = 0.5 + 0.5 * sin(_t * 2.4 + i)
-			n.draw_rect(Rect2(p[0] + 8, y - 2, 64, 5), Color(1.0, 0.9, 0.55, 0.18 + 0.14 * pulso))
-			for k in 3: n.draw_line(Vector2(p[0] + 16 + k * 18, y + 2), Vector2(p[0] + 24 + k * 18, y - 5), Color(1, 0.95, 0.75, 0.35 + 0.3 * pulso), 1.5, true)
-		if i == 0 or i == 3:
-			var c := Vector2((p[0] + p[1]) / 2.0 if i == 0 else p[0] + 70.0, p[2] + 12.0)
-			var halo := PackedVector2Array()
-			for a in 25: halo.append(c + Vector2(cos(TAU * a / 24.0) * 34.0, sin(TAU * a / 24.0) * 6.0))
-			n.draw_colored_polygon(halo, Color(1.0, 0.9, 0.6, 0.1 + 0.05 * sin(_t * 2.0)))
+	for c in [Vector2(450.0, _y_caminho(450.0) + 6.0), Vector2(1010.0, CAMINHO[2].y + 6.0)]:
+		var halo := PackedVector2Array()
+		for a in 25: halo.append(c + Vector2(cos(TAU * a / 24.0) * 40.0, sin(TAU * a / 24.0) * 7.0))
+		n.draw_colored_polygon(halo, Color(1.0, 0.9, 0.6, 0.12 + 0.05 * sin(_t * 2.0)))
+	var f: float = fmod(_t * 0.25, 1.0)
+	var px: float = lerpf(PE_DA_ESCADA_X, PATAMAR_X, f)
+	n.draw_circle(Vector2(px, _y_caminho(px) + 4.0), 3.0, Color(1, 0.95, 0.75, 0.5 * sin(f * PI)))
 
 func _draw() -> void:
-	var c := Vector2(PORTAL_X, 312); var pulso := 0.5 + 0.5 * sin(_t * 4.0)  # portal no topo
+	var c := Vector2(PORTAL_X, CAMINHO[2].y - 73.0); var pulso := 0.5 + 0.5 * sin(_t * 4.0)  # portal no topo
 	for i in 6:
 		draw_arc(c, 40.0 + i * 9.0 + pulso * 6.0, -PI, PI, 48, Color(cor, 0.55 - i * 0.08), 6.0, true)
 	draw_rect(Rect2(c.x - 30, c.y - 70, 60, 140), Color(cor, 0.25 + 0.2 * pulso))

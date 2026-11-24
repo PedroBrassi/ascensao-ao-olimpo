@@ -1,7 +1,7 @@
 extends SceneTree
 ## Robô de teste de dificuldade: joga contra um chefe lendo os avisos como um jogador faria,
 ## com tempo de reação (padrão 0,25 s). Mede tempo de luta, dano recebido e resultado.
-## Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/bot_chefe.gd -- <cena> [reacao_s] [limite_s]
+## Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/bots/bot_chefe.gd -- <cena> [reacao_s] [limite_s]
 var cena: String; var reacao: float = 0.25; var limite: float = 120.0
 var t: float = 0.0; var _fase_ant: int = -1; var _desde: float = 0.0; var _cool: float = 0.0
 var _plano: String = ""; var _pulo: float = 0.0; var danos: int = 0; var _vida_ant: int = -1; var acertos: int = 0; var bloqueios: int = 0; var _vc: int = -1; var fim: String = ""

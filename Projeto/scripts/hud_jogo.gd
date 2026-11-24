@@ -14,6 +14,7 @@ var _vidas: Array[TextureRect] = []
 var _folhas: Array[TextureRect] = []
 var _objetivo: Control
 var _objetivo_txt: Label
+var _obj_linha: Label   # depois que o painel some, o objetivo fica numa linha curta e discreta (painel completo na pausa)
 var _contador: Label
 var _barra: Control
 var _barra_fill: ColorRect
@@ -73,11 +74,16 @@ func _ready() -> void:
 	_contador = Label.new(); _contador.position = Vector2(176, 70); _contador.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _contador.add_theme_constant_override("outline_size", 5); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
 	_contador.add_theme_font_size_override("font_size", 16); _contador.add_theme_color_override("font_color", UiEstilo.OURO); raiz.add_child(_contador)
 	# objetivo temporário
-	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(400, 128); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
-	var ot := UiEstilo.rotulo_titulo("OBJETIVO", 15); ot.position = Vector2(28, 18); _objetivo.add_child(ot)
-	_objetivo_txt = Label.new(); _objetivo_txt.position = Vector2(28, 42); _objetivo_txt.size = Vector2(346, 72)
-	_objetivo_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _objetivo_txt.add_theme_font_size_override("font_size", 18)
+	# painel compacto (320 px): a altura acompanha o texto; some depois de alguns segundos e vira uma linha curta
+	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(320, 96); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
+	var ot := UiEstilo.rotulo_titulo("OBJETIVO", 13); ot.position = Vector2(22, 14); _objetivo.add_child(ot)
+	_objetivo_txt = Label.new(); _objetivo_txt.position = Vector2(22, 34); _objetivo_txt.size = Vector2(276, 48)
+	_objetivo_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _objetivo_txt.add_theme_font_size_override("font_size", 15)
 	_objetivo_txt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85)); _objetivo_txt.add_theme_constant_override("outline_size", 4); _objetivo.add_child(_objetivo_txt)
+	_obj_linha = Label.new(); _obj_linha.position = Vector2(24, 104); _obj_linha.size = Vector2(420, 22); _obj_linha.modulate.a = 0.0
+	_obj_linha.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; _obj_linha.add_theme_font_size_override("font_size", 15)
+	_obj_linha.add_theme_color_override("font_color", Color(1, 0.93, 0.75)); _obj_linha.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_obj_linha.add_theme_constant_override("outline_size", 4); _obj_linha.mouse_filter = Control.MOUSE_FILTER_IGNORE; raiz.add_child(_obj_linha)
 	# barra do chefe (embaixo, no centro)
 	_barra = Control.new(); _barra.visible = false; raiz.add_child(_barra)
 	var tex: Texture2D = load("res://assets/interface/barra_chefe.png")
@@ -211,9 +217,15 @@ func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
 		duracao = minf(duracao, 2.5)
 	EstadoTeste.dicas_vistas[chave] = true
 	_objetivo_txt.text = curto
+	var linhas: int = maxi(_objetivo_txt.get_line_count(), 1)
+	_objetivo_txt.size.y = linhas * 20.0; _objetivo.size.y = 34.0 + linhas * 20.0 + 16.0
+	var fim1 := texto.find(". ")
+	_obj_linha.text = "▸ " + (texto.substr(0, fim1 + 1) if fim1 > 0 else texto)
 	if _tw_objetivo and _tw_objetivo.is_valid(): _tw_objetivo.kill()  # objetivo novo substitui o anterior sem piscar
-	var tw := create_tween(); _tw_objetivo = tw; tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
-	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.8)
+	var tw := create_tween(); _tw_objetivo = tw
+	tw.tween_property(_obj_linha, "modulate:a", 0.0, 0.2); tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
+	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.6)
+	tw.tween_property(_obj_linha, "modulate:a", 0.95, 0.5)
 
 func mostrar_dica_controles() -> void:
 	var d := Label.new(); d.text = Controles.resumo(); d.position = Vector2(0, 96); d.size = Vector2(1280, 30)
@@ -236,6 +248,7 @@ func _process(delta: float) -> void:
 	var d := $Raiz.get_node_or_null("Dica")
 	if d: _recuar(d, 1.0 if d.has_meta("fixa") else alvo, delta)
 	_recuar(_objetivo, alvo, delta)
+	_recuar(_obj_linha, alvo, delta)
 	if not _fila.is_empty() and _sem_aviso > 0.35:
 		var item: Array = _fila.pop_front(); _mostrar_dica(item[0], item[1])
 	if _barra.visible:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Robô da travessia de Poseidon. "atento": espera a onda passar antes de entrar na plataforma longa e pula as ondas
 ## que vêm de frente (nota a onda com tempo de reação). "ingenuo": só corre e pula as bordas.
-## Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/bot_travessia.gd -- <atento|ingenuo> [reacao_s]
+## Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/bots/bot_travessia.gd -- <atento|ingenuo> [reacao_s]
 var modo := "atento"; var reacao := 0.25; var t := 0.0; var _pulo := 0.0; var _viu := {}
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modo = a[0]
