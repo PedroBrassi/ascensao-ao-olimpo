@@ -370,6 +370,7 @@ func receber_dano(quantidade: int) -> bool:
 		sprite.speed_scale = 1.0
 		sprite.rotation = 0.0
 		sprite.play("derrota")
+		queue_redraw()  # apaga o aviso que estava na tela (o processo do chefe para aqui)
 		if _sobre: _sobre.queue_redraw()  # apaga a carga do cajado / a marca (o processo do chefe para aqui)
 		if _atras: _atras.queue_redraw()
 		Audio.tocar("inimigo_derrota", -2.0 if vida_maxima > 6 else -6.0)

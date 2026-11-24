@@ -30,6 +30,12 @@ extends Node2D
 @export var y_chao: float = 574.0
 ## Áreas com saída própria (Estige: porta do templo no fim da rota): vencer os inimigos não abre o portal da direita.
 @export var portal_ao_vencer: bool = true
+## Portal temático (cenas/portal_tematico.tscn) com o símbolo do deus do destino. Vazio = transição antiga.
+## Na vitória: selo → salvar (com a retomada apontando para o destino) → "Continuar" fecha o painel e ABRE o portal;
+## o herói volta a andar e entra nele para seguir.
+@export var portal_destino: String = ""  # "", "afrodite", "ares", "hades", "poseidon", "zeus"
+@export var portal_x: float = 1035.0
+var _portal_t: Node2D = null
 @export var objetivo_ao_vencer: String = "O caminho está livre: siga pelo portal à direita."
 @export var chao_x: Vector2 = Vector2(206.0, 1103.0)
 @export var paredes: Vector2 = Vector2(200.0, 1110.0)
@@ -102,6 +108,10 @@ func _ready() -> void:
 		_restantes = inimigos_config.size()
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
+	if portal_destino != "":  # portal construído no cenário (atrás do herói), fechado desde o começo
+		_portal_t = Node2D.new(); _portal_t.set_script(load("res://scripts/portal_tematico.gd")); _portal_t.destino = portal_destino
+		_portal_t.position = Vector2(portal_x, y_chao); add_child(_portal_t); move_child(_portal_t, jogador.get_index())
+		_portal_t.entrou.connect(_entrar_portal)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
 	Audio.musica(musica if musica != "" else fase_id)
 	_ambiente()
@@ -110,6 +120,7 @@ func _ready() -> void:
 		EstadoTeste.entrada_pendente = ""
 		if fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
 		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
+		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "O portão de Ares se fechou atrás de você")
 		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
 		if chefe and inimigos_config.is_empty(): chefe.tempo = 2.2  # o chefe espera o nome do lugar aparecer antes do primeiro golpe
 	if inimigos_config.is_empty():
@@ -256,6 +267,7 @@ func _vitoria() -> void:
 	Efeitos.faiscas(jogador.global_position + Vector2(0, -85), chefe.cor_ataque, 30)
 	if chefe.indice_essencia >= 5: EstadoTeste.concluir_jornada()  # Zeus: jornada concluída
 	else: EstadoTeste.salvar()
+	if _portal_t: EstadoTeste.cena_atual = proxima_cena; EstadoTeste.salvar()  # retomar pelo menu já vai ao destino
 	await get_tree().create_timer(0.8).timeout
 	Audio.tocar("vitoria")
 	hud.mostrar_resultado("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), "Uma nova marca percorre o corpo do mortal.", "Continuar")
@@ -279,9 +291,31 @@ func _reiniciar_area() -> void:
 	if EstadoTeste.gastar_tentativa(): get_tree().reload_current_scene()
 	else: get_tree().change_scene_to_file(inicio_fase if inicio_fase != "" else scene_file_path)
 
+## O herói entra no portal liberado: caminha até o centro, encolhe e some na luz do destino; a próxima área abre
+## com o nome do lugar (entrada_pendente).
+func _entrar_portal() -> void:
+	if resultado == "saindo": return
+	resultado = "saindo"; hud.bloquear_pausa = true
+	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
+	var v: Node2D = jogador.get_node("Visual"); var alvo: float = _portal_t.global_position.x
+	var cor: Color = _portal_t.CORES[portal_destino][0]
+	var c := CanvasLayer.new(); c.layer = 30; add_child(c)
+	var f := ColorRect.new(); f.color = Color(cor, 0.0); f.set_anchors_preset(Control.PRESET_FULL_RECT); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(f)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(jogador, "global_position:x", alvo, 0.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(v, "modulate", Color(1.6, 1.3, 1.1, 0.0), 0.6).set_delay(0.25)
+	tw.tween_property(f, "color:a", 1.0, 0.55).set_delay(0.45)
+	tw.chain().tween_callback(func(): EstadoTeste.entrada_pendente = portal_destino; get_tree().change_scene_to_file(proxima_cena))
+
 func _continuar() -> void:
 	match resultado:
-		"vitoria": get_tree().change_scene_to_file(proxima_cena)
+		"vitoria":
+			if is_instance_valid(_portal_t) and _portal_t.estado == 0:
+				hud._resultado.hide(); hud.bloquear_pausa = false
+				jogador.set_physics_process(true)
+				_portal_t.abrir()
+				hud.mostrar_objetivo("O portal se abriu: entre nele para seguir.", 4.0)
+			elif not is_instance_valid(_portal_t): get_tree().change_scene_to_file(proxima_cena)
 		"fim_tentativas": get_tree().change_scene_to_file(inicio_fase if inicio_fase != "" else scene_file_path)
 		_: get_tree().reload_current_scene()
 

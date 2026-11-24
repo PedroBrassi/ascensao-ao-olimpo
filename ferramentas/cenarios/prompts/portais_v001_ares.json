@@ -1,0 +1,50 @@
+[
+ {
+  "nome": "portal_v001_ares_moldura_s31",
+  "prompt": "A massive gateway frame of the fortress of Ares, god of war, seen straight from the front: two thick posts and a heavy top lintel made of blackened riveted iron plates over dark stone blocks, thin glowing orange ember cracks between the plates, small iron spikes on top of the lintel, a round empty socket in the middle of the lintel. The doorway opening inside the frame is completely filled with flat pure green (#00FF00), no door. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm firelight from below and from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/portal_v001_ares_moldura_s31"
+ },
+ {
+  "nome": "portal_v001_ares_moldura_s47",
+  "prompt": "A massive gateway frame of the fortress of Ares, god of war, seen straight from the front: two thick posts and a heavy top lintel made of blackened riveted iron plates over dark stone blocks, thin glowing orange ember cracks between the plates, small iron spikes on top of the lintel, a round empty socket in the middle of the lintel. The doorway opening inside the frame is completely filled with flat pure green (#00FF00), no door. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm firelight from below and from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/portal_v001_ares_moldura_s47"
+ },
+ {
+  "nome": "portal_v001_ares_folhas_s31",
+  "prompt": "Two closed heavy double doors of blackened iron, seen straight from the front, filling the whole image edge to edge: riveted dark iron plates with hammered texture, thin glowing red-orange ember seams between the plates, heavy horizontal iron bands, a straight vertical seam exactly in the center where the two doors meet, no emblem, no frame. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm firelight, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/portal_v001_ares_folhas_s31"
+ },
+ {
+  "nome": "portal_v001_ares_folhas_s47",
+  "prompt": "Two closed heavy double doors of blackened iron, seen straight from the front, filling the whole image edge to edge: riveted dark iron plates with hammered texture, thin glowing red-orange ember seams between the plates, heavy horizontal iron bands, a straight vertical seam exactly in the center where the two doors meet, no emblem, no frame. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm firelight, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/portal_v001_ares_folhas_s47"
+ },
+ {
+  "nome": "portal_v001_ares_emblema_s31",
+  "prompt": "A round emblem of Ares: a round bronze Greek hoplite shield pierced diagonally from upper left to lower right by a long iron spear, the spearhead coming out on the other side, blackened iron rim with rivets, faint ember glow in the engraved lines, front view, bold readable symbol. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm firelight from below and from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/portal_v001_ares_emblema_s31"
+ },
+ {
+  "nome": "portal_v001_ares_emblema_s47",
+  "prompt": "A round emblem of Ares: a round bronze Greek hoplite shield pierced diagonally from upper left to lower right by a long iron spear, the spearhead coming out on the other side, blackened iron rim with rivets, faint ember glow in the engraved lines, front view, bold readable symbol. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm firelight from below and from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/portal_v001_ares_emblema_s47"
+ }
+]
