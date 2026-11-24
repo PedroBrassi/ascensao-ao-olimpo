@@ -1,17 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/01_ceu_mar.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/02_montanhas.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/03_jardins.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/04_colunata.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/05_primeiro_plano.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/cenario/plataformas/piso_centro.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/santuario_ceu.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/santuario_meio.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/santuario_frente.png" id="6"]
 
 [node name="ChefeAfrodite" type="Node2D"]
 script = ExtResource("1")
-fundos = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
-piso = ExtResource("7")
+fundos = Array[Texture2D]([ExtResource("2"), ExtResource("3")])
+paralaxe = Array[float]([0.025, 0.0])
+paralaxe_frente = 0.045
 primeiro_plano = ExtResource("6")
 chefe_config = {"nome_exibicao": "Afrodite", "personagem": "afrodite", "indice_essencia": 1, "vida_maxima": 12, "tipo_ataque": "projetil", "distancia_preferida": 280.0, "preparacao": 0.9, "recuperacao": 1.3, "intervalo": 0.8, "cor_ataque": Color(1, 0.45, 0.8, 1), "velocidade_projetil": 340.0}
 proxima_cena = "res://cenas/areas/area03_ares.tscn"

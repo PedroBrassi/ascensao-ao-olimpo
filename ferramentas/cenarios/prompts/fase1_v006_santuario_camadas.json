@@ -1,0 +1,54 @@
+[
+ {
+  "nome": "fase1_v006_santuario_L1_ceu",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 8101,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v006_santuario_L1_ceu",
+  "prompt": "Edit this painted game background: remove the temple, the rose window, the statue, the columns, arches, steps, braziers, roses and the floor, leaving only the sunset sky and the sea of clouds. Extend the sky and clouds naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v006_santuario_L2_meio_a",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 8102,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v006_santuario_L2_meio_a",
+  "prompt": "Edit this painted game background: replace every visible piece of sky and clouds (including the sky seen through the arches) with a perfectly flat solid pure blue chroma key color (#0000FF). Remove the two bronze fire braziers next to the stairs and the rose bushes in the bottom-left and bottom-right corners, filling those spots with the marble steps, low rose hedges and marble floor that would be behind them. Keep the rose window, the statue, columns, arches, stairs and the floor unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v006_santuario_L2_meio_b",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 8112,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v006_santuario_L2_meio_b",
+  "prompt": "Edit this painted game background: replace every visible piece of sky and clouds (including the sky seen through the arches) with a perfectly flat solid pure blue chroma key color (#0000FF). Remove the two bronze fire braziers next to the stairs and the rose bushes in the bottom-left and bottom-right corners, filling those spots with the marble steps, low rose hedges and marble floor that would be behind them. Keep the rose window, the statue, columns, arches, stairs and the floor unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v006_santuario_L3_frente",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 8103,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v006_santuario_L3_frente",
+  "prompt": "Edit this painted game background: keep only the flowering rose bushes in the bottom-left and bottom-right corners of the image exactly as they are, and replace everything else in the image with a perfectly flat solid pure blue chroma key color (#0000FF). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v006_braseiro_s31",
+  "seed": 31,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v006_braseiro_s31",
+  "prompt": "A tall ornate bronze fire brazier for a Greek temple of Aphrodite: a wide shallow bowl with rose motifs on a slender fluted stand with three lion feet, the bowl holds glowing orange embers but no flames. Front view. 2D hand-painted fantasy video game asset, painterly digital illustration, warm golden sunset light from the right, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text"
+ },
+ {
+  "nome": "fase1_v006_braseiro_s47",
+  "seed": 47,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v006_braseiro_s47",
+  "prompt": "A tall ornate bronze fire brazier for a Greek temple of Aphrodite: a wide shallow bowl with rose motifs on a slender fluted stand with three lion feet, the bowl holds glowing orange embers but no flames. Front view. 2D hand-painted fantasy video game asset, painterly digital illustration, warm golden sunset light from the right, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text"
+ }
+]

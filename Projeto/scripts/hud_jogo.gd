@@ -37,6 +37,10 @@ var _tw_objetivo: Tween
 func entrada(cor: Color, titulo: String, subtitulo: String) -> void:
 	var c := CanvasLayer.new(); c.layer = 20; add_child(c)
 	var f := ColorRect.new(); f.color = cor; f.set_anchors_preset(Control.PRESET_FULL_RECT); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(f)
+	# faixa escura suave atrás do nome (legível sobre qualquer cenário)
+	var gb := Gradient.new(); gb.colors = PackedColorArray([Color(0.12, 0.04, 0.06, 0.0), Color(0.12, 0.04, 0.06, 0.55), Color(0.12, 0.04, 0.06, 0.0)]); gb.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	var gt := GradientTexture2D.new(); gt.gradient = gb; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); gt.width = 4; gt.height = 64
+	var faixa := TextureRect.new(); faixa.texture = gt; faixa.stretch_mode = TextureRect.STRETCH_SCALE; faixa.position = Vector2(0, 222); faixa.size = Vector2(1280, 150); faixa.modulate.a = 0.0; faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(faixa)
 	var t := UiEstilo.rotulo_titulo(titulo.to_upper(), 46); t.size = Vector2(1280, 60); t.position = Vector2(0, 250); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_color_override("font_outline_color", Color(0.25, 0.08, 0.1, 0.9)); t.add_theme_constant_override("outline_size", 10); c.add_child(t)
 	var s := Label.new(); s.text = subtitulo; s.size = Vector2(1280, 30); s.position = Vector2(0, 316); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -46,12 +50,13 @@ func entrada(cor: Color, titulo: String, subtitulo: String) -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(f, "color:a", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(t, "modulate:a", 1.0, 0.6).set_delay(0.35)
+	tw.tween_property(faixa, "modulate:a", 1.0, 0.5).set_delay(0.3)
 	tw.tween_property(s, "modulate:a", 1.0, 0.6).set_delay(0.6)
 	tw.tween_property(linha, "size:x", 360.0, 0.7).set_delay(0.45).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(linha, "position:x", 460.0, 0.7).set_delay(0.45).set_trans(Tween.TRANS_CUBIC)
 	tw.chain().tween_interval(1.3)
 	tw.chain().set_parallel().tween_property(t, "modulate:a", 0.0, 0.6)
-	tw.tween_property(s, "modulate:a", 0.0, 0.6); tw.tween_property(linha, "modulate:a", 0.0, 0.6)
+	tw.tween_property(s, "modulate:a", 0.0, 0.6); tw.tween_property(linha, "modulate:a", 0.0, 0.6); tw.tween_property(faixa, "modulate:a", 0.0, 0.6)
 	tw.chain().tween_callback(c.queue_free)
 
 func _ready() -> void:

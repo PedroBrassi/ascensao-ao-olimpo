@@ -215,3 +215,10 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `portal_jardim.gd` (nó `Portal/Visual`): estados 0 apagado, 1 desperto (receptor aceso), 2 liberado; interior com `shaders/portal_interior.gdshader`; `encaixe()` = posição do receptor.
 - `ambiente_jardim.gd`: fachos de sol, poeira, pétalas ao vento, halos atrás do espelho e do portal; primeiro plano com `shaders/balanco_folhagem.gdshader`, um pouco escurecido, e vinheta quente.
 - Aviso do Espinheiro: faixa laranja forte no chão (o mármore novo é claro).
+
+## Fase 1 visual — Etapa 2 (24/11): Santuário de Afrodite e travessia
+- Conceitos `prompts/fase1_v005_santuario.json` (A terraço/mar, C pátio acima das nuvens); **aprovado C_s7** pelo mockup com personagens e HUD reais (`Drive/08_validacao/fase1/mockup/`, cenas de mockup guardadas lá em `cenas/`).
+- Camadas por edição Flux do C_s7 (`prompts/fase1_v006_santuario_camadas.json`, chave **azul #0000FF**, `recortar_magenta.py --cor azul`): `assets/cenario/afrodite/santuario_{ceu,meio,frente}.png` + `braseiro.png` via `ferramentas/cenarios/santuario_v006.py` (faixa levemente escurecida/dessaturada atrás dos personagens). Originais em `Drive/03_cenarios/fase_01_afrodite/v006_santuario/`.
+- `chefe_afrodite.tscn`: fundos [céu (paralaxe 0.025), arquitetura+chão (parado)], frente = roseiras (0.045), sem `piso` (o chão é o da pintura; pés em y 574 no pé da escadaria).
+- `ambiente_santuario.gd` (criado pela `arena_chefe.gd` quando `fase_id == "afrodite"` e há chefe): braseiros fora da faixa de combate com chama animada (opaca) + brilho aditivo, rosácea pulsando, fachos baixos da direita, poeira e pétalas vermelho-escuras.
+- Travessia: `encontro.gd` → `teste_afrodite.atravessar_portal()` (herói entra e some no redemoinho, tela rosa → dourada) → `EstadoTeste.entrada_pendente` → `arena_chefe` chama `hud.entrada(cor, titulo, subtitulo)` (cor some, nome do lugar com faixa escura) e o chefe espera 2,2 s antes do primeiro golpe. O painel "Trecho concluído" não aparece mais na vitória do Jardim.

@@ -98,6 +98,7 @@ func _ready() -> void:
 	if EstadoTeste.entrada_pendente != "":
 		EstadoTeste.entrada_pendente = ""
 		hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
+		if chefe and inimigos_config.is_empty(): chefe.tempo = 2.2  # o chefe espera o nome do lugar aparecer antes do primeiro golpe
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
 		chefe.morreu.connect(_vitoria)
@@ -130,6 +131,8 @@ func _ambiente() -> void:
 	if fase_id == "poseidon": a.bordas = [[320.0, 566.0], [470.0, 570.0], [640.0, 572.0], [810.0, 570.0], [960.0, 566.0]]  # borda da piscina
 	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
 	add_child(a)
+	if fase_id == "afrodite" and inimigos_config.is_empty():  # Santuário: braseiros, rosácea, fachos de fim de tarde
+		var s := Node2D.new(); s.set_script(load("res://scripts/ambiente_santuario.gd")); add_child(s)
 
 func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 	var e := CharacterBody2D.new(); e.set_script(load("res://scripts/chefe.gd"))

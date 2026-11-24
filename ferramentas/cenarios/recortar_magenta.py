@@ -5,7 +5,7 @@ Uso: python recortar_magenta.py entrada.png saida.png [--borda topo|todas] [--la
 - alfa pela distância RGB à cor-chave (transição macia entre t0 e t1);
 - erosão de 1 px, suavização e remoção do reflexo da cor-chave nas bordas (despill);
 - --corte_vazio recorta a área totalmente transparente (pisos/objetos).
-Cores-chave por fase: Ares e Zeus = verde #00FF00; Hades e Poseidon = magenta #FF00FF.
+Cores-chave por fase: Ares e Zeus = verde #00FF00; Hades e Poseidon = magenta #FF00FF; Santuário de Afrodite = azul #0000FF.
 """
 import argparse
 import numpy as np
@@ -17,7 +17,7 @@ ap.add_argument("--borda", default="todas")
 ap.add_argument("--largura", type=int, default=0); ap.add_argument("--altura", type=int, default=0)
 ap.add_argument("--t0", type=float, default=40); ap.add_argument("--t1", type=float, default=95)
 ap.add_argument("--corte_vazio", action="store_true")
-ap.add_argument("--cor", default="", help="verde|magenta: procura essa cor-chave nas bordas")
+ap.add_argument("--cor", default="", help="verde|magenta|azul: procura essa cor-chave nas bordas")
 a = ap.parse_args()
 
 im = np.asarray(Image.open(a.ent).convert("RGB")).astype(np.float32)
@@ -31,7 +31,9 @@ chave = np.median(perto, 0) if len(perto) > 50 else med
 if a.cor:  # usa só os pixels de borda que parecem a cor-chave pedida (ignora objetos que tocam a borda)
     bordas = np.concatenate([im[:6].reshape(-1, 3), im[-6:].reshape(-1, 3), im[:, :6].reshape(-1, 3), im[:, -6:].reshape(-1, 3)])
     R, G, B = bordas[:, 0], bordas[:, 1], bordas[:, 2]
-    ok = (G > R + 70) & (G > B + 70) if a.cor == "verde" else (R > G + 70) & (B > G + 40)
+    if a.cor == "verde": ok = (G > R + 70) & (G > B + 70)
+    elif a.cor == "azul": ok = (B > R + 70) & (B > G + 70)
+    else: ok = (R > G + 70) & (B > G + 40)
     if ok.sum() > 50: chave = np.median(bordas[ok], 0)
 d = np.linalg.norm(im - chave, axis=2)
 alfa = np.clip((d - a.t0) / (a.t1 - a.t0), 0, 1)
