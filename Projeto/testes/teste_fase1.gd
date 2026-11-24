@@ -4,9 +4,10 @@ extends SceneTree
 ## pulo   : herói pula na hora certa sobre a esfera de Afrodite → sem dano
 ## contato: herói parado no caminho da esfera → perde 1 de vida; a esfera se desfaz (rastro de pétalas)
 ## vitoria: Afrodite vencida → bênção (fase_essencia ≥ 1) e a saída leva à área de Ares
-var caso := ""; var q := 0; var dados := {}
+var caso := ""; var q := 0; var dados := {}; var saida := ""  # 2º argumento opcional: pasta de capturas (jardim)
 func _initialize() -> void:
 	caso = OS.get_cmdline_user_args()[0]
+	if OS.get_cmdline_user_args().size() > 1: saida = OS.get_cmdline_user_args()[1]; DirAccess.make_dir_recursive_absolute(saida)
 	change_scene_to_file("res://cenas/teste_afrodite.tscn" if caso == "jardim" else "res://cenas/chefes/chefe_afrodite.tscn")
 func _acao(n: String, p: bool) -> void:
 	var e := InputEventAction.new(); e.action = n; e.pressed = p; Input.parse_input_event(e)
@@ -19,6 +20,7 @@ func _process(_d: float) -> bool:
 	match caso:
 		"jardim":
 			if q == 30: _jog().global_position.x = 340.0
+			if saida != "" and q in [36, 100, 112, 124, 140]: root.get_texture().get_image().save_png("%s/jardim_q%03d.png" % [saida, q])
 			if q in [40, 48, 56, 64]: _acao("interagir", true)
 			if q in [42, 50, 58, 66]: _acao("interagir", false)
 			if q == 70: dados["carregando"] = c.espelho._carga >= 0.0 and not c.espelho.resolvido

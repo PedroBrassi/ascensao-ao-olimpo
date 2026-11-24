@@ -118,8 +118,14 @@ func _ready() -> void:
 	_ambiente()
 	_montar_hud()
 	if EstadoTeste.entrada_pendente != "":
+		var ep: String = EstadoTeste.entrada_pendente
 		EstadoTeste.entrada_pendente = ""
-		if fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
+		const PELO_PORTAL := {  # chegou por um portal temático: a entrada fala do portão que ficou para trás
+			"hades": [Color(0.16, 0.36, 0.3, 1.0), "As correntes se fecharam atrás de você"],
+			"poseidon": [Color(0.05, 0.28, 0.45, 1.0), "A cortina d'água se fechou atrás de você"],
+			"zeus": [Color(1.0, 0.95, 0.82, 1.0), "O portão do Olimpo se fechou atrás de você"]}
+		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
+		elif fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
 		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
 		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "O portão de Ares se fechou atrás de você")
 		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
