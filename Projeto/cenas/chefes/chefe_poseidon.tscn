@@ -17,5 +17,7 @@ paralaxe = Array[float]([0.015])
 paralaxe_frente = 0.045
 cor_fundo = Color(0.02, 0.1, 0.18, 1)
 fase_id = "poseidon"
+atenuar_forca = 0.7
+atenuar = Array[Rect2]([Rect2(520, 200, 300, 420)])
 inicio_fase = "res://cenas/areas/area07_poseidon.tscn"
 objetivo = "Poseidon lança ondas rentes ao chão: pule-as. De perto, cuidado com o tridente."

@@ -43,10 +43,19 @@ func _ready() -> void:
 	var cam := Camera2D.new(); cam.position = TELA / 2; add_child(cam); cam.make_current()
 	var cen := Node2D.new(); cen.z_index = -10; add_child(cen)
 	var bg := ColorRect.new(); bg.color = Color(0.03, 0.12, 0.2); bg.size = TELA; cen.add_child(bg)
-	for t in fundos:
+	for i in fundos.size():  # água do fundo ondulando devagar (mais calma que nas Ruínas) e fundo um pouco mais escuro
+		var t: Texture2D = fundos[i]
 		var s := Sprite2D.new(); s.texture = t; s.position = TELA / 2; s.scale = Vector2(TELA.x / t.get_width(), TELA.y / t.get_height()); cen.add_child(s)
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/mar_vivo.gdshader")
+		m.set_shader_parameter("area", Vector4(0.0, 0.3, 1.0, 1.0)); m.set_shader_parameter("forca", 0.55); m.set_shader_parameter("escurecer", 0.2 if i == 0 else 0.14)
+		m.set_shader_parameter("tingir", Vector4(0.18, 0.42, 0.58, 0.3))  # mais perto do mar, mais fundo: azul de entardecer
+		s.material = m
+		# outro enquadramento da mesma ruína: aproxima o mar e a escadaria (canto de baixo à direita) — outro lugar
+		s.scale *= 1.3; s.position = Vector2(TELA.x / 2 - 0.3 * TELA.x * 0.25, TELA.y / 2 - 0.3 * TELA.y / 2)
 	for i in PLATAFORMAS.size():
 		_plataforma(i, PLATAFORMAS[i][0], PLATAFORMAS[i][1], PLATAFORMAS[i][2])
+	var dest := Node2D.new(); dest.name = "Destaques"; add_child(dest)  # quina molhada das plataformas + marcas de ponto seguro
+	dest.draw.connect(_desenhar_destaques.bind(dest))
 	var fonte := Node2D.new(); fonte.name = "Fonte"; add_child(fonte)  # fonte das ondas (por cima da plataforma longa)
 	fonte.draw.connect(_desenhar_fonte.bind(fonte))
 	var frente := Node2D.new(); frente.name = "AguaFrente"; add_child(frente)  # água e espuma por cima das bases
@@ -100,8 +109,9 @@ func _desenhar_agua_frente(n: Node2D) -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta; _jorro += delta
-	var fn := get_node_or_null("Fonte")
-	if fn: fn.queue_redraw()
+	for nome in ["Fonte", "Destaques"]:
+		var fn := get_node_or_null(nome)
+		if fn: fn.queue_redraw()
 	if _terminou or not is_instance_valid(jogador): return
 	# última plataforma pisada (ponto de retorno)
 	if jogador.is_on_floor():
@@ -123,9 +133,45 @@ func _physics_process(delta: float) -> void:
 	if jogador.global_position.x > PORTAL_X - 30 and jogador.is_on_floor():
 		_terminou = true; EstadoTeste.salvar(); Audio.tocar("portal_abre")
 		print("TRAVESSIA fim t=%.1fs quedas=%d empurroes=%d ondas=%d" % [_t, quedas, empurroes, ondas_lancadas])
-		get_tree().change_scene_to_file(proxima_cena)
+		_mergulhar()
 	_mostrar_pule = _perigo_onda()
 	queue_redraw(); if has_node("AguaFrente"): $AguaFrente.queue_redraw()
+
+## Saída: o herói mergulha no portal — a água sobe da base da tela com bolhas e cobre tudo; a arena abre com o nome
+## do lugar ("Abismo de Atlântida") numa cor de água funda: muda de lugar, não só de cenário.
+func _mergulhar() -> void:
+	var c := CanvasLayer.new(); c.layer = 19; add_child(c)
+	var agua := ColorRect.new(); agua.color = Color(0.03, 0.2, 0.34, 0.0); agua.size = TELA; agua.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(agua)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(jogador, "modulate:a", 0.0, 0.5)
+	tw.tween_property(agua, "color:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+	for i in 18:
+		var b := ColorRect.new(); b.size = Vector2(6, 6) * randf_range(0.6, 1.6); b.color = Color(0.85, 0.95, 1, 0.7)
+		b.position = Vector2(PORTAL_X + randf_range(-80, 80), 560 + randf_range(0, 80)); c.add_child(b)
+		tw.tween_property(b, "position:y", b.position.y - randf_range(250, 520), 0.8).set_delay(randf() * 0.2)
+	EstadoTeste.entrada_pendente = "cupula_poseidon"
+	tw.chain().tween_callback(func(): get_tree().change_scene_to_file(proxima_cena))
+
+## Silhuetas legíveis: brilho molhado na quina de cada plataforma; nas plataformas seguras (sem ondas) uma concha
+## clara gravada na pedra e um halo calmo — ponto de espera. A longa (perigosa) não tem marca.
+func _desenhar_destaques(n: Node2D) -> void:
+	for i in PLATAFORMAS.size():
+		var p: Array = PLATAFORMAS[i]
+		var y: float = p[2] + 4.0
+		var brilho: float = 0.28 + 0.1 * sin(_t * 1.5 + i)
+		n.draw_line(Vector2(p[0] + 6, y), Vector2(p[1] - 6, y), Color(0.85, 0.97, 1.0, brilho), 2.0, true)
+		var px: float = p[0] + fmod(_t * 60.0 + i * 90.0, p[1] - p[0])  # reflexo correndo pela quina
+		n.draw_line(Vector2(px - 14, y), Vector2(px + 14, y), Color(1, 1, 1, 0.35), 2.0, true)
+		if i == LONGA: continue
+		var c := Vector2((p[0] + p[1]) / 2.0, p[2] + 14.0)
+		var pulso: float = 0.5 + 0.5 * sin(_t * 2.0 + i)
+		var halo := PackedVector2Array()
+		for a in 25: halo.append(c + Vector2(cos(TAU * a / 24.0) * 30.0, sin(TAU * a / 24.0) * 6.0))
+		n.draw_colored_polygon(halo, Color(0.5, 0.9, 1.0, 0.08 + 0.06 * pulso))
+		for k in 5:  # concha: leque de 5 raias
+			var ang: float = PI + PI * (k + 0.5) / 5.0
+			n.draw_line(c + Vector2(0, 3), c + Vector2(cos(ang) * 11.0, sin(ang) * 6.0 + 3), Color(0.9, 0.98, 1.0, 0.45 + 0.25 * pulso), 1.5, true)
+		n.draw_arc(c + Vector2(0, 3), 11.0, PI, TAU, 12, Color(0.9, 0.98, 1.0, 0.45 + 0.25 * pulso), 1.5, true)
 
 func _anunciar() -> void:
 	_anunciando = true; Audio.tocar("aviso_carga", -14.0); Audio.tocar("onda_acumular", -7.0)

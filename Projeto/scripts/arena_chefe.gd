@@ -24,6 +24,7 @@ extends Node2D
 @export var musica: String = ""
 ## Retângulos do fundo (em pixels de tela) cujo contraste é reduzido localmente (ex.: estátua de Ares).
 @export var atenuar: Array[Rect2] = []
+@export var atenuar_forca: float = 1.0
 ## Chão e paredes (padrão: piso desenhado em y 574, arena entre 200 e 1110). Áreas com chão pintado no fundo
 ## (Estige) usam o chão da própria pintura: y_chao mais baixo, sem `piso`, e limites próprios.
 @export var y_chao: float = 574.0
@@ -62,6 +63,7 @@ func _ready() -> void:
 	for r in atenuar:  # máscara suave que escurece e dessatura um trecho do fundo
 		var cr := ColorRect.new(); cr.position = r.position; cr.size = r.size; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/atenuar.gdshader"); cr.material = m; cen.add_child(cr)
+		m.set_shader_parameter("escurecer", 0.38 * atenuar_forca); m.set_shader_parameter("dessaturar", 0.55 * atenuar_forca); m.set_shader_parameter("contraste", 1.0 - 0.45 * atenuar_forca)
 	var chao := StaticBody2D.new(); chao.position = Vector2(190, y_chao); chao.collision_mask = 6; add_child(chao)
 	if piso:
 		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4)
@@ -103,7 +105,8 @@ func _ready() -> void:
 	_montar_hud()
 	if EstadoTeste.entrada_pendente != "":
 		EstadoTeste.entrada_pendente = ""
-		hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
+		if fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
+		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
 		if chefe and inimigos_config.is_empty(): chefe.tempo = 2.2  # o chefe espera o nome do lugar aparecer antes do primeiro golpe
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
@@ -137,6 +140,10 @@ func _ambiente() -> void:
 		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); add_child(th)
 	if scene_file_path.ends_with("area05_hades.tscn"):  # rio, barqueiro, almas distantes, luz na alavanca e na saída
 		var es := Node2D.new(); es.set_script(load("res://scripts/ambiente_estige.gd")); add_child(es)
+	if fase_id == "poseidon" and scene_file_path.ends_with("area07_poseidon.tscn"):  # mar agitado, arrebentação, chuva
+		var ar := Node2D.new(); ar.set_script(load("res://scripts/ambiente_ruinas_poseidon.gd")); add_child(ar)
+	if fase_id == "poseidon" and scene_file_path.ends_with("chefe_poseidon.tscn"):  # dentro da cúpula: raios, cáustica, bolhas
+		var ac := Node2D.new(); ac.set_script(load("res://scripts/ambiente_cupula_poseidon.gd")); add_child(ac)
 	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
 		var ae := Node2D.new(); ae.set_script(load("res://scripts/ambiente_entrada_ares.gd")); add_child(ae)
 	if fase_id == "ares" and scene_file_path.ends_with("chefe_ares.tscn"): a.forja = Rect2(990, 400, 160, 70)
