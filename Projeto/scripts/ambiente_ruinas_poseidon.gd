@@ -3,7 +3,7 @@ extends Node2D
 ## borrifo levado pelo vento e chuva fina. Tudo decorativo, sem contorno escuro nem crista alta (isso é da onda perigosa).
 ## A faixa de combate fica legível com `atenuar` na cena (fundo um pouco mais escuro atrás dos personagens).
 const TELA := Vector2(1280, 720)
-const ROCHAS := [Vector2(150, 455), Vector2(560, 418), Vector2(905, 430), Vector2(1190, 470)]  # pontos de arrebentação na pintura
+const ROCHAS := [Vector2(505, 368), Vector2(800, 338), Vector2(1110, 395), Vector2(1000, 262)]  # pontos de arrebentação na pintura (praia v004)
 var _t := 0.0
 var _gotas: Array = []
 

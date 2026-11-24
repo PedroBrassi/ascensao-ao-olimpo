@@ -1,25 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area07_L1_ceu.png" id="f0"]
-[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area07_L2_meio.png" id="f1"]
-[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/piso.png" id="p"]
-[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area07_L3_frente.png" id="pp"]
+[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area07_praia.png" id="f0"]
 
 [node name="Area07" type="Node2D"]
 script = ExtResource("1")
-fundos = Array[Texture2D]([ExtResource("f0"), ExtResource("f1")])
-piso = ExtResource("p")
-primeiro_plano = ExtResource("pp")
+fundos = Array[Texture2D]([ExtResource("f0")])
 proxima_cena = "res://cenas/areas/travessia_poseidon.tscn"
 titulo = "Ruínas Alagadas"
-paralaxe = Array[float]([0.0, 0.02])
-paralaxe_frente = 0.05
+paralaxe = Array[float]([0.0])
+y_chao = 600.0
 cor_fundo = Color(0.03, 0.12, 0.2, 1)
 inimigos_config = [{"nome_exibicao": "Marinheiro Afogado", "personagem": "inimigo_poseidon", "vida_maxima": 4, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 70.0, "alcance_corpo": 220.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.3, "cor_ataque": Color(0.3, 0.75, 1, 1), "x": 740.0}, {"nome_exibicao": "Marinheiro Afogado", "personagem": "inimigo_poseidon", "vida_maxima": 4, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 70.0, "alcance_corpo": 220.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 1.8, "cor_ataque": Color(0.3, 0.75, 1, 1), "x": 920.0}, {"nome_exibicao": "Marinheiro Afogado", "personagem": "inimigo_poseidon", "vida_maxima": 4, "escala": 0.8, "tipo_ataque": "corpo", "velocidade": 70.0, "alcance_corpo": 220.0, "preparacao": 0.8, "duracao_golpe": 0.25, "recuperacao": 1.0, "intervalo": 2.2, "cor_ataque": Color(0.3, 0.75, 1, 1), "x": 1060.0}]
 cor_portal = Color(0.3, 0.75, 1, 1)
 fase_id = "poseidon"
-atenuar_forca = 0.45
-atenuar = Array[Rect2]([Rect2(140, 300, 1020, 330)])
 inicio_fase = "res://cenas/areas/area07_poseidon.tscn"
-objetivo = "Vença os afogados nas ruínas alagadas."
+objetivo = "Vença os afogados na praia das ruínas."

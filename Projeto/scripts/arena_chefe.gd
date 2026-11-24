@@ -3,6 +3,10 @@ extends Node2D
 ## Na vitória, o protagonista absorve a essência (EstadoTeste.fase_essencia = indice_essencia).
 @export var fundos: Array[Texture2D] = []
 @export var piso: Texture2D
+## Faixa horizontal coberta pelo piso (x inicial, x final) e quanto a pisada fica abaixo do topo detectado da arte
+## (px da textura: em arte vista um pouco de cima, o pé fica no meio do tampo, não na quina de trás).
+@export var piso_faixa: Vector2 = Vector2(190.0, 1120.0)
+@export var piso_afundar: float = 0.0
 @export var primeiro_plano: Texture2D
 @export var chefe_config: Dictionary = {}
 @export var proxima_cena: String = "res://cenas/menu_inicial.tscn"
@@ -76,10 +80,10 @@ func _ready() -> void:
 		m.set_shader_parameter("escurecer", 0.38 * atenuar_forca); m.set_shader_parameter("dessaturar", 0.55 * atenuar_forca); m.set_shader_parameter("contraste", 1.0 - 0.45 * atenuar_forca)
 	var chao := StaticBody2D.new(); chao.position = Vector2(190, y_chao); chao.collision_mask = 6; add_child(chao)
 	if piso:
-		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4)
-		var esc: float = 930.0 / piso.get_width()  # o piso sempre cobre a largura da arena
+		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(piso_faixa.x - 190.0, -4)
+		var esc: float = (piso_faixa.y - piso_faixa.x) / piso.get_width()  # o piso cobre a faixa da arena (padrão 190–1120)
 		v.scale = Vector2(esc, esc); chao.add_child(v)
-		v.position.y = 3.0 - _topo_piso(piso) * esc  # a superfície visível do piso fica na altura da colisão
+		v.position.y = 3.0 - (_topo_piso(piso) + piso_afundar) * esc  # a superfície visível do piso fica na altura da colisão
 	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(chao_x.y - chao_x.x, 52); col.shape = rs; col.position = Vector2((chao_x.x + chao_x.y) / 2.0 - 190.0, 26); chao.add_child(col)
 	for x in [paredes.x, paredes.y]:  # paredes invisíveis nas bordas da arena
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 700); c.shape = r; p.add_child(c); add_child(p)
