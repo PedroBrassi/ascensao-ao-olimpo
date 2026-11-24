@@ -15,6 +15,7 @@ var posicao_checkpoint: Vector2 = Vector2(470, 574)
 var inimigo_derrotado: bool = false
 var espelho_resolvido: bool = false   # puzzle do Jardim
 var dicas_vistas: Dictionary = {}     # dicas do tutorial já mostradas nesta sessão
+var entrada_pendente: String = ""   # transição de chegada a mostrar na próxima cena (não salva)
 var ramo_final: String = ""           # escolha do epílogo (não salva)
 var abrir_creditos: bool = false      # menu abre direto nos créditos (fim do epílogo)
 var carregado: bool = false

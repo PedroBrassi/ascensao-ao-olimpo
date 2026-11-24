@@ -59,6 +59,10 @@ func _finalizar(tipo: String) -> void:
 		tela.get_node("Descricao").text = "O disco do portal acendeu e o Espinheiro caiu.\nAfrodite aguarda no santuário."
 		tela.get_node("Reiniciar").text = "Seguir para o Santuário"
 		_concluir_jardim()
+		# em vez do painel: o herói atravessa o portal e a luz leva ao Santuário
+		estado.entrada_pendente = "santuario"
+		cena.atravessar_portal(func(): get_tree().change_scene_to_file(SANTUARIO))
+		return
 	else:
 		tela.get_node("Titulo").text = "TENTE NOVAMENTE"
 		tela.get_node("Descricao").text = "No Jardim as tentativas são livres.\nSalte para evitar as raízes e ataque quando surgir ATAQUE!"

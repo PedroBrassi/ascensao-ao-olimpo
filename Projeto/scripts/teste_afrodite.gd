@@ -53,6 +53,23 @@ func _ready() -> void:
 		jogador.ponto_de_retorno = estado.posicao_checkpoint
 		jogador.global_position = estado.posicao_checkpoint
 
+## Travessia: o herói caminha para dentro do redemoinho, encolhe e some; a luz rosa toma a tela e leva ao Santuário.
+func atravessar_portal(depois: Callable) -> void:
+	hud.bloquear_pausa = true
+	var v: Node2D = jogador.get_node("Visual"); var alvo: Vector2 = $Portal.global_position
+	jogador.process_mode = Node.PROCESS_MODE_DISABLED
+	Audio.tocar("portal_abre", 0.0)
+	var c := CanvasLayer.new(); c.layer = 30; add_child(c)
+	var f := ColorRect.new(); f.color = Color(1, 0.86, 0.93, 0.0); f.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(f)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(jogador, "global_position:x", alvo.x, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(v, "scale", v.scale * 0.25, 0.7).set_delay(0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(v, "modulate", Color(2.0, 1.6, 1.9, 0.0), 0.7).set_delay(0.2)
+	tw.tween_method(func(k: float): Efeitos.faiscas(alvo + Vector2(0, -100), Color(1, 0.75, 0.88), 6), 0.0, 1.0, 0.6).set_delay(0.3)
+	tw.tween_property(f, "color:a", 1.0, 0.6).set_delay(0.55)
+	tw.chain().tween_property(f, "color", Color(1, 0.8, 0.55, 1.0), 0.35)  # o rosa vira o dourado do fim de tarde do Santuário
+	tw.chain().tween_callback(depois)
+
 ## Vida e luz do Jardim: fachos de sol, poeira, pétalas, halos atrás do que é interativo e folhagem ao vento.
 func _montar_cenario() -> void:
 	var amb := Node2D.new(); amb.set_script(load("res://scripts/ambiente_jardim.gd"))

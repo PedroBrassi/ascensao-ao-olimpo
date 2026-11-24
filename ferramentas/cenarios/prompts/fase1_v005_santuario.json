@@ -1,0 +1,34 @@
+[
+ {
+  "nome": "fase1_v005_santuario_A_s7",
+  "prompt": "A sacred Greek sanctuary of Aphrodite on a high marble terrace at golden hour sunset. In the center background a tall marble statue of Aphrodite stands in an apse, framed by a huge round rose window (rosette) of pink and gold glass glowing with the low sun. Marble colonnade on both sides with climbing red and pink rose bushes, hanging rose garlands, golden braziers. Far behind, the sea and a warm orange-pink-violet sunset sky. The lower third is a wide flat empty polished marble terrace floor with a gold mosaic inlay, clear for combat. Warm golden rim light, long soft shadows. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer arena composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 7,
+  "prefixo": "Ascensao_Cenarios/fase1_v005_santuario_A_s7"
+ },
+ {
+  "nome": "fase1_v005_santuario_A_s19",
+  "prompt": "A sacred Greek sanctuary of Aphrodite on a high marble terrace at golden hour sunset. In the center background a tall marble statue of Aphrodite stands in an apse, framed by a huge round rose window (rosette) of pink and gold glass glowing with the low sun. Marble colonnade on both sides with climbing red and pink rose bushes, hanging rose garlands, golden braziers. Far behind, the sea and a warm orange-pink-violet sunset sky. The lower third is a wide flat empty polished marble terrace floor with a gold mosaic inlay, clear for combat. Warm golden rim light, long soft shadows. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer arena composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 19,
+  "prefixo": "Ascensao_Cenarios/fase1_v005_santuario_A_s19"
+ },
+ {
+  "nome": "fase1_v005_santuario_C_s7",
+  "prompt": "A ceremonial marble courtyard of the temple of Aphrodite high above the clouds at sunset. Center background: a monumental round rosette window of rose-gold stained glass behind a serene white marble statue of the goddess holding a crescent moon. Symmetrical white marble arches and steps, rose hedges and petals, two tall bronze braziers with soft flames, warm golden light and violet shadows, distant sea of clouds. The lower third is a wide flat empty marble floor with a circular pink marble mosaic, clear for combat. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer arena composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 7,
+  "prefixo": "Ascensao_Cenarios/fase1_v005_santuario_C_s7"
+ },
+ {
+  "nome": "fase1_v005_santuario_C_s19",
+  "prompt": "A ceremonial marble courtyard of the temple of Aphrodite high above the clouds at sunset. Center background: a monumental round rosette window of rose-gold stained glass behind a serene white marble statue of the goddess holding a crescent moon. Symmetrical white marble arches and steps, rose hedges and petals, two tall bronze braziers with soft flames, warm golden light and violet shadows, distant sea of clouds. The lower third is a wide flat empty marble floor with a circular pink marble mosaic, clear for combat. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer arena composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 19,
+  "prefixo": "Ascensao_Cenarios/fase1_v005_santuario_C_s19"
+ }
+]

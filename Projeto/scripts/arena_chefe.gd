@@ -95,6 +95,9 @@ func _ready() -> void:
 	Audio.musica(musica if musica != "" else fase_id)
 	_ambiente()
 	_montar_hud()
+	if EstadoTeste.entrada_pendente != "":
+		EstadoTeste.entrada_pendente = ""
+		hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
 		chefe.morreu.connect(_vitoria)
