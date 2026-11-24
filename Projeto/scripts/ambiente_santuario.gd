@@ -24,8 +24,21 @@ func _ready() -> void:
 		if tex:
 			var s := Sprite2D.new(); s.texture = tex; s.scale = Vector2.ONE * (altura_braseiro / tex.get_height())
 			s.position = b - Vector2(0, altura_braseiro / 2.0); add_child(s)
+	# chama animada por shader (ruído fractal subindo) sobre a boca de cada braseiro
+	var sh: Shader = load("res://shaders/fogo.gdshader")
+	for i in braseiros.size():
+		var f := ColorRect.new(); f.size = Vector2(78, 124); f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.position = braseiros[i] - Vector2(39, altura_braseiro * 0.9 + 106); f.z_index = -1  # atrás do braseiro: a borda da bacia esconde a base
+		var m := ShaderMaterial.new(); m.shader = sh; m.set_shader_parameter("semente", i * 17.3); f.material = m; add_child(f)
 	for i in 40: _poeira.append([Vector2(randf() * TELA.x, randf() * 560.0), randf() * TAU, randf_range(0.6, 1.6)])
 	for i in 9: _petalas.append([Vector2(randf() * TELA.x, randf() * 560.0), randf() * TAU, randf_range(0.6, 1.0)])
+	# céu derivando e roseiras da frente balançando (camadas montadas pela arena)
+	var arena := get_parent()
+	if "_camadas" in arena and not arena._camadas.is_empty():
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/ceu_vivo.gdshader"); m.set_shader_parameter("deriva", 0.01); arena._camadas[0][0].material = m
+	for c in arena.get_children():
+		if c is Sprite2D and c.z_index == 10:
+			var mb := ShaderMaterial.new(); mb.shader = load("res://shaders/balanco_folhagem.gdshader"); mb.set_shader_parameter("amplitude", 2.6); c.material = mb
 	_fogo = Node2D.new(); var mat := CanvasItemMaterial.new(); mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _fogo.material = mat
 	_fogo.draw.connect(_desenhar_fogo); add_child(_fogo)
 	for i in 18: _brasas.append([randi() % braseiros.size(), randf(), randf_range(-1, 1)])
@@ -77,10 +90,14 @@ func _draw() -> void:
 		var pet := PackedVector2Array()
 		for a in 9: pet.append(p[0] + Vector2(cos(TAU * a / 8.0) * 5.0 * p[2], sin(TAU * a / 8.0) * 2.4 * p[2]).rotated(p[1]))
 		draw_colored_polygon(pet, Color(0.72, 0.16, 0.22, 0.85))
-	for i in braseiros.size():  # chamas opacas (laranja; o brilho aditivo fica no nó _fogo)
-		_chama(braseiros[i] - Vector2(0, altura_braseiro * 0.9), 1.6, i * 2.0)
 
 func _desenhar_fogo() -> void:
+	# raios de luz girando devagar na rosácea (o vidro "acende" em setores)
+	for k in 12:
+		var a: float = _t * 0.12 + k * TAU / 12.0
+		var forca: float = 0.5 + 0.5 * sin(_t * 0.7 + k * 1.9)
+		var v1 := Vector2.RIGHT.rotated(a - 0.07); var v2 := Vector2.RIGHT.rotated(a + 0.07)
+		_fogo.draw_colored_polygon(PackedVector2Array([ROSACEA + v1 * 40.0, ROSACEA + v1 * 205.0, ROSACEA + v2 * 205.0, ROSACEA + v2 * 40.0]), Color(0.35, 0.22, 0.12, 0.25 * forca))
 	# braseiros: luz tremulando + chama + fagulhas subindo
 	for i in braseiros.size():
 		var b: Vector2 = braseiros[i]; var boca := b - Vector2(0, altura_braseiro * 0.9)

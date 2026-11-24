@@ -36,6 +36,11 @@ signal abriu_guarda # entrou na recuperação (abertura)
 @export var largura_faixa: float = 220.0
 @export var raio_duplo: bool = false
 @export var preparacao_segundo_raio: float = 0.65
+## Ataque com animação própria montada a partir dos quadros de "atacar" (ex.: Afrodite ergue a crescente e lança).
+@export var quadros_preparo: Array = []    # índices de "atacar" tocados durante a preparação (o último fica parado)
+@export var quadros_golpe: Array = []      # índices tocados no disparo
+@export var estilo_projetil: String = ""   # "petalas" = esfera de pétalas de Afrodite (esfera_petalas.gd)
+@export var ponto_carga: Vector2 = Vector2(60, -95)  # onde a esfera se forma (local, olhando para a direita)
 
 enum Fase { ESPERA, PREPARANDO, GOLPE, RECUPERANDO }
 const ALTURA_ESFERA := 36.0   # altura do centro da esfera de Afrodite (acima do chão)
@@ -80,11 +85,19 @@ func _ready() -> void:
 	sprite.scale = Vector2(escala, escala)
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)
+	if not quadros_preparo.is_empty(): _montar_animacoes()
 	sprite.play("parado")
 	var forma := CollisionShape2D.new()
 	var r := RectangleShape2D.new(); r.size = Vector2(56, 150 * escala / 0.7)
 	forma.shape = r; forma.position = Vector2(0, -r.size.y / 2)
 	add_child(forma)
+
+func _montar_animacoes() -> void:
+	var sf: SpriteFrames = sprite.sprite_frames.duplicate()
+	for par in [["preparo", quadros_preparo], ["golpe_esp", quadros_golpe]]:
+		sf.add_animation(par[0]); sf.set_animation_loop(par[0], false); sf.set_animation_speed(par[0], 14.0)
+		for i in par[1]: sf.add_frame(par[0], sf.get_frame_texture("atacar", int(i)))
+	sprite.sprite_frames = sf
 
 func _jogador() -> Node2D:
 	return get_tree().get_first_node_in_group(&"jogador")
@@ -171,7 +184,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	sprite.flip_h = lado < 0
 	if fase == Fase.RECUPERANDO:  # pose de abertura: arma baixa, corpo inclinado, cor fria
-		_animar("parado", 0.25)
+		if not (sprite.animation == &"golpe_esp" and sprite.is_playing()): _animar("parado", 0.25)
+	elif not quadros_preparo.is_empty() and fase == Fase.PREPARANDO:
+		_animar("preparo", quadros_preparo.size() / 14.0 / maxf(preparacao * 0.8, 0.05))  # chega à pose erguida com folga
+	elif not quadros_golpe.is_empty() and fase == Fase.GOLPE:
+		_animar("golpe_esp", 1.0)
 	elif fase != Fase.ESPERA:
 		_animar("atacar", sprite.sprite_frames.get_frame_count("atacar") / sprite.sprite_frames.get_animation_speed("atacar") / (preparacao + duracao_golpe))
 	elif _flash > 0.05:
@@ -238,7 +255,7 @@ func _aplicar_golpe(j: Node2D) -> void:
 			j.velocity.x = signf(j.global_position.x - global_position.x) * 420.0; j.velocity.y = -260.0  # empurrão
 
 func _disparar() -> void:
-	var p := preload("res://scripts/projetil.gd").new()
+	var p: Area2D = (load("res://scripts/esfera_petalas.gd") if estilo_projetil == "petalas" else preload("res://scripts/projetil.gd")).new()
 	p.direcao = lado; p.velocidade = velocidade_projetil; p.cor = cor_ataque; p.dano = dano
 	p.global_position = global_position + Vector2(lado * 60, -70 * _k())
 	p.y_final = global_position.y - ALTURA_ESFERA  # desce até a altura das canelas: pular resolve
@@ -295,11 +312,19 @@ func _draw() -> void:
 	var mao := Vector2(lado * 60, -70 * _k())
 	match atual:
 		"projetil":
-			if fase == Fase.PREPARANDO:  # esfera cresce na mão + trilha rente ao chão (= pular)
+			if fase == Fase.PREPARANDO and estilo_projetil == "petalas":
+				_desenhar_carga_petalas(Vector2(ponto_carga.x * lado, ponto_carga.y), k)
+			elif fase == Fase.PREPARANDO:  # esfera cresce na mão
 				for i in 3:
 					draw_arc(mao, 10 + 22 * k + i * 6, 0, TAU, 32, Color(cor_ataque, (0.5 - i * 0.15) * k), 2.0, true)
 				draw_circle(mao, 5 + 14 * k, Color(cor_ataque, 0.4 + 0.5 * k))
 				draw_circle(mao, 3 + 6 * k, Color(1, 1, 1, 0.8 * k))
+			if fase == Fase.GOLPE and estilo_projetil == "petalas":  # nascimento: clarão na crescente e rastro até a mão
+				var f: float = clampf(tempo / maxf(duracao_golpe, 0.01), 0.0, 1.0)
+				var pc := Vector2(ponto_carga.x * lado, ponto_carga.y)
+				draw_circle(pc, 18.0 + 30.0 * (1.0 - f), Color(1, 0.9, 0.96, 0.6 * f))
+				draw_line(pc, mao, Color(1, 0.85, 0.95, 0.8 * f), 8.0 * f, true)
+			if fase == Fase.PREPARANDO:  # trilha rente ao chão (= pular)
 				var y := -ALTURA_ESFERA
 				for i in 14:
 					var x0 := lado * (90 + i * 46)
@@ -413,6 +438,27 @@ func _draw() -> void:
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
 
 ## Contorno legível em qualquer piso (inclusive o vermelho de Ares): halo escuro + traço claro na cor do ataque.
+## Preparação da esfera de Afrodite: pétalas espiralam para a crescente erguida e se fundem numa esfera que cresce.
+func _desenhar_carga_petalas(c: Vector2, k: float) -> void:
+	var cor_p := Color(1, 0.62, 0.8)
+	for i in 18:
+		var f: float = fmod(i / 18.0 + _t * 0.9, 1.0)  # 0 = longe, 1 = chegou
+		var raio: float = 140.0 * (1.0 - f) * (0.4 + 0.6 * (1.0 - k * 0.5))
+		var ang: float = i * 2.39 + f * 4.0
+		var p := c + Vector2(cos(ang), sin(ang) * 0.75) * raio
+		var pet := PackedVector2Array()
+		var tam: float = 6.0 * (0.5 + 0.5 * (1.0 - f))
+		for a in 9: pet.append(p + Vector2(cos(TAU * a / 8.0) * tam, sin(TAU * a / 8.0) * tam * 0.45).rotated(ang + _t * 3.0))
+		draw_colored_polygon(pet, Color(cor_p, minf(k * 1.6, 1.0) * sin(f * PI) * 0.95))
+	var r: float = 4.0 + 13.0 * k
+	draw_circle(c, r + 14.0, Color(cor_ataque, 0.22 * k))
+	draw_circle(c, r + 1.5, Color(0.35, 0.05, 0.22, 0.8 * k))   # contorno escuro: contraste com o fundo rosado
+	draw_circle(c, r, Color(cor_ataque, 0.95 * k))
+	draw_circle(c, r * 0.5, Color(1, 1, 1, 0.95 * k))
+	for i in 4:  # raios girando = energia acumulando
+		var v := Vector2.RIGHT.rotated(_t * 4.0 + i * TAU / 4.0)
+		draw_line(c + v * (r + 4.0), c + v * (r + 10.0 + 10.0 * k), Color(1, 0.9, 0.96, 0.7 * k), 2.0, true)
+
 func _borda(r: Rect2, forca: float) -> void:
 	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.55 * forca), false, 6.0)
 	draw_rect(r, Color(cor_ataque.lightened(0.55), 0.55 + 0.45 * forca), false, 2.5)

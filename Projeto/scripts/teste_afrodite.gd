@@ -76,11 +76,15 @@ func _montar_cenario() -> void:
 	amb.destaques = [[POS_ESPELHO + Vector2(0, -80), 80.0, Color(1, 0.95, 0.75, 0.5)], [$Portal.global_position + Vector2(0, -105), 120.0, Color(1, 0.85, 0.92, 0.5)]]
 	add_child(amb)
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/balanco_folhagem.gdshader"); $PrimeiroPlano.material = m
-	$PrimeiroPlano.modulate = Color(0.86, 0.84, 0.86)  # o mais próximo fica um pouco mais escuro: contraluz, profundidade
+	$PrimeiroPlano.modulate = Color(0.86, 0.84, 0.86)
+	var ceu := ShaderMaterial.new(); ceu.shader = load("res://shaders/ceu_vivo.gdshader"); ceu.set_shader_parameter("mar_y", 0.575); $Cenario/CeuMar.material = ceu
+	var cas := ShaderMaterial.new(); cas.shader = cas_shader(); cas.set_shader_parameter("deriva", 0.0); cas.set_shader_parameter("cascata", Vector4(0.205, 0.55, 0.24, 0.66)); $Cenario/Jardins.material = cas  # o mais próximo fica um pouco mais escuro: contraluz, profundidade
 	# vinheta quente nas bordas (abaixo da folhagem da frente): o olhar vai para o centro do palco
 	var g := Gradient.new(); g.colors = PackedColorArray([Color(0.25, 0.12, 0.1, 0.0), Color(0.25, 0.12, 0.1, 0.0), Color(0.22, 0.1, 0.08, 0.32)]); g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
 	var t := GradientTexture2D.new(); t.gradient = g; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.45); t.fill_to = Vector2(1.05, 0.45); t.width = 256; t.height = 144
 	var vin := Sprite2D.new(); vin.texture = t; vin.centered = false; vin.scale = Vector2(5, 5); vin.z_index = 9; add_child(vin)
+
+func cas_shader() -> Shader: return load("res://shaders/ceu_vivo.gdshader")
 
 func _atualizar_objetivo(dur: float = 5.0) -> void:
 	if not espelho.resolvido:
