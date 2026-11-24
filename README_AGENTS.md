@@ -235,3 +235,11 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
   jardim = carga do receptor, portal 0→1→2, travessia leva ao Santuário; pulo = sem dano; contato = −1 vida por esfera e esfera se desfaz; vitória = essência 1, bênção, saída para `area03_ares`.
 - Clipe com áudio: `--write-movie clip.avi` (Movie Maker, 60 fps, MJPEG + PCM) + ffmpeg → `Drive/08_validacao/fase1/ataque/clipe_ataque_afrodite.mp4`.
 - Comparativos e capturas: `Drive/08_validacao/fase1/` (`resumo_fase1.jpg`, `comparativo_jardim.jpg`, `comparativo_santuario.jpg`, `ataque/ataque_fases.jpg`).
+
+## Fase 2 visual — Etapa 1 (24/11): animação do escudo e da estocada de Ares
+- Poses novas renderizadas do mesmo rig/lança/escudo: `ferramentas/sprites/poses_ares.py` (via `render_sprites.py --poses`, opção nova): IK nos braços (alvos no mundo), giro de tronco/pernas e orientação da lança corrigida pela mão. Ações: guarda (loop), bloqueio, preparo, estocada, recupera. Render em **384 px com zoom 1.95** (mesma escala de pixel dos 256 px; a lança estendida cabe no quadro):
+  `python -I render_sprites.py -- ares.glb saida --size 384 --zoom 1.95 <args de arma do personagens.sh> --poses poses_ares.py --anims ... --range "guarda:1000:1012:1,bloqueio:1100:1108:1,preparo:1200:1213:1,estocada:1300:1307:1,recupera:1400:1413:1"`.
+  Quadros em `Projeto/assets/characters/ares/<pose>/` e `Drive/06_prontos_para_o_jogo/personagens/ares/v002_poses/`.
+- `chefe.gd`: `poses_extras` {nome: [fps, loop]} carrega as pastas; `_alinhar_pes()` mantém os pés no lugar com quadros de tamanhos diferentes; com "guarda": ESPERA = guarda/andar, PREPARANDO = preparo (chega à pose em 80%), GOLPE = estocada (30 fps), RECUPERANDO = recupera; bloqueio = escudo cede (pose + recuo do sprite), faíscas no escudo e som `escudo_bloqueio`; estocada = som `estocada` + poeira (`poeira.gd`) + rastro fino até a ponta (`ponta_lanca`). Tempos, alcance, avanço e dano **inalterados** (deslocamento continua na lógica). `SEM_POSES=1` volta ao visual antigo (comparação).
+- Sons: `ferramentas/audio/sfx_ares.py` → `escudo_bloqueio.ogg`, `estocada.ogg`.
+- Teste: `testes/teste_ares_ciclo.gd [pasta]` (estocada evitada recuando no aviso → contra-ataque na abertura → golpe pela frente bloqueado). Capturas antes/depois em `Drive/08_validacao/fase2/{antes,depois}/ciclo/`, clipe `depois/clipe_ciclo_ares.mp4`.
