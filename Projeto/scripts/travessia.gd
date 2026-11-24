@@ -44,9 +44,10 @@ func _ready() -> void:
 	var bg := ColorRect.new(); bg.color = Color(0.03, 0.12, 0.2); bg.size = TELA; cen.add_child(bg)
 	for t in fundos:
 		var s := Sprite2D.new(); s.texture = t; s.position = TELA / 2; s.scale = Vector2(TELA.x / t.get_width(), TELA.y / t.get_height()); cen.add_child(s)
-	var piso: Texture2D = load("res://assets/cenario/poseidon/piso.png")
 	for i in PLATAFORMAS.size():
-		_plataforma(piso, PLATAFORMAS[i][0], PLATAFORMAS[i][1], PLATAFORMAS[i][2])
+		_plataforma(i, PLATAFORMAS[i][0], PLATAFORMAS[i][1], PLATAFORMAS[i][2])
+	var frente := Node2D.new(); frente.name = "AguaFrente"; add_child(frente)  # água e espuma por cima das bases
+	frente.draw.connect(_desenhar_agua_frente.bind(frente))
 	for x in [140.0, 1250.0]:
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 700); c.shape = r; p.add_child(c); add_child(p)
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
@@ -55,21 +56,41 @@ func _ready() -> void:
 	Audio.musica(fase_id)
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(EstadoTeste.tentativas)
+	hud.reinicio_gasta_tentativa = false  # reiniciar a travessia é grátis (volta ao começo do trecho)
 	hud.mostrar_objetivo("Atravesse até a cúpula de Atlântida. Na plataforma longa, pule as ondas.", 6.0)
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(func(): get_tree().reload_current_scene())
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(func(): get_tree().reload_current_scene.call_deferred())
 
-## Plataforma: fatia da arte do piso de Poseidon (a borda de cima alinhada à colisão).
-func _plataforma(tex: Texture2D, x0: float, x1: float, y: float) -> void:
+## Plataforma: arte do piso de Poseidon com laterais e base quebradas (ferramentas/cenarios/plataformas_travessia.py).
+## O topo da imagem é a superfície: alinhado com a colisão.
+func _plataforma(i: int, x0: float, x1: float, y: float) -> void:
 	var corpo := StaticBody2D.new(); corpo.position = Vector2(x0, y); corpo.collision_mask = 6; add_child(corpo)
-	var esc: float = 0.727; var topo: float = 32.0
 	var larg: float = x1 - x0
-	var s := Sprite2D.new(); s.texture = tex; s.centered = false; s.region_enabled = true
-	s.region_rect = Rect2(fmod(x0 * 1.7, tex.get_width() - larg / esc), topo, larg / esc, tex.get_height() - topo)
-	s.scale = Vector2(esc, esc); s.position = Vector2(0, 3); corpo.add_child(s)
+	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/poseidon/travessia_plat_%d.png" % i); s.centered = false
+	s.scale = Vector2.ONE * (larg / s.texture.get_width()); s.position = Vector2(0, 3); corpo.add_child(s)
 	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 40); col.shape = r; col.position = Vector2(larg / 2, 20); corpo.add_child(col)
+
+## Água translúcida na frente das bases + espuma decorativa (baixa, cinza-clara e achatada: não se confunde com a crista
+## da onda perigosa, que fica em cima da plataforma, com contorno escuro e crista branca alta).
+func _desenhar_agua_frente(n: Node2D) -> void:
+	n.draw_rect(Rect2(0, AGUA_Y + 4, TELA.x, TELA.y - AGUA_Y), Color(0.05, 0.3, 0.48, 0.45))
+	for p in PLATAFORMAS:
+		var y: float = AGUA_Y + 4
+		if p[2] + 100.0 < AGUA_Y: continue  # base não toca a água
+		var x: float = p[0] - 14.0
+		var k := 0
+		while x < p[1] + 14.0:  # espuma irregular e achatada (elipses de tamanhos e alturas variados)
+			var r := fmod(sin(k * 12.9898 + p[0]) * 43758.5453, 1.0); r = absf(r)
+			var bal: float = sin(_t * (1.6 + r) + k * 1.7)
+			var rx: float = 7.0 + 9.0 * r; var ry: float = 2.0 + 1.5 * r
+			var pts := PackedVector2Array()
+			for a in 13: pts.append(Vector2(x + cos(TAU * a / 12.0) * rx, y + 1.5 * bal + sin(TAU * a / 12.0) * ry))
+			n.draw_colored_polygon(pts, Color(0.85, 0.92, 0.96, 0.25 + 0.25 * r))
+			x += 8.0 + 10.0 * r; k += 1
+		for lado in [p[0] - 4.0, p[1] + 4.0]:  # respingo nas quinas
+			n.draw_circle(Vector2(lado, y - 3 - 3 * absf(sin(_t * 3.0 + lado))), 5.0, Color(0.9, 0.95, 1, 0.5))
 
 func _physics_process(delta: float) -> void:
 	_t += delta
@@ -95,11 +116,12 @@ func _physics_process(delta: float) -> void:
 		_terminou = true; EstadoTeste.salvar(); Audio.tocar("portal_abre")
 		print("TRAVESSIA fim t=%.1fs quedas=%d empurroes=%d ondas=%d" % [_t, quedas, empurroes, ondas_lancadas])
 		get_tree().change_scene_to_file(proxima_cena)
-	queue_redraw()
+	_mostrar_pule = _perigo_onda()
+	queue_redraw(); if has_node("AguaFrente"): $AguaFrente.queue_redraw()
 
 func _anunciar() -> void:
 	_anunciando = true; Audio.tocar("aviso_carga", -8.0)
-	hud.dica("Crista branca no chão = onda chegando. PULE quando ela estiver perto!", 4.0, "onda_travessia")
+	hud.dica("Onda chegando! Espere o PULE! aparecer sobre você.", 4.0, "onda_travessia")
 
 func _lancar_onda() -> void:
 	var p: Array = PLATAFORMAS[LONGA]
@@ -120,6 +142,43 @@ func _cair_na_agua() -> void:
 	jogador.velocity = Vector2.ZERO
 	hud.dica("Caiu na água: você volta à última plataforma (não gasta tentativa).", 3.0, "agua_travessia")
 
+func _texto(pos: Vector2, txt: String, tam: int, c: Color) -> void:
+	var f: Font = UiEstilo.fonte_titulo(800)
+	var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	draw_string_outline(f, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 7, Color(0.05, 0.03, 0.02))
+	draw_string(f, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, c)
+
+func _seta_cima(c: Vector2) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -14), c + Vector2(12, 2), c + Vector2(-12, 2)]), Color(1, 0.95, 0.8))
+	draw_rect(Rect2(c.x - 4, c.y + 2, 8, 10), Color(1, 0.95, 0.8))
+
+## Perigo para o jogador: alguma onda vindo na direção dele, ainda não passou, e o contato está a ≤ JANELA_PULE s
+## (considera a velocidade da onda + a do jogador indo de encontro a ela). Fica oculto na plataforma segura.
+const JANELA_PULE := 0.7
+var _mostrar_pule: bool = false
+func _perigo_onda() -> bool:
+	var p: Array = PLATAFORMAS[LONGA]
+	var jx: float = jogador.global_position.x; var jy: float = jogador.global_position.y
+	if jx < p[0] - 20 or jx > p[1] + 20 or jy < p[2] - 70 or jy > p[2] + 30: return false
+	for n in get_children():
+		if not (n is Area2D and "direcao" in n): continue
+		var frente: float = n.global_position.x + n.direcao * 35.0
+		var gap: float = (jx - n.direcao * 25.0 - frente) * n.direcao  # distância da frente da onda até o lado do jogador
+		var passou: bool = (n.global_position.x - n.direcao * 35.0 - (jx + n.direcao * 25.0)) * n.direcao > 0.0
+		if passou: continue
+		# se o jogador está indo de encontro à onda, conta a velocidade máxima dele (ele está acelerando)
+		var indo: bool = jogador.velocity.x * -n.direcao > 20.0
+		var aprox: float = n.velocidade + (jogador.velocidade_maxima if indo else 0.0)
+		if gap / maxf(aprox, 1.0) <= JANELA_PULE: return true
+	if _anunciando:  # onda que ainda vai sair da fonte: conta o tempo que falta para ela sair
+		var frente0: float = p[1] - 30.0 - 35.0
+		var gap0: float = frente0 - (jx + 25.0)
+		if gap0 > -40.0:
+			var indo0: bool = jogador.velocity.x > 20.0
+			var ttc: float = _relogio_onda + maxf(gap0, 0.0) / (velocidade_onda + (jogador.velocidade_maxima if indo0 else 0.0))
+			if ttc <= JANELA_PULE: return true
+	return false
+
 func _draw() -> void:
 	# água (abaixo das plataformas)
 	draw_rect(Rect2(0, AGUA_Y, TELA.x, TELA.y - AGUA_Y), Color(0.05, 0.28, 0.45, 0.62))
@@ -134,19 +193,18 @@ func _draw() -> void:
 	if _anunciando: forca = clampf(1.0 - _relogio_onda / aviso_onda, 0.0, 1.0)
 	for k in 3:
 		draw_circle(Vector2(fx + 6 * sin(_t * 5 + k), fy - 10 - k * 12 - 18 * forca), 6 + 3 * forca - k, Color(0.85, 0.95, 1, 0.5 + 0.4 * forca))
-	if _anunciando:  # aviso = mesma linguagem da arena: faixa baixa, crista ondulada, espuma, "PULE!"
+	if _anunciando:  # preparação: caminho da onda marcado (fraco) + "ONDA CHEGANDO" na fonte
 		var r := Rect2(p[0], fy - 44.0, p[1] - p[0], 44.0)
-		draw_rect(r, Color(cor, 0.05 + 0.12 * forca))
+		draw_rect(r, Color(cor, 0.04 + 0.08 * forca))
 		var crista := PackedVector2Array(); var x0: float = r.position.x
 		while x0 <= r.end.x:
 			crista.append(Vector2(x0, fy - 44.0 + 6.0 * sin(x0 * 0.05 + _t * 9.0))); x0 += 12.0
-		draw_polyline(crista, Color(0, 0, 0, 0.45), 7.0, true)
-		draw_polyline(crista, Color(0.9, 0.97, 1.0, 0.45 + 0.5 * forca), 3.0, true)
-		var f: Font = UiEstilo.fonte_titulo(800); var txt := "PULE!"
-		var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		var tp := Vector2(r.get_center().x - w / 2, fy - 70)
-		draw_string_outline(f, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.05, 0.03, 0.02))
-		draw_string(f, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.95, 0.8, 0.5 + 0.5 * forca))
+		draw_polyline(crista, Color(0, 0, 0, 0.3), 6.0, true)
+		draw_polyline(crista, Color(0.9, 0.97, 1.0, 0.25 + 0.4 * forca), 2.5, true)
+		_texto(Vector2(fx - 40, fy - 70 - 6 * forca), "ONDA CHEGANDO", 18, Color(0.85, 0.95, 1, 0.6 + 0.4 * forca))
+	if _mostrar_pule:  # comando: só com perigo real (onda vindo na direção do jogador e perto)
+		_texto(jogador.global_position + Vector2(0, -175), "PULE!", 26, Color(1, 0.95, 0.8))
+		_seta_cima(jogador.global_position + Vector2(0, -205))
 	# portal para a cúpula
 	var c := Vector2(PORTAL_X, 500); var pulso := 0.5 + 0.5 * sin(_t * 4.0)
 	for i in 6:

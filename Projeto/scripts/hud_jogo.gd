@@ -191,7 +191,7 @@ func _retomar() -> void:
 func _reiniciar() -> void:
 	var b := _btn_reiniciar
 	if not _confirmar_reinicio:  # confirmação (gasta uma tentativa)
-		_confirmar_reinicio = true; b.text = "Confirmar? (gasta 1 tentativa)" if reinicio_gasta_tentativa else "Confirmar? (tentativa livre)"; return
+		_confirmar_reinicio = true; b.text = "Confirmar? (gasta 1 tentativa)" if reinicio_gasta_tentativa else "Reiniciar sem gastar tentativa?"; return
 	get_tree().paused = false; pedido_reiniciar_area.emit()
 
 # ---------- resultado ----------
