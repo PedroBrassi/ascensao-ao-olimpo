@@ -1,0 +1,50 @@
+[
+ {
+  "nome": "fase2_v001_entrada_A_s5",
+  "prompt": "The outer gate of the war god Ares' fortress at dusk: towering walls of blackened iron plates and dark basalt, a massive closed iron portcullis in the far background, heavy hanging chains between iron posts, tall iron braziers with orange fire on both sides, dark red war banners, smoke and faint embers. The middle of the image is an open flat courtyard of dark flagstones, clear for gameplay. Cold blue-grey dusk light from above, warm orange fire light on the sides. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 5,
+  "prefixo": "Ascensao_Cenarios/fase2_v001_entrada_A_s5"
+ },
+ {
+  "nome": "fase2_v001_entrada_A_s29",
+  "prompt": "The outer gate of the war god Ares' fortress at dusk: towering walls of blackened iron plates and dark basalt, a massive closed iron portcullis in the far background, heavy hanging chains between iron posts, tall iron braziers with orange fire on both sides, dark red war banners, smoke and faint embers. The middle of the image is an open flat courtyard of dark flagstones, clear for gameplay. Cold blue-grey dusk light from above, warm orange fire light on the sides. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 29,
+  "prefixo": "Ascensao_Cenarios/fase2_v001_entrada_A_s29"
+ },
+ {
+  "nome": "fase2_v001_entrada_C_s5",
+  "prompt": "A grim fortified approach to the citadel of Ares: a long dark iron bridge-courtyard flanked by spiked black iron palisades and chained iron pillars, a monumental dark gate with a bronze war helmet emblem in the background, iron fire braziers glowing orange, chains hanging across the upper frame, ash in the air, deep crimson sky with smoke. The lower third is a flat empty dark stone floor, clear for gameplay. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 5,
+  "prefixo": "Ascensao_Cenarios/fase2_v001_entrada_C_s5"
+ },
+ {
+  "nome": "fase2_v001_entrada_C_s29",
+  "prompt": "A grim fortified approach to the citadel of Ares: a long dark iron bridge-courtyard flanked by spiked black iron palisades and chained iron pillars, a monumental dark gate with a bronze war helmet emblem in the background, iron fire braziers glowing orange, chains hanging across the upper frame, ash in the air, deep crimson sky with smoke. The lower third is a flat empty dark stone floor, clear for gameplay. 2D hand-painted fantasy video game background, painterly digital illustration, side-view platformer composition at 16:9, no characters, no people, no text. ",
+  "w": 1536,
+  "h": 864,
+  "seed": 29,
+  "prefixo": "Ascensao_Cenarios/fase2_v001_entrada_C_s29"
+ },
+ {
+  "nome": "fase2_v001_piso_arena_s13",
+  "prompt": "Side view of a long horizontal stone floor strip for a 2D platform game arena: a flat top walking surface of large light warm-grey sandstone slabs, the front face of carved pale stone blocks with a thin bronze band and a few scorch marks, spanning the full width. 2D hand-painted fantasy video game asset, painterly, warm light from both sides, crisp silhouette, isolated on a flat solid pure green (#00FF00) background, no shadow on the background, no text",
+  "w": 1536,
+  "h": 384,
+  "seed": 13,
+  "prefixo": "Ascensao_Cenarios/fase2_v001_piso_arena_s13"
+ },
+ {
+  "nome": "fase2_v001_piso_arena_s41",
+  "prompt": "Side view of a long horizontal stone floor strip for a 2D platform game arena: a flat top walking surface of large light warm-grey sandstone slabs, the front face of carved pale stone blocks with a thin bronze band and a few scorch marks, spanning the full width. 2D hand-painted fantasy video game asset, painterly, warm light from both sides, crisp silhouette, isolated on a flat solid pure green (#00FF00) background, no shadow on the background, no text",
+  "w": 1536,
+  "h": 384,
+  "seed": 41,
+  "prefixo": "Ascensao_Cenarios/fase2_v001_piso_arena_s41"
+ }
+]

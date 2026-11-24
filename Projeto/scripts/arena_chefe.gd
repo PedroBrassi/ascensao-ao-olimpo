@@ -85,7 +85,7 @@ func _ready() -> void:
 			_ligar_dicas(e)
 			if chefe == null: chefe = e  # referência para nome, cor e HUD
 			if ensino and cfg.get("vigia", false):
-				_fogo = StaticBody2D.new(); _fogo.set_script(load("res://scripts/fogo_barreira.gd")); _fogo.position = Vector2(float(cfg.get("fogo_x", 640.0)), 574); add_child(_fogo)
+				_fogo = StaticBody2D.new(); _fogo.set_script(load("res://scripts/fogo_barreira.gd")); _fogo.position = Vector2(float(cfg.get("fogo_x", 640.0)), 574); add_child(_fogo); _fogo.alvo = e
 				jogador.collision_mask |= 8
 				e.morreu.connect(_vigia_caiu, CONNECT_DEFERRED)
 		_restantes = inimigos_config.size()
@@ -127,10 +127,16 @@ func _topo_piso(tex: Texture2D) -> float:
 func _ambiente() -> void:
 	if OS.get_environment("SEM_AMBIENTE") != "": return  # comparação de desempenho
 	var a := Node2D.new(); a.set_script(load("res://scripts/ambiente_fase.gd")); a.modo = fase_id
+	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
+		var ae := Node2D.new(); ae.set_script(load("res://scripts/ambiente_entrada_ares.gd")); add_child(ae)
 	if fase_id == "ares" and scene_file_path.ends_with("chefe_ares.tscn"): a.forja = Rect2(990, 400, 160, 70)
 	if fase_id == "poseidon": a.bordas = [[320.0, 566.0], [470.0, 570.0], [640.0, 572.0], [810.0, 570.0], [960.0, 566.0]]  # borda da piscina
 	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
 	add_child(a)
+	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
+		var ae := Node2D.new(); ae.set_script(load("res://scripts/ambiente_entrada_ares.gd")); add_child(ae)
+	if fase_id == "ares" and scene_file_path.ends_with("chefe_ares.tscn"):  # estandartes, forja e luz quente
+		var aa := Node2D.new(); aa.set_script(load("res://scripts/ambiente_arena_ares.gd")); add_child(aa)
 	if fase_id == "afrodite" and inimigos_config.is_empty():  # Santuário: braseiros, rosácea, fachos de fim de tarde
 		var s := Node2D.new(); s.set_script(load("res://scripts/ambiente_santuario.gd")); add_child(s)
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/cenario/ares/area04_L1_ceu.png" id="f0"]
 [ext_resource type="Texture2D" path="res://assets/cenario/ares/area04_L2_meio.png" id="f1"]
-[ext_resource type="Texture2D" path="res://assets/cenario/ares/piso.png" id="p"]
+[ext_resource type="Texture2D" path="res://assets/cenario/ares/piso_arena.png" id="p"]
 [ext_resource type="Texture2D" path="res://assets/cenario/ares/area04_L3_frente.png" id="pp"]
 
 [node name="ChefeAres" type="Node2D"]

@@ -58,6 +58,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	return  # o golpe é mostrado só pela espada (o arco e a linha formavam um "T" sobre o sprite)
 	if fase == Fase.PREPARANDO:
 		draw_arc(Vector2(0, -73), 48, -0.9 if lado > 0 else PI - 0.9, 0.9 if lado > 0 else PI + 0.9, 20, Color(0.6, 0.85, 1, 0.7), 3, true)
 	elif fase == Fase.GOLPE:

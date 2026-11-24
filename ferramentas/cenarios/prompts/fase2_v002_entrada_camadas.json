@@ -1,0 +1,38 @@
+[
+ {
+  "nome": "fase2_v002_entrada_L1_ceu",
+  "ref": "ascensao_entrada_ares_A_s5.png",
+  "seed": 8201,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase2_v002_entrada_L1_ceu",
+  "prompt": "Edit this painted game background: remove the walls, towers, gate, chains, banners, braziers and the floor, leaving only the cloudy dusk sky with smoke. Extend the sky and clouds naturally to fill the entire image down to the bottom edge. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase2_v002_entrada_L2_meio_a",
+  "ref": "ascensao_entrada_ares_A_s5.png",
+  "seed": 8202,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase2_v002_entrada_L2_meio_a",
+  "prompt": "Edit this painted game background: replace every visible piece of sky and clouds with a perfectly flat solid pure bright green chroma key color (#00FF00). Remove the two large fire braziers on iron stands at the far left and far right edges of the image, filling those spots with the stone wall and floor that would be behind them. Keep the gate, walls, chains, banners, the small braziers near the gate and the floor unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase2_v002_entrada_L2_meio_b",
+  "ref": "ascensao_entrada_ares_A_s5.png",
+  "seed": 8212,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase2_v002_entrada_L2_meio_b",
+  "prompt": "Edit this painted game background: replace every visible piece of sky and clouds with a perfectly flat solid pure bright green chroma key color (#00FF00). Remove the two large fire braziers on iron stands at the far left and far right edges of the image, filling those spots with the stone wall and floor that would be behind them. Keep the gate, walls, chains, banners, the small braziers near the gate and the floor unchanged. Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase2_v002_entrada_L3_frente",
+  "ref": "ascensao_entrada_ares_A_s5.png",
+  "seed": 8203,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase2_v002_entrada_L3_frente",
+  "prompt": "Edit this painted game background: keep only the two large fire braziers on iron stands at the far left and far right edges of the image and the long hanging chains closest to the viewer, exactly as they are, and replace everything else in the image with a perfectly flat solid pure bright green chroma key color (#00FF00). Keep the exact same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ }
+]
