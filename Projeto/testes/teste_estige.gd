@@ -49,21 +49,20 @@ func _process(dt: float) -> bool:
 			elif f == 1:
 				Input.action_release("interagir")
 				if t - d.t1 > 1.0: f = 2
-			elif f == 2:  # pedestal → margem de pedras à esquerda
-				_p("mover_esquerda", true); _p("mover_direita", false)
-				if j.is_on_floor() and _pulo <= 0 and y > 550: Input.action_press("pular"); _pulo = 0.3
-				if j.is_on_floor() and absf(y - 540) < 5: f = 3
-				if t > 35: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, levadiça aberta=%s)" % [cen, x, y, r.aberta]); return true
-			elif f >= 3:  # templo → escadaria → levadiça → salto → terraço
-				# como um jogador: pula na borda e segura o direcional no ar para pousar no degrau seguinte
+			elif f == 2:  # espera as ruínas emergirem e volta pela calçada até antes do toco de coluna
+				_p("mover_esquerda", t - d.t1 > 4.2 and x > 340); _p("mover_direita", false)
+				if t - d.t1 > 4.2 and x <= 340: f = 3
+				if t > 35: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, alavanca aberta=%s)" % [cen, x, y, r.aberta]); return true
+			elif f >= 3:  # toco → coluna → coluna → pórtico → porta do templo
+				# como um jogador: pula perto da borda e segura o direcional no ar só até o meio do degrau seguinte
 				if j.is_on_floor(): d["base"] = y
 				var base: float = d.get("base", 655.0); var parar := 9999.0
-				if not j.is_on_floor() and absf(base - 540) < 5: parar = 280.0
-				elif not j.is_on_floor() and absf(base - 432) < 5: parar = 400.0
+				var alvo := {655: 415.0, 545: 525.0, 445: 640.0, 350: 760.0}
+				for k in alvo: if absf(base - k) < 6 and not j.is_on_floor(): parar = alvo[k]
 				_p("mover_esquerda", false); _p("mover_direita", j.is_on_floor() or x < parar)
 				if j.is_on_floor() and _pulo <= 0:
-					if (absf(y - 540) < 5 and x > 190) or (absf(y - 432) < 5 and x > 285) or (absf(y - 335) < 5 and x > 600): Input.action_press("pular"); _pulo = 0.3
-				if t > 35: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, levadiça aberta=%s)" % [cen, x, y, r.aberta]); return true
+					if (absf(y - 655) < 6 and x > 345 and x < 400) or (absf(y - 545) < 6 and x > 425) or (absf(y - 445) < 6 and x > 535) or (absf(y - 350) < 6 and x > 645): Input.action_press("pular"); _pulo = 0.3
+				if t > 35: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, alavanca aberta=%s)" % [cen, x, y, r.aberta]); return true
 		"reinicio":
 			if f == 0 and t > 0.5: r.puxar(); f = 1
 			elif f == 1 and t > 0.6: sc.hud.pedido_reiniciar_area.emit(); f = 2; d["t2"] = t

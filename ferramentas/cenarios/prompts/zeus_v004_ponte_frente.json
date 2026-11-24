@@ -1,0 +1,34 @@
+[
+ {
+  "nome": "zeus_v004_ponte_frente_s31",
+  "prompt": "A wide foreground section of an ancient Greek sky bridge of white marble seen straight from the side, spanning the whole image from the left edge to the right edge: a flat level walkable marble deck in the upper part with a thin gold-bronze trim and small gold finials along its front edge, below it a row of elegant marble arches with gold details whose piers continue straight down to the bottom edge of the image and fade into soft white clouds. Sunlit from above with warm golden light, faint storm-blue reflections. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background above the deck and behind the arches, no sky, no text",
+  "w": 1536,
+  "h": 640,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/zeus_v004_ponte_frente_s31"
+ },
+ {
+  "nome": "zeus_v004_ponte_frente_s47",
+  "prompt": "A wide foreground section of an ancient Greek sky bridge of white marble seen straight from the side, spanning the whole image from the left edge to the right edge: a flat level walkable marble deck in the upper part with a thin gold-bronze trim and small gold finials along its front edge, below it a row of elegant marble arches with gold details whose piers continue straight down to the bottom edge of the image and fade into soft white clouds. Sunlit from above with warm golden light, faint storm-blue reflections. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background above the deck and behind the arches, no sky, no text",
+  "w": 1536,
+  "h": 640,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/zeus_v004_ponte_frente_s47"
+ },
+ {
+  "nome": "zeus_v004_ponte_frente_s59",
+  "prompt": "A wide foreground section of an ancient Greek sky bridge of white marble seen straight from the side, spanning the whole image from the left edge to the right edge: a flat level walkable marble deck in the upper part with a thin gold-bronze trim and small gold finials along its front edge, below it a row of elegant marble arches with gold details whose piers continue straight down to the bottom edge of the image and fade into soft white clouds. Sunlit from above with warm golden light, faint storm-blue reflections. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background above the deck and behind the arches, no sky, no text",
+  "w": 1536,
+  "h": 640,
+  "seed": 59,
+  "prefixo": "Ascensao_Cenarios/zeus_v004_ponte_frente_s59"
+ },
+ {
+  "nome": "zeus_v004_ponte_frente_s73",
+  "prompt": "A wide foreground section of an ancient Greek sky bridge of white marble seen straight from the side, spanning the whole image from the left edge to the right edge: a flat level walkable marble deck in the upper part with a thin gold-bronze trim and small gold finials along its front edge, below it a row of elegant marble arches with gold details whose piers continue straight down to the bottom edge of the image and fade into soft white clouds. Sunlit from above with warm golden light, faint storm-blue reflections. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, crisp clean silhouette, isolated on a flat solid pure green (#00FF00) background above the deck and behind the arches, no sky, no text",
+  "w": 1536,
+  "h": 640,
+  "seed": 73,
+  "prefixo": "Ascensao_Cenarios/zeus_v004_ponte_frente_s73"
+ }
+]
