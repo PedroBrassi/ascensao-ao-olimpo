@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/cenario/hades/area05_L1_fundo.png" id="f0"]
 [ext_resource type="Texture2D" path="res://assets/cenario/hades/piso.png" id="p"]
 [ext_resource type="Texture2D" path="res://assets/cenario/hades/area05_L3_frente.png" id="pp"]
+[ext_resource type="Script" path="res://scripts/rota_lateral.gd" id="rl"]
 
 [node name="Area05" type="Node2D"]
 script = ExtResource("1")
@@ -19,4 +20,7 @@ inimigos_config = [{"nome_exibicao": "Alma Acorrentada", "personagem": "inimigo_
 cor_portal = Color(0.35, 1, 0.55, 1)
 fase_id = "hades"
 inicio_fase = "res://cenas/areas/area05_hades.tscn"
-objetivo = "Liberte a margem do Estige das almas acorrentadas."
+objetivo = "Atravesse o Estige: enfrente as almas na ponte ou procure outro caminho à esquerda."
+
+[node name="RotaLateral" type="Node2D" parent="."]
+script = ExtResource("rl")

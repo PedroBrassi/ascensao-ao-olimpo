@@ -1,0 +1,132 @@
+extends Node2D
+## Rota lateral do Estige (filho da cena area05_hades): alternativa à ponte.
+## Alavanca no chão à esquerda → a ponte levadiça baixa (correntes, som, poeira verde) → plataformas de pedra
+## acima da ponte → um salto legível → arco de saída lateral. Sair por aqui vale mesmo com almas vivas na ponte.
+## Estado não é salvo: reiniciar a área ou retomar pelo menu reinicia a alavanca e as almas.
+const ALAVANCA := Vector2(250, 574)
+const PLAT_1 := [360.0, 470.0, 470.0]   # pedra de acesso (atravessável por baixo)
+const LEVADICA := [520.0, 660.0, 420.0]  # ponte levadiça: x da dobradiça, x da ponta, y
+const PLAT_3 := [770.0, 1100.0, 400.0]  # trilha superior até a saída
+const SAIDA_X := 1062.0  # a parede da arena fica em 1100
+var arena: Node2D
+var aberta: bool = false
+var _ang: float = -PI / 2.0  # levadiça em pé (-90°) → deitada (0°)
+var _t: float = 0.0
+var _perto: bool = false
+var _corpo_levadica: StaticBody2D
+var _spr_levadica: Sprite2D
+var _flash: float = 0.0
+var _dica_salto: bool = false
+var _fonte: Font
+
+func _ready() -> void:
+	arena = get_parent()
+	z_index = 1
+	_fonte = UiEstilo.fonte_titulo(700)
+	call_deferred("_montar")
+
+func _montar() -> void:
+	_pedra(0, PLAT_1); _pedra(2, PLAT_3)
+	# ponte levadiça: sprite da arte do piso girando na dobradiça; colisão só depois de baixar
+	_spr_levadica = Sprite2D.new(); _spr_levadica.texture = load("res://assets/cenario/hades/lateral_plat_1.png"); _spr_levadica.centered = false
+	var larg: float = LEVADICA[1] - LEVADICA[0]
+	_spr_levadica.scale = Vector2.ONE * (larg / _spr_levadica.texture.get_width()); _spr_levadica.position = Vector2(LEVADICA[0], LEVADICA[2])
+	_spr_levadica.rotation = _ang; add_child(_spr_levadica)
+	_corpo_levadica = StaticBody2D.new(); _corpo_levadica.position = Vector2(LEVADICA[0], LEVADICA[2]); add_child(_corpo_levadica)
+	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 30); col.shape = r; col.position = Vector2(larg / 2, 15); col.one_way_collision = true; col.disabled = true; col.name = "C"
+	_corpo_levadica.add_child(col)
+
+func _pedra(i: int, p: Array) -> void:
+	var corpo := StaticBody2D.new(); corpo.position = Vector2(p[0], p[2]); add_child(corpo)
+	var larg: float = p[1] - p[0]
+	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/hades/lateral_plat_%d.png" % i); s.centered = false
+	s.scale = Vector2.ONE * (larg / s.texture.get_width()); s.position = Vector2(0, 3); corpo.add_child(s)
+	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 30); col.shape = r; col.position = Vector2(larg / 2, 15)
+	col.one_way_collision = true; corpo.add_child(col)  # dá para passar por baixo e subir pulando
+
+func _physics_process(delta: float) -> void:
+	_t += delta; _flash = maxf(_flash - delta, 0.0)
+	var j: Node2D = arena.jogador if arena and "jogador" in arena else null
+	if j == null: return
+	_perto = not aberta and absf(j.global_position.x - ALAVANCA.x) < 70 and absf(j.global_position.y - ALAVANCA.y) < 30
+	if _perto and Input.is_action_just_pressed("interagir"): puxar()
+	if aberta and _ang < 0.0:
+		_ang = minf(_ang + delta * 2.2, 0.0); _spr_levadica.rotation = _ang
+		if _ang >= 0.0:
+			_corpo_levadica.get_node("C").disabled = false
+			Audio.tocar("aterrissar", 2.0, 0.0); Efeitos.tremer(6.0, 0.25)
+			Efeitos.faiscas(Vector2(LEVADICA[1], LEVADICA[2]), Color(0.5, 1, 0.65), 16)
+	# dica do salto quando o jogador chega à ponta da levadiça
+	if aberta and not _dica_salto and j.global_position.x > LEVADICA[0] + 40 and absf(j.global_position.y - LEVADICA[2]) < 10:
+		_dica_salto = true; arena.hud.dica("Espaço · salte até a trilha de pedra", 3.0, "salto_estige")
+	# saída lateral
+	if j.global_position.x > SAIDA_X - 12 and absf(j.global_position.y - PLAT_3[2]) < 12:
+		arena.sair_por_rota("rota lateral")
+	queue_redraw()
+
+func puxar() -> void:
+	if aberta: return
+	aberta = true; _flash = 1.0
+	Audio.tocar("checkpoint", 0.0); Audio.tocar("portal_abre", -4.0)
+	Efeitos.faiscas(ALAVANCA + Vector2(0, -60), Color(0.5, 1, 0.65), 20)
+	arena.hud.dica("Uma passagem baixou à esquerda: suba pelas pedras.", 3.5)
+	arena.hud.mostrar_objetivo("Trilha lateral aberta: suba pelas pedras, salte e saia pelo arco à direita.", 6.0)
+
+func _draw() -> void:
+	var verde := Color(0.45, 1, 0.6)
+	var pulso: float = 0.5 + 0.5 * sin(_t * 3.0)
+	# alavanca: base de pedra, haste de bronze, cristal verde (apagado depois de puxada)
+	var b := ALAVANCA
+	draw_rect(Rect2(b.x - 22, b.y - 24, 44, 24), Color(0.18, 0.2, 0.19)); draw_rect(Rect2(b.x - 22, b.y - 24, 44, 24), Color(0.05, 0.06, 0.05), false, 3.0)
+	var ang: float = -0.6 if not aberta else 0.7
+	var ponta := b + Vector2(0, -20) + Vector2(sin(ang), -cos(ang)) * 62.0
+	draw_line(b + Vector2(0, -20), ponta, Color(0.05, 0.04, 0.02), 10.0, true); draw_line(b + Vector2(0, -20), ponta, Color(0.72, 0.55, 0.25), 6.0, true)
+	draw_circle(ponta, 10.0, Color(0.05, 0.04, 0.02)); draw_circle(ponta, 7.0, verde if not aberta else Color(0.3, 0.4, 0.35))
+	if not aberta: draw_circle(ponta, 14.0 + 4.0 * pulso, Color(verde, 0.25))
+	# correntes da levadiça (do topo da coluna até a ponta)
+	var topo := Vector2(LEVADICA[0] - 8, LEVADICA[2] - 150)
+	var ponta_lev := Vector2(LEVADICA[0], LEVADICA[2]) + Vector2(cos(_ang), sin(_ang)) * (LEVADICA[1] - LEVADICA[0])
+	draw_rect(Rect2(topo.x - 10, topo.y - 10, 20, LEVADICA[2] - topo.y + 20), Color(0.16, 0.18, 0.17))
+	for k in 12:
+		var p := topo.lerp(ponta_lev, k / 11.0)
+		_elo(p, Color(0.35, 0.38, 0.36) if not aberta else Color(0.55, 0.85, 0.6))
+	# bordas caminháveis com musgo luminoso (lê-se a trilha no fundo escuro); pontas do salto marcadas
+	for pl in [PLAT_1, PLAT_3]: _borda(pl[0], pl[1], pl[2], pulso)
+	if _ang >= 0.0: _borda(LEVADICA[0], LEVADICA[1], LEVADICA[2], pulso)
+	if aberta:
+		for x in [LEVADICA[1] - 6.0, PLAT_3[0] + 6.0]:
+			draw_circle(Vector2(x, (LEVADICA[2] if x < 700.0 else PLAT_3[2]) - 6.0), 5.0 + 1.5 * pulso, Color(0.6, 1, 0.7, 0.9))
+	# brilho na abertura
+	if _flash > 0.0: draw_circle(b + Vector2(0, -50), 30.0 + 60.0 * (1.0 - _flash), Color(verde, 0.4 * _flash))
+	# arco de saída lateral
+	var ax := SAIDA_X; var ay: float = PLAT_3[2]
+	draw_rect(Rect2(ax - 34, ay - 120, 12, 120), Color(0.15, 0.17, 0.16)); draw_rect(Rect2(ax + 22, ay - 120, 12, 120), Color(0.15, 0.17, 0.16))
+	draw_arc(Vector2(ax, ay - 120), 28.0, PI, TAU, 24, Color(0.15, 0.17, 0.16), 12.0, true)
+	draw_rect(Rect2(ax - 22, ay - 120, 44, 120), Color(verde, 0.18 + 0.12 * pulso))
+	_texto(Vector2(ax, ay - 160), "SAÍDA", 15, Color(0.8, 1, 0.85, 0.9))
+	# instrução na alavanca, só ao alcance
+	if _perto:
+		var txt := "Puxar alavanca"; var w: float = _fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var x0: float = b.x - (38.0 + w) / 2.0; var y0: float = b.y - 120.0 - 2.0 * pulso
+		var tecla := Rect2(x0, y0 - 22, 30, 30)
+		draw_rect(tecla.grow(2), Color(0.05, 0.03, 0.02, 0.85)); draw_rect(tecla, Color(1, 0.9, 0.6)); draw_rect(tecla, Color(0.4, 0.25, 0.1), false, 2.0)
+		draw_string(_fonte, Vector2(x0 + 7, y0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
+		draw_string_outline(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.05, 0.03, 0.02))
+		draw_string(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.92, 0.65))
+
+func _borda(x0: float, x1: float, y: float, pulso: float) -> void:
+	draw_line(Vector2(x0 + 4, y + 2), Vector2(x1 - 4, y + 2), Color(0, 0, 0, 0.6), 6.0)
+	draw_line(Vector2(x0 + 4, y), Vector2(x1 - 4, y), Color(0.55, 1, 0.65, 0.55 + 0.2 * pulso), 3.0)
+	var x := x0 + 10.0
+	while x < x1 - 8.0:
+		draw_circle(Vector2(x, y - 2), 2.5, Color(0.6, 1, 0.7, 0.5)); x += 23.0
+
+func _elo(p: Vector2, c: Color) -> void:
+	var pts := PackedVector2Array()
+	for a in 13: pts.append(p + Vector2(cos(TAU * a / 12.0) * 4.0, sin(TAU * a / 12.0) * 6.0))
+	draw_polyline(pts, Color(0, 0, 0, 0.6), 4.0, true); draw_polyline(pts, c, 2.0, true)
+
+func _texto(pos: Vector2, txt: String, tam: int, c: Color) -> void:
+	var w: float = _fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	draw_string_outline(_fonte, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.03, 0.05, 0.04))
+	draw_string(_fonte, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, c)

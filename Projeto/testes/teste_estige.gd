@@ -1,0 +1,49 @@
+extends SceneTree
+## Testes da rota do Estige. Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/teste_estige.gd -- <ponte|lateral|lateral_sem_alavanca|reinicio>
+var cen := ""; var t := 0.0; var f := 0; var d := {}; var _pulo := 0.0
+func _initialize() -> void:
+	cen = OS.get_cmdline_user_args()[0]
+	change_scene_to_file("res://cenas/areas/area05_hades.tscn")
+func _p(a: String, v: bool) -> void:
+	if v: Input.action_press(a)
+	else: Input.action_release(a)
+func _process(dt: float) -> bool:
+	t += dt
+	var sc = current_scene
+	if sc == null: return false
+	if not sc.has_node("RotaLateral"):
+		print("RESULTADO %s: saiu para %s em %.1fs | inimigos vivos na saída: %s" % [cen, sc.scene_file_path, t, str(d.get("vivos", "?"))]); return true
+	var j = sc.jogador; var r = sc.get_node("RotaLateral")
+	if j == null: return false
+	d["vivos"] = root.get_tree().get_nodes_in_group(&"inimigos").size()
+	for e in root.get_tree().get_nodes_in_group(&"inimigos"): e._protecao = 0.3  # nesta medição, o foco é o caminho
+	j._protecao = 1.0  # e o jogador não morre
+	_pulo = maxf(_pulo - dt, 0.0)
+	if _pulo <= 0: _p("pular", false)
+	var x: float = j.global_position.x; var y: float = j.global_position.y
+	match cen:
+		"ponte":
+			if f == 0 and t > 0.5:
+				for e in root.get_tree().get_nodes_in_group(&"inimigos"): e._protecao = 0.0; e.receber_dano(999)
+				f = 1
+			_p("mover_direita", f == 1)
+		"lateral", "lateral_sem_alavanca":
+			if f == 0:  # vai até a alavanca
+				_p("mover_esquerda", x > 255); _p("mover_direita", false)
+				if x <= 262 and j.is_on_floor():
+					if cen == "lateral": Input.action_press("interagir")
+					f = 1; d["t1"] = t
+			elif f == 1:
+				Input.action_release("interagir")
+				if t - d.t1 > 1.0: f = 2
+			elif f >= 2:  # sobe: pedra 1 → levadiça → salto → trilha
+				_p("mover_esquerda", false); _p("mover_direita", true)
+				if j.is_on_floor() and _pulo <= 0:
+					if (absf(y - 574) < 5 and x > 300 and x < 380) or (absf(y - 470) < 5 and x > 440) or (absf(y - 420) < 5 and x > 630): Input.action_press("pular"); _pulo = 0.3
+				if t > 25: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, levadiça aberta=%s)" % [cen, x, y, r.aberta]); return true
+		"reinicio":
+			if f == 0 and t > 0.3: r.puxar(); f = 1
+			elif f == 1 and t > 0.6: sc.hud.pedido_reiniciar_area.emit(); f = 2; d["t2"] = t
+			elif f == 2 and t - d.t2 > 0.6:
+				print("RESULTADO reinicio: alavanca aberta depois de reiniciar = %s | inimigos %d | tentativas %d" % [r.aberta, d.vivos, root.get_node("/root/EstadoTeste").tentativas]); return true
+	return t > 30

@@ -38,7 +38,7 @@ const PORTAL_X := 1060.0
 const TELA := Vector2(1280, 720)
 
 func _enter_tree() -> void:
-	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]]]:
+	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]], ["interagir", [KEY_E]]]:
 		if InputMap.has_action(a[0]): continue
 		InputMap.add_action(a[0])
 		for k in a[1]:
@@ -146,6 +146,14 @@ func _montar_hud() -> void:
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(_reiniciar_area)
 	hud.botao_resultado.connect(_continuar)
+
+## Saída por outro caminho (ex.: rota lateral do Estige): vale mesmo com inimigos vivos.
+func sair_por_rota(descricao: String = "") -> void:
+	if resultado != "": return
+	resultado = "vitoria"
+	EstadoTeste.salvar(); Audio.tocar("portal_abre")
+	if descricao != "": print("SAIDA por ", descricao)
+	get_tree().change_scene_to_file(proxima_cena)
 
 func _vitoria() -> void:
 	if resultado != "": return

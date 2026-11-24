@@ -31,7 +31,7 @@ var acertos: int = 0
 var quedas: int = 0
 
 func _enter_tree() -> void:
-	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]]]:
+	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]], ["interagir", [KEY_E]]]:
 		if InputMap.has_action(a[0]): continue
 		InputMap.add_action(a[0])
 		for k in a[1]:
