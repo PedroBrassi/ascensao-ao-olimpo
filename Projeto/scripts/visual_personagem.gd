@@ -32,9 +32,15 @@ func _process(delta: float) -> void:
 		return
 	_derrota_iniciada = false
 	if ataque and ataque.fase != 0:
-		alvo = "atacar"
-		var total: float = ataque.preparacao + ataque.duracao + ataque.recuperacao
-		velocidade = sprite_frames.get_frame_count("atacar") / sprite_frames.get_animation_speed("atacar") / total
+		# quadro escolhido pela fase do golpe (não por velocidade): a pose de contato (lâmina à frente, quadros 8–10)
+		# fica exatamente na janela em que o golpe acerta. Preparo = quadros 2–7 (ergue e gira), recuperação = 11–17.
+		if animation != "atacar": play("atacar")
+		var dur: float = [1.0, ataque.preparacao, ataque.duracao, ataque.recuperacao][ataque.fase]
+		var p: float = clampf(1.0 - ataque.tempo_restante / maxf(dur, 0.001), 0.0, 1.0)
+		var faixa: Array = [[0, 0], [2, 7], [8, 10], [11, 17]][ataque.fase]
+		speed_scale = 0.0
+		frame = int(round(lerpf(faixa[0], faixa[1], p)))
+		return
 	elif _dano > 0.0:
 		alvo = "dano"
 		velocidade = sprite_frames.get_frame_count("dano") / sprite_frames.get_animation_speed("dano") / duracao_dano
