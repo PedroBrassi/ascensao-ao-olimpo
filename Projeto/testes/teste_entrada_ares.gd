@@ -59,12 +59,16 @@ func _process(_dt: float) -> bool:
 			if e.fase == 0 and d.has("rec_%d" % e.get_instance_id()): d.erase("rec_%d" % e.get_instance_id())
 			if q > marca + 1500: print("FALHA: espartano da estocada não caiu"); return true
 		3:
-			if q == marca + 5:
+			if q == marca + 40:  # o segundo espartano precisa estar em pé dentro da arena (antes nascia em x 1120 e caía)
+				for e in _inimigos(): d["segundo_pos"] = "x=%.0f y=%.0f no_chao=%s" % [e.global_position.x, e.global_position.y, e.is_on_floor()]; d["segundo_ok"] = e.global_position.x < c.paredes.y and e.is_on_floor() and absf(e.global_position.y - c.y_chao) < 4
+				_cap("06_segundo_espartano")
+			if q == marca + 45:
 				for e in _inimigos(): e.receber_dano(999)
-			if q == marca + 30 and c._portal_aberto:
+			if q == marca + 70 and c._portal_aberto:
 				d["portal"] = true; j.global_position.x = 1060.0; _acao("mover_direita", true)
-			if q == marca + 60: _acao("mover_direita", false)
-			if q == marca + 150:
+			if q == marca + 100: _acao("mover_direita", false)
+			if q == marca + 190:
+				print("RESULTADO segundo espartano: %s dentro da arena=%s" % [d.get("segundo_pos", "-"), d.get("segundo_ok", false)])
 				print("RESULTADO entrada: herói barrado pelo fogo em x=%s (fogo em 640) | vigia caiu com a Bênção=%s | estocadas vistas=%d | dano levado no espartano=%d | segundo espartano entrou sozinho %s quadros depois (antes não havia ninguém=%s) | portal=%s | cena=%s" % [d.get("barrado_x"), d.get("vigia_caiu", false), d.get("n_estocadas", 0), d.get("vida_j", 0) - d.get("vmin2", d.get("vida_j", 0)), d.get("segundo_entrou_q", "-"), d.get("reserva_ainda_fora", false), d.get("portal", false), current_scene.scene_file_path if current_scene else "(trocando)"])
 				return true
 	if j.vida < d.get("vmin", 99): d["vmin"] = j.vida

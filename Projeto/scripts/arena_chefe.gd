@@ -158,7 +158,8 @@ func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 	var e := CharacterBody2D.new(); e.set_script(load("res://scripts/chefe.gd"))
 	for k in cfg:
 		if k != "x": e.set(k, cfg[k])
-	e.position = Vector2(x, y_chao - 54); add_child(e)
+	# sempre dentro do chão e das paredes (um reforço configurado em x 1000 + 120 nascia fora da arena e caía)
+	e.position = Vector2(clampf(x, maxf(chao_x.x, paredes.x) + 50.0, minf(chao_x.y, paredes.y) - 60.0), y_chao - 54); add_child(e)
 	return e
 
 ## Dicas escritas só na primeira ocorrência (as mesmas chaves do tutorial do Jardim: quem já viu lá não vê de novo).
@@ -273,6 +274,9 @@ func _continuar() -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	for e in get_tree().get_nodes_in_group(&"inimigos"):  # rede de segurança: ninguém fica preso no limbo
+		if e.global_position.y > y_chao + 250.0:
+			e.global_position = Vector2(clampf(e.global_position.x, paredes.x + 50.0, paredes.y - 60.0), y_chao - 54); e.velocity = Vector2.ZERO
 	if _portal_aberto:
 		queue_redraw()
 		if is_instance_valid(jogador) and jogador.global_position.x > PORTAL_X - 40 and resultado == "":

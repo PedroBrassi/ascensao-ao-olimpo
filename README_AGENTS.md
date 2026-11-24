@@ -285,3 +285,9 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Rota lateral nova (pedido do Pedro, marcações em `rota_v3_aberta.png`): alavanca x 340 (o tampo do pedestal, y 607, é um degrau) → margem de pedras (125–225, y 540) → base do templo esquerdo (215–330, y 432) → topo da escadaria (300–455, y 335) → levadiça (455–625, y 335) → salto → terraço do templo do meio (700–830, y 305) → porta do templo acesa (SAÍDA, x 790). Cada degrau ≤ 108 px (o pulo alcança ~136). Sem a levadiça o terraço fica longe demais.
 - Testes: `teste_estige.gd` (ponte 2,8 s, 0 almas; lateral 4,3 s, 3 almas vivas; lateral_sem_alavanca não chega; reinício fecha a levadiça e conta tentativa; parâmetro opcional de pasta grava capturas). `teste_hades_ciclo.gd` (sair da faixa 3→3 / ficar 3→2, desvio do machado, contra-ataques 14→12). `teste_hades_vitoria.gd` (essência 3 salva, "Continuar" → `area07_poseidon`). `teste_ares_vitoria.gd` reconfirma que as arenas padrão não mudaram.
 - Capturas: `Drive/08_validacao/fase3/depois/estige_v4/`, `comparativo_estige_v2.jpg`, clipe `depois/clipe_ataques_hades_trono.mp4`.
+
+## Correção (24/11): segundo espartano caía no limbo (área 03)
+- Causa: o reforço "reserva" (x 1000) nascia em x + 120 = 1120, fora da parede (1110) e do chão (até 1103); caía para sempre e a área nunca abria o portal.
+- `arena_chefe._criar_inimigo` agora prende o x de nascimento entre as paredes/chão (+50/−60) e `_process` tem uma rede de segurança: inimigo abaixo de `y_chao + 250` volta para o chão.
+- `teste_entrada_ares.gd` verifica o segundo espartano em pé dentro da arena antes de derrotá-lo (antes: x 1098, y 1446; depois: x 927, y 574, no chão). Capturas `Drive/08_validacao/fase2/correcao_segundo_espartano/`.
+- Executável re-exportado: `Entrega/AscensaoAoOlimpo_Windows/` e `Entrega/AscensaoAoOlimpo_Windows_v3.zip` (LEIA-ME com notas da versão 3).
