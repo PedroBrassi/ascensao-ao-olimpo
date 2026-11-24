@@ -2,16 +2,19 @@ extends Node2D
 ## Portal temático (cena reutilizável `cenas/portal_tematico.tscn`): um objeto construído no cenário que carrega o
 ## símbolo do deus do DESTINO. A lógica de desbloqueio e de troca de cena fica com a cena que o usa:
 ##   portal.abrir()                → fechado → abrindo → liberado
+##   portal.cair()                 → (com `escondido`) desce do céu e crava no chão; sinal `pousou`
 ##   portal.entrou (sinal)         → o herói entrou na passagem liberada (a cena decide o que fazer)
 ## Arte por destino em res://assets/portais/<destino>/: moldura.png (batente com a passagem transparente),
 ## folha_esq.png / folha_dir.png (as duas metades da porta), emblema.png. A origem do nó é o chão, no centro da passagem.
 ## Luz e partículas daqui são decorativas: quentes/suaves, sem contorno branco nem pulso de alerta (isso é dos avisos).
 signal entrou
 signal liberou
+signal pousou
 enum Estado { FECHADO, ABRINDO, LIBERADO }
 @export_enum("afrodite", "ares", "hades", "poseidon", "zeus") var destino: String = "ares"
 @export var altura: float = 300.0          # altura do portal em px na tela (a moldura escala para caber)
 @export var tempo_abrir: float = 1.3
+@export var escondido: bool = false        # começa fora de cena; aparece caindo com cair()
 var estado: Estado = Estado.FECHADO
 var _t := 0.0
 var _abre := 0.0                            # 0 fechado → 1 aberto
@@ -20,6 +23,10 @@ var _vao := Rect2()                         # passagem (local), medida na arte
 var _fagulhas: Array = []
 var _area: Area2D
 var _halo: GradientTexture2D
+var _larg := 0.0                            # largura da moldura na tela
+var _caindo := false
+var _poeira: Array = []                     # [pos, vel, vida, raio]
+var _marca := 0.0                           # brasa no chão onde o portão cravou
 
 const CORES := {  # luz da passagem quando liberada (cor do destino) e brilho das brasas/detalhes
 	"afrodite": [Color(1.0, 0.78, 0.86), Color(1.0, 0.85, 0.6)],
@@ -60,6 +67,8 @@ func _ready() -> void:
 	_area = Area2D.new(); _area.collision_layer = 0; _area.collision_mask = 2; add_child(_area)
 	var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(_vao.size.x * 0.6, _vao.size.y); c.shape = r; c.position = _vao.get_center(); _area.add_child(c)
 	_area.body_entered.connect(func(b): if estado == Estado.LIBERADO and b.is_in_group(&"jogador"): entrou.emit())
+	_larg = tam.x
+	if escondido: visible = false
 	_aplicar()
 
 ## Emblema das portas: um shader corta-o em duas metades que acompanham as folhas.
@@ -67,6 +76,33 @@ func _material_metade() -> ShaderMaterial:
 	var m := ShaderMaterial.new(); var sh := Shader.new()
 	sh.code = "shader_type canvas_item;\nuniform float abre = 0.0;\nvoid fragment(){ vec2 uv = UV; float lado = step(0.5, uv.x) * 2.0 - 1.0; uv.x -= lado * abre * 0.5; vec4 c = texture(TEXTURE, uv); if ((lado < 0.0 && uv.x > 0.5) || (lado > 0.0 && uv.x < 0.5) || uv.x < 0.0 || uv.x > 1.0) c.a = 0.0; COLOR = c; }"
 	m.shader = sh; return m
+
+## Queda: o portão desce do alto (acelerando, com um rastro quente), crava no chão, levanta poeira e brasas
+## e treme a tela. Decorativo: tons de pedra e brasa do destino, sem contorno nem pulso de aviso.
+func cair(dur: float = 0.6) -> void:
+	if not escondido: return
+	escondido = false; visible = true; _caindo = true
+	var y0: float = position.y; position.y = y0 - 820.0
+	Audio.tocar("raio_dissipar", -14.0)
+	var tw := create_tween()
+	tw.tween_property(self, "position:y", y0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_impacto)
+
+func _impacto() -> void:
+	_caindo = false
+	Audio.tocar("aterrissar", 2.0, 0.0); Audio.tocar("onda_impacto", -5.0, 0.0); Audio.tocar("escudo_bloqueio", -9.0, 0.0)
+	Efeitos.tremer(11.0, 0.4)
+	var brasa: Color = CORES[destino][1]
+	for lado in [-1, 1]:
+		Efeitos.faiscas(global_position + Vector2(lado * _larg * 0.42, -8), brasa, 16)
+		for i in 16:
+			_poeira.append([Vector2(lado * randf_range(_larg * 0.2, _larg * 0.5), randf_range(-14, 0)), Vector2(lado * randf_range(90, 320), randf_range(-90, -15)), 1.0, randf_range(10, 24)])
+	scale = Vector2(1.05, 0.94)
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_marca = 1.0
+	create_tween().tween_property(self, "_marca", 0.3, 1.6)
+	pousou.emit()
 
 func abrir() -> void:
 	if estado != Estado.FECHADO: return
@@ -85,6 +121,9 @@ func _process(dt: float) -> void:
 	for f in _fagulhas:
 		f[1].y += 260.0 * dt; f[0] += f[1] * dt; f[2] -= dt * 1.1
 	_fagulhas = _fagulhas.filter(func(f): return f[2] > 0.0 and f[0].y < 0.0)
+	for q in _poeira:
+		q[1] *= 1.0 - 2.6 * dt; q[1].y += 30.0 * dt; q[0] += q[1] * dt; q[2] -= dt * 0.8; q[3] += 14.0 * dt
+	_poeira = _poeira.filter(func(q): return q[2] > 0.0)
 	queue_redraw()
 
 func _aplicar() -> void:
@@ -105,6 +144,12 @@ func _aplicar() -> void:
 func _draw() -> void:
 	var cor: Color = CORES[destino][0]; var brasa: Color = CORES[destino][1]
 	var v := _vao
+	if _caindo:  # rastro quente acima do portão enquanto desce
+		for k in 10:
+			draw_rect(Rect2(-_larg * 0.36, -altura - (k + 1) * 34.0, _larg * 0.72, 34.0), Color(brasa, 0.16 * (1.0 - k / 10.0)))
+	if _marca > 0.0:  # o chão marcado onde o portão cravou
+		draw_texture_rect(_halo, Rect2(-_larg * 0.65, -16, _larg * 1.3, 34), false, Color(0.08, 0.05, 0.04, 0.55 * minf(_marca * 2.0, 1.0)))
+		draw_texture_rect(_halo, Rect2(-_larg * 0.55, -10, _larg * 1.1, 22), false, Color(brasa, 0.45 * _marca))
 	if _emb and _abre > 0.0:  # o emblema do lintel acende ao abrir (atrás dele, sem contorno)
 		var r: float = _emb.texture.get_width() * _emb.scale.x
 		draw_texture_rect(_halo, Rect2(_emb.position - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(brasa, 0.6 * _abre))
@@ -131,6 +176,7 @@ func _draw() -> void:
 	if estado == Estado.LIBERADO:  # entrada fácil de achar: luz no chão saindo da passagem e brilho atrás do emblema
 		draw_texture_rect(_halo, Rect2(v.position.x - 70, -22, v.size.x + 140, 40), false, Color(cor, 0.6))
 	for f in _fagulhas: draw_circle(f[0], 1.8, Color(brasa, f[2]))
+	for q in _poeira: draw_circle(q[0], q[3], Color(0.42, 0.37, 0.33, 0.42 * q[2]))
 	# brasa viva nas juntas quando fechado (o portão respira)
 	if estado == Estado.FECHADO:
 		draw_texture_rect(_halo, Rect2(v.get_center().x - 30, v.position.y, 60, v.size.y), false, Color(brasa, 0.08 + 0.05 * sin(_t * 1.7)))

@@ -31,6 +31,7 @@ extends Node2D
 ## Áreas com saída própria (Estige: porta do templo no fim da rota): vencer os inimigos não abre o portal da direita.
 @export var portal_ao_vencer: bool = true
 ## Portal temático (cenas/portal_tematico.tscn) com o símbolo do deus do destino. Vazio = transição antiga.
+## Fica fora de cena durante a luta; quando o deus morre, o portão cai do céu e crava no chão (fechado).
 ## Na vitória: selo → salvar (com a retomada apontando para o destino) → "Continuar" fecha o painel e ABRE o portal;
 ## o herói volta a andar e entra nele para seguir.
 @export var portal_destino: String = ""  # "", "afrodite", "ares", "hades", "poseidon", "zeus"
@@ -108,8 +109,8 @@ func _ready() -> void:
 		_restantes = inimigos_config.size()
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
-	if portal_destino != "":  # portal construído no cenário (atrás do herói), fechado desde o começo
-		_portal_t = Node2D.new(); _portal_t.set_script(load("res://scripts/portal_tematico.gd")); _portal_t.destino = portal_destino
+	if portal_destino != "":  # portal do destino (atrás do herói): fora de cena na luta, cai do céu quando o deus morre
+		_portal_t = Node2D.new(); _portal_t.set_script(load("res://scripts/portal_tematico.gd")); _portal_t.destino = portal_destino; _portal_t.escondido = true
 		_portal_t.position = Vector2(portal_x, y_chao); add_child(_portal_t); move_child(_portal_t, jogador.get_index())
 		_portal_t.entrou.connect(_entrar_portal)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
@@ -259,6 +260,7 @@ func _vitoria() -> void:
 	resultado = "vitoria"; hud.bloquear_pausa = true
 	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
 	if jogador.has_node("Visual"): jogador.get_node("Visual").modulate = Color.WHITE  # não congela no pisca da invulnerabilidade
+	if _portal_t: get_tree().create_timer(0.7).timeout.connect(_portal_t.cair)  # o portão do próximo deus cai do céu
 	await get_tree().create_timer(2.6 if fase_id == "zeus" else 2.0).timeout  # Zeus: a queda e a tempestade enfraquecendo
 	_brilho = 1.0
 	EstadoTeste.fase_essencia = maxi(EstadoTeste.fase_essencia, chefe.indice_essencia)
