@@ -229,3 +229,9 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `esfera_petalas.gd` (estende `projetil.gd`): núcleo visível = área de acerto, pétalas orbitando, brilho no chão, rastro pálido (`petalas_soltas.gd`); no impacto ou na borda da arena (x 214/1096) desfaz-se em pétalas que flutuam e caem.
 - Fogo dos braseiros: `shaders/fogo.gdshader` (ruído fractal subindo, línguas de fogo, rampa de cor) atrás da borda da bacia + brilho aditivo e fagulhas.
 - `shaders/ceu_vivo.gdshader`: nuvens derivando (Jardim e Santuário), mar cintilando e cascata correndo (Jardim). Santuário: roseiras da frente balançando e raios girando na rosácea.
+
+## Fase 1 visual — Etapa 4 (24/11): validação
+- `testes/teste_fase1.gd -- <jardim|pulo|contato|vitoria>` (headless, `--fixed-fps 30`; `DIST_PULO` opcional, padrão 130 px):
+  jardim = carga do receptor, portal 0→1→2, travessia leva ao Santuário; pulo = sem dano; contato = −1 vida por esfera e esfera se desfaz; vitória = essência 1, bênção, saída para `area03_ares`.
+- Clipe com áudio: `--write-movie clip.avi` (Movie Maker, 60 fps, MJPEG + PCM) + ffmpeg → `Drive/08_validacao/fase1/ataque/clipe_ataque_afrodite.mp4`.
+- Comparativos e capturas: `Drive/08_validacao/fase1/` (`resumo_fase1.jpg`, `comparativo_jardim.jpg`, `comparativo_santuario.jpg`, `ataque/ataque_fases.jpg`).
