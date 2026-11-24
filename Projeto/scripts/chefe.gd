@@ -50,7 +50,9 @@ signal abriu_guarda # entrou na recuperação (abertura)
 @export var poses_ataque: Dictionary = {}
 ## Sons próprios: "<ataque>_preparo", "<ataque>_golpe", "<ataque>_recupera" → nome do efeito em assets/audio/sfx.
 @export var sons: Dictionary = {}
+var _sobre: Node2D = null
 @export var estilo: String = ""   # "hades": correntes que rompem o chão e afundam; arco espectral do machado
+                                  # "poseidon": água sobe pelo tridente, jorro no impacto, jato da estocada, gotas na recuperação
 var _bloqueio_t: float = 0.0
 var _x_golpe: float = 0.0
 
@@ -98,6 +100,8 @@ func _ready() -> void:
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)
 	if OS.get_environment("SEM_POSES") != "": poses_extras = {}; estilo = ""; sons = {}  # comparação antes/depois
+	if estilo == "poseidon":
+		_sobre = Node2D.new(); _sobre.z_index = 1; add_child(_sobre); _sobre.draw.connect(_desenhar_sobre)
 	if not quadros_preparo.is_empty() or not poses_extras.is_empty(): _montar_animacoes()
 	sprite.play("parado")
 	var forma := CollisionShape2D.new()
@@ -197,7 +201,9 @@ func _physics_process(delta: float) -> void:
 					if sons.has(atual + "_golpe"): Audio.tocar(sons[atual + "_golpe"], 0.0, 0.04)
 					match atual:
 						"projetil": _disparar(); Audio.tocar("projetil_disparo", -2.0)
-						"onda": _soltar_onda(); Audio.tocar("golpe_inimigo", -2.0, 0.0)
+						"onda":
+							_soltar_onda()
+							if not sons.has("onda_golpe"): Audio.tocar("golpe_inimigo", -2.0, 0.0)
 						"raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
 						"faixa":
 							if not sons.has("faixa_golpe"): Audio.tocar("golpe_inimigo", 0.0)
@@ -220,6 +226,7 @@ func _physics_process(delta: float) -> void:
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
 	sprite.flip_h = lado < 0
+	if _sobre: _sobre.queue_redraw()
 	if _tem("guarda"):  # poses próprias (Ares): cada fase do combate tem uma silhueta diferente
 		var nomes: Array = poses_ataque.get(atual, ["preparo", "estocada", "recupera"])
 		if fase == Fase.RECUPERANDO: _animar(nomes[2])
@@ -407,6 +414,7 @@ func _draw() -> void:
 					draw_circle(Vector2(ex, -ALTURA_ONDA + 4 + 3 * sin(i * 2.3)), 3.0 + 2.0 * k, Color(1, 1, 1, 0.35 + 0.35 * k))
 				_elipse(Vector2(lado * 40, 0), 30 + 40 * k, 10 + 4 * k, Color(cor_ataque, 0.3 + 0.4 * k), true)
 				_seta_pular(Vector2(lado * 170, -ALTURA_ONDA - 50), k)
+
 		"raio":
 			var x: float = z.position.x + z.size.x / 2
 			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha na largura real + coluna
@@ -505,7 +513,8 @@ func _draw() -> void:
 				_borda(z, 0.4 + 0.6 * k * pulso)
 				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
 				_borda_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, 0.5 + 0.5 * k * pulso)
-				draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
+				if estilo != "poseidon": draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
+			elif fase == Fase.GOLPE and estilo == "poseidon": draw_rect(z, Color(cor_ataque, 0.14))
 			elif fase == Fase.GOLPE and estilo == "hades":  # lâmina varre de trás do ombro para a frente, rente ao corpo
 				var prog: float = clampf((duracao_golpe - tempo) / maxf(duracao_golpe * 0.6, 0.01), 0.0, 1.0)
 				var ombro := Vector2(lado * 6, -150 * _k() * 0.75)
@@ -530,6 +539,132 @@ func _draw() -> void:
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
 
 ## Corrente espectral subindo do chão: elos alternados (anel / elo de lado), brilho na cor do ataque e contorno escuro.
+## --- Poseidon (estilo "poseidon"): posições medidas nos quadros das poses (× escala), pés na origem ---
+const PONTA_IMPACTO := Vector2(64, 0)          # pontas do tridente cravadas no chão (quadro do impacto)
+const CABECA_TRIDENTE_0 := Vector2(85, -210)   # cabeça do tridente no começo da preparação
+const CABECA_TRIDENTE_1 := Vector2(-15, -290)  # cabeça do tridente erguido acima da cabeça
+const PONTAS_ESTOCADA := Vector2(185, -110)    # pontas na estocada estendida
+const PONTAS_RECUADAS := Vector2(114, -117)    # pontas com o braço recuado
+
+func _lx(v: Vector2) -> Vector2: return Vector2(v.x * lado, v.y)
+
+## Preparação da onda: a água sobe em espiral pelo tridente até a cabeça erguida e se junta numa bola girando;
+## no chão, o ponto do impacto vira uma poça que cresce, com anel de espuma.
+func _agua_acumulando(k: float) -> void:
+	var cab := _lx(CABECA_TRIDENTE_0.lerp(CABECA_TRIDENTE_1, clampf(k * 1.4, 0.0, 1.0)))
+	var imp := _lx(PONTA_IMPACTO)
+	_c_elipse(imp, 18.0 + 34.0 * k, 5.0 + 5.0 * k, Color(0.1, 0.35, 0.6, 0.35 + 0.3 * k), true)
+	_c_elipse_linha(imp, 18.0 + 34.0 * k, 5.0 + 5.0 * k, Color(0.92, 0.98, 1.0, 0.35 + 0.45 * k), 2.5)
+	for i in 18:  # gotas subindo do chão até a cabeça do tridente, girando
+		var f: float = fmod(i / 18.0 + _t * (0.8 + 0.9 * k), 1.0)
+		if f > 0.25 + 0.75 * k: continue
+		var base := Vector2(lado * (20.0 + 30.0 * sin(i * 2.1)), -4.0)
+		var p := base.lerp(cab, f * f * (3.0 - 2.0 * f))
+		var gira: float = (1.0 - f) * 26.0 * sin(_t * 9.0 + i * 1.3)
+		p.x += gira
+		_sobre.draw_circle(p, 2.5 + 3.0 * f, Color(0.25, 0.6, 0.95, 0.55 * (0.4 + 0.6 * k)))
+		_sobre.draw_circle(p + Vector2(-1, -1), 1.2 + 1.4 * f, Color(0.92, 0.98, 1.0, 0.8 * (0.4 + 0.6 * k)))
+	# esfera de água girando na cabeça do tridente: bolhas translúcidas sobrepostas, redemoinho branco e gotas em órbita
+	var rb: float = 8.0 + 26.0 * k
+	_sobre.draw_circle(cab, rb + 5.0, Color(0.55, 0.85, 1.0, 0.12 * k))
+	for i in 5:
+		var a: float = _t * (3.0 + i * 0.7) + i * 1.26
+		_sobre.draw_circle(cab + Vector2(cos(a), sin(a)) * rb * 0.35, rb * (0.62 + 0.08 * i), Color(0.2 + 0.05 * i, 0.55 + 0.05 * i, 0.95, 0.22 + 0.06 * k))
+	for i in 3:
+		var a0: float = _t * (7.0 + 2.0 * i) + i * 2.1
+		_sobre.draw_arc(cab, rb * (0.35 + 0.22 * i), a0, a0 + 2.2, 12, Color(0.95, 0.99, 1.0, 0.75 - 0.15 * i), 2.5 - 0.5 * i, true)
+	for i in 6:
+		var a: float = -_t * 6.0 + i * TAU / 6.0
+		var o := cab + Vector2(cos(a) * (rb + 8.0), sin(a) * (rb + 8.0) * 0.55)
+		_sobre.draw_circle(o, 2.6, Color(0.9, 0.97, 1.0, 0.8 * k))
+	_sobre.draw_circle(cab + Vector2(-rb * 0.3, -rb * 0.35), rb * 0.18, Color(1, 1, 1, 0.7 * k))
+	# fio de água ligando a poça do impacto à cabeça do tridente (a água "sobe" para a arma)
+	var fio := PackedVector2Array()
+	for i in 11:
+		var u: float = i / 10.0
+		fio.append(imp.lerp(cab, u) + Vector2(sin(u * 9.0 - _t * 12.0) * 8.0 * (1.0 - u), 0))
+	_sobre.draw_polyline(fio, Color(0.35, 0.7, 1.0, 0.35 * k), 4.0, true)
+	_sobre.draw_polyline(fio, Color(0.95, 0.99, 1.0, 0.45 * k), 1.5, true)
+
+## Impacto: o tridente toca o chão → jorro vertical, anel de choque e espuma (a onda nasce aqui).
+func _jorro_impacto(sub: float) -> void:
+	var imp := _lx(PONTA_IMPACTO)
+	if sub < 0.45:  # rastro da descida: curva de água do tridente erguido até as pontas cravadas no chão
+		var rs: float = 1.0 - sub / 0.45
+		var a := _lx(CABECA_TRIDENTE_1); var ctl := _lx(Vector2(150, -240))
+		var pts := PackedVector2Array()
+		for i in 15:
+			var u: float = i / 14.0
+			pts.append(a.lerp(ctl, u).lerp(ctl.lerp(imp + Vector2(0, -6), u), u))
+		for i in 4:
+			var ini: int = i * 3
+			_sobre.draw_polyline(pts.slice(ini), Color(0.35, 0.7, 1.0, 0.3 * rs * (0.5 + i * 0.2)), 8.0 + i * 5.0, true)
+		_sobre.draw_polyline(pts.slice(6), Color(0.95, 0.99, 1.0, 0.85 * rs), 4.0, true)
+	var a: float = 1.0 - sub * 0.6
+	_c_elipse_linha(imp, 20.0 + 90.0 * sub, 6.0 + 10.0 * sub, Color(0.92, 0.98, 1.0, 0.9 * (1.0 - sub)), 4.0)
+	for i in 14:
+		var ang: float = -PI / 2 + (i / 13.0 - 0.5) * 1.6
+		var vel: float = 150.0 + 70.0 * sin(i * 3.7)
+		var p := imp + Vector2(cos(ang), sin(ang)) * vel * sub * 0.6 + Vector2(0, 240.0 * sub * sub * 0.3)
+		_sobre.draw_circle(p, 5.0 - 2.0 * sub, Color(0.25, 0.62, 0.98, 0.8 * a))
+		_sobre.draw_circle(p + Vector2(-1, -1.5), 2.5 - sub, Color(1, 1, 1, 0.9 * a))
+	_sobre.draw_rect(Rect2(imp.x - 10, -70.0 * (1.0 - sub * 0.5), 20, 70.0 * (1.0 - sub * 0.5)), Color(0.85, 0.95, 1.0, 0.35 * a))
+
+## Estocada: pontas brilham e pingam enquanto o braço recua.
+func _agua_pontas(k: float) -> void:
+	var pt := _lx(PONTAS_RECUADAS)
+	_sobre.draw_circle(pt, 5.0 + 9.0 * k, Color(0.25, 0.62, 0.98, 0.35 * k))
+	for i in 3:
+		_sobre.draw_line(pt + Vector2(0, (i - 1) * 9.0), pt + Vector2(lado * (16.0 + 14.0 * k), (i - 1) * 9.0), Color(0.92, 0.98, 1.0, 0.25 + 0.6 * k * (0.5 + 0.5 * sin(_t * 20.0 + i))), 2.0, true)
+	var f: float = fmod(_t * 2.5, 1.0)
+	_sobre.draw_circle(pt + Vector2(0, 8 + 40 * f), 2.5, Color(0.6, 0.85, 1.0, 0.8 * (1.0 - f)))
+
+func _jato_tridente(z: Rect2, ext: float) -> void:
+	var y: float = PONTAS_ESTOCADA.y
+	var ini := Vector2(lado * 30.0, y); var fim := Vector2(lado * lerpf(PONTAS_RECUADAS.x, PONTAS_ESTOCADA.x + 18.0, ext), y)
+	for i in 3:
+		var dy: float = (i - 1) * 10.0
+		_sobre.draw_line(ini + Vector2(0, dy * 0.4), fim + Vector2(0, dy), Color(0.0, 0.05, 0.15, 0.4), 9.0 - i * 2.0, true)
+		_sobre.draw_line(ini + Vector2(0, dy * 0.4), fim + Vector2(0, dy), Color(0.3, 0.68, 1.0, 0.85), 5.0 - i, true)
+		_sobre.draw_line(ini.lerp(fim, 0.4) + Vector2(0, dy * 0.6), fim + Vector2(0, dy), Color(1, 1, 1, 0.9), 2.0, true)
+	for i in 6:
+		var a: float = _t * 14.0 + i
+		_sobre.draw_circle(fim + Vector2(lado * (6 + 5 * i), 10 * sin(a)), 3.5 - i * 0.4, Color(1, 1, 1, 0.85 * ext))
+
+## Recuperação: água escorre do tridente e a poça do impacto encolhe (já não fere).
+func _agua_recuperacao(dec: float) -> void:
+	var f: float = clampf(1.0 - dec / 0.9, 0.0, 1.0)
+	if atual == "onda" and f > 0.0:
+		var imp := _lx(PONTA_IMPACTO)
+		_c_elipse(imp, 50.0 * f + 8.0, 7.0 * f + 2.0, Color(0.15, 0.4, 0.65, 0.35 * f), true)
+		_c_elipse_linha(imp, 50.0 * f + 8.0, 7.0 * f + 2.0, Color(0.85, 0.95, 1.0, 0.35 * f), 2.0)
+	for i in 4:  # gotas pingando das pontas
+		var g: float = fmod(_t * 1.6 + i * 0.25, 1.0)
+		var o := _lx(PONTA_IMPACTO if atual == "onda" else Vector2(150, -70)) + Vector2(lado * (i - 1.5) * 6.0, -50.0 + 50.0 * g)
+		_sobre.draw_circle(o, 2.2, Color(0.6, 0.85, 1.0, 0.6 * (1.0 - g)))
+
+func _c_elipse(c: Vector2, rx: float, ry: float, cor: Color, _cheia: bool) -> void:
+	var pts := PackedVector2Array()
+	for i in 25: pts.append(c + Vector2(cos(TAU * i / 24.0) * rx, sin(TAU * i / 24.0) * ry))
+	_sobre.draw_colored_polygon(pts, cor)
+
+func _c_elipse_linha(c: Vector2, rx: float, ry: float, cor: Color, w: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 25: pts.append(c + Vector2(cos(TAU * i / 24.0) * rx, sin(TAU * i / 24.0) * ry))
+	_sobre.draw_polyline(pts, cor, w, true)
+
+## Água de Poseidon por cima do sprite (o _draw do próprio chefe fica atrás do corpo).
+func _desenhar_sobre() -> void:
+	if derrotado or fase == Fase.ESPERA: return
+	if fase == Fase.RECUPERANDO: _agua_recuperacao(recuperacao - tempo); return
+	var k: float = clampf(1.0 - tempo / maxf(preparacao, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
+	if atual == "onda":
+		if fase == Fase.PREPARANDO: _agua_acumulando(k)
+		else: _jorro_impacto(clampf((duracao_golpe - tempo) / maxf(duracao_golpe, 0.01), 0.0, 1.0))
+	elif atual == "corpo":
+		if fase == Fase.PREPARANDO: _agua_pontas(k)
+		else: _jato_tridente(_zona_golpe(), clampf((duracao_golpe - tempo) / maxf(duracao_golpe * 0.5, 0.01), 0.0, 1.0))
+
 func _corrente(base: Vector2, altura: float, cor: Color, semente: int) -> void:
 	if altura < 4.0: return
 	var passo := 19.0; var n: int = int(altura / passo)
