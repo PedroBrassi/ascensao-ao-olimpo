@@ -51,6 +51,7 @@ signal abriu_guarda # entrou na recuperação (abertura)
 ## Sons próprios: "<ataque>_preparo", "<ataque>_golpe", "<ataque>_recupera" → nome do efeito em assets/audio/sfx.
 @export var sons: Dictionary = {}
 var _sobre: Node2D = null
+var _pose_furia: float = 0.0
 var _atras: Node2D = null
 var _semente_raio: int = 0
 var _desde_golpe: float = 9.0       # tempo desde o último impacto de raio (faíscas, cicatriz no chão)
@@ -239,6 +240,9 @@ func _physics_process(delta: float) -> void:
 	if _sobre: _sobre.queue_redraw()
 	if _atras and _atras.is_inside_tree(): _atras.global_position = global_position; _atras.queue_redraw()
 	_desde_golpe += delta
+	if _pose_furia > 0.0 and fase == Fase.ESPERA and not derrotado:
+		_pose_furia -= delta; tempo = maxf(tempo, 0.25); velocity.x = 0.0
+		_animar("furia"); _alinhar_pes(); queue_redraw(); return
 	if _tem("guarda"):  # poses próprias (Ares): cada fase do combate tem uma silhueta diferente
 		var nomes: Array = poses_ataque.get(atual, ["preparo", "estocada", "recupera"])
 		if fase == Fase.RECUPERANDO: _animar(nomes[2])
@@ -357,6 +361,7 @@ func receber_dano(quantidade: int) -> bool:
 	vida_alterada.emit(vida, vida_maxima)
 	if raio_duplo and not _furioso and vida <= vida_maxima / 2 and vida > 0:
 		_furioso = true; furia.emit()
+		if _tem("furia"): _pose_furia = 1.2  # postura de fúria (peito aberto, cajado erguido) antes do 1º raio duplo
 	if vida == 0:
 		derrotado = true
 		remove_from_group(&"inimigos")
@@ -365,6 +370,8 @@ func receber_dano(quantidade: int) -> bool:
 		sprite.speed_scale = 1.0
 		sprite.rotation = 0.0
 		sprite.play("derrota")
+		if _sobre: _sobre.queue_redraw()  # apaga a carga do cajado / a marca (o processo do chefe para aqui)
+		if _atras: _atras.queue_redraw()
 		Audio.tocar("inimigo_derrota", -2.0 if vida_maxima > 6 else -6.0)
 		morreu.emit()
 	return true

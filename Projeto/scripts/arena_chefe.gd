@@ -106,6 +106,7 @@ func _ready() -> void:
 	if EstadoTeste.entrada_pendente != "":
 		EstadoTeste.entrada_pendente = ""
 		if fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
+		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
 		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
 		if chefe and inimigos_config.is_empty(): chefe.tempo = 2.2  # o chefe espera o nome do lugar aparecer antes do primeiro golpe
 	if inimigos_config.is_empty():
@@ -140,6 +141,8 @@ func _ambiente() -> void:
 		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); add_child(th)
 	if scene_file_path.ends_with("area05_hades.tscn"):  # rio, barqueiro, almas distantes, luz na alavanca e na saída
 		var es := Node2D.new(); es.set_script(load("res://scripts/ambiente_estige.gd")); add_child(es)
+	if fase_id == "zeus" and scene_file_path.ends_with("chefe_zeus.tscn"):  # trono: tempestade, feixe no trono, fúria, calmaria
+		var az := Node2D.new(); az.set_script(load("res://scripts/ambiente_trono_zeus.gd")); add_child(az)
 	if fase_id == "poseidon" and scene_file_path.ends_with("area07_poseidon.tscn"):  # mar agitado, arrebentação, chuva
 		var ar := Node2D.new(); ar.set_script(load("res://scripts/ambiente_ruinas_poseidon.gd")); add_child(ar)
 	if fase_id == "poseidon" and scene_file_path.ends_with("chefe_poseidon.tscn"):  # dentro da cúpula: raios, cáustica, bolhas
@@ -242,7 +245,8 @@ func _vitoria() -> void:
 	if resultado != "": return
 	resultado = "vitoria"; hud.bloquear_pausa = true
 	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
-	await get_tree().create_timer(2.0).timeout
+	if jogador.has_node("Visual"): jogador.get_node("Visual").modulate = Color.WHITE  # não congela no pisca da invulnerabilidade
+	await get_tree().create_timer(2.6 if fase_id == "zeus" else 2.0).timeout  # Zeus: a queda e a tempestade enfraquecendo
 	_brilho = 1.0
 	EstadoTeste.fase_essencia = maxi(EstadoTeste.fase_essencia, chefe.indice_essencia)
 	Audio.tocar("selo_absorver")

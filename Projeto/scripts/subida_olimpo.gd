@@ -98,6 +98,7 @@ func _physics_process(delta: float) -> void:
 	if jogador.global_position.x > PORTAL_X - 30 and _ultima == 3 and jogador.is_on_floor():
 		resultado = "vitoria"; EstadoTeste.salvar(); Audio.tocar("portal_abre")
 		print("SUBIDA fim t=%.1fs raios=%d acertos=%d quedas=%d" % [_t, raios, acertos, quedas])
+		EstadoTeste.entrada_pendente = "trono_zeus"  # a arena abre com o nome do lugar e o feixe no trono
 		get_tree().change_scene_to_file(proxima_cena)
 	queue_redraw()
 	for nome in ["Nuvens", "Destaques"]: get_node(nome).queue_redraw()
