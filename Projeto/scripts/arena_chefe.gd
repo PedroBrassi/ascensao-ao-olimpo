@@ -33,6 +33,7 @@ var _brilho: float = 0.0
 var _camadas: Array = []  # [Sprite2D, fator]
 var _restantes: int = 0
 var _pendentes: Array = []
+var _reserva: Array = []   # inimigos que só entram quando os outros caem (um de cada vez)
 var _fogo: StaticBody2D
 var _portal_aberto: bool = false
 var _tempo: float = 0.0
@@ -149,13 +150,19 @@ func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 
 ## Dicas escritas só na primeira ocorrência (as mesmas chaves do tutorial do Jardim: quem já viu lá não vê de novo).
 func _ligar_dicas(e: Node) -> void:
+	if e.tipo_ataque == "estocada" and fase_id == "ares" and not scene_file_path.ends_with("chefe_ares.tscn"):
+		# espartano que ensina a estocada (mesmo aviso de Ares, mais lento)
+		e.preparando.connect(func(): if hud: hud.dica("Estocada! A faixa mostra até onde ela chega: recue para fora dela.", 3.5, "estocada"))
+		e.abriu_guarda.connect(func(): if hud: hud.dica("Ele baixou a guarda depois da estocada: contra-ataque agora!", 3.5, "estocada_abertura"))
+		return
 	e.preparando.connect(func(): if hud: hud.dica("Área marcada no chão = golpe chegando. Saia dela!", 3.0, "aviso"))
 	e.abriu_guarda.connect(func(): if hud: hud.dica("Azulado e inclinado = guarda aberta. ATAQUE!", 3.0, "abertura"))
 
 func _vigia_caiu() -> void:
 	if is_instance_valid(_fogo): _fogo.apagar()
-	hud.mostrar_objetivo("O fogo baixou! Vença os espartanos: de perto, a espada é mais rápida.", 5.0)
+	hud.mostrar_objetivo("O fogo baixou! Um espartano vem com estocada lenta: recue da faixa e ataque quando ele baixar a guarda.", 5.5)
 	for cfg in _pendentes:  # reforços entram pela direita
+		if cfg.get("reserva", false): _reserva.append(cfg); continue
 		var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)) + 120.0)
 		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
 	_pendentes.clear()
@@ -163,6 +170,13 @@ func _vigia_caiu() -> void:
 func _inimigo_caiu() -> void:
 	_restantes -= 1
 	hud.set_contador(_restantes, inimigos_config.size())
+	if not _reserva.is_empty() and get_tree().get_nodes_in_group(&"inimigos").is_empty():
+		var cfg: Dictionary = _reserva.pop_front()
+		await get_tree().create_timer(1.0).timeout  # respiro antes do próximo
+		if resultado != "": return
+		var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)) + 120.0)
+		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
+		return
 	if _restantes <= 0 and resultado == "":
 		_portal_aberto = true
 		Audio.tocar("portal_abre")

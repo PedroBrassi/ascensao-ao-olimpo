@@ -250,3 +250,8 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Muralha de fogo (`fogo_barreira.gd`): 4 chamas por shader (`fogo.gdshader` ganhou `escala_v` e `densidade`), brasas na base, **passagem da magia** (faixa + setas na altura do projétil, -95) e **mira no vigia** (`_fogo.alvo`), só enquanto o fogo está aceso e há bênção.
 - **Arena**: piso de pedra clara `assets/cenario/ares/piso_arena.png` (s13), `ambiente_arena_ares.gd` (estandartes balançando, forja tremulando, luz quente baixa nas laterais). Estátua continua atenuada.
 - Comparativo: `Drive/08_validacao/fase2/comparativo_cenarios.jpg`; mockups e cenas de mockup em `fase2/mockup/`.
+
+## Fase 2 visual — Etapa 3 (24/11): preparação para Ares
+- Área 03: depois do vigia entra **um** espartano com `tipo_ataque = "estocada"` lenta (preparo 1,4 s, golpe 0,3, recuperação 1,7, avanço 120, alcance 110), com o mesmo aviso de faixa/setas/"RECUE" de Ares e dicas próprias (`_ligar_dicas`: chaves "estocada" e "estocada_abertura"). O segundo espartano (golpe "corpo") tem `"reserva": true`: só entra 1 s depois que o primeiro cai (`_reserva` em `arena_chefe.gd`).
+- Na arena, Ares combina a mesma estocada (1,0 s) com a guarda frontal do escudo.
+- Teste: `testes/teste_entrada_ares.gd [pasta]` (fogo barra o herói → 2 magias derrubam o vigia → 4 estocadas evitadas recuando e contra-ataques na abertura → 2º espartano entra sozinho → portal → `chefe_ares`). Saves de teste agora ficam em `$HOME/tools/saves/` (o /tmp da VM é apagado ao reiniciar).
