@@ -87,7 +87,7 @@ func _ready() -> void:
 			if ensino and cfg.get("vigia", false):
 				_fogo = StaticBody2D.new(); _fogo.set_script(load("res://scripts/fogo_barreira.gd")); _fogo.position = Vector2(float(cfg.get("fogo_x", 640.0)), 574); add_child(_fogo)
 				jogador.collision_mask |= 8
-				e.morreu.connect(_vigia_caiu)
+				e.morreu.connect(_vigia_caiu, CONNECT_DEFERRED)
 		_restantes = inimigos_config.size()
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
