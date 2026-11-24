@@ -24,6 +24,11 @@ extends Node2D
 @export var musica: String = ""
 ## Retângulos do fundo (em pixels de tela) cujo contraste é reduzido localmente (ex.: estátua de Ares).
 @export var atenuar: Array[Rect2] = []
+## Chão e paredes (padrão: piso desenhado em y 574, arena entre 200 e 1110). Áreas com chão pintado no fundo
+## (Estige) usam o chão da própria pintura: y_chao mais baixo, sem `piso`, e limites próprios.
+@export var y_chao: float = 574.0
+@export var chao_x: Vector2 = Vector2(206.0, 1103.0)
+@export var paredes: Vector2 = Vector2(200.0, 1110.0)
 
 var jogador: CharacterBody2D
 var chefe: CharacterBody2D
@@ -57,17 +62,17 @@ func _ready() -> void:
 	for r in atenuar:  # máscara suave que escurece e dessatura um trecho do fundo
 		var cr := ColorRect.new(); cr.position = r.position; cr.size = r.size; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/atenuar.gdshader"); cr.material = m; cen.add_child(cr)
-	var chao := StaticBody2D.new(); chao.position = Vector2(190, 574); chao.collision_mask = 6; add_child(chao)
+	var chao := StaticBody2D.new(); chao.position = Vector2(190, y_chao); chao.collision_mask = 6; add_child(chao)
 	if piso:
 		var v := Sprite2D.new(); v.texture = piso; v.centered = false; v.position = Vector2(0, -4)
 		var esc: float = 930.0 / piso.get_width()  # o piso sempre cobre a largura da arena
 		v.scale = Vector2(esc, esc); chao.add_child(v)
 		v.position.y = 3.0 - _topo_piso(piso) * esc  # a superfície visível do piso fica na altura da colisão
-	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(897, 52); col.shape = rs; col.position = Vector2(464.5, 26); chao.add_child(col)
-	for x in [200.0, 1110.0]:  # paredes invisíveis nas bordas da arena
+	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(chao_x.y - chao_x.x, 52); col.shape = rs; col.position = Vector2((chao_x.x + chao_x.y) / 2.0 - 190.0, 26); chao.add_child(col)
+	for x in [paredes.x, paredes.y]:  # paredes invisíveis nas bordas da arena
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 700); c.shape = r; p.add_child(c); add_child(p)
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
-	jogador.position = Vector2(330, 520); add_child(jogador)
+	jogador.position = Vector2(330, y_chao - 54); add_child(jogador)
 	jogador.collision_mask |= 4  # na arena o chefe bloqueia a passagem (exceto Ares: dá para passar por trás do escudo)
 	if inimigos_config.is_empty():
 		chefe = _criar_inimigo(chefe_config, 960.0)
@@ -153,7 +158,7 @@ func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 	var e := CharacterBody2D.new(); e.set_script(load("res://scripts/chefe.gd"))
 	for k in cfg:
 		if k != "x": e.set(k, cfg[k])
-	e.position = Vector2(x, 520); add_child(e)
+	e.position = Vector2(x, y_chao - 54); add_child(e)
 	return e
 
 ## Dicas escritas só na primeira ocorrência (as mesmas chaves do tutorial do Jardim: quem já viu lá não vê de novo).
@@ -284,7 +289,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _portal_aberto:  # portal de luz na cor da fase
-		var c := Vector2(PORTAL_X, 500); var pulso := 0.5 + 0.5 * sin(_tempo * 4.0)
+		var c := Vector2(PORTAL_X, y_chao - 74); var pulso := 0.5 + 0.5 * sin(_tempo * 4.0)
 		for i in 6:
 			draw_arc(c, 40.0 + i * 9.0 + pulso * 6.0, -PI, PI, 48, Color(cor_portal, 0.55 - i * 0.08), 6.0, true)
 		draw_rect(Rect2(c.x - 30, c.y - 70, 60, 140), Color(cor_portal, 0.25 + 0.2 * pulso))

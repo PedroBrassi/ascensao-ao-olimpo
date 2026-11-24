@@ -64,7 +64,8 @@ func _camada_nevoa(k: int) -> Sprite2D:
 	tex.color_ramp = g
 	var s := Sprite2D.new(); s.texture = tex; s.centered = false; s.region_enabled = true; s.region_rect = Rect2(0, 0, 1280 * 2, 96)
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.position = Vector2(0, 470 + k * 34); s.scale = Vector2(1.0, 1.2); s.modulate = Color(1, 1, 1, 0.55 - k * 0.15)
+	var yc: float = get_parent().y_chao if "y_chao" in get_parent() else 574.0
+	s.position = Vector2(0, yc - 104 + k * 34); s.scale = Vector2(1.0, 1.2); s.modulate = Color(1, 1, 1, 0.55 - k * 0.15)
 	add_child(s); return s
 
 func _respingos(c: Vector2) -> void:
