@@ -342,3 +342,4 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Entregas: `Drive/08_validacao/fase5/` — `antes/` e `depois/`, `comparativo_raios_zeus.jpg`, `comparativo_subida.jpg`, `comparativo_arena_final.jpg`, clipes `depois/clipe_subida_final.mp4` e `depois/clipe_luta_zeus_final.mp4`.
 - Executável re-exportado (24/11): `Entrega/AscensaoAoOlimpo_Windows/` e `Entrega/AscensaoAoOlimpo_Windows_v4.zip` (LEIA-ME com notas da versão 4: Poseidon e Zeus).
 - Arena de Zeus (24/11, pedido do Pedro): sem a plataforma `piso.png`; o chão é o mármore pintado do fundo (`y_chao = 578`, borda da frente do piso em y ≈ 582). Testes do ciclo OK; exe e zip v4 refeitos.
+- Arena de Poseidon (24/11, pedido do Pedro): sem a plataforma `piso.png`; o chão é o anel de pedra pintado na frente da piscina (`y_chao = 614`, fundo sem paralaxe), cáustica agora sobre a piscina pintada, respingos da borda seguem `y_chao`. Ciclo e vitória OK; exe e zip v4 refeitos.

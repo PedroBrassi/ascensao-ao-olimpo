@@ -150,7 +150,7 @@ func _ambiente() -> void:
 	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
 		var ae := Node2D.new(); ae.set_script(load("res://scripts/ambiente_entrada_ares.gd")); add_child(ae)
 	if fase_id == "ares" and scene_file_path.ends_with("chefe_ares.tscn"): a.forja = Rect2(990, 400, 160, 70)
-	if fase_id == "poseidon": a.bordas = [[320.0, 566.0], [470.0, 570.0], [640.0, 572.0], [810.0, 570.0], [960.0, 566.0]]  # borda da piscina
+	if fase_id == "poseidon": a.bordas = [[320.0, y_chao - 8.0], [470.0, y_chao - 4.0], [640.0, y_chao - 2.0], [810.0, y_chao - 4.0], [960.0, y_chao - 8.0]]  # borda da piscina
 	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
 	add_child(a)
 	if scene_file_path.ends_with("chefe_hades.tscn"):  # câmara do trono: colunas, luz localizada, chamas frias

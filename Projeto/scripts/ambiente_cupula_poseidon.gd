@@ -13,12 +13,11 @@ func _ready() -> void:
 	var raios := ColorRect.new(); raios.size = TELA; raios.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/raios_agua.gdshader"); m.set_shader_parameter("limite_y", 0.66); m.set_shader_parameter("forca", 2.4); raios.material = m
 	add_child(raios)
-	# cáustica: filha do chão (desenhada logo depois do piso, antes dos personagens)
+	# cáustica na piscina pintada (o chão é a própria pintura): atrás dos personagens
+	var c := ColorRect.new(); c.position = Vector2(380, 520); c.size = Vector2(620, 115); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mc := ShaderMaterial.new(); mc.shader = load("res://shaders/raios_agua.gdshader"); mc.set_shader_parameter("causticas", 1.0); c.material = mc
+	add_child(c)  # herda o z do ambiente (-8): acima do fundo, atrás dos personagens
 	for s in get_parent().find_children("*", "Sprite2D", true, false):
-		if s.texture and s.texture.resource_path.ends_with("poseidon/piso.png"):
-			var c := ColorRect.new(); c.position = Vector2(10, -30); c.size = Vector2(900, 90); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var mc := ShaderMaterial.new(); mc.shader = load("res://shaders/raios_agua.gdshader"); mc.set_shader_parameter("causticas", 1.0); c.material = mc
-			s.get_parent().add_child(c); break
 		if s.texture and s.texture.resource_path.ends_with("area08_L1_fundo.png"):
 			var mf := ShaderMaterial.new(); mf.shader = load("res://shaders/mar_vivo.gdshader")
 			mf.set_shader_parameter("forca", 0.35); mf.set_shader_parameter("escurecer", 0.1); mf.set_shader_parameter("tingir", Vector4(0.12, 0.38, 0.62, 0.28)); mf.set_shader_parameter("area", Vector4(0.0, 0.0, 1.0, 1.0)); s.material = mf
