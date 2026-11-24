@@ -28,6 +28,9 @@ extends Node2D
 ## Chão e paredes (padrão: piso desenhado em y 574, arena entre 200 e 1110). Áreas com chão pintado no fundo
 ## (Estige) usam o chão da própria pintura: y_chao mais baixo, sem `piso`, e limites próprios.
 @export var y_chao: float = 574.0
+## Áreas com saída própria (Estige: porta do templo no fim da rota): vencer os inimigos não abre o portal da direita.
+@export var portal_ao_vencer: bool = true
+@export var objetivo_ao_vencer: String = "O caminho está livre: siga pelo portal à direita."
 @export var chao_x: Vector2 = Vector2(206.0, 1103.0)
 @export var paredes: Vector2 = Vector2(200.0, 1110.0)
 
@@ -202,9 +205,8 @@ func _inimigo_caiu() -> void:
 		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
 		return
 	if _restantes <= 0 and resultado == "":
-		_portal_aberto = true
-		Audio.tocar("portal_abre")
-		hud.mostrar_objetivo("O caminho está livre: siga pelo portal à direita.", 3.5)
+		if portal_ao_vencer: _portal_aberto = true; Audio.tocar("portal_abre")
+		hud.mostrar_objetivo(objetivo_ao_vencer, 4.5)
 
 ## Sprite que cobre a tela; com paralaxe fica um pouco maior para não mostrar a borda ao deslocar.
 func _camada(tex: Texture2D, fator: float) -> Sprite2D:

@@ -4,7 +4,7 @@ extends Node2D
 ## - barqueiro distante atravessando com uma lanterna; almas-silhueta vagando na margem oposta (atrás da névoa)
 ## - luz discreta na alavanca (rota lateral) e luz fria na saída da ponte principal
 const TELA := Vector2(1280, 720)
-@export var alavanca: Vector2 = Vector2(340, 655)
+@export var alavanca: Vector2 = Vector2(1010, 655)
 @export var saida_ponte: Vector2 = Vector2(1060, 655)
 var _t := 0.0
 var _halo: GradientTexture2D
@@ -48,4 +48,4 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(x - 5 * e, y - 17 * e), Vector2(x + 5 * e, y - 17 * e), Vector2(x + 7 * e, y), Vector2(x - 7 * e, y)]), c)
 	# luz discreta na alavanca (rota lateral) e na saída da ponte (caminho principal)
 	draw_texture_rect(_halo, Rect2(alavanca + Vector2(-70, -120), Vector2(140, 150)), false, Color(0.7, 0.9, 0.85, 0.16 + 0.04 * sin(_t * 2.0)))
-	draw_texture_rect(_halo, Rect2(saida_ponte + Vector2(-90, -190), Vector2(180, 210)), false, Color(0.75, 0.88, 0.95, 0.14))
+	# (a ponte principal não é mais saída: a saída é a porta do templo no fim da trilha)
