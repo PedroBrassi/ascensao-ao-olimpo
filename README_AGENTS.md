@@ -255,3 +255,8 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Área 03: depois do vigia entra **um** espartano com `tipo_ataque = "estocada"` lenta (preparo 1,4 s, golpe 0,3, recuperação 1,7, avanço 120, alcance 110), com o mesmo aviso de faixa/setas/"RECUE" de Ares e dicas próprias (`_ligar_dicas`: chaves "estocada" e "estocada_abertura"). O segundo espartano (golpe "corpo") tem `"reserva": true`: só entra 1 s depois que o primeiro cai (`_reserva` em `arena_chefe.gd`).
 - Na arena, Ares combina a mesma estocada (1,0 s) com a guarda frontal do escudo.
 - Teste: `testes/teste_entrada_ares.gd [pasta]` (fogo barra o herói → 2 magias derrubam o vigia → 4 estocadas evitadas recuando e contra-ataques na abertura → 2º espartano entra sozinho → portal → `chefe_ares`). Saves de teste agora ficam em `$HOME/tools/saves/` (o /tmp da VM é apagado ao reiniciar).
+
+## Fase 2 visual — Etapa 4 (24/11): validação
+- Testes (saídas em `Drive/08_validacao/fase2/testes_log.txt`): `teste_entrada_ares.gd`, `teste_ares_ciclo.gd`, `teste_bencao.gd escudo_ares|ensino_ares`, `teste_ares_vitoria.gd` (golpe final na abertura → essência 2 → área 05). Obs.: a ação `vencer` do `captura.gd` não vence Ares de frente (o escudo bloqueia); use o teste de vitória.
+- Clipe: Movie Maker com `--fixed-fps 30 --write-movie x.avi` (assim os testes que contam quadros mantêm o ritmo) + ffmpeg → `Drive/08_validacao/fase2/clipe_combate_fase2.mp4`.
+- Comparativos: `comparativo_cenarios.jpg`, `comparativo_ciclo_ares.jpg`.
