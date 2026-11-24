@@ -174,11 +174,11 @@ func _montar_hud() -> void:
 	else:
 		hud.set_contador(_restantes, inimigos_config.size())
 		if is_instance_valid(_fogo):
-			hud.mostrar_objetivo("Bênção de Afrodite: aperte K para lançar um projétil. Derrube o vigia atrás do fogo.", 8.0)
-			hud.dica("Nova habilidade · K · projétil mágico (recarga curta)", 4.5, "bencao_ensino")
+			hud.mostrar_objetivo("Bênção de Afrodite: aperte %s para lançar um projétil. Derrube o vigia atrás do fogo." % Controles.tecla("magia"), 8.0)
+			hud.dica("Nova habilidade · %s · projétil mágico (recarga curta)" % Controles.tecla("magia"), 4.5, "bencao_ensino")
 		else:
 			hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote os inimigos para abrir o caminho.")
-	if not is_instance_valid(_fogo): hud.dica("Esc · pausa (controles completos e objetivo)", 3.5, "esc_pausa")  # uma vez por sessão
+	if not is_instance_valid(_fogo): hud.dica("%s · pausa (controles, objetivo e teclas)" % Controles.tecla("pausa"), 3.5, "esc_pausa")  # uma vez por sessão
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(_reiniciar_area)
 	hud.botao_resultado.connect(_continuar)

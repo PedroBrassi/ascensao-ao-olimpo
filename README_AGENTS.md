@@ -200,3 +200,9 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - Ligado em `arena_chefe.gd` (`_ambiente()`, pela `fase_id`; `SEM_AMBIENTE=1` desliga para medir), `travessia.gd` (espuma nas bordas) e `subida_olimpo.gd`. Menu desliga o ambiente.
 - Sons sintetizados: `ferramentas/audio/ambiente.py` → `Drive/05_audio/global/ambiente/v001` e `assets/audio/sfx/amb_*.ogg`. `Audio.ambiente(nome, db)` toca em loop no canal Efeitos, entre −20 e −17 dB (abaixo da música e dos avisos).
 - Desempenho (VM com renderização por software, então os números são altos para tudo): Ares 78,7 × 80,7 ms sem ambiente; Hades 75,6 × 65,2 ms (a névoa em tela cheia é o efeito mais caro); Poseidon 85,8 × 85,8 ms. Em placa de vídeo real a diferença é desprezível; conferir no notebook.
+
+## Teclas configuráveis (rodada 3, extra)
+- `scripts/controles.gd` (`class_name Controles`): ações `mover_esquerda`, `mover_direita`, `pular`, `atacar`, `magia`, `interagir`, `pausa` com teclas padrão; salva em `user://opcoes.cfg` seção `[controles]` (volumes preservados). `definir()` troca as teclas se a nova já estiver em uso; `restaurar_padrao()`; `resumo()` e `tecla(acao)` para textos.
+- `scripts/tela_controles.gd`: tela "Controles" (clique na ação → aperte a nova tecla), aberta pelo menu inicial e pela pausa.
+- Dicas, objetivos e selos de tecla (espelho, alavanca, ícone da bênção) leem a tecla atual em vez de texto fixo. `historia.gd` continua com Espaço/Esc fixos.
+- Testes: `testes/teste_controles.gd -- passo1` e depois `-- passo2` (redefinição, troca, ataque e pausa com teclas novas, persistência, restaurar). Capturas: `testes/captura_controles.gd` → `Drive/08_validacao/controles/`.

@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 			Efeitos.faiscas(Vector2(LEVADICA[1], LEVADICA[2]), Color(0.5, 1, 0.65), 16)
 	# dica do salto quando o jogador chega à ponta da levadiça
 	if aberta and not _dica_salto and j.global_position.x > LEVADICA[0] + 40 and absf(j.global_position.y - LEVADICA[2]) < 10:
-		_dica_salto = true; arena.hud.dica("Espaço · salte até a trilha de pedra", 3.0, "salto_estige")
+		_dica_salto = true; arena.hud.dica("%s · salte até a trilha de pedra" % Controles.tecla("pular"), 3.0, "salto_estige")
 	# saída lateral
 	if j.global_position.x > SAIDA_X - 12 and absf(j.global_position.y - PLAT_3[2]) < 12:
 		arena.sair_por_rota("rota lateral")
@@ -107,12 +107,13 @@ func _draw() -> void:
 	# instrução na alavanca, só ao alcance
 	if _perto:
 		var txt := "Puxar alavanca"; var w: float = _fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		var x0: float = b.x - (38.0 + w) / 2.0; var y0: float = b.y - 120.0 - 2.0 * pulso
-		var tecla := Rect2(x0, y0 - 22, 30, 30)
+		var kt := Controles.tecla("interagir"); var kw: float = maxf(30.0, _fonte.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 14.0)
+		var x0: float = b.x - (kw + 8.0 + w) / 2.0; var y0: float = b.y - 120.0 - 2.0 * pulso
+		var tecla := Rect2(x0, y0 - 22, kw, 30)
 		draw_rect(tecla.grow(2), Color(0.05, 0.03, 0.02, 0.85)); draw_rect(tecla, Color(1, 0.9, 0.6)); draw_rect(tecla, Color(0.4, 0.25, 0.1), false, 2.0)
-		draw_string(_fonte, Vector2(x0 + 7, y0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
-		draw_string_outline(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.05, 0.03, 0.02))
-		draw_string(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.92, 0.65))
+		draw_string(_fonte, Vector2(x0 + (kw - _fonte.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) / 2.0, y0), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
+		draw_string_outline(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.05, 0.03, 0.02))
+		draw_string(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.92, 0.65))
 
 func _borda(x0: float, x1: float, y: float, pulso: float) -> void:
 	draw_line(Vector2(x0 + 4, y + 2), Vector2(x1 - 4, y + 2), Color(0, 0, 0, 0.6), 6.0)

@@ -38,7 +38,7 @@ func _ready() -> void:
 	jogador.global_position = INICIO_JOGADOR; jogador.ponto_de_retorno = INICIO_JOGADOR
 	_vida_espinheiro = inimigo.vida; _vida_jogador = jogador.vida
 	_atualizar_objetivo(7.0)
-	hud.dica("A / D · mover      Espaço · pular", 4.0, "mover")  # controles aparecem quando são necessários; a lista completa fica na pausa
+	hud.dica("%s / %s · mover      %s · pular" % [Controles.tecla("mover_esquerda"), Controles.tecla("mover_direita"), Controles.tecla("pular")], 4.0, "mover")  # controles aparecem quando são necessários; a lista completa fica na pausa
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	hud.pedido_reiniciar_area.connect(func(): $Encontro.reiniciar())
 	hud.pedido_menu.connect(func(): $Encontro.voltar_menu())
@@ -53,7 +53,7 @@ func _ready() -> void:
 
 func _atualizar_objetivo(dur: float = 5.0) -> void:
 	if not espelho.resolvido:
-		hud.mostrar_objetivo("O portal está apagado. Gire o espelho (E) até a luz acender o disco sobre ele.", dur)
+		hud.mostrar_objetivo("O portal está apagado. Gire o espelho (%s) até a luz acender o disco sobre ele." % Controles.tecla("interagir"), dur)
 	elif not inimigo.derrotado:
 		hud.mostrar_objetivo("O disco acendeu. Derrote o Espinheiro: observe o aviso, desvie e contra-ataque.", dur)
 	else:
@@ -83,11 +83,11 @@ func _tutorial_combate() -> void:
 	var f: int = combate.fase
 	if f != _fase_combate:
 		match f:
-			1: hud.dica("Chão LARANJA = golpe chegando!  Pule (Espaço) ou recue.", 3.5, "aviso")
+			1: hud.dica("Chão LARANJA = golpe chegando!  Pule (%s) ou recue." % Controles.tecla("pular"), 3.5, "aviso")
 			2: _apanhou_no_golpe = false
 			3:
 				if _apanhou_no_golpe: hud.dica("Saia da área laranja antes do golpe. Depois contra-ataque.", 3.5)
-				else: hud.dica("Agora!  Ataque com J enquanto aparece ATAQUE!", 3.0, "abertura")
+				else: hud.dica("Agora!  Ataque com %s enquanto aparece ATAQUE!" % Controles.tecla("atacar"), 3.0, "abertura")
 		_fase_combate = f
 	if jogador.vida < _vida_jogador and f == 2: _apanhou_no_golpe = true
 	_vida_jogador = jogador.vida

@@ -24,10 +24,7 @@ var _arquivo: String = "user://progresso_v1.json"
 
 func _ready() -> void:
 	carregar()
-	# ação da Bênção de Afrodite (K), disponível em todas as cenas
-	if not InputMap.has_action("magia"):
-		InputMap.add_action("magia")
-		var ev := InputEventKey.new(); ev.physical_keycode = KEY_K; InputMap.action_add_event("magia", ev)
+	Controles.carregar()  # todas as ações com as teclas escolhidas pelo jogador (ou as padrão)
 
 ## Bênção de Afrodite: desbloqueada para sempre ao absorver a 1ª essência. Derivada de fase_essencia (já salva),
 ## então saves antigos de quem passou por Afrodite já a têm; "Novo jogo" zera.

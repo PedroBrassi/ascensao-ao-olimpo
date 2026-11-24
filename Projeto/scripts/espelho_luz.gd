@@ -109,11 +109,12 @@ func _draw() -> void:
 	# instrução no próprio objeto
 	if _perto and not resolvido:  # "E · Girar espelho" só enquanto dá para interagir
 		var txt := "Girar espelho"; var tam := 18
+		var kt := Controles.tecla("interagir"); var kw: float = maxf(30.0, _fonte.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 14.0)
 		var w: float = _fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
-		var total: float = 30.0 + 8.0 + w
+		var total: float = kw + 8.0 + w
 		var x0: float = -total / 2.0; var y0: float = -150.0 - 2.0 * pulso
-		var tecla := Rect2(x0, y0 - 22, 30, 30)
+		var tecla := Rect2(x0, y0 - 22, kw, 30)
 		draw_rect(tecla.grow(2), Color(0.05, 0.03, 0.02, 0.85)); draw_rect(tecla, Color(1, 0.9, 0.6)); draw_rect(tecla, Color(0.4, 0.25, 0.1), false, 2.0)
-		draw_string(_fonte, Vector2(x0 + 7, y0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
-		draw_string_outline(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.05, 0.03, 0.02))
-		draw_string(_fonte, Vector2(x0 + 38, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 0.92, 0.65))
+		draw_string(_fonte, Vector2(x0 + (kw - _fonte.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) / 2.0, y0), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
+		draw_string_outline(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.05, 0.03, 0.02))
+		draw_string(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 0.92, 0.65))

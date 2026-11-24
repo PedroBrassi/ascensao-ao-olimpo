@@ -25,10 +25,14 @@ func _ready() -> void:
 	var x := 640 - 170
 	var botoes := [[$Continuar, "Continuar"], [$Novo, "Novo jogo"]]
 	var cred := Button.new(); cred.name = "Creditos"; add_child(cred); botoes.append([cred, "Créditos"])
+	var ctl := Button.new(); ctl.name = "BotaoControles"; add_child(ctl); botoes.append([ctl, "Controles"])
+	ctl.pressed.connect(func():
+		var tc := Control.new(); tc.set_script(load("res://scripts/tela_controles.gd")); tc.name = "TelaControles"; add_child(tc)
+		tc.fechou.connect(func(): get_node("Ajuda").text = Controles.resumo(); ctl.grab_focus()))
 	botoes.append([$Sair, "Sair"])
 	for i in botoes.size():
 		var b: Button = botoes[i][0]; b.text = botoes[i][1]
-		b.position = Vector2(x, 280 + i * 70); b.size = Vector2(340, 56)
+		b.position = Vector2(x, 252 + i * 62); b.size = Vector2(340, 54)
 	var concluida: bool = estado.jornada_concluida
 	var tem_jogo: bool = estado.cena_atual != "" or estado.checkpoint_ativo or concluida
 	if concluida: $Continuar.text = "Rever o final"
@@ -44,7 +48,7 @@ func _ready() -> void:
 	info.position = Vector2(0, 654); info.size = Vector2(1280, 30); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size", 18)
 	info.text = "Jornada concluída · 5 de 5 essências · Novo jogo recomeça no Jardim" if concluida else ("Jornada salva · Fase de %s · %d de 5 essências" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia]) if tem_jogo else "Nenhuma jornada salva"
-	var ajuda := Label.new(); ajuda.text = "A / D  mover     Espaço  pular     J  atacar     E  interagir     Esc  pausa"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
+	var ajuda := Label.new(); ajuda.text = Controles.resumo(); ajuda.name = "Ajuda"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
 	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ajuda.modulate = Color(1, 1, 1, 0.7); ajuda.add_theme_font_size_override("font_size", 17); add_child(ajuda)
 	_montar_creditos()
 	var vol := Audio.criar_controles_volume(); vol.position = Vector2(640 - 190, 578); add_child(vol)

@@ -8,7 +8,7 @@ signal botao_resultado
 
 const SELOS := ["afrodite", "ares", "hades", "poseidon", "zeus"]
 const NOMES_SELO := ["Afrodite", "Ares", "Hades", "Poseidon", "Zeus"]
-const CONTROLES := "A / D  mover     Espaço  pular     J  atacar     K  bênção     E  interagir     Esc  pausa"
+
 
 var _vidas: Array[TextureRect] = []
 var _folhas: Array[TextureRect] = []
@@ -144,8 +144,9 @@ func _desenhar_bencao() -> void:
 	_icone_bencao.draw_circle(c, 8, Color(1, 1, 1, 0.9 if pronta else 0.3))
 	_icone_bencao.draw_arc(c, 24, -PI / 2, -PI / 2 + TAU * fr, 32, Color(1, 0.8, 0.95) if pronta else Color(1, 0.6, 0.85, 0.9), 4.0, true)
 	var f: Font = UiEstilo.fonte_titulo(800)
-	_icone_bencao.draw_string_outline(f, Vector2(37, 54), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0, 0, 0))
-	_icone_bencao.draw_string(f, Vector2(37, 54), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.95, 0.8) if pronta else Color(0.7, 0.65, 0.6))
+	var kt := Controles.tecla("magia")
+	_icone_bencao.draw_string_outline(f, Vector2(37, 54), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0, 0, 0))
+	_icone_bencao.draw_string(f, Vector2(37, 54), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.95, 0.8) if pronta else Color(0.7, 0.65, 0.6))
 
 func set_contador(restantes: int, total: int) -> void:
 	_contador.text = "" if total <= 0 else ("INIMIGOS  %d / %d" % [restantes, total] if restantes > 0 else "CAMINHO LIVRE  →")
@@ -157,7 +158,7 @@ func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
 	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.8)
 
 func mostrar_dica_controles() -> void:
-	var d := Label.new(); d.text = CONTROLES; d.position = Vector2(0, 96); d.size = Vector2(1280, 30)
+	var d := Label.new(); d.text = Controles.resumo(); d.position = Vector2(0, 96); d.size = Vector2(1280, 30)
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.add_theme_font_size_override("font_size", 19)
 	$Raiz.add_child(d); $Raiz.move_child(d, _pausa.get_index())  # fica atrás da pausa e dos resultados
 	var tw := create_tween(); tw.tween_interval(9.0); tw.tween_property(d, "modulate:a", 0.0, 1.2); tw.tween_callback(d.queue_free)
@@ -192,16 +193,16 @@ func _montar_pausa(raiz: Control) -> void:
 		var n := Label.new(); n.text = NOMES_SELO[i]; n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.add_theme_font_size_override("font_size", 15)
 		c.add_child(s); c.add_child(n); selos.add_child(c)
 	var vol := Audio.criar_controles_volume(); vol.position = Vector2(170, 280); p.add_child(vol)
-	var ctl := Label.new(); ctl.text = CONTROLES; ctl.position = Vector2(0, 352); ctl.size = Vector2(700, 30); ctl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var ctl := Label.new(); ctl.name = "Controles"; ctl.text = Controles.resumo(); ctl.position = Vector2(0, 340); ctl.size = Vector2(700, 30); ctl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ctl.add_theme_font_size_override("font_size", 17); p.add_child(ctl)
-	var col := VBoxContainer.new(); col.position = Vector2(200, 390); col.size = Vector2(300, 200); col.add_theme_constant_override("separation", 12); p.add_child(col)
-	for d in [["Continuar", _retomar], ["Reiniciar área", _reiniciar], ["Voltar ao menu", func(): get_tree().paused = false; pedido_menu.emit()]]:
-		var b := Button.new(); b.text = d[0]; b.custom_minimum_size = Vector2(300, 52); b.pressed.connect(d[1]); col.add_child(b)
+	var col := VBoxContainer.new(); col.position = Vector2(200, 378); col.size = Vector2(300, 190); col.add_theme_constant_override("separation", 6); p.add_child(col)
+	for d in [["Continuar", _retomar], ["Reiniciar área", _reiniciar], ["Controles", _abrir_controles], ["Voltar ao menu", func(): get_tree().paused = false; pedido_menu.emit()]]:
+		var b := Button.new(); b.text = d[0]; b.custom_minimum_size = Vector2(300, 42); b.pressed.connect(d[1]); col.add_child(b)
 		if d[0] == "Continuar": _btn_continuar = b
 		if d[0] == "Reiniciar área": _btn_reiniciar = b
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
+	if ev.is_action_pressed("pausa") and not ev.is_echo() and not has_node("Raiz/TelaControles"):
 		if _pausa.visible: _retomar()
 		elif not bloquear_pausa and not _resultado.visible: _abrir_pausa()
 		get_viewport().set_input_as_handled()
@@ -210,6 +211,7 @@ func _abrir_pausa() -> void:
 	_confirmar_reinicio = false
 	var p := _pausa_painel
 	p.get_node("Objetivo").text = ("Objetivo: " + objetivo) if objetivo != "" else ""
+	p.get_node("Controles").text = Controles.resumo()
 	var selos := p.get_node("Selos")
 	for i in 5:
 		var feito: bool = EstadoTeste.fase_essencia > i
@@ -217,6 +219,10 @@ func _abrir_pausa() -> void:
 	_btn_reiniciar.text = "Reiniciar área"
 	_pausa.show(); get_tree().paused = true; Audio.tocar("ui_pausa", -4.0, 0.0)
 	_btn_continuar.grab_focus()
+
+func _abrir_controles() -> void:
+	var tc := Control.new(); tc.set_script(load("res://scripts/tela_controles.gd")); tc.name = "TelaControles"; $Raiz.add_child(tc)
+	tc.fechou.connect(func(): _pausa_painel.get_node("Controles").text = Controles.resumo(); _btn_continuar.grab_focus())
 
 func _retomar() -> void:
 	_pausa.hide(); get_tree().paused = false
