@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arena_chefe.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/cenario/hades/area06_L1_fundo.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/cenario/hades/trono_fundo.png" id="f0"]
 [ext_resource type="Texture2D" path="res://assets/cenario/hades/piso.png" id="p"]
-[ext_resource type="Texture2D" path="res://assets/cenario/hades/area06_L3_frente.png" id="pp"]
+[ext_resource type="Texture2D" path="res://assets/cenario/hades/trono_frente.png" id="pp"]
 
 [node name="ChefeHades" type="Node2D"]
 script = ExtResource("1")

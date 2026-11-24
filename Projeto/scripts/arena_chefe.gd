@@ -128,6 +128,8 @@ func _topo_piso(tex: Texture2D) -> float:
 func _ambiente() -> void:
 	if OS.get_environment("SEM_AMBIENTE") != "": return  # comparação de desempenho
 	var a := Node2D.new(); a.set_script(load("res://scripts/ambiente_fase.gd")); a.modo = fase_id
+	if scene_file_path.ends_with("chefe_hades.tscn"):  # câmara do trono: colunas, luz localizada, chamas frias
+		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); add_child(th)
 	if scene_file_path.ends_with("area05_hades.tscn"):  # rio, barqueiro, almas distantes, luz na alavanca e na saída
 		var es := Node2D.new(); es.set_script(load("res://scripts/ambiente_estige.gd")); add_child(es)
 	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
@@ -136,6 +138,8 @@ func _ambiente() -> void:
 	if fase_id == "poseidon": a.bordas = [[320.0, 566.0], [470.0, 570.0], [640.0, 572.0], [810.0, 570.0], [960.0, 566.0]]  # borda da piscina
 	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
 	add_child(a)
+	if scene_file_path.ends_with("chefe_hades.tscn"):  # câmara do trono: colunas, luz localizada, chamas frias
+		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); add_child(th)
 	if scene_file_path.ends_with("area05_hades.tscn"):  # rio, barqueiro, almas distantes, luz na alavanca e na saída
 		var es := Node2D.new(); es.set_script(load("res://scripts/ambiente_estige.gd")); add_child(es)
 	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes

@@ -273,3 +273,8 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `rota_lateral.gd`: som `correntes_baixar` (catraca com a duração da descida), rastro na ponta da levadiça descendo, brilho + setas quando ela encosta ("já dá para atravessar"), arco tracejado do salto até a trilha de cima.
 - Rota lateral reposicionada (pedido do Pedro): alavanca x 340 com pedestal lavrado, runa e braço de bronze animado; ressalto junto ao portão (205–300, y 470) → sacada do prédio da esquerda (280–450, y 362) → levadiça (450–640) → salto → terraço do templo (740–935, y 300) → saída em x 905. Passa por cima da ponte, longe das almas.
 - Testes `teste_estige.gd` (ponte, lateral, lateral_sem_alavanca, reinicio) e menu "Continuar" OK. Comparativo `Drive/08_validacao/fase3/comparativo_estige.jpg`.
+
+## Fase 3 visual — Etapa 3 (24/11): câmara do trono de Hades
+- `ferramentas/cenarios/hades_trono_v002.py` → `assets/cenario/hades/trono_fundo.png` (o verde vivo do fundo vira azul-frio e perde saturação; tudo escurece menos o trono, ponto focal atrás de Hades) e `trono_frente.png` (estante e Cérbero quase em silhueta). O verde fica só para os ataques de Hades e para o que é interativo.
+- `ambiente_trono_hades.gd` (criado pela arena em `chefe_hades`): colunas em silhueta nas bordas com fio de luz fria, luz localizada (aditiva) no trono, na faixa de combate e nos braseiros, chamas espectrais azuladas por shader (`fogo.gdshader` com cores frias) e cinzas caindo.
+- Comparativo `Drive/08_validacao/fase3/comparativo_arena_hades.jpg`.
