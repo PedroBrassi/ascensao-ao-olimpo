@@ -41,6 +41,13 @@ signal abriu_guarda # entrou na recuperação (abertura)
 @export var quadros_golpe: Array = []      # índices tocados no disparo
 @export var estilo_projetil: String = ""   # "petalas" = esfera de pétalas de Afrodite (esfera_petalas.gd)
 @export var ponto_carga: Vector2 = Vector2(60, -95)  # onde a esfera se forma (local, olhando para a direita)
+## Poses renderizadas à parte (pastas res://assets/characters/<personagem>/<nome>/): nome → [fps, loop].
+## Com "guarda/preparo/estocada/recupera/bloqueio" (Ares) cada fase do combate tem uma pose própria.
+@export var poses_extras: Dictionary = {}
+@export var ponta_lanca: Vector2 = Vector2(164, -110)   # ponta da lança na pose de estocada (local, olhando à direita)
+@export var centro_escudo: Vector2 = Vector2(52, -86)   # onde as faíscas do bloqueio saem
+var _bloqueio_t: float = 0.0
+var _x_golpe: float = 0.0
 
 enum Fase { ESPERA, PREPARANDO, GOLPE, RECUPERANDO }
 const ALTURA_ESFERA := 36.0   # altura do centro da esfera de Afrodite (acima do chão)
@@ -85,7 +92,8 @@ func _ready() -> void:
 	sprite.scale = Vector2(escala, escala)
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)
-	if not quadros_preparo.is_empty(): _montar_animacoes()
+	if OS.get_environment("SEM_POSES") != "": poses_extras = {}  # comparação antes/depois
+	if not quadros_preparo.is_empty() or not poses_extras.is_empty(): _montar_animacoes()
 	sprite.play("parado")
 	var forma := CollisionShape2D.new()
 	var r := RectangleShape2D.new(); r.size = Vector2(56, 150 * escala / 0.7)
@@ -97,7 +105,21 @@ func _montar_animacoes() -> void:
 	for par in [["preparo", quadros_preparo], ["golpe_esp", quadros_golpe]]:
 		sf.add_animation(par[0]); sf.set_animation_loop(par[0], false); sf.set_animation_speed(par[0], 14.0)
 		for i in par[1]: sf.add_frame(par[0], sf.get_frame_texture("atacar", int(i)))
+	for nome in poses_extras:
+		var cfg: Array = poses_extras[nome]
+		if sf.has_animation(nome): sf.remove_animation(nome)
+		sf.add_animation(nome); sf.set_animation_speed(nome, float(cfg[0])); sf.set_animation_loop(nome, bool(cfg[1]))
+		var i := 0
+		while ResourceLoader.exists("res://assets/characters/%s/%s/%s_%04d.png" % [personagem, nome, nome, i]):
+			sf.add_frame(nome, load("res://assets/characters/%s/%s/%s_%04d.png" % [personagem, nome, nome, i])); i += 1
 	sprite.sprite_frames = sf
+
+func _tem(nome: String) -> bool: return sprite.sprite_frames.has_animation(nome) and poses_extras.has(nome)
+
+## Quadros de tamanhos diferentes (poses largas de 384 px) ficam com os pés no mesmo lugar.
+func _alinhar_pes() -> void:
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex: sprite.position.y = -(tex.get_height() / 2.0 - 16.0) * escala
 
 func _jogador() -> Node2D:
 	return get_tree().get_first_node_in_group(&"jogador")
@@ -131,6 +153,8 @@ func _physics_process(delta: float) -> void:
 	sprite.modulate = cor
 	sprite.rotation = lerpf(sprite.rotation, (-lado * 0.14) if aberto else ((-lado * 0.06) if prep else 0.0), 0.2)
 	var desloc: float = (-lado * 8.0) if prep else ((lado * 14.0) if ativo else 0.0)
+	_bloqueio_t = maxf(_bloqueio_t - delta, 0.0)
+	if _bloqueio_t > 0.0: desloc = -lado * 14.0 * (_bloqueio_t / 0.3)  # o escudo cede e volta
 	sprite.position.x = lerpf(sprite.position.x, desloc * _k(), 0.3)
 	if derrotado:
 		move_and_slide(); return
@@ -170,9 +194,13 @@ func _physics_process(delta: float) -> void:
 						"onda": _soltar_onda(); Audio.tocar("golpe_inimigo", -2.0, 0.0)
 						"raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
 						"faixa": Audio.tocar("golpe_inimigo", 0.0); Efeitos.tremer(8.0, 0.3)
-						"estocada": _x0 = global_position.x; Audio.tocar("golpe_inimigo", -1.0)
+						"estocada":
+							_x0 = global_position.x; _x_golpe = global_position.x
+							Audio.tocar("estocada" if not poses_extras.is_empty() else "golpe_inimigo", -1.0)
+							if not poses_extras.is_empty(): _poeira(global_position + Vector2(-lado * 18, 0), 7)
 						_: Audio.tocar("golpe_inimigo", -2.0)
 				Fase.GOLPE:
+					if atual == "estocada" and not poses_extras.is_empty(): _poeira(global_position + Vector2(lado * 20, 0), 5)
 					if atual == "raio" and raio_duplo and _furioso and _raios == 0:
 						# segundo raio: novo alvo onde o jogador está agora, aviso curto mas visível
 						_raios = 1; fase = Fase.PREPARANDO; tempo = preparacao_segundo_raio; _atingidos.clear()
@@ -183,7 +211,15 @@ func _physics_process(delta: float) -> void:
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
 	sprite.flip_h = lado < 0
-	if fase == Fase.RECUPERANDO:  # pose de abertura: arma baixa, corpo inclinado, cor fria
+	if _tem("guarda"):  # poses próprias (Ares): cada fase do combate tem uma silhueta diferente
+		if fase == Fase.RECUPERANDO: _animar("recupera")
+		elif fase == Fase.PREPARANDO: _animar("preparo", sprite.sprite_frames.get_frame_count("preparo") / sprite.sprite_frames.get_animation_speed("preparo") / maxf(preparacao * 0.8, 0.05))
+		elif fase == Fase.GOLPE: _animar("estocada")
+		elif _flash > 0.05: _animar("dano", 2.0)
+		elif sprite.animation == &"bloqueio" and sprite.is_playing(): pass
+		else: _animar("andar" if absf(velocity.x) > 1 else "guarda")
+		_alinhar_pes()
+	elif fase == Fase.RECUPERANDO:  # pose de abertura: arma baixa, corpo inclinado, cor fria
 		if not (sprite.animation == &"golpe_esp" and sprite.is_playing()): _animar("parado", 0.25)
 	elif not quadros_preparo.is_empty() and fase == Fase.PREPARANDO:
 		_animar("preparo", quadros_preparo.size() / 14.0 / maxf(preparacao * 0.8, 0.05))  # chega à pose erguida com folga
@@ -276,8 +312,11 @@ func receber_dano(quantidade: int) -> bool:
 	if escudo_frontal and fase != Fase.RECUPERANDO and j and signf(j.global_position.x - global_position.x) == lado:
 		# escudo pela frente: bloqueia e empurra o jogador
 		_protecao = 0.2
-		Efeitos.faiscas(global_position + Vector2(lado * 34, -95 * _k()), Color(1, 0.8, 0.45), 10)
-		Audio.tocar("projetil_impacto", -2.0, 0.05)
+		var ce := centro_escudo if not poses_extras.is_empty() else Vector2(34, -95 * _k())
+		Efeitos.faiscas(global_position + Vector2(lado * ce.x, ce.y), Color(1, 0.85, 0.5), 12)
+		Audio.tocar("escudo_bloqueio" if not poses_extras.is_empty() else "projetil_impacto", -2.0, 0.06)
+		_bloqueio_t = 0.3
+		if _tem("bloqueio") and fase == Fase.ESPERA: sprite.play("bloqueio"); sprite.speed_scale = 1.0
 		if "velocity" in j: j.velocity.x = lado * 380.0
 		bloqueou.emit(); bloqueios_total += 1
 		return false
@@ -417,6 +456,15 @@ func _draw() -> void:
 				var tp := Vector2(zt.get_center().x, zt.position.y - 20)
 				_texto_aviso(tp, "RECUE")
 				_seta(tp + Vector2(lado * 62, -7), lado, Color(1, 0.95, 0.8, 0.9), 14.0)
+			elif fase == Fase.GOLPE and not poses_extras.is_empty():
+				draw_rect(z, Color(cor_ataque, 0.18))
+				var ext: float = clampf(sprite.frame / 3.0, 0.0, 1.0) if sprite.animation == &"estocada" else 1.0  # acompanha o braço
+				var pt := Vector2(ponta_lanca.x * lado * lerpf(0.45, 1.0, ext), ponta_lanca.y)
+				var ini := Vector2(_x_golpe - global_position.x, 0) + Vector2(ponta_lanca.x * lado * 0.45, ponta_lanca.y)
+				for i in 4:  # rastro fino: brilho que afina para trás
+					var f: float = i / 4.0
+					draw_line(ini.lerp(pt, f), ini.lerp(pt, f + 0.25), Color(1, 0.9, 0.7, 0.15 + 0.6 * f), 1.5 + 3.0 * f, true)
+				draw_circle(pt, 5.0 * ext, Color(1, 0.95, 0.8, 0.9 * ext))
 			elif fase == Fase.GOLPE:
 				draw_rect(z, Color(cor_ataque, 0.35))
 				draw_line(Vector2(0, z.get_center().y), Vector2(z.end.x if lado > 0 else z.position.x, z.get_center().y), Color(1, 1, 0.9, 0.9), 5.0, true)
@@ -458,6 +506,11 @@ func _desenhar_carga_petalas(c: Vector2, k: float) -> void:
 	for i in 4:  # raios girando = energia acumulando
 		var v := Vector2.RIGHT.rotated(_t * 4.0 + i * TAU / 4.0)
 		draw_line(c + v * (r + 4.0), c + v * (r + 10.0 + 10.0 * k), Color(1, 0.9, 0.96, 0.7 * k), 2.0, true)
+
+## Poeira no chão (estocada): nuvenzinhas que crescem e somem, cor de terra (não parece perigo).
+func _poeira(pos: Vector2, n: int) -> void:
+	var p := Node2D.new(); p.set_script(load("res://scripts/poeira.gd")); p.global_position = pos; p.set("direcao", -lado); p.set("quantidade", n)
+	get_parent().add_child(p)
 
 func _borda(r: Rect2, forca: float) -> void:
 	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.55 * forca), false, 6.0)

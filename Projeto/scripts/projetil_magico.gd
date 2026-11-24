@@ -31,7 +31,7 @@ func _tocar(corpo: Node) -> void:
 			Efeitos.faiscas(global_position, COR, 14); Audio.tocar("acerto", -2.0)
 			_sumir(true)
 		elif bloqueia:
-			Efeitos.faiscas(global_position, Color(1, 0.95, 0.8), 12); Audio.tocar("projetil_impacto", 0.0, 0.0)
+			Efeitos.faiscas(global_position, Color(1, 0.95, 0.8), 8)  # o som de metal vem do escudo (chefe.gd)
 			var t := Node2D.new(); t.set_script(load("res://scripts/texto_flutuante.gd")); t.texto = "BLOQUEADO!"
 			t.global_position = global_position + Vector2(0, -30); get_parent().add_child(t)
 			_sumir(false)

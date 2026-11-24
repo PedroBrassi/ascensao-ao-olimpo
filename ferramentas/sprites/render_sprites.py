@@ -30,6 +30,7 @@ for s in ('', '2'):
     p.add_argument(f'--arma{s}_tam', type=float, default=0.62)
     p.add_argument(f'--arma{s}_ang_extra', type=float, default=-20.0 if s == '' else 0.0)
 p.add_argument('--lado2', default='Left'); p.add_argument('--escudo2', action='store_true')
+p.add_argument('--poses', default='', help='script .py executado antes do render: cria ações novas (poses com IK) a partir do rig')
 a = p.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -213,6 +214,7 @@ def encaixar(A):
         o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = A['osso']
         o.matrix_parent_inverse = Matrix(); o.matrix_basis = A['basis']
 
+if a.poses: exec(open(a.poses, encoding='utf-8').read(), globals())  # poses próprias (ver poses_ares.py)
 faixas = {r.split(':')[0]: [int(x) for x in r.split(':')[1:]] for r in a.range.split(',') if r}
 nomes = [n for n in a.anims.split(',') if n] or [x.name for x in bpy.data.actions]
 manifest = {'size': a.size, 'fps': a.fps, 'pes_px': 16, 'anims': {}}
