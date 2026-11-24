@@ -1,13 +1,16 @@
 extends Node2D
 ## Rota lateral do Estige (filho da cena area05_hades): alternativa à ponte.
-## Alavanca no chão à esquerda → a ponte levadiça baixa (correntes, som, poeira verde) → plataformas de pedra
-## acima da ponte → um salto legível → arco de saída lateral. Sair por aqui vale mesmo com almas vivas na ponte.
+## Alavanca no chão à esquerda → a ponte levadiça baixa (correntes, som, poeira) → rota alta pela arquitetura do fundo:
+## ressalto junto ao portão esquerdo → sacada do prédio da esquerda → levadiça → salto → terraço do templo → saída.
+## A rota passa por cima da ponte, longe das almas e da água. Sair por aqui vale mesmo com almas vivas na ponte.
 ## Estado não é salvo: reiniciar a área ou retomar pelo menu reinicia a alavanca e as almas.
-const ALAVANCA := Vector2(250, 574)
-const PLAT_1 := [360.0, 470.0, 470.0]   # pedra de acesso (atravessável por baixo)
-const LEVADICA := [520.0, 660.0, 420.0]  # ponte levadiça: x da dobradiça, x da ponta, y
-const PLAT_3 := [770.0, 1100.0, 400.0]  # trilha superior até a saída
-const SAIDA_X := 1062.0  # a parede da arena fica em 1100
+const ALAVANCA := Vector2(340, 574)
+const PLAT_1 := [205.0, 300.0, 470.0]   # ressalto junto ao portão esquerdo (atravessável por baixo)
+const PLAT_2 := [280.0, 450.0, 362.0]   # sacada do prédio da esquerda
+const LEVADICA := [450.0, 640.0, 362.0]  # ponte levadiça: x da dobradiça, x da ponta, y
+const PLAT_3 := [740.0, 935.0, 300.0]   # terraço do templo
+const SAIDA_X := 905.0
+var _ang_alavanca: float = -0.6
 var arena: Node2D
 var aberta: bool = false
 var _ang: float = -PI / 2.0  # levadiça em pé (-90°) → deitada (0°)
@@ -27,7 +30,7 @@ func _ready() -> void:
 	call_deferred("_montar")
 
 func _montar() -> void:
-	_pedra(0, PLAT_1); _pedra(2, PLAT_3)
+	_pedra(0, PLAT_1); _pedra(0, PLAT_2); _pedra(2, PLAT_3)
 	# ponte levadiça: sprite da arte do piso girando na dobradiça; colisão só depois de baixar
 	_spr_levadica = Sprite2D.new(); _spr_levadica.texture = load("res://assets/cenario/hades/lateral_plat_1.png"); _spr_levadica.centered = false
 	var larg: float = LEVADICA[1] - LEVADICA[0]
@@ -42,6 +45,7 @@ func _pedra(i: int, p: Array) -> void:
 	var larg: float = p[1] - p[0]
 	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/hades/lateral_plat_%d.png" % i); s.centered = false
 	s.scale = Vector2.ONE * (larg / s.texture.get_width()); s.position = Vector2(0, 3); corpo.add_child(s)
+	if i == 0: s.scale.y *= 0.55  # ressalto e sacada: lajes finas presas à arquitetura, não rochas flutuando
 	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 30); col.shape = r; col.position = Vector2(larg / 2, 15)
 	col.one_way_collision = true; corpo.add_child(col)  # dá para passar por baixo e subir pulando
 
@@ -68,6 +72,7 @@ func _physics_process(delta: float) -> void:
 func puxar() -> void:
 	if aberta: return
 	aberta = true; _flash = 1.0
+	create_tween().tween_property(self, "_ang_alavanca", 0.75, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Audio.tocar("checkpoint", 0.0); Audio.tocar("correntes_baixar", 0.0)  # catraca dura o tempo da descida
 	Efeitos.faiscas(ALAVANCA + Vector2(0, -60), Color(0.5, 1, 0.65), 20)
 	arena.hud.dica("Uma passagem baixou à esquerda: suba pelas pedras.", 3.5)
@@ -76,14 +81,8 @@ func puxar() -> void:
 func _draw() -> void:
 	var verde := Color(0.45, 1, 0.6)
 	var pulso: float = 0.5 + 0.5 * sin(_t * 3.0)
-	# alavanca: base de pedra, haste de bronze, cristal verde (apagado depois de puxada)
+	_desenhar_alavanca(verde, pulso)
 	var b := ALAVANCA
-	draw_rect(Rect2(b.x - 22, b.y - 24, 44, 24), Color(0.18, 0.2, 0.19)); draw_rect(Rect2(b.x - 22, b.y - 24, 44, 24), Color(0.05, 0.06, 0.05), false, 3.0)
-	var ang: float = -0.6 if not aberta else 0.7
-	var ponta := b + Vector2(0, -20) + Vector2(sin(ang), -cos(ang)) * 62.0
-	draw_line(b + Vector2(0, -20), ponta, Color(0.05, 0.04, 0.02), 10.0, true); draw_line(b + Vector2(0, -20), ponta, Color(0.72, 0.55, 0.25), 6.0, true)
-	draw_circle(ponta, 10.0, Color(0.05, 0.04, 0.02)); draw_circle(ponta, 7.0, verde if not aberta else Color(0.3, 0.4, 0.35))
-	if not aberta: draw_circle(ponta, 14.0 + 4.0 * pulso, Color(verde, 0.25))
 	# correntes da levadiça (do topo da coluna até a ponta)
 	var topo := Vector2(LEVADICA[0] - 8, LEVADICA[2] - 150)
 	var ponta_lev := Vector2(LEVADICA[0], LEVADICA[2]) + Vector2(cos(_ang), sin(_ang)) * (LEVADICA[1] - LEVADICA[0])
@@ -92,7 +91,7 @@ func _draw() -> void:
 		var p := topo.lerp(ponta_lev, k / 11.0)
 		_elo(p, Color(0.35, 0.38, 0.36) if not aberta else Color(0.55, 0.85, 0.6))
 	# bordas caminháveis com musgo luminoso (lê-se a trilha no fundo escuro); pontas do salto marcadas
-	for pl in [PLAT_1, PLAT_3]: _borda(pl[0], pl[1], pl[2], pulso)
+	for pl in [PLAT_1, PLAT_2, PLAT_3]: _borda(pl[0], pl[1], pl[2], pulso)
 	if _ang >= 0.0:
 		_borda(LEVADICA[0], LEVADICA[1], LEVADICA[2], pulso)
 		if _pousou > 0.0:  # levadiça acabou de encostar: brilho e setas mostrando o caminho
@@ -113,7 +112,7 @@ func _draw() -> void:
 			draw_line(p0, p1, Color(0.75, 1, 0.82, 0.45 + 0.25 * pulso), 3.0, true)
 	if aberta:
 		for x in [LEVADICA[1] - 6.0, PLAT_3[0] + 6.0]:
-			draw_circle(Vector2(x, (LEVADICA[2] if x < 700.0 else PLAT_3[2]) - 6.0), 5.0 + 1.5 * pulso, Color(0.6, 1, 0.7, 0.9))
+			draw_circle(Vector2(x, (LEVADICA[2] if x < LEVADICA[1] + 1.0 else PLAT_3[2]) - 6.0), 5.0 + 1.5 * pulso, Color(0.6, 1, 0.7, 0.9))
 	# brilho na abertura
 	if _flash > 0.0: draw_circle(b + Vector2(0, -50), 30.0 + 60.0 * (1.0 - _flash), Color(verde, 0.4 * _flash))
 	# arco de saída lateral
@@ -132,6 +131,41 @@ func _draw() -> void:
 		draw_string(_fonte, Vector2(x0 + (kw - _fonte.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) / 2.0, y0), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.2, 0.1, 0.05))
 		draw_string_outline(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.05, 0.03, 0.02))
 		draw_string(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.92, 0.65))
+
+## Alavanca: pedestal de pedra lavrada com runa, braço de bronze com punho e cristal, corrente presa à parede.
+func _desenhar_alavanca(verde: Color, pulso: float) -> void:
+	var b := ALAVANCA
+	var esc := Color(0.04, 0.05, 0.05)
+	# corrente do mecanismo: sai do pedestal e sobe pela parede até a coluna da levadiça
+	var c0 := b + Vector2(18, -30); var c1 := Vector2(LEVADICA[0] - 8, LEVADICA[2] - 10)
+	for k in 10:
+		var p := c0.lerp(c1, k / 9.0) + Vector2(0, 10.0 * sin(PI * k / 9.0) * (0.3 if aberta else 1.0))
+		_elo(p, Color(0.32, 0.35, 0.33) if not aberta else Color(0.5, 0.75, 0.55))
+	# pedestal: base larga, corpo e tampo chanfrado
+	draw_colored_polygon(PackedVector2Array([b + Vector2(-34, 0), b + Vector2(34, 0), b + Vector2(30, -10), b + Vector2(-30, -10)]), Color(0.13, 0.15, 0.15))
+	draw_rect(Rect2(b.x - 25, b.y - 40, 50, 30), Color(0.17, 0.19, 0.19))
+	draw_colored_polygon(PackedVector2Array([b + Vector2(-30, -40), b + Vector2(30, -40), b + Vector2(24, -48), b + Vector2(-24, -48)]), Color(0.26, 0.29, 0.28))
+	draw_polyline(PackedVector2Array([b + Vector2(-34, 0), b + Vector2(-30, -10), b + Vector2(-25, -10), b + Vector2(-25, -40), b + Vector2(-30, -40), b + Vector2(-24, -48), b + Vector2(24, -48), b + Vector2(30, -40), b + Vector2(25, -40), b + Vector2(25, -10), b + Vector2(30, -10), b + Vector2(34, 0)]), esc, 3.0, true)
+	draw_line(b + Vector2(-22, -38), b + Vector2(22, -38), Color(0.4, 0.44, 0.42, 0.6), 1.5)  # luz no chanfro
+	for k in 5: draw_line(b + Vector2(-25, -12 - k * 6), b + Vector2(25, -12 - k * 6), Color(0, 0, 0, 0.08 + 0.03 * k), 6.0)  # sombra subindo
+	draw_line(b + Vector2(-25, -40), b + Vector2(-25, -10), Color(0.32, 0.36, 0.34, 0.8), 2.0)  # aresta iluminada
+	draw_polyline(PackedVector2Array([b + Vector2(12, -40), b + Vector2(16, -30), b + Vector2(13, -22)]), Color(0.05, 0.06, 0.05, 0.7), 1.5)  # rachadura
+	# runa do Estige no pedestal: acesa enquanto a alavanca espera
+	var cr: Color = Color(verde, 0.55 + 0.35 * pulso) if not aberta else Color(0.3, 0.42, 0.36, 0.6)
+	draw_arc(b + Vector2(0, -25), 8.0, 0, TAU, 16, cr, 2.0, true)
+	draw_line(b + Vector2(0, -33), b + Vector2(0, -17), cr, 2.0); draw_line(b + Vector2(-6, -22), b + Vector2(6, -28), cr, 2.0)
+	# fenda e braço de bronze
+	draw_rect(Rect2(b.x - 5, b.y - 50, 10, 6), esc)
+	var eixo := b + Vector2(0, -48)
+	var dir := Vector2(sin(_ang_alavanca), -cos(_ang_alavanca))
+	var ponta := eixo + dir * 58.0
+	draw_line(eixo, ponta, esc, 11.0, true); draw_line(eixo, ponta, Color(0.62, 0.45, 0.2), 7.0, true)
+	draw_line(eixo + dir.orthogonal() * 2.0, ponta + dir.orthogonal() * 2.0, Color(0.9, 0.72, 0.4, 0.7), 2.0, true)  # brilho do metal
+	draw_circle(eixo, 7.0, esc); draw_circle(eixo, 5.0, Color(0.55, 0.4, 0.18))
+	# punho com cristal
+	draw_circle(ponta, 11.0, esc); draw_circle(ponta, 8.5, Color(0.55, 0.4, 0.18))
+	draw_circle(ponta, 5.5, verde if not aberta else Color(0.3, 0.42, 0.36))
+	if not aberta: draw_circle(ponta, 15.0 + 4.0 * pulso, Color(verde, 0.22))
 
 func _borda(x0: float, x1: float, y: float, pulso: float) -> void:
 	draw_line(Vector2(x0 + 4, y + 2), Vector2(x1 - 4, y + 2), Color(0, 0, 0, 0.6), 6.0)

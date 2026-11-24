@@ -29,17 +29,23 @@ func _process(dt: float) -> bool:
 			_p("mover_direita", f == 1)
 		"lateral", "lateral_sem_alavanca":
 			if f == 0:  # vai até a alavanca
-				_p("mover_esquerda", x > 255); _p("mover_direita", false)
-				if x <= 262 and j.is_on_floor():
+				_p("mover_esquerda", x > 345); _p("mover_direita", x < 330)
+				if absf(x - 340) < 12 and j.is_on_floor():
+					_p("mover_esquerda", false); _p("mover_direita", false)
 					if cen == "lateral": Input.action_press("interagir")
 					f = 1; d["t1"] = t
 			elif f == 1:
 				Input.action_release("interagir")
 				if t - d.t1 > 1.0: f = 2
-			elif f >= 2:  # sobe: pedra 1 → levadiça → salto → trilha
+			elif f == 2:  # ressalto junto ao portão: anda para a esquerda e pula
+				_p("mover_esquerda", true); _p("mover_direita", false)
+				if j.is_on_floor() and absf(y - 574) < 5 and x < 330 and _pulo <= 0: Input.action_press("pular"); _pulo = 0.3
+				if j.is_on_floor() and absf(y - 470) < 5: f = 3
+				if t > 25: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, levadiça aberta=%s)" % [cen, x, y, r.aberta]); return true
+			elif f >= 3:  # sacada → levadiça → salto → terraço do templo
 				_p("mover_esquerda", false); _p("mover_direita", true)
 				if j.is_on_floor() and _pulo <= 0:
-					if (absf(y - 574) < 5 and x > 300 and x < 380) or (absf(y - 470) < 5 and x > 440) or (absf(y - 420) < 5 and x > 630): Input.action_press("pular"); _pulo = 0.3
+					if (absf(y - 470) < 5 and x > 262) or (absf(y - 362) < 5 and x > 612): Input.action_press("pular"); _pulo = 0.3
 				if t > 25: print("RESULTADO %s: não chegou à saída (x=%.0f y=%.0f, levadiça aberta=%s)" % [cen, x, y, r.aberta]); return true
 		"reinicio":
 			if f == 0 and t > 0.3: r.puxar(); f = 1

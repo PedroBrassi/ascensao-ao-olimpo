@@ -4,7 +4,7 @@ extends Node2D
 ## - barqueiro distante atravessando com uma lanterna; almas-silhueta vagando na margem oposta (atrás da névoa)
 ## - luz discreta na alavanca (rota lateral) e luz fria na saída da ponte principal
 const TELA := Vector2(1280, 720)
-@export var alavanca: Vector2 = Vector2(250, 574)
+@export var alavanca: Vector2 = Vector2(340, 574)
 @export var saida_ponte: Vector2 = Vector2(1090, 574)
 var _t := 0.0
 var _halo: GradientTexture2D
