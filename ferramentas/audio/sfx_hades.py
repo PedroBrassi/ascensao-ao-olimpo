@@ -42,3 +42,10 @@ for i in range(n):
     a0, a1 = int(i * len(x) / n), int((i + 1) * len(x) / n)
     zun[a0:a1] = faixa(r, 120 + 700 * i / n, 500 + 1800 * i / n)[a0:a1]
 salvar("machado_corte", zun * env + 0.35 * np.sin(2 * np.pi * 90 * x) * np.exp(-x / 0.08), p)
+# ponte levadiça baixando: catraca de correntes regular (0,72 s, o tempo da descida) + rangido grave
+d = 0.75; x = t(d); s = np.zeros_like(x)
+for k in range(18):
+    i = int(k * len(x) / 18); n = int(SR * 0.03); tt = np.arange(n) / SR
+    s[i:i + n] += (np.sin(2 * np.pi * 1700 * tt) + 0.6 * np.sin(2 * np.pi * 2900 * tt)) * np.exp(-tt / 0.012)
+rangido = np.sin(2 * np.pi * (70 + 30 * x) * x) * 0.5
+salvar("correntes_baixar", s + rangido * np.sin(np.pi * x / d), p)

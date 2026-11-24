@@ -17,6 +17,7 @@ var _corpo_levadica: StaticBody2D
 var _spr_levadica: Sprite2D
 var _flash: float = 0.0
 var _dica_salto: bool = false
+var _pousou: float = 0.0   # 1 → 0 depois que a levadiça encosta: destaque "já dá para atravessar"
 var _fonte: Font
 
 func _ready() -> void:
@@ -45,7 +46,7 @@ func _pedra(i: int, p: Array) -> void:
 	col.one_way_collision = true; corpo.add_child(col)  # dá para passar por baixo e subir pulando
 
 func _physics_process(delta: float) -> void:
-	_t += delta; _flash = maxf(_flash - delta, 0.0)
+	_t += delta; _flash = maxf(_flash - delta, 0.0); _pousou = maxf(_pousou - delta * 0.35, 0.0)
 	var j: Node2D = arena.jogador if arena and "jogador" in arena else null
 	if j == null: return
 	_perto = not aberta and absf(j.global_position.x - ALAVANCA.x) < 70 and absf(j.global_position.y - ALAVANCA.y) < 30
@@ -54,7 +55,7 @@ func _physics_process(delta: float) -> void:
 		_ang = minf(_ang + delta * 2.2, 0.0); _spr_levadica.rotation = _ang
 		if _ang >= 0.0:
 			_corpo_levadica.get_node("C").disabled = false
-			Audio.tocar("aterrissar", 2.0, 0.0); Efeitos.tremer(6.0, 0.25)
+			Audio.tocar("aterrissar", 2.0, 0.0); Efeitos.tremer(6.0, 0.25); _pousou = 1.0
 			Efeitos.faiscas(Vector2(LEVADICA[1], LEVADICA[2]), Color(0.5, 1, 0.65), 16)
 	# dica do salto quando o jogador chega à ponta da levadiça
 	if aberta and not _dica_salto and j.global_position.x > LEVADICA[0] + 40 and absf(j.global_position.y - LEVADICA[2]) < 10:
@@ -67,7 +68,7 @@ func _physics_process(delta: float) -> void:
 func puxar() -> void:
 	if aberta: return
 	aberta = true; _flash = 1.0
-	Audio.tocar("checkpoint", 0.0); Audio.tocar("portal_abre", -4.0)
+	Audio.tocar("checkpoint", 0.0); Audio.tocar("correntes_baixar", 0.0)  # catraca dura o tempo da descida
 	Efeitos.faiscas(ALAVANCA + Vector2(0, -60), Color(0.5, 1, 0.65), 20)
 	arena.hud.dica("Uma passagem baixou à esquerda: suba pelas pedras.", 3.5)
 	arena.hud.mostrar_objetivo("Trilha lateral aberta: suba pelas pedras, salte e saia pelo arco à direita.", 6.0)
@@ -92,7 +93,24 @@ func _draw() -> void:
 		_elo(p, Color(0.35, 0.38, 0.36) if not aberta else Color(0.55, 0.85, 0.6))
 	# bordas caminháveis com musgo luminoso (lê-se a trilha no fundo escuro); pontas do salto marcadas
 	for pl in [PLAT_1, PLAT_3]: _borda(pl[0], pl[1], pl[2], pulso)
-	if _ang >= 0.0: _borda(LEVADICA[0], LEVADICA[1], LEVADICA[2], pulso)
+	if _ang >= 0.0:
+		_borda(LEVADICA[0], LEVADICA[1], LEVADICA[2], pulso)
+		if _pousou > 0.0:  # levadiça acabou de encostar: brilho e setas mostrando o caminho
+			draw_rect(Rect2(LEVADICA[0], LEVADICA[2] - 6, LEVADICA[1] - LEVADICA[0], 8), Color(0.7, 1, 0.8, 0.5 * _pousou))
+			for i in 3:
+				var xs: float = LEVADICA[0] + 30.0 + i * 40.0 + fmod(_t * 40.0, 40.0)
+				draw_polyline(PackedVector2Array([Vector2(xs - 6, LEVADICA[2] - 30), Vector2(xs + 4, LEVADICA[2] - 22), Vector2(xs - 6, LEVADICA[2] - 14)]), Color(0.8, 1, 0.85, 0.9 * _pousou), 3.0, true)
+	elif aberta:  # descendo: a ponta deixa um rastro claro (lê-se o movimento)
+		var pl := Vector2(LEVADICA[0], LEVADICA[2]) + Vector2(cos(_ang), sin(_ang)) * (LEVADICA[1] - LEVADICA[0])
+		draw_arc(Vector2(LEVADICA[0], LEVADICA[2]), LEVADICA[1] - LEVADICA[0], _ang - 0.35, _ang, 10, Color(0.7, 1, 0.8, 0.5), 4.0, true)
+		draw_circle(pl, 6.0, Color(0.8, 1, 0.85, 0.9))
+	if aberta and _ang >= 0.0:  # arco tracejado do salto: da ponta da levadiça até a trilha de cima
+		var a0 := Vector2(LEVADICA[1] - 6.0, LEVADICA[2] - 8.0); var a1 := Vector2(PLAT_3[0] + 14.0, PLAT_3[2] - 8.0)
+		for i in 9:
+			if i % 2 == 1: continue
+			var f0: float = i / 9.0; var f1: float = (i + 1) / 9.0
+			var p0 := a0.lerp(a1, f0) + Vector2(0, -70.0 * sin(PI * f0)); var p1 := a0.lerp(a1, f1) + Vector2(0, -70.0 * sin(PI * f1))
+			draw_line(p0, p1, Color(0.75, 1, 0.82, 0.45 + 0.25 * pulso), 3.0, true)
 	if aberta:
 		for x in [LEVADICA[1] - 6.0, PLAT_3[0] + 6.0]:
 			draw_circle(Vector2(x, (LEVADICA[2] if x < 700.0 else PLAT_3[2]) - 6.0), 5.0 + 1.5 * pulso, Color(0.6, 1, 0.7, 0.9))

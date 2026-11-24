@@ -266,3 +266,9 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `chefe.gd`: `poses_ataque` {ataque: [preparo, golpe, recupera]}, `sons` {"<ataque>_preparo/_golpe/_recupera": sfx}, `estilo = "hades"`: faixa = correntes (`_corrente`) rompem o chão em 0,1 s dentro da área de dano, onda de choque e lascas; na recuperação afundam e apagam em 0,7 s e fica uma cicatriz no chão; machado = arco espectral varrendo de trás do ombro para a frente. Tempos, alcance, dano e zonas inalterados. `SEM_POSES=1` também desliga estilo e sons (comparação).
 - Sons: `ferramentas/audio/sfx_hades.py` → correntes_rachar, correntes_irromper, correntes_afundar, machado_corte.
 - Teste: `testes/teste_hades_ciclo.gd [pasta|-] [ficar]` (faixa: sair → sem dano / ficar → −1; contra-ataque na recuperação; machado: recuar → sem dano; contra-ataque). Save de teste `$HOME/tools/saves/save_hades.json`.
+
+## Fase 3 visual — Etapa 2 (24/11): travessia do Estige
+- `ambiente_estige.gd` (criado pela arena em `area05_hades`): água do fundo com reflexo lento (`shaders/agua_estige.gdshader`, só nos pixels escuros da faixa do rio), barqueiro-silhueta atravessando com lanterna fria, almas-silhueta translúcidas na margem oposta, luz discreta na alavanca e luz fria na saída da ponte.
+- Névoa do Hades (`ambiente_fase.gd`) agora cinza-fria (o verde vivo fica só para perigos e interações).
+- `rota_lateral.gd`: som `correntes_baixar` (catraca com a duração da descida), rastro na ponta da levadiça descendo, brilho + setas quando ela encosta ("já dá para atravessar"), arco tracejado do salto até a trilha de cima.
+- Testes `teste_estige.gd` (ponte, lateral, lateral_sem_alavanca, reinicio) e menu "Continuar" OK. Comparativo `Drive/08_validacao/fase3/comparativo_estige.jpg`.

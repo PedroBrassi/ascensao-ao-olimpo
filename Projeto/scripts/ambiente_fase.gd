@@ -60,7 +60,7 @@ func _brasas(r: Rect2, quant: int, forca: float) -> void:
 func _camada_nevoa(k: int) -> Sprite2D:
 	var n := FastNoiseLite.new(); n.seed = 7 + k; n.frequency = 0.012; n.fractal_octaves = 3
 	var tex := NoiseTexture2D.new(); tex.width = 640; tex.height = 96; tex.seamless = true; tex.noise = n
-	var g := Gradient.new(); g.colors = PackedColorArray([Color(0.6, 0.85, 0.7, 0.0), Color(0.6, 0.85, 0.7, 0.55)]); g.offsets = PackedFloat32Array([0.35, 1.0])
+	var g := Gradient.new(); g.colors = PackedColorArray([Color(0.62, 0.72, 0.76, 0.0), Color(0.62, 0.72, 0.76, 0.5)])  # névoa fria e cinza: o verde vivo fica só para perigos; g.offsets = PackedFloat32Array([0.35, 1.0])
 	tex.color_ramp = g
 	var s := Sprite2D.new(); s.texture = tex; s.centered = false; s.region_enabled = true; s.region_rect = Rect2(0, 0, 1280 * 2, 96)
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
