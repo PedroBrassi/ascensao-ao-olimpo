@@ -46,6 +46,11 @@ signal abriu_guarda # entrou na recuperação (abertura)
 @export var poses_extras: Dictionary = {}
 @export var ponta_lanca: Vector2 = Vector2(164, -110)   # ponta da lança na pose de estocada (local, olhando à direita)
 @export var centro_escudo: Vector2 = Vector2(52, -86)   # onde as faíscas do bloqueio saem
+## Ataque → [pose de preparo, de golpe, de recuperação] (pastas em poses_extras). Sem isto: preparo/estocada/recupera (Ares).
+@export var poses_ataque: Dictionary = {}
+## Sons próprios: "<ataque>_preparo", "<ataque>_golpe", "<ataque>_recupera" → nome do efeito em assets/audio/sfx.
+@export var sons: Dictionary = {}
+@export var estilo: String = ""   # "hades": correntes que rompem o chão e afundam; arco espectral do machado
 var _bloqueio_t: float = 0.0
 var _x_golpe: float = 0.0
 
@@ -92,7 +97,7 @@ func _ready() -> void:
 	sprite.scale = Vector2(escala, escala)
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)
-	if OS.get_environment("SEM_POSES") != "": poses_extras = {}  # comparação antes/depois
+	if OS.get_environment("SEM_POSES") != "": poses_extras = {}; estilo = ""; sons = {}  # comparação antes/depois
 	if not quadros_preparo.is_empty() or not poses_extras.is_empty(): _montar_animacoes()
 	sprite.play("parado")
 	var forma := CollisionShape2D.new()
@@ -189,11 +194,14 @@ func _physics_process(delta: float) -> void:
 			match fase:
 				Fase.PREPARANDO:
 					fase = Fase.GOLPE; tempo = duracao_golpe
+					if sons.has(atual + "_golpe"): Audio.tocar(sons[atual + "_golpe"], 0.0, 0.04)
 					match atual:
 						"projetil": _disparar(); Audio.tocar("projetil_disparo", -2.0)
 						"onda": _soltar_onda(); Audio.tocar("golpe_inimigo", -2.0, 0.0)
 						"raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
-						"faixa": Audio.tocar("golpe_inimigo", 0.0); Efeitos.tremer(8.0, 0.3)
+						"faixa":
+							if not sons.has("faixa_golpe"): Audio.tocar("golpe_inimigo", 0.0)
+							Efeitos.tremer(8.0, 0.3)
 						"estocada":
 							_x0 = global_position.x; _x_golpe = global_position.x
 							Audio.tocar("estocada" if not poses_extras.is_empty() else "golpe_inimigo", -1.0)
@@ -208,13 +216,15 @@ func _physics_process(delta: float) -> void:
 						Audio.tocar("raio_aviso", -3.0)
 					else:
 						fase = Fase.RECUPERANDO; tempo = recuperacao; abriu_guarda.emit()
+						if sons.has(atual + "_recupera"): Audio.tocar(sons[atual + "_recupera"], -6.0)
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
 	sprite.flip_h = lado < 0
 	if _tem("guarda"):  # poses próprias (Ares): cada fase do combate tem uma silhueta diferente
-		if fase == Fase.RECUPERANDO: _animar("recupera")
-		elif fase == Fase.PREPARANDO: _animar("preparo", sprite.sprite_frames.get_frame_count("preparo") / sprite.sprite_frames.get_animation_speed("preparo") / maxf(preparacao * 0.8, 0.05))
-		elif fase == Fase.GOLPE: _animar("estocada")
+		var nomes: Array = poses_ataque.get(atual, ["preparo", "estocada", "recupera"])
+		if fase == Fase.RECUPERANDO: _animar(nomes[2])
+		elif fase == Fase.PREPARANDO: _animar(nomes[0], sprite.sprite_frames.get_frame_count(nomes[0]) / sprite.sprite_frames.get_animation_speed(nomes[0]) / maxf(preparacao * 0.8, 0.05))
+		elif fase == Fase.GOLPE: _animar(nomes[1])
 		elif _flash > 0.05: _animar("dano", 2.0)
 		elif sprite.animation == &"bloqueio" and sprite.is_playing(): pass
 		else: _animar("andar" if absf(velocity.x) > 1 else "guarda")
@@ -256,7 +266,8 @@ func _iniciar(j: Node2D, plano: String) -> void:
 	if _comum(): _proximo_comum_ms = _agora_ms() + int((preparacao + duracao_golpe) * 1000.0) + FOLGA_ENTRE_COMUNS_MS
 	preparando.emit()
 	var comum: bool = vida_maxima <= 6
-	Audio.tocar("raio_aviso" if atual == "raio" else "aviso_carga", -10.0 if comum else -3.0)
+	if sons.has(atual + "_preparo"): Audio.tocar(sons[atual + "_preparo"], -2.0)
+	else: Audio.tocar("raio_aviso" if atual == "raio" else "aviso_carga", -10.0 if comum else -3.0)
 	alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
 	_x0 = global_position.x
 	# a estocada para ~60 px antes de onde o jogador estava: recuar um passo durante o aviso basta
@@ -343,6 +354,14 @@ func _draw() -> void:
 	if derrotado or fase == Fase.ESPERA:
 		return
 	if fase == Fase.RECUPERANDO:
+		if estilo == "hades" and atual == "faixa":  # as correntes afundam e apagam (já não ferem)
+			var zr := _zona_golpe(); var dec: float = recuperacao - tempo
+			var f: float = clampf(1.0 - dec / 0.7, 0.0, 1.0)
+			if f > 0.0:
+				for i in 6:
+					var xx: float = zr.position.x + zr.size.x * (i + 0.5) / 6.0
+					_corrente(Vector2(xx, 0), zr.size.y * (0.75 + 0.25 * sin(i * 1.7)) * f * f, Color(cor_ataque.lerp(Color(0.4, 0.45, 0.45), 0.7), 0.6 * f), i)
+			draw_rect(Rect2(zr.position.x, -4, zr.size.x, 6), Color(0.15, 0.3, 0.2, 0.35 * clampf(1.0 - dec / 1.2, 0.0, 1.0)))  # cicatriz no chão
 		desenhar_abertura(self, Vector2(0, -235 * escala), tempo / maxf(recuperacao, 0.01), _t)
 		return
 	var z := _zona_golpe()
@@ -431,6 +450,17 @@ func _draw() -> void:
 					var yy: float = -12.0 - 22.0 * k
 					_elipse_linha(Vector2(xx, yy), 6.0, 9.0, Color(cor_ataque.lightened(0.4), 0.3 + 0.6 * k), 3.0)
 				draw_line(Vector2(0, -150 * _k()), Vector2(cx, -8), Color(cor_ataque, 0.15 + 0.2 * k), 2.0, true)  # Hades aponta
+			elif fase == Fase.GOLPE and estilo == "hades":  # correntes rompem o chão dentro da faixa
+				var sub: float = clampf((duracao_golpe - tempo) / 0.1, 0.0, 1.0)  # nascem em 0,1 s
+				draw_rect(z, Color(cor_ataque, 0.16))
+				draw_rect(Rect2(z.position.x - 6, -8, z.size.x + 12, 10), Color(0.9, 1, 0.92, 0.7 * (1.0 - sub * 0.5)))  # chão rachado brilhando
+				_elipse(Vector2(z.get_center().x, 0), z.size.x * (0.5 + 0.4 * sub), 14.0 + 10.0 * sub, Color(cor_ataque, 0.45 * (1.0 - sub * 0.7)), true)  # onda de choque
+				for i in 6:
+					var xx: float = z.position.x + z.size.x * (i + 0.5) / 6.0
+					_corrente(Vector2(xx, 0), z.size.y * (0.75 + 0.25 * sin(i * 1.7)) * (0.25 + 0.75 * sub), cor_ataque, i)
+				for i in 5:  # lascas de pedra saltando
+					var px: float = z.position.x + z.size.x * fmod(i * 0.37 + 0.1, 1.0)
+					draw_rect(Rect2(px, -14 - 40 * sub * (0.5 + 0.5 * sin(i * 2.3)), 7, 6), Color(0.25, 0.3, 0.28, 0.9 * (1.0 - sub * 0.6)))
 			elif fase == Fase.GOLPE:  # correntes espectrais sobem do chão
 				draw_rect(z, Color(cor_ataque, 0.22))
 				for i in 6:
@@ -476,6 +506,20 @@ func _draw() -> void:
 				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
 				_borda_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, 0.5 + 0.5 * k * pulso)
 				draw_circle(mao, 4 + 8 * k, Color(cor_ataque, 0.5 * k))
+			elif fase == Fase.GOLPE and estilo == "hades":  # lâmina varre de trás do ombro para a frente, rente ao corpo
+				var prog: float = clampf((duracao_golpe - tempo) / maxf(duracao_golpe * 0.6, 0.01), 0.0, 1.0)
+				var ombro := Vector2(lado * 6, -150 * _k() * 0.75)
+				var raio_a: float = z.size.x * 0.95
+				var a_ini: float = (-PI * 0.95) if lado > 0 else (-PI * 0.05)
+				var a_fim: float = (PI * 0.12) if lado > 0 else (PI * 0.88)
+				var a_atual: float = lerpf(a_ini, a_fim, prog)
+				draw_rect(z, Color(cor_ataque, 0.14))
+				for i in 4:  # rastro em leque que afina para trás
+					var f0: float = float(i) / 4.0
+					var aa: float = lerpf(a_ini, a_atual, f0)
+					draw_arc(ombro, raio_a, aa, a_atual, 16, Color(0.05, 0.12, 0.1, 0.35 * f0), 16.0 - i * 2.0, true)
+				draw_arc(ombro, raio_a, lerpf(a_ini, a_atual, 0.4), a_atual, 18, Color(cor_ataque, 0.85), 9.0, true)
+				draw_arc(ombro, raio_a, lerpf(a_ini, a_atual, 0.7), a_atual, 12, Color(0.92, 1, 0.95, 0.9), 3.0, true)
 			elif fase == Fase.GOLPE:  # arco do golpe dentro da área
 				var raio: float = minf(z.size.x * 0.85, z.size.y * 0.5)
 				var c := Vector2(z.position.x + (0.0 if lado > 0 else z.size.x), z.position.y + z.size.y * 0.5)
@@ -484,6 +528,25 @@ func _draw() -> void:
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(cor_ataque, 0.85), 10.0, true)
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(1, 1, 1, 0.7), 3.0, true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
+
+## Corrente espectral subindo do chão: elos alternados (anel / elo de lado), brilho na cor do ataque e contorno escuro.
+func _corrente(base: Vector2, altura: float, cor: Color, semente: int) -> void:
+	if altura < 4.0: return
+	var passo := 19.0; var n: int = int(altura / passo)
+	var bal: float = sin(_t * 3.0 + semente) * 3.0
+	draw_line(base, base + Vector2(bal, -altura), Color(cor, 0.22 * cor.a), 30.0, true)  # halo
+	draw_line(base, base + Vector2(bal, -altura), Color(cor, 0.3 * cor.a), 16.0, true)
+	for i in n:
+		var c := base + Vector2(bal * float(i) / maxf(n, 1), -passo * (i + 0.5))
+		if i % 2 == 0:
+			_elipse_linha(c, 7.5, 11.0, Color(0, 0, 0, 0.6 * cor.a), 7.0)
+			_elipse_linha(c, 7.5, 11.0, Color(cor.lightened(0.45), cor.a), 3.5)
+		else:
+			draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Color(0, 0, 0, 0.6 * cor.a), 7.0, true)
+			draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Color(cor.lightened(0.45), cor.a), 3.5, true)
+	var topo := base + Vector2(bal, -altura)
+	draw_colored_polygon(PackedVector2Array([topo + Vector2(-10, 5), topo + Vector2(0, -16), topo + Vector2(10, 5)]), Color(0, 0, 0, 0.6 * cor.a))
+	draw_colored_polygon(PackedVector2Array([topo + Vector2(-7, 3), topo + Vector2(0, -12), topo + Vector2(7, 3)]), Color(cor.lightened(0.55), cor.a))  # ponta de gancho
 
 ## Contorno legível em qualquer piso (inclusive o vermelho de Ares): halo escuro + traço claro na cor do ataque.
 ## Preparação da esfera de Afrodite: pétalas espiralam para a crescente erguida e se fundem numa esfera que cresce.
