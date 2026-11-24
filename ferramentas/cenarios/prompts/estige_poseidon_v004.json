@@ -1,0 +1,82 @@
+[
+ {
+  "nome": "poseidon_v004_07_praia_s6101",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape seen from the side, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Flooded Ruins', domain of Poseidon: a wide stormy beach at the edge of the sunken city of Atlantis. The whole bottom quarter of the image is a broad flat walkable shore of wet packed sand and worn flat paving stones running straight from the left edge to the right edge, at the same height across the whole width, with small shells, seaweed and shallow tide pools. Behind the shore, broken white marble Greek columns and half-buried temple ruins, wrecked boats on the sand, and a rough turquoise sea with big waves crashing on rocks in the middle distance; a marine temple with a trident on a far cliff; dark stormy sky with blue-green light breaking through. Palette stormy blue, turquoise, slate grey, sand beige, white foam.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6101,
+  "prefixo": "Ascensao_Cenarios/poseidon_v004_07_praia_s6101"
+ },
+ {
+  "nome": "poseidon_v004_07_praia_s6102",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape seen from the side, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Flooded Ruins', domain of Poseidon: a wide stormy beach at the edge of the sunken city of Atlantis. The whole bottom quarter of the image is a broad flat walkable shore of wet packed sand and worn flat paving stones running straight from the left edge to the right edge, at the same height across the whole width, with small shells, seaweed and shallow tide pools. Behind the shore, broken white marble Greek columns and half-buried temple ruins, wrecked boats on the sand, and a rough turquoise sea with big waves crashing on rocks in the middle distance; a marine temple with a trident on a far cliff; dark stormy sky with blue-green light breaking through. Palette stormy blue, turquoise, slate grey, sand beige, white foam.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6102,
+  "prefixo": "Ascensao_Cenarios/poseidon_v004_07_praia_s6102"
+ },
+ {
+  "nome": "poseidon_v004_07_praia_s6103",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape seen from the side, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Flooded Ruins', domain of Poseidon: a wide stormy beach at the edge of the sunken city of Atlantis. The whole bottom quarter of the image is a broad flat walkable shore of wet packed sand and worn flat paving stones running straight from the left edge to the right edge, at the same height across the whole width, with small shells, seaweed and shallow tide pools. Behind the shore, broken white marble Greek columns and half-buried temple ruins, wrecked boats on the sand, and a rough turquoise sea with big waves crashing on rocks in the middle distance; a marine temple with a trident on a far cliff; dark stormy sky with blue-green light breaking through. Palette stormy blue, turquoise, slate grey, sand beige, white foam.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6103,
+  "prefixo": "Ascensao_Cenarios/poseidon_v004_07_praia_s6103"
+ },
+ {
+  "nome": "poseidon_v004_07_praia_s6104",
+  "prompt": "Hand-painted 2D fantasy video game background, painterly digital illustration with soft brushwork and rich atmospheric lighting, wide side-scrolling platformer landscape seen from the side, cinematic, highly detailed. No characters, no people, no creatures, no text, no logo, no UI, no frame, no border. Area 'Flooded Ruins', domain of Poseidon: a wide stormy beach at the edge of the sunken city of Atlantis. The whole bottom quarter of the image is a broad flat walkable shore of wet packed sand and worn flat paving stones running straight from the left edge to the right edge, at the same height across the whole width, with small shells, seaweed and shallow tide pools. Behind the shore, broken white marble Greek columns and half-buried temple ruins, wrecked boats on the sand, and a rough turquoise sea with big waves crashing on rocks in the middle distance; a marine temple with a trident on a far cliff; dark stormy sky with blue-green light breaking through. Palette stormy blue, turquoise, slate grey, sand beige, white foam.",
+  "w": 1536,
+  "h": 864,
+  "seed": 6104,
+  "prefixo": "Ascensao_Cenarios/poseidon_v004_07_praia_s6104"
+ },
+ {
+  "nome": "estige_v004_coluna_a_s31",
+  "prompt": "The upper part of a broken ancient Greek Doric column made of dark wet grey basalt, seen straight from the side, with a flat broken walkable top surface, cracked capital, patches of dark green moss and dripping water, faint green glow in the cracks, the shaft continues straight down to the bottom edge of the image. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, cold pale green ghostly light from below, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no water, no shadow on the background, no text",
+  "w": 512,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/estige_v004_coluna_a_s31"
+ },
+ {
+  "nome": "estige_v004_coluna_a_s47",
+  "prompt": "The upper part of a broken ancient Greek Doric column made of dark wet grey basalt, seen straight from the side, with a flat broken walkable top surface, cracked capital, patches of dark green moss and dripping water, faint green glow in the cracks, the shaft continues straight down to the bottom edge of the image. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, cold pale green ghostly light from below, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no water, no shadow on the background, no text",
+  "w": 512,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/estige_v004_coluna_a_s47"
+ },
+ {
+  "nome": "estige_v004_coluna_b_s31",
+  "prompt": "The upper part of a thick broken ancient Greek column drum stack made of dark wet grey stone, seen straight from the side, with a flat level broken top like a stepping stone, chipped edges, dark green moss and hanging weeds, water dripping, the shaft continues straight down to the bottom edge of the image. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, cold pale green ghostly light from below, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no water, no shadow on the background, no text",
+  "w": 512,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/estige_v004_coluna_b_s31"
+ },
+ {
+  "nome": "estige_v004_coluna_b_s47",
+  "prompt": "The upper part of a thick broken ancient Greek column drum stack made of dark wet grey stone, seen straight from the side, with a flat level broken top like a stepping stone, chipped edges, dark green moss and hanging weeds, water dripping, the shaft continues straight down to the bottom edge of the image. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, cold pale green ghostly light from below, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no water, no shadow on the background, no text",
+  "w": 512,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/estige_v004_coluna_b_s47"
+ },
+ {
+  "nome": "estige_v004_capitel_largo_s31",
+  "prompt": "A wide broken ancient Greek temple ledge resting on top of two short dark stone columns, seen straight from the side, flat level walkable stone top with a carved Greek key frieze on its front face, dark wet grey stone with green moss and dripping water, the two columns continue straight down to the bottom edge of the image. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, cold pale green ghostly light from below, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no water, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/estige_v004_capitel_largo_s31"
+ },
+ {
+  "nome": "estige_v004_capitel_largo_s47",
+  "prompt": "A wide broken ancient Greek temple ledge resting on top of two short dark stone columns, seen straight from the side, flat level walkable stone top with a carved Greek key frieze on its front face, dark wet grey stone with green moss and dripping water, the two columns continue straight down to the bottom edge of the image. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, cold pale green ghostly light from below, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no water, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/estige_v004_capitel_largo_s47"
+ }
+]
