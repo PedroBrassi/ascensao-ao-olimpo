@@ -56,6 +56,20 @@ func _stream(caminho: String) -> AudioStream:
 	return s
 
 ## Sons de interface em todos os botões de um nó (foco/seleção e clique).
+## Som de ambiente da fase (loop no canal de efeitos, bem baixo). nome "" desliga.
+var _amb: AudioStreamPlayer
+var _amb_nome: String = ""
+func ambiente(nome: String, volume_db: float = -18.0) -> void:
+	if _amb == null:
+		_amb = AudioStreamPlayer.new(); _amb.bus = "Efeitos"; add_child(_amb)
+	if nome == _amb_nome: return
+	_amb_nome = nome
+	if nome == "": _amb.stop(); return
+	var s = _stream("res://assets/audio/sfx/%s.ogg" % nome)
+	if s == null: _amb.stop(); return
+	if "loop" in s: s.loop = true
+	_amb.stream = s; _amb.volume_db = volume_db; _amb.play()
+
 func ligar_botoes(raiz: Node) -> void:
 	for n in raiz.find_children("*", "BaseButton", true, false):
 		if n.has_meta("audio_ok"): continue

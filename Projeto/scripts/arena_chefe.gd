@@ -93,6 +93,7 @@ func _ready() -> void:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
 	Audio.musica(musica if musica != "" else fase_id)
+	_ambiente()
 	_montar_hud()
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))
@@ -116,6 +117,16 @@ func _topo_piso(tex: Texture2D) -> float:
 			if img.get_pixel(x, y).a > 0.5: n += 1
 		if n > total / 2: return float(y)
 	return 0.0
+
+## Assinatura da fase (ambiente_fase.gd): brasas, névoa, espuma, nuvens. Na arena de Zeus sem trovões ambientes
+## (lá o raio é de verdade e o som dele não pode competir).
+func _ambiente() -> void:
+	if OS.get_environment("SEM_AMBIENTE") != "": return  # comparação de desempenho
+	var a := Node2D.new(); a.set_script(load("res://scripts/ambiente_fase.gd")); a.modo = fase_id
+	if fase_id == "ares" and scene_file_path.ends_with("chefe_ares.tscn"): a.forja = Rect2(990, 400, 160, 70)
+	if fase_id == "poseidon": a.bordas = [[320.0, 566.0], [470.0, 570.0], [640.0, 572.0], [810.0, 570.0], [960.0, 566.0]]  # borda da piscina
+	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
+	add_child(a)
 
 func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 	var e := CharacterBody2D.new(); e.set_script(load("res://scripts/chefe.gd"))

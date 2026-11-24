@@ -52,6 +52,7 @@ func _ready() -> void:
 	jogador.position = Vector2(200, 520); add_child(jogador)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
 	Audio.musica(fase_id)
+	var amb := Node2D.new(); amb.set_script(load("res://scripts/ambiente_fase.gd")); amb.modo = "zeus"; add_child(amb)
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(EstadoTeste.tentativas)
 	hud.mostrar_objetivo("Suba até o portal. Observe o primeiro raio daqui: a marca no chão mostra onde ele cai.", 7.0)

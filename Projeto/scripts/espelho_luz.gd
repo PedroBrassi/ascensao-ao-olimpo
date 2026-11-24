@@ -90,6 +90,15 @@ func _draw() -> void:
 	draw_line(o, fim, Color(cor, 0.85), 4.0 + 4.0 * _flash, true)
 	if acertou: draw_line(o, fim, Color(1, 1, 1, 0.6 + 0.4 * _flash), 2.0, true)
 	draw_circle(fim, 7.0 + 3.0 * pulso, Color(cor, 0.6))
+	# pétalas discretas acompanhando o feixe (assinatura de Afrodite): pequenas, rosadas, sem brilho
+	var dirv: Vector2 = (fim - o).normalized(); var comp: float = (fim - o).length()
+	for i in 7:
+		var fpos: float = fmod(i / 7.0 + _t * 0.06, 1.0)
+		var pp: Vector2 = o + dirv * comp * fpos + dirv.orthogonal() * (10.0 * sin(_t * 1.7 + i * 2.1))
+		var ang: float = _t * 1.3 + i
+		var pet := PackedVector2Array()
+		for a in 9: pet.append(pp + Vector2(cos(TAU * a / 8.0) * 7.0, sin(TAU * a / 8.0) * 3.4).rotated(ang))
+		draw_colored_polygon(pet, Color(1, 0.6, 0.75, 0.85 * sin(fpos * PI)))
 	if resolvido:  # receptor aceso: halo pulsando + anel que se expande na ativação
 		var rc := receptor - global_position
 		draw_circle(rc, raio_receptor + 14.0 + 4.0 * pulso, Color(1, 0.7, 0.85, 0.22))

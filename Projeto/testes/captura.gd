@@ -32,6 +32,7 @@ func _process(_d: float) -> bool:
 			"atacar": _acao("atacar", true); _acao("atacar", false)
 			"magia": _acao("magia", true); _acao("magia", false)
 			"ess1": root.get_node("/root/EstadoTeste").fase_essencia = maxi(root.get_node("/root/EstadoTeste").fase_essencia, 1)
+			"perf": print("PERF fps=%.0f process_ms=%.2f desenho_objs=%d nos=%d" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 			"interagir": _acao("interagir", true); _acao("interagir", false)
 			"essencia": root.get_node_or_null("/root/EstadoTeste").fase_essencia += 1
 			"log":

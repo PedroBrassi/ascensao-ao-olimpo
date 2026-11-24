@@ -8,6 +8,7 @@ var _t: float = 0.0
 var _creditos: Control
 
 func _ready() -> void:
+	Audio.ambiente("", 0.0)  # menu sem som de ambiente
 	get_tree().paused = false
 	theme = UiEstilo.tema()
 	_montar_fundo()
