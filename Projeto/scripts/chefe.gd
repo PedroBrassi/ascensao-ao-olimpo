@@ -760,12 +760,12 @@ func _desenhar_atras_zeus() -> void:
 			_atras.draw_circle(Vector2(x + cos(a) * meia, sin(a) * 11.0), 1.8, Color(1, 1, 1, 0.9))
 		if _furioso:  # contagem: ◆◇ no 1º, ◆◆ no 2º (a abertura só vem depois do 2º)
 			for i in 2:
-				var pp := Vector2(x - 10 + i * 20, -44)
+				var pp := Vector2(x - 10 + i * 20, -168)
 				var aceso: bool = i <= _raios
 				var dia := PackedVector2Array([pp + Vector2(0, -7), pp + Vector2(6, 0), pp + Vector2(0, 7), pp + Vector2(-6, 0)])
 				_atras.draw_colored_polygon(dia, Color(cor, 0.95) if aceso else Color(0, 0, 0, 0.45))
 				_atras.draw_polyline(dia + PackedVector2Array([dia[0]]), Color(1, 1, 1, 0.8), 1.5, true)
-		if _raios == 1: _texto_aviso_em(_atras, Vector2(x, -70), "2º RAIO!")
+		if _furioso: _texto_aviso_em(_atras, Vector2(x, -190), "1º DE 2 RAIOS" if _raios == 0 else "2º RAIO!")  # acima da cabeça do herói
 	elif fase == Fase.GOLPE:
 		var sub: float = clampf((duracao_golpe - tempo) / maxf(duracao_golpe, 0.01), 0.0, 1.0)
 		var a: float = 1.0 if sub < 0.45 else clampf(1.0 - (sub - 0.45) / 0.55, 0.0, 1.0)
@@ -803,6 +803,14 @@ func _texto_aviso_em(no: CanvasItem, pos: Vector2, texto: String, tam: int = 20)
 ## um arco fino até o raio; na recuperação, faíscas apagando na ponta baixa.
 func _zeus_cajado() -> void:
 	if derrotado or atual != "raio": return
+	if _furioso and fase in [Fase.PREPARANDO, Fase.GOLPE]:  # sobre Zeus: "1/2" → "2/2" até o 2º impacto (a guarda só abre depois)
+		var topo := Vector2(0, -320)
+		for i in 2:
+			var pp := topo + Vector2(-12 + i * 24, 0)
+			var aceso: bool = i <= _raios
+			var dia := PackedVector2Array([pp + Vector2(0, -8), pp + Vector2(7, 0), pp + Vector2(0, 8), pp + Vector2(-7, 0)])
+			_sobre.draw_colored_polygon(dia, Color(COR_MARCA_2 if i == 1 else COR_MARCA, 0.95) if aceso else Color(0, 0, 0, 0.5))
+			_sobre.draw_polyline(dia + PackedVector2Array([dia[0]]), Color(1, 1, 1, 0.85), 1.5, true)
 	var pt := _ponta_cajado_zeus()
 	var cor: Color = COR_MARCA_2 if _raios == 1 else COR_MARCA
 	var rng := RandomNumberGenerator.new(); rng.seed = int(_t * 24.0)

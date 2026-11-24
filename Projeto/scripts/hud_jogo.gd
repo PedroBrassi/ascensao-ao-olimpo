@@ -114,10 +114,32 @@ func set_tentativas(n: int) -> void:
 		_folhas[i].modulate = Color(1.15, 1.1, 1.0) if i < n else Color(0.3, 0.27, 0.25, 0.45)
 
 ## Dica de tutorial no alto da tela (uma faixa com texto grande). `chave` evita repetir na mesma sessão.
-func dica(texto: String, duracao: float = 4.0, chave: String = "") -> void:
+## Prioridade do aviso: enquanto um golpe está sendo anunciado (inimigo preparando/golpeando, raio marcado no
+## chão), a faixa de dica e o painel de objetivo recuam (quase transparentes) e dicas novas esperam o golpe passar.
+var _aviso: bool = false
+var _sem_aviso: float = 1.0
+var _fila: Array = []
+
+func _ha_aviso() -> bool:
+	for e in get_tree().get_nodes_in_group(&"inimigos"):
+		if "fase" in e and e.fase in [1, 2] and not e.derrotado: return true
+	return not get_tree().get_nodes_in_group(&"raios_marcados").is_empty()
+
+func dica(texto: String, duracao: float = 4.0, chave: String = "", fixa: bool = false) -> void:
 	if chave != "":
 		if EstadoTeste.dicas_vistas.has(chave): return
 		EstadoTeste.dicas_vistas[chave] = true
+	if _aviso and not fixa:  # espera o golpe anunciado passar
+		_fila.append([texto, duracao]); return
+	_mostrar_dica(texto, duracao)
+	if fixa: $Raiz.get_node("Dica").set_meta("fixa", true)  # explica o próprio aviso (ex.: raio de demonstração): não recua
+
+func _recuar(no: CanvasItem, alvo: float, delta: float) -> void:  # self_modulate no nó e nos filhos (o modulate é do fade)
+	no.self_modulate.a = move_toward(no.self_modulate.a, alvo, delta * 6.0)
+	for f in no.get_children():
+		if f is CanvasItem: _recuar(f, alvo, delta)
+
+func _mostrar_dica(texto: String, duracao: float) -> void:
 	var antiga := $Raiz.get_node_or_null("Dica")
 	if antiga: antiga.free()
 	var faixa := PanelContainer.new(); faixa.name = "Dica"
@@ -177,8 +199,18 @@ func _desenhar_bencao() -> void:
 func set_contador(restantes: int, total: int) -> void:
 	_contador.text = "" if total <= 0 else ("INIMIGOS  %d / %d" % [restantes, total] if restantes > 0 else "CAMINHO LIVRE  →")
 
+## Objetivo: o texto completo aparece na 1ª vez (e fica sempre na pausa); nas vezes seguintes da sessão (reinício,
+## nova tentativa) o painel mostra só a 1ª frase, mais curta.
 func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
-	objetivo = texto; _objetivo_txt.text = texto
+	objetivo = texto
+	var chave := "obj_" + str(texto.hash())
+	var curto := texto
+	if EstadoTeste.dicas_vistas.has(chave):
+		var fim := texto.find(". ")
+		if fim > 0: curto = texto.substr(0, fim + 1)
+		duracao = minf(duracao, 2.5)
+	EstadoTeste.dicas_vistas[chave] = true
+	_objetivo_txt.text = curto
 	if _tw_objetivo and _tw_objetivo.is_valid(): _tw_objetivo.kill()  # objetivo novo substitui o anterior sem piscar
 	var tw := create_tween(); _tw_objetivo = tw; tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
 	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.8)
@@ -198,6 +230,14 @@ func set_vida_chefe(atual: int, maxima: int) -> void:
 
 func _process(delta: float) -> void:
 	_atualizar_bencao()
+	_aviso = _ha_aviso()
+	_sem_aviso = 0.0 if _aviso else _sem_aviso + delta
+	var alvo: float = 0.12 if _aviso else 1.0  # a dica e o objetivo recuam durante o aviso do golpe
+	var d := $Raiz.get_node_or_null("Dica")
+	if d: _recuar(d, 1.0 if d.has_meta("fixa") else alvo, delta)
+	_recuar(_objetivo, alvo, delta)
+	if not _fila.is_empty() and _sem_aviso > 0.35:
+		var item: Array = _fila.pop_front(); _mostrar_dica(item[0], item[1])
 	if _barra.visible:
 		_rastro = move_toward(_rastro, _valor, delta * (0.35 if _rastro - _valor < 0.2 else 0.8)) if _rastro > _valor else _valor
 		_barra_fill.size.x = _barra_larg * _valor

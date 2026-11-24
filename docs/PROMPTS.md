@@ -110,3 +110,4 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Fase 5 (Pedro): reforma visual de Zeus (área 09, subida, arena final); Etapa 1 = raios animados com avisos precisos (simples e duplo), preservando dano, alcance e tempos. Sem geração por IA (poses do rig existente no Blender + desenho procedural na Godot).
 - Polimento, prioridade 1 (espada): nenhum asset novo gerado ou retocado — só código (quadros do clipe existente escolhidos por fase, rastro e efeitos desenhados na Godot).
 - Polimento, prioridade 2 (onda): nenhum asset gerado — só o desenho procedural de `onda.gd` (paleta e opacidades no README).
+- Polimento, prioridade 3 (interface): nenhum asset gerado — só textos e regras de exibição da HUD.

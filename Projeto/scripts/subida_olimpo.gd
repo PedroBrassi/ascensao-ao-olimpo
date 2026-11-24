@@ -108,7 +108,7 @@ func _physics_process(delta: float) -> void:
 func _escolher_alvo() -> Vector2:
 	if not _demo_feita:
 		_demo_feita = true
-		hud.dica("Marca no chão = o raio vai cair ALI. Saia da marca antes do clarão.", 4.5, "raio_subida")
+		hud.dica("Marca no chão = o raio vai cair ALI. Saia da marca antes do clarão.", 4.5, "raio_subida", true)
 		var p1: Array = PLATAFORMAS[1]
 		return Vector2((p1[0] + p1[1]) / 2.0, p1[2])
 	var x: float = jogador.global_position.x

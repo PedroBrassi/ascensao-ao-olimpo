@@ -17,6 +17,7 @@ var _acertou: bool = false
 var _semente: int = 0
 
 func _ready() -> void:
+	add_to_group(&"raios_marcados")  # a HUD dá prioridade ao aviso enquanto ele existe
 	Audio.tocar("raio_carga", -5.0)
 	_semente = randi()
 
@@ -33,7 +34,7 @@ func _physics_process(delta: float) -> void:
 				_acertou = j.receber_dano(dano)
 				if _acertou and j.has_method("empurrar"): j.empurrar(Vector2(signf(j.global_position.x - global_position.x + 0.1) * 300.0, -280.0), 0.3)
 		if _t >= duracao:
-			caiu.emit(_acertou); _fase = 2; _t = 0.0; Audio.tocar("raio_dissipar", -8.0)
+			caiu.emit(_acertou); _fase = 2; _t = 0.0; Audio.tocar("raio_dissipar", -8.0); remove_from_group(&"raios_marcados")
 	if _fase == 2 and _t >= CICATRIZ: queue_free()
 	queue_redraw()
 

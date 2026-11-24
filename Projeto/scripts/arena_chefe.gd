@@ -114,7 +114,7 @@ func _ready() -> void:
 		chefe.morreu.connect(_vitoria)
 		_ligar_dicas(chefe)
 		chefe.bloqueou.connect(func(): hud.dica("O escudo bloqueia pela frente! Espere a estocada e ataque na abertura.", 3.5, "escudo_ares"))
-		chefe.furia.connect(func(): hud.dica("%s se enfurece: dois raios seguidos!" % chefe.nome_exibicao, 3.5); Efeitos.tremer(12.0, 0.5); Audio.tocar("raio_queda", -2.0))
+		chefe.furia.connect(func(): hud.dica("%s furioso: agora são dois raios." % chefe.nome_exibicao, 3.5); Efeitos.tremer(12.0, 0.5); Audio.tocar("raio_queda", -2.0))
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(_derrota)
 
@@ -179,8 +179,8 @@ func _ligar_dicas(e: Node) -> void:
 		e.preparando.connect(func(): if hud: hud.dica("Estocada! A faixa mostra até onde ela chega: recue para fora dela.", 3.5, "estocada"))
 		e.abriu_guarda.connect(func(): if hud: hud.dica("Ele baixou a guarda depois da estocada: contra-ataque agora!", 3.5, "estocada_abertura"))
 		return
-	e.preparando.connect(func(): if hud: hud.dica("Área marcada no chão = golpe chegando. Saia dela!", 3.0, "aviso"))
-	e.abriu_guarda.connect(func(): if hud: hud.dica("Azulado e inclinado = guarda aberta. ATAQUE!", 3.0, "abertura"))
+	e.preparando.connect(func(): if hud: hud.dica("Marca no chão = onde o golpe cai. Saia dela.", 3.0, "aviso"))
+	e.abriu_guarda.connect(func(): if hud: hud.dica("Guarda aberta: ataque agora!", 3.0, "abertura"))
 
 func _vigia_caiu() -> void:
 	if is_instance_valid(_fogo): _fogo.apagar()

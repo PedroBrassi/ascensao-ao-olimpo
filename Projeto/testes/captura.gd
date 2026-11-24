@@ -43,6 +43,7 @@ func _process(_d: float) -> bool:
 				var k3 := InputEventKey.new(); k3.keycode = KEY_SPACE; k3.pressed = false; Input.parse_input_event(k3)
 			"esc":
 				var k := InputEventKey.new(); k.keycode = KEY_ESCAPE; k.pressed = true; Input.parse_input_event(k)
+				var pa := InputEventAction.new(); pa.action = "pausa"; pa.pressed = true; Input.parse_input_event(pa)  # tecla configurável
 			"morrer":
 				for j in root.get_tree().get_nodes_in_group(&"jogador"): j.vida = 1; j._protecao = 0.0; j.receber_dano(1)
 			"dir":
