@@ -4,14 +4,14 @@
 [ext_resource type="PackedScene" path="res://cenas/espinheiro_encantado.tscn" id="2_enemy"]
 [ext_resource type="PackedScene" path="res://cenas/jogador_referencia.tscn" id="3_player"]
 [ext_resource type="Texture2D" path="res://assets/cenario/fundos/01_ceu_mar.png" id="4_bg"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/02_montanhas.png" id="5_bg"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/03_jardins.png" id="6_bg"]
-[ext_resource type="Texture2D" path="res://assets/cenario/fundos/04_colunata.png" id="7_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/jardim_montanhas.png" id="5_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/jardim_meio.png" id="6_bg"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/jardim_colunata.png" id="7_bg"]
 [ext_resource type="Texture2D" path="res://assets/cenario/fundos/05_primeiro_plano.png" id="8_bg"]
-[ext_resource type="Texture2D" path="res://assets/cenario/plataformas/piso_centro.png" id="9_floor"]
+[ext_resource type="Texture2D" path="res://assets/cenario/afrodite/piso.png" id="9_floor"]
 
 [ext_resource type="Script" path="res://scripts/encontro.gd" id="10_encounter"]
-[ext_resource type="Texture2D" path="res://assets/cenario/objetos/afrodite_portal.png" id="11_portal"]
+[ext_resource type="Script" path="res://scripts/portal_jardim.gd" id="11_portal"]
 
 [ext_resource type="Texture2D" path="res://assets/cenario/objetos/afrodite_ponto_de_controle.png" id="12_checkpoint"]
 
@@ -80,7 +80,8 @@ collision_layer = 1
 collision_mask = 6
 
 [node name="Visual" type="Sprite2D" parent="Plataforma"]
-position = Vector2(0, -4)
+position = Vector2(2, -6)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("9_floor")
 centered = false
 
@@ -209,11 +210,8 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="Visual" type="Sprite2D" parent="Portal"]
-position = Vector2(0, -90)
-scale = Vector2(0.14634146341463414, 0.14634146341463414)
-modulate = Color(0.35, 0.35, 0.45, 0.7)
-texture = ExtResource("11_portal")
+[node name="Visual" type="Node2D" parent="Portal"]
+script = ExtResource("11_portal")
 
 [node name="Colisao" type="CollisionShape2D" parent="Portal"]
 position = Vector2(0, -65)

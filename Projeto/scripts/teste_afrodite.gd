@@ -31,7 +31,9 @@ func _ready() -> void:
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas_livres()
 	hud.set_contador(0 if inimigo.derrotado else 1, 1)
 	# Puzzle do espelho (antes do santuário): a luz precisa acender o disco sobre o portal
-	espelho = Node2D.new(); espelho.set_script(load("res://scripts/espelho_luz.gd")); espelho.position = POS_ESPELHO; add_child(espelho)
+	espelho = Node2D.new(); espelho.set_script(load("res://scripts/espelho_luz.gd")); espelho.position = POS_ESPELHO
+	espelho.receptor = $Portal.global_position + $Portal/Visual.encaixe(); add_child(espelho)
+	_montar_cenario()
 	if EstadoTeste.espelho_resolvido: espelho.ja_resolvido(); _portal_parcial.call_deferred(false)
 	espelho.ativado.connect(_espelho_ativado)
 	$Portal/Legenda.offset_top = -268.0; $Portal/Legenda.offset_bottom = -244.0; $Portal/Legenda.offset_left = -150.0; $Portal/Legenda.offset_right = 110.0  # recuado para a esquerda: a coluna da frente cobre a borda direita
@@ -51,6 +53,18 @@ func _ready() -> void:
 		jogador.ponto_de_retorno = estado.posicao_checkpoint
 		jogador.global_position = estado.posicao_checkpoint
 
+## Vida e luz do Jardim: fachos de sol, poeira, pétalas, halos atrás do que é interativo e folhagem ao vento.
+func _montar_cenario() -> void:
+	var amb := Node2D.new(); amb.set_script(load("res://scripts/ambiente_jardim.gd"))
+	amb.destaques = [[POS_ESPELHO + Vector2(0, -80), 80.0, Color(1, 0.95, 0.75, 0.5)], [$Portal.global_position + Vector2(0, -105), 120.0, Color(1, 0.85, 0.92, 0.5)]]
+	add_child(amb)
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/balanco_folhagem.gdshader"); $PrimeiroPlano.material = m
+	$PrimeiroPlano.modulate = Color(0.86, 0.84, 0.86)  # o mais próximo fica um pouco mais escuro: contraluz, profundidade
+	# vinheta quente nas bordas (abaixo da folhagem da frente): o olhar vai para o centro do palco
+	var g := Gradient.new(); g.colors = PackedColorArray([Color(0.25, 0.12, 0.1, 0.0), Color(0.25, 0.12, 0.1, 0.0), Color(0.22, 0.1, 0.08, 0.32)]); g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	var t := GradientTexture2D.new(); t.gradient = g; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.45); t.fill_to = Vector2(1.05, 0.45); t.width = 256; t.height = 144
+	var vin := Sprite2D.new(); vin.texture = t; vin.centered = false; vin.scale = Vector2(5, 5); vin.z_index = 9; add_child(vin)
+
 func _atualizar_objetivo(dur: float = 5.0) -> void:
 	if not espelho.resolvido:
 		hud.mostrar_objetivo("O portal está apagado. Gire o espelho (%s) até a luz acender o disco sobre ele." % Controles.tecla("interagir"), dur)
@@ -68,11 +82,7 @@ func _espelho_ativado() -> void:
 ## Disco aceso: o portal desperta pela metade (brilho rosado) e a legenda diz o que ainda falta.
 func _portal_parcial(animar: bool) -> void:
 	if inimigo.derrotado: return
-	var v: Node2D = $Portal/Visual
-	var alvo := Color(0.62, 0.45, 0.62, 0.85)  # meio aceso (aberto = branco)
-	if animar:
-		var tw := create_tween(); tw.tween_property(v, "modulate", Color(1.4, 1.1, 1.3, 1.0), 0.25); tw.tween_property(v, "modulate", alvo, 0.6)
-	else: v.modulate = alvo
+	$Portal/Visual.definir_estado(1, animar)
 	$Portal/Legenda.text = "FALTA O ESPINHEIRO"
 
 ## Tutorial do ciclo de combate com o Espinheiro: observar o aviso → evitar → contra-atacar.

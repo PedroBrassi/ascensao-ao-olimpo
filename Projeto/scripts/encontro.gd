@@ -38,7 +38,7 @@ func _physics_process(_delta: float) -> void:
 		portal.get_node("Legenda").text = "ACENDA O DISCO"
 	if inimigo.derrotado and not portal_aberto and cena.espelho.resolvido:
 		portal_aberto = true
-		portal.get_node("Visual").modulate = Color.WHITE
+		portal.get_node("Visual").definir_estado(2, true)
 		portal.get_node("Legenda").text = "SAÍDA LIBERADA"
 		portal.get_node("Legenda").modulate = Color(0.6, 1, 0.8)
 		cena.get_node("HUD/Painel/Escopo").text = "Objetivo: alcance o portal à direita para concluir o trecho."

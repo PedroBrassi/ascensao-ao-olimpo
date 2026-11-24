@@ -1,0 +1,82 @@
+[
+ {
+  "nome": "fase1_v004_espelho_moldura_s11",
+  "prompt": "An ornate standing oval mirror for the garden of Aphrodite, seen straight from the front: bright reflective pale-blue glass with a soft diagonal shine, thick polished bronze-gold frame decorated with small roses and a pearl at the top. Only the mirror, no stand. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 11,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_espelho_moldura_s11"
+ },
+ {
+  "nome": "fase1_v004_espelho_moldura_s23",
+  "prompt": "An ornate standing oval mirror for the garden of Aphrodite, seen straight from the front: bright reflective pale-blue glass with a soft diagonal shine, thick polished bronze-gold frame decorated with small roses and a pearl at the top. Only the mirror, no stand. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 23,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_espelho_moldura_s23"
+ },
+ {
+  "nome": "fase1_v004_espelho_pedestal_s11",
+  "prompt": "A short white marble garden pedestal with a carved Greek key band, topped by an empty bronze U-shaped pivot fork with two round bolts, made to hold a rotating mirror (the fork is empty). Front view. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 11,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_espelho_pedestal_s11"
+ },
+ {
+  "nome": "fase1_v004_espelho_pedestal_s23",
+  "prompt": "A short white marble garden pedestal with a carved Greek key band, topped by an empty bronze U-shaped pivot fork with two round bolts, made to hold a rotating mirror (the fork is empty). Front view. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 768,
+  "h": 1024,
+  "seed": 23,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_espelho_pedestal_s23"
+ },
+ {
+  "nome": "fase1_v004_receptor_s11",
+  "prompt": "A round sun-catcher emblem: a polished bronze disc with a large faceted pink rose-quartz crystal in the center, framed by a thin white marble ring with gold laurel leaves, front view, unlit and calm. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 11,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_receptor_s11"
+ },
+ {
+  "nome": "fase1_v004_receptor_s23",
+  "prompt": "A round sun-catcher emblem: a polished bronze disc with a large faceted pink rose-quartz crystal in the center, framed by a thin white marble ring with gold laurel leaves, front view, unlit and calm. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 23,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_receptor_s23"
+ },
+ {
+  "nome": "fase1_v004_arco_s11",
+  "prompt": "A Greek temple portal arch of white marble with bronze-gold inlays and a few climbing pink roses on the pillars, front view, standing on a two-step marble base. The opening inside the arch is completely empty and filled with the same flat pure green as the background. Small round empty bronze socket at the keystone on top. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 11,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_arco_s11"
+ },
+ {
+  "nome": "fase1_v004_arco_s23",
+  "prompt": "A Greek temple portal arch of white marble with bronze-gold inlays and a few climbing pink roses on the pillars, front view, standing on a two-step marble base. The opening inside the arch is completely empty and filled with the same flat pure green as the background. Small round empty bronze socket at the keystone on top. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 1024,
+  "seed": 23,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_arco_s23"
+ },
+ {
+  "nome": "fase1_v004_piso_s11",
+  "prompt": "Side view of a long horizontal garden terrace walkway for a 2D platform game, spanning the full width: a thin flat polished white marble walking surface on top, the front face made of large carved marble blocks with a thin gold Greek key band, a little moss and a few pink rose petals at the base. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1536,
+  "h": 384,
+  "seed": 11,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_piso_s11"
+ },
+ {
+  "nome": "fase1_v004_piso_s23",
+  "prompt": "Side view of a long horizontal garden terrace walkway for a 2D platform game, spanning the full width: a thin flat polished white marble walking surface on top, the front face made of large carved marble blocks with a thin gold Greek key band, a little moss and a few pink rose petals at the base. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden sunlight from the upper left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1536,
+  "h": 384,
+  "seed": 23,
+  "prefixo": "Ascensao_Cenarios/fase1_v004_piso_s23"
+ }
+]

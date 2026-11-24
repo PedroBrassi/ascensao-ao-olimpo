@@ -96,8 +96,12 @@ func _draw() -> void:
 		return
 	var retangulo := Rect2(20 if lado_golpe > 0 else -130, -50, 110, 50)
 	if fase == Fase.PREPARANDO:
-		draw_rect(retangulo, Color(1, 0.7, 0.18, 0.22))
-		draw_rect(retangulo, Color(1, 0.75, 0.25, 0.9), false, 2)
+		var pulso: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.018)
+		draw_rect(retangulo, Color(1, 0.55, 0.1, 0.22 + 0.12 * pulso))
+		# faixa forte no chão: contrasta com o mármore claro do Jardim
+		var faixa := Rect2(retangulo.position.x, -7, retangulo.size.x, 12)
+		draw_rect(faixa.grow(2), Color(0.25, 0.08, 0.02, 0.85)); draw_rect(faixa, Color(1, 0.5, 0.08, 0.9))
+		draw_rect(retangulo, Color(1, 0.6, 0.15, 0.95), false, 3)
 		draw_rect(Rect2(-40, -171, 80, 6), Color(0.1, 0.08, 0.06, 0.9))
 		draw_rect(Rect2(-40, -171, 80 * (1.0 - tempo_restante / maxf(preparacao, 0.01)), 6), Color(1, 0.7, 0.2))
 	elif fase == Fase.GOLPE:

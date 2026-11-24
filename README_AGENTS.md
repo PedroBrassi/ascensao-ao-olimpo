@@ -206,3 +206,12 @@ Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [a
 - `scripts/tela_controles.gd`: tela "Controles" (clique na ação → aperte a nova tecla), aberta pelo menu inicial e pela pausa.
 - Dicas, objetivos e selos de tecla (espelho, alavanca, ícone da bênção) leem a tecla atual em vez de texto fixo. `historia.gd` continua com Espaço/Esc fixos.
 - Testes: `testes/teste_controles.gd -- passo1` e depois `-- passo2` (redefinição, troca, ataque e pausa com teclas novas, persistência, restaurar). Capturas: `testes/captura_controles.gd` → `Drive/08_validacao/controles/`.
+
+## Fase 1 visual — Etapa 1 (23/11): Jardim dos Espelhos
+- Antes/depois: `Drive/08_validacao/fase1/antes/`, `depois_jardim/`, `comparativo_jardim.jpg`.
+- Novos assets (Flux, `ferramentas/cenarios/prompts/fase1_v004_jardim.json`, fundo verde recortado por `recortar_magenta.py --cor verde --corte_vazio`; originais em `Drive/03_cenarios/fase_01_afrodite/v004_jardim/`): `assets/cenario/afrodite/{espelho_moldura, espelho_pedestal, receptor, receptor_aceso, arco, arco_interior, piso}.png` via `ferramentas/cenarios/jardim_objetos_v004.py` (2x o tamanho de exibição; o piso é preenchido sólido dentro da silhueta; `arco_interior` = máscara da abertura do arco).
+- Camadas do Jardim (`ferramentas/cenarios/jardim_v004.py`): colunata sem as duas colunas baixas (atrás do espelho e do portal), jardins e montanhas com névoa quente e leve desfoque. O Santuário ainda usa as camadas originais.
+- `espelho_luz.gd`: giro com tween (passa do ponto e volta), reflexo segue o ângulo animado, brilho varrendo o vidro (`shaders/vidro_espelho.gdshader`), setas correndo pelo reflexo + ponto/mancha de luz onde bate, receptor carrega 0,7 s (anel) antes de acender (`resolvido` só vira true ao acender). SOL = (0.4157, 1) para o reflexo em -60° acertar o encaixe do novo arco.
+- `portal_jardim.gd` (nó `Portal/Visual`): estados 0 apagado, 1 desperto (receptor aceso), 2 liberado; interior com `shaders/portal_interior.gdshader`; `encaixe()` = posição do receptor.
+- `ambiente_jardim.gd`: fachos de sol, poeira, pétalas ao vento, halos atrás do espelho e do portal; primeiro plano com `shaders/balanco_folhagem.gdshader`, um pouco escurecido, e vinheta quente.
+- Aviso do Espinheiro: faixa laranja forte no chão (o mármore novo é claro).
