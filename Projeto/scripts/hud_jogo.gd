@@ -8,7 +8,7 @@ signal botao_resultado
 
 const SELOS := ["afrodite", "ares", "hades", "poseidon", "zeus"]
 const NOMES_SELO := ["Afrodite", "Ares", "Hades", "Poseidon", "Zeus"]
-const CONTROLES := "A / D  mover     Espaço  pular     J  atacar     E  interagir     Esc  pausa"
+const CONTROLES := "A / D  mover     Espaço  pular     J  atacar     K  bênção     E  interagir     Esc  pausa"
 
 var _vidas: Array[TextureRect] = []
 var _folhas: Array[TextureRect] = []
@@ -44,7 +44,7 @@ func _ready() -> void:
 	for i in 3:
 		var v := _icone("res://assets/interface/vida.png", Vector2(20 + i * 46, 16), 42); raiz.add_child(v); _vidas.append(v)
 		var f := _icone("res://assets/interface/tentativa.png", Vector2(24 + i * 30, 62), 32); raiz.add_child(f); _folhas.append(f)
-	_contador = Label.new(); _contador.position = Vector2(180, 66); _contador.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _contador.add_theme_constant_override("outline_size", 5); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
+	_contador = Label.new(); _contador.position = Vector2(176, 70); _contador.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _contador.add_theme_constant_override("outline_size", 5); _contador.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
 	_contador.add_theme_font_size_override("font_size", 16); _contador.add_theme_color_override("font_color", UiEstilo.OURO); raiz.add_child(_contador)
 	# objetivo temporário
 	_objetivo = UiEstilo.painel(true); _objetivo.position = Vector2(18, 104); _objetivo.size = Vector2(400, 128); _objetivo.modulate.a = 0.0; raiz.add_child(_objetivo)
@@ -115,6 +115,38 @@ func set_tentativas_livres() -> void:
 		_livres.text = "TUTORIAL · TENTATIVAS LIVRES"; $Raiz.add_child(_livres)
 	_contador.position.x = 300; $Raiz/Placa.size.x = 278
 
+## Ícone da Bênção de Afrodite ao lado da vida: selo rosa com a recarga em arco e a tecla K; pisca ao ficar pronto.
+var _icone_bencao: Control
+var _bencao_pronta: bool = false
+func _atualizar_bencao() -> void:
+	var j := get_tree().get_first_node_in_group(&"jogador")
+	var b: Node = j.get_node_or_null("Bencao") if j else null
+	var ativo: bool = b != null and EstadoTeste.tem_bencao()
+	if _icone_bencao == null:
+		_icone_bencao = Control.new(); _icone_bencao.position = Vector2(174, 10); _icone_bencao.size = Vector2(56, 56)
+		_icone_bencao.mouse_filter = Control.MOUSE_FILTER_IGNORE; $Raiz.add_child(_icone_bencao)
+		_icone_bencao.draw.connect(_desenhar_bencao)
+	_icone_bencao.visible = ativo
+	if not ativo: return
+	var pronta: bool = b.pronto()
+	if pronta and not _bencao_pronta:
+		var tw := create_tween(); _icone_bencao.pivot_offset = Vector2(28, 28)
+		tw.tween_property(_icone_bencao, "scale", Vector2(1.25, 1.25), 0.08); tw.tween_property(_icone_bencao, "scale", Vector2.ONE, 0.18)
+	_bencao_pronta = pronta
+	_icone_bencao.set_meta("frac", b.fracao())
+	_icone_bencao.queue_redraw()
+
+func _desenhar_bencao() -> void:
+	var c := Vector2(28, 28); var fr: float = _icone_bencao.get_meta("frac", 1.0)
+	var pronta: bool = fr >= 1.0
+	_icone_bencao.draw_circle(c, 26, Color(0.03, 0.02, 0.02, 0.65))
+	_icone_bencao.draw_circle(c, 19, Color(1, 0.5, 0.85, 0.95 if pronta else 0.3))
+	_icone_bencao.draw_circle(c, 8, Color(1, 1, 1, 0.9 if pronta else 0.3))
+	_icone_bencao.draw_arc(c, 24, -PI / 2, -PI / 2 + TAU * fr, 32, Color(1, 0.8, 0.95) if pronta else Color(1, 0.6, 0.85, 0.9), 4.0, true)
+	var f: Font = UiEstilo.fonte_titulo(800)
+	_icone_bencao.draw_string_outline(f, Vector2(37, 54), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0, 0, 0))
+	_icone_bencao.draw_string(f, Vector2(37, 54), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.95, 0.8) if pronta else Color(0.7, 0.65, 0.6))
+
 func set_contador(restantes: int, total: int) -> void:
 	_contador.text = "" if total <= 0 else ("INIMIGOS  %d / %d" % [restantes, total] if restantes > 0 else "CAMINHO LIVRE  →")
 
@@ -138,6 +170,7 @@ func set_vida_chefe(atual: int, maxima: int) -> void:
 	_valor = float(atual) / maxf(maxima, 1)
 
 func _process(delta: float) -> void:
+	_atualizar_bencao()
 	if _barra.visible:
 		_rastro = move_toward(_rastro, _valor, delta * (0.35 if _rastro - _valor < 0.2 else 0.8)) if _rastro > _valor else _valor
 		_barra_fill.size.x = _barra_larg * _valor

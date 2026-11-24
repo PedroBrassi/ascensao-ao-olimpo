@@ -24,6 +24,15 @@ var _arquivo: String = "user://progresso_v1.json"
 
 func _ready() -> void:
 	carregar()
+	# ação da Bênção de Afrodite (K), disponível em todas as cenas
+	if not InputMap.has_action("magia"):
+		InputMap.add_action("magia")
+		var ev := InputEventKey.new(); ev.physical_keycode = KEY_K; InputMap.action_add_event("magia", ev)
+
+## Bênção de Afrodite: desbloqueada para sempre ao absorver a 1ª essência. Derivada de fase_essencia (já salva),
+## então saves antigos de quem passou por Afrodite já a têm; "Novo jogo" zera.
+func tem_bencao() -> bool:
+	return fase_essencia >= 1
 
 ## Atalhos de desenvolvimento (E, G, N, R…) só existem rodando pelo editor da Godot.
 static func modo_dev() -> bool:

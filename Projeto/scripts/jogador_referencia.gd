@@ -38,6 +38,7 @@ func _ready() -> void:
 		spr.material.set_shader_parameter("cor_realce", Color(1.0, 0.86, 0.55, 0.85))
 	ponto_de_retorno = global_position
 	vida = vida_maxima
+	var b := Node.new(); b.set_script(load("res://scripts/bencao.gd")); b.name = "Bencao"; add_child(b)
 
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)

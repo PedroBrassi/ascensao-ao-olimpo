@@ -30,6 +30,8 @@ func _process(_d: float) -> bool:
 			"soltar": _acao("mover_direita", false); _acao("mover_esquerda", false)
 			"pular": _acao("pular", true); _acao("pular", false)
 			"atacar": _acao("atacar", true); _acao("atacar", false)
+			"magia": _acao("magia", true); _acao("magia", false)
+			"ess1": root.get_node("/root/EstadoTeste").fase_essencia = maxi(root.get_node("/root/EstadoTeste").fase_essencia, 1)
 			"interagir": _acao("interagir", true); _acao("interagir", false)
 			"essencia": root.get_node_or_null("/root/EstadoTeste").fase_essencia += 1
 			"log":

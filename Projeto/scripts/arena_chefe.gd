@@ -32,6 +32,8 @@ var resultado: String = ""
 var _brilho: float = 0.0
 var _camadas: Array = []  # [Sprite2D, fator]
 var _restantes: int = 0
+var _pendentes: Array = []
+var _fogo: StaticBody2D
 var _portal_aberto: bool = false
 var _tempo: float = 0.0
 const PORTAL_X := 1060.0
@@ -70,11 +72,22 @@ func _ready() -> void:
 		chefe = _criar_inimigo(chefe_config, 960.0)
 		if chefe.escudo_frontal: jogador.collision_mask &= ~4
 	else:
+		# Encontro de ensino da Bênção (Ares): um "vigia" parado atrás de uma muralha de fogo; os inimigos marcados
+		# "depois" só chegam quando ele cai. Sem a bênção (save sem Afrodite), tudo vira encontro normal.
+		var ensino: bool = EstadoTeste.tem_bencao() and inimigos_config.any(func(c): return c.get("vigia", false))
 		for cfg in inimigos_config:
-			var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)))
+			if ensino and cfg.get("depois", false):
+				_pendentes.append(cfg); continue
+			var c2: Dictionary = cfg.duplicate()
+			if c2.get("vigia", false) and not ensino: c2["velocidade"] = 85.0; c2["alcance_corpo"] = 175.0
+			var e := _criar_inimigo(c2, float(cfg.get("x", 900.0)))
 			e.morreu.connect(_inimigo_caiu)
 			_ligar_dicas(e)
 			if chefe == null: chefe = e  # referência para nome, cor e HUD
+			if ensino and cfg.get("vigia", false):
+				_fogo = StaticBody2D.new(); _fogo.set_script(load("res://scripts/fogo_barreira.gd")); _fogo.position = Vector2(float(cfg.get("fogo_x", 640.0)), 574); add_child(_fogo)
+				jogador.collision_mask |= 8
+				e.morreu.connect(_vigia_caiu)
 		_restantes = inimigos_config.size()
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
@@ -116,6 +129,14 @@ func _ligar_dicas(e: Node) -> void:
 	e.preparando.connect(func(): if hud: hud.dica("Área marcada no chão = golpe chegando. Saia dela!", 3.0, "aviso"))
 	e.abriu_guarda.connect(func(): if hud: hud.dica("Azulado e inclinado = guarda aberta. ATAQUE!", 3.0, "abertura"))
 
+func _vigia_caiu() -> void:
+	if is_instance_valid(_fogo): _fogo.apagar()
+	hud.mostrar_objetivo("O fogo baixou! Vença os espartanos: de perto, a espada é mais rápida.", 5.0)
+	for cfg in _pendentes:  # reforços entram pela direita
+		var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)) + 120.0)
+		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
+	_pendentes.clear()
+
 func _inimigo_caiu() -> void:
 	_restantes -= 1
 	hud.set_contador(_restantes, inimigos_config.size())
@@ -141,8 +162,12 @@ func _montar_hud() -> void:
 		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote %s." % chefe.nome_exibicao)
 	else:
 		hud.set_contador(_restantes, inimigos_config.size())
-		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote os inimigos para abrir o caminho.")
-	hud.dica("Esc · pausa (controles completos e objetivo)", 3.5, "esc_pausa")  # uma vez por sessão
+		if is_instance_valid(_fogo):
+			hud.mostrar_objetivo("Bênção de Afrodite: aperte K para lançar um projétil. Derrube o vigia atrás do fogo.", 8.0)
+			hud.dica("Nova habilidade · K · projétil mágico (recarga curta)", 4.5, "bencao_ensino")
+		else:
+			hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote os inimigos para abrir o caminho.")
+	if not is_instance_valid(_fogo): hud.dica("Esc · pausa (controles completos e objetivo)", 3.5, "esc_pausa")  # uma vez por sessão
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(_reiniciar_area)
 	hud.botao_resultado.connect(_continuar)
