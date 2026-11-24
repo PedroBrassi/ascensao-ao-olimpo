@@ -17,6 +17,7 @@ const PORTAL_X := 1150.0
 # plataformas: [x inicial, x final, y da superfície]
 const PLATAFORMAS := [[150.0, 330.0, 574.0], [430.0, 560.0, 548.0], [650.0, 960.0, 510.0], [1050.0, 1240.0, 574.0]]
 const LONGA := 2  # índice da plataforma com ondas
+var _jorro: float = 9.0  # tempo desde a última onda (jorro da fonte)
 
 var jogador: CharacterBody2D
 var hud: CanvasLayer
@@ -46,6 +47,8 @@ func _ready() -> void:
 		var s := Sprite2D.new(); s.texture = t; s.position = TELA / 2; s.scale = Vector2(TELA.x / t.get_width(), TELA.y / t.get_height()); cen.add_child(s)
 	for i in PLATAFORMAS.size():
 		_plataforma(i, PLATAFORMAS[i][0], PLATAFORMAS[i][1], PLATAFORMAS[i][2])
+	var fonte := Node2D.new(); fonte.name = "Fonte"; add_child(fonte)  # fonte das ondas (por cima da plataforma longa)
+	fonte.draw.connect(_desenhar_fonte.bind(fonte))
 	var frente := Node2D.new(); frente.name = "AguaFrente"; add_child(frente)  # água e espuma por cima das bases
 	frente.draw.connect(_desenhar_agua_frente.bind(frente))
 	for x in [140.0, 1250.0]:
@@ -81,7 +84,7 @@ func _desenhar_agua_frente(n: Node2D) -> void:
 	n.draw_rect(Rect2(0, AGUA_Y + 4, TELA.x, TELA.y - AGUA_Y), Color(0.05, 0.3, 0.48, 0.45))
 	for p in PLATAFORMAS:
 		var y: float = AGUA_Y + 4
-		if p[2] + 100.0 < AGUA_Y: continue  # base não toca a água
+		if p[2] + 115.0 < AGUA_Y: continue  # base não toca a água
 		var x: float = p[0] - 14.0
 		var k := 0
 		while x < p[1] + 14.0:  # espuma irregular e achatada (elipses de tamanhos e alturas variados)
@@ -96,7 +99,9 @@ func _desenhar_agua_frente(n: Node2D) -> void:
 			n.draw_circle(Vector2(lado, y - 3 - 3 * absf(sin(_t * 3.0 + lado))), 5.0, Color(0.9, 0.95, 1, 0.5))
 
 func _physics_process(delta: float) -> void:
-	_t += delta
+	_t += delta; _jorro += delta
+	var fn := get_node_or_null("Fonte")
+	if fn: fn.queue_redraw()
 	if _terminou or not is_instance_valid(jogador): return
 	# última plataforma pisada (ponto de retorno)
 	if jogador.is_on_floor():
@@ -123,7 +128,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw(); if has_node("AguaFrente"): $AguaFrente.queue_redraw()
 
 func _anunciar() -> void:
-	_anunciando = true; Audio.tocar("aviso_carga", -8.0)
+	_anunciando = true; Audio.tocar("aviso_carga", -14.0); Audio.tocar("onda_acumular", -7.0)
 	hud.dica("Onda chegando! Espere o PULE! aparecer sobre você.", 4.0, "onda_travessia")
 
 func _lancar_onda() -> void:
@@ -134,7 +139,62 @@ func _lancar_onda() -> void:
 	o.global_position = Vector2(p[1] - 30.0, p[2]); add_child(o)
 	o.empurrou.connect(func(): empurroes += 1)
 	ondas_lancadas += 1
-	Audio.tocar("golpe_inimigo", -6.0, 0.0)
+	Audio.tocar("onda_impacto", -7.0, 0.0); _jorro = 0.0
+
+## Fonte das ondas: bacia de pedra em concha com um pilar e a cabeça de um tridente esculpido. Mesma linguagem da
+## preparação de Poseidon: na contagem a água sobe em espiral até uma esfera sobre o tridente e a bacia transborda;
+## ao lançar, jorro + anel de espuma e a onda nasce ali.
+func _desenhar_fonte(n: Node2D) -> void:
+	var p: Array = PLATAFORMAS[LONGA]
+	var fx: float = p[1] - 24.0; var fy: float = p[2] + 9.0  # base da bacia sobre a face superior visível da pedra
+	var forca: float = clampf(1.0 - _relogio_onda / aviso_onda, 0.0, 1.0) if _anunciando else 0.0
+	var pedra := Color(0.42, 0.5, 0.47); var escura := Color(0.16, 0.22, 0.22)
+	# pilar e tridente de pedra
+	n.draw_rect(Rect2(fx - 5, fy - 92, 10, 70), escura)
+	n.draw_rect(Rect2(fx - 3, fy - 92, 6, 70), pedra)
+	for dx in [-12.0, 0.0, 12.0]:
+		n.draw_rect(Rect2(fx + dx - 2.5, fy - 112 + absf(dx) * 0.4, 5, 22 - absf(dx) * 0.4), pedra)
+		n.draw_colored_polygon(PackedVector2Array([Vector2(fx + dx - 4, fy - 112 + absf(dx) * 0.4), Vector2(fx + dx + 4, fy - 112 + absf(dx) * 0.4), Vector2(fx + dx, fy - 122 + absf(dx) * 0.4)]), pedra)
+	n.draw_rect(Rect2(fx - 15, fy - 92, 30, 5), escura)
+	# bacia em concha (borda recortada)
+	var bacia := PackedVector2Array()
+	for i in 17:
+		var a: float = PI * i / 16.0
+		bacia.append(Vector2(fx + cos(a) * 34.0, fy - 22 + sin(a) * 20.0))
+	n.draw_colored_polygon(bacia, escura)
+	for i in 7:
+		var x: float = fx - 30 + i * 10.0
+		n.draw_arc(Vector2(x, fy - 22), 5.5, PI, TAU, 8, pedra, 3.0, true)
+	var nivel: float = 4.0 + 8.0 * forca  # água na bacia sobe na contagem
+	n.draw_rect(Rect2(fx - 30, fy - 22 - nivel * 0.3, 60, 4), Color(0.35, 0.7, 1.0, 0.75))
+	for k in 3:  # borbulhas de sempre (a fonte está viva)
+		n.draw_circle(Vector2(fx + 10 * sin(_t * 4 + k * 2.0), fy - 26 - fmod(_t * 30.0 + k * 9.0, 18.0)), 2.5 + forca, Color(0.85, 0.95, 1, 0.55))
+	if forca > 0.0:  # espiral de gotas até a esfera sobre o tridente
+		var cab := Vector2(fx, fy - 140)
+		for i in 14:
+			var f: float = fmod(i / 14.0 + _t * (0.9 + forca), 1.0)
+			if f > 0.25 + 0.75 * forca: continue
+			var q := Vector2(fx + (24.0 * (1.0 - f)) * sin(_t * 8.0 + i * 1.4), lerpf(fy - 24, cab.y, f))
+			n.draw_circle(q, 2.0 + 2.5 * f, Color(0.3, 0.65, 1.0, 0.7))
+			n.draw_circle(q + Vector2(-1, -1), 1.0 + f, Color(1, 1, 1, 0.8))
+		var rb: float = 6.0 + 16.0 * forca
+		for i in 4:
+			var a: float = _t * (3.0 + i) + i * 1.6
+			n.draw_circle(cab + Vector2(cos(a), sin(a)) * rb * 0.3, rb * (0.7 + 0.08 * i), Color(0.25, 0.6, 0.95, 0.25))
+		n.draw_arc(cab, rb * 0.6, _t * 8.0, _t * 8.0 + 2.4, 12, Color(1, 1, 1, 0.8), 2.0, true)
+		for i in 5:  # transborda
+			n.draw_circle(Vector2(fx - 34 - i * 3.0, fy - 18 + fmod(_t * 60.0 + i * 5.0, 18.0)), 2.0, Color(0.7, 0.9, 1, 0.6 * forca))
+	if _jorro < 0.45:  # jorro do lançamento
+		var sub: float = _jorro / 0.45
+		var c := Vector2(fx - 20, fy)
+		for i in 12:
+			var ang: float = -PI / 2 + (i / 11.0 - 0.5) * 1.5
+			var q := c + Vector2(cos(ang), sin(ang)) * 120.0 * sub * 0.6 + Vector2(0, 80.0 * sub * sub)
+			n.draw_circle(q, 4.5 - 2.0 * sub, Color(0.3, 0.65, 1.0, 0.8 * (1.0 - sub)))
+			n.draw_circle(q + Vector2(-1, -1), 2.0, Color(1, 1, 1, 0.9 * (1.0 - sub)))
+		var pts := PackedVector2Array()
+		for i in 25: pts.append(c + Vector2(cos(TAU * i / 24.0) * (20 + 70 * sub), sin(TAU * i / 24.0) * (5 + 8 * sub)))
+		n.draw_polyline(pts, Color(1, 1, 1, 0.85 * (1.0 - sub)), 3.0, true)
 
 func _cair_na_agua() -> void:
 	quedas += 1
@@ -194,8 +254,6 @@ func _draw() -> void:
 	var fx: float = p[1] - 22.0; var fy: float = p[2]
 	var forca: float = 0.0
 	if _anunciando: forca = clampf(1.0 - _relogio_onda / aviso_onda, 0.0, 1.0)
-	for k in 3:
-		draw_circle(Vector2(fx + 6 * sin(_t * 5 + k), fy - 10 - k * 12 - 18 * forca), 6 + 3 * forca - k, Color(0.85, 0.95, 1, 0.5 + 0.4 * forca))
 	if _anunciando:  # preparação: caminho da onda marcado (fraco) + "ONDA CHEGANDO" na fonte
 		var r := Rect2(p[0], fy - 44.0, p[1] - p[0], 44.0)
 		draw_rect(r, Color(cor, 0.04 + 0.08 * forca))
@@ -204,7 +262,7 @@ func _draw() -> void:
 			crista.append(Vector2(x0, fy - 44.0 + 6.0 * sin(x0 * 0.05 + _t * 9.0))); x0 += 12.0
 		draw_polyline(crista, Color(0, 0, 0, 0.3), 6.0, true)
 		draw_polyline(crista, Color(0.9, 0.97, 1.0, 0.25 + 0.4 * forca), 2.5, true)
-		_texto(Vector2(fx - 40, fy - 70 - 6 * forca), "ONDA CHEGANDO", 18, Color(0.85, 0.95, 1, 0.6 + 0.4 * forca))
+		_texto(Vector2(fx - 40, fy - 178 - 6 * forca), "ONDA CHEGANDO", 18, Color(0.85, 0.95, 1, 0.6 + 0.4 * forca))
 	if _mostrar_pule:  # comando: só com perigo real (onda vindo na direção do jogador e perto)
 		_texto(jogador.global_position + Vector2(0, -175), "PULE!", 26, Color(1, 0.95, 0.8))
 		_seta_cima(jogador.global_position + Vector2(0, -205))
