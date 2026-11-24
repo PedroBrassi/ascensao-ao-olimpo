@@ -88,6 +88,7 @@ func _ready() -> void:
 	jogador.collision_mask |= 4  # na arena o chefe bloqueia a passagem (exceto Ares: dá para passar por trás do escudo)
 	if inimigos_config.is_empty():
 		chefe = _criar_inimigo(chefe_config, 960.0)
+		chefe.desintegracao = fase_id  # o deus se desfaz no próprio elemento ao morrer
 		if chefe.escudo_frontal: jogador.collision_mask &= ~4
 	else:
 		# Encontro de ensino da Bênção (Ares): um "vigia" parado atrás de uma muralha de fogo; os inimigos marcados
@@ -266,8 +267,8 @@ func _vitoria() -> void:
 	resultado = "vitoria"; hud.bloquear_pausa = true
 	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
 	if jogador.has_node("Visual"): jogador.get_node("Visual").modulate = Color.WHITE  # não congela no pisca da invulnerabilidade
-	if _portal_t: get_tree().create_timer(0.7).timeout.connect(_portal_t.cair)  # o portão do próximo deus cai do céu
-	await get_tree().create_timer(2.6 if fase_id == "zeus" else 2.0).timeout  # Zeus: a queda e a tempestade enfraquecendo
+	if _portal_t: get_tree().create_timer(1.3).timeout.connect(_portal_t.cair)  # o portão do próximo deus cai do céu
+	await get_tree().create_timer(2.9 if fase_id == "zeus" else 2.4).timeout  # o deus se desfaz no elemento (Zeus: antes a queda e a tempestade enfraquecendo)
 	_brilho = 1.0
 	EstadoTeste.fase_essencia = maxi(EstadoTeste.fase_essencia, chefe.indice_essencia)
 	Audio.tocar("selo_absorver")

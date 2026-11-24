@@ -66,6 +66,20 @@ const ALTURA_ESFERA := 36.0   # altura do centro da esfera de Afrodite (acima do
 const ALTURA_ONDA := 44.0
 var vida: int
 var derrotado: bool = false
+## Morte do chefe: o corpo se desfaz no elemento do deus ("afrodite" corações e pétalas, "ares" brasas e cinzas,
+## "hades" névoa verde, "poseidon" água que despenca em respingos, "zeus" faíscas e arcos elétricos).
+## A arena define pelo fase_id; vazio = morte comum (só a pose de derrota).
+var desintegracao: String = ""
+var _desfaz := 0.0
+var _fx: Node2D = null
+var _fxp: Array = []          # [pos, vel, vida, tam, tipo]
+const ELEMENTOS := {          # cor da borda, sentido no shader, atraso, duração
+	"afrodite": [Color(1.0, 0.55, 0.78), 1.0, 0.35, 1.4],
+	"ares": [Color(1.0, 0.5, 0.15), -1.0, 0.35, 1.4],
+	"hades": [Color(0.45, 1.0, 0.72), 1.0, 0.35, 1.6],
+	"poseidon": [Color(0.55, 0.88, 1.0), -1.0, 0.35, 1.3],
+	"zeus": [Color(0.8, 0.92, 1.0), 0.0, 0.8, 1.3],
+}
 var fase: Fase = Fase.ESPERA
 var tempo: float = 0.6
 var lado: float = -1.0
@@ -174,7 +188,7 @@ func _physics_process(delta: float) -> void:
 	if _bloqueio_t > 0.0: desloc = -lado * 14.0 * (_bloqueio_t / 0.3)  # o escudo cede e volta
 	sprite.position.x = lerpf(sprite.position.x, desloc * _k(), 0.3)
 	if derrotado:
-		move_and_slide(); return
+		_atualizar_desfazer(delta); move_and_slide(); return
 	var j := _jogador()
 	if j == null:
 		_animar("parado"); move_and_slide(); return
@@ -374,6 +388,7 @@ func receber_dano(quantidade: int) -> bool:
 		if _sobre: _sobre.queue_redraw()  # apaga a carga do cajado / a marca (o processo do chefe para aqui)
 		if _atras: _atras.queue_redraw()
 		Audio.tocar("inimigo_derrota", -2.0 if vida_maxima > 6 else -6.0)
+		if ELEMENTOS.has(desintegracao): _iniciar_desfazer()
 		morreu.emit()
 	return true
 
@@ -941,3 +956,80 @@ static func desenhar_abertura(no: CanvasItem, topo: Vector2, restante: float, t:
 	no.draw_string(f, c + Vector2(-40, -20), "ATAQUE!", HORIZONTAL_ALIGNMENT_CENTER, 80, 17, Color(1, 0.88, 0.4))
 	no.draw_rect(Rect2(c.x - 34, c.y + 20, 68, 5), Color(0.08, 0.06, 0.05, 0.9))
 	no.draw_rect(Rect2(c.x - 34, c.y + 20, 68 * clampf(restante, 0.0, 1.0), 5), Color(1, 0.85, 0.3))
+
+## --- Desintegração na morte (decorativa: sem contorno branco nem pulso de aviso) ---
+func _iniciar_desfazer() -> void:
+	var el: Array = ELEMENTOS[desintegracao]
+	var m := sprite.material as ShaderMaterial
+	m.set_shader_parameter("cor_desfazer", el[0]); m.set_shader_parameter("sentido", el[1])
+	_fx = Node2D.new(); _fx.z_index = 2; add_child(_fx); _fx.draw.connect(_desenhar_desfazer)
+	var tw := create_tween()
+	tw.tween_interval(el[2])
+	tw.tween_callback(_som_desfazer)
+	tw.tween_property(self, "_desfaz", 1.0, el[3]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _som_desfazer() -> void:
+	var som: Dictionary = {"hades": ["correntes_afundar", -8.0], "poseidon": ["onda_quebrar", -6.0], "zeus": ["raio_dissipar", -4.0], "ares": ["projetil_impacto", -10.0], "afrodite": ["selo_absorver", -14.0]}
+	Audio.tocar(som[desintegracao][0], som[desintegracao][1])
+
+func _corpo() -> Rect2:
+	var tex: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var h: float = (tex.get_height() if tex else 256.0) * escala
+	return Rect2(-h * 0.2, -h * 0.82, h * 0.4, h * 0.8)
+
+func _atualizar_desfazer(dt: float) -> void:
+	if _fx == null: return
+	(sprite.material as ShaderMaterial).set_shader_parameter("desfazer", _desfaz)
+	if _desfaz >= 0.999: sprite.visible = false
+	var r := _corpo(); var sent: float = ELEMENTOS[desintegracao][1]
+	if _desfaz > 0.0 and _desfaz < 1.0:
+		for i in 3:  # nasce na frente que avança (ou espalhado, para Zeus)
+			var fy: float = _desfaz if sent > 0.5 else (1.0 - _desfaz if sent < -0.5 else randf())
+			var p := Vector2(r.position.x + randf() * r.size.x, r.end.y - fy * r.size.y + randf_range(-10, 10))
+			match desintegracao:
+				"afrodite": _fxp.append([p, Vector2(randf_range(-30, 30), randf_range(-90, -40)), 1.0, randf_range(5, 9), 0 if randf() < 0.6 else 1])
+				"ares": _fxp.append([p, Vector2(randf_range(-25, 25), randf_range(-120, -50)), 1.0, randf_range(1.5, 3.5), 0 if randf() < 0.6 else 1])
+				"hades": if randf() < 0.7: _fxp.append([p, Vector2(randf_range(-20, 20), randf_range(-60, -25)), 1.0, randf_range(6, 12), 0])
+				"poseidon": _fxp.append([p, Vector2(randf_range(-70, 70), randf_range(-60, 20)), 1.0, randf_range(2, 4.5), 0])
+				"zeus": _fxp.append([p, Vector2.from_angle(randf() * TAU) * randf_range(60, 220), 0.6, randf_range(1.5, 3), 0])
+	for f in _fxp:
+		var grav: float = {"poseidon": 900.0, "zeus": 0.0, "ares": -40.0, "hades": -10.0, "afrodite": -20.0}[desintegracao]
+		f[1].y += grav * dt; f[1] *= 1.0 - (0.4 if desintegracao == "poseidon" else 1.2) * dt
+		f[0] += f[1] * dt; f[2] -= dt * (0.9 if desintegracao != "zeus" else 1.8)
+		if desintegracao == "afrodite": f[0].x += sin(f[2] * 9.0 + f[3]) * 30.0 * dt
+		if desintegracao == "hades": f[3] += 12.0 * dt; f[0].x += sin(f[2] * 5.0 + f[3]) * 12.0 * dt
+		if desintegracao == "poseidon" and f[0].y > 0.0 and f[1].y > 0.0:  # bate no chão e espirra baixinho
+			f[0].y = 0.0; f[1] = Vector2(f[1].x * 0.6, -f[1].y * 0.25); f[3] *= 0.7
+	_fxp = _fxp.filter(func(f): return f[2] > 0.0)
+	_fx.queue_redraw()
+
+func _desenhar_desfazer() -> void:
+	var cor: Color = ELEMENTOS[desintegracao][0]
+	for f in _fxp:
+		var a: float = clampf(f[2], 0.0, 1.0)
+		match desintegracao:
+			"afrodite":
+				if f[4] == 0: _coracao(f[0], f[3], Color(1.0, 0.45 + 0.2 * a, 0.65, 0.9 * a))
+				else: _fx.draw_set_transform(f[0], f[2] * 4.0, Vector2(1, 0.5)); _fx.draw_circle(Vector2.ZERO, f[3] * 0.7, Color(1, 0.75, 0.85, 0.85 * a)); _fx.draw_set_transform(Vector2.ZERO)
+			"ares":
+				if f[4] == 0: _fx.draw_circle(f[0], f[3], Color(1.0, 0.55 + 0.3 * a, 0.2, a))
+				else: _fx.draw_rect(Rect2(f[0], Vector2(f[3] * 1.6, f[3])), Color(0.18, 0.15, 0.14, 0.8 * a))
+			"hades": _fx.draw_circle(f[0], f[3], Color(0.45, 0.9, 0.7, 0.09 * a)); _fx.draw_circle(f[0], f[3] * 0.45, Color(0.6, 1.0, 0.8, 0.1 * a))
+			"poseidon":
+				_fx.draw_circle(f[0], f[3], Color(0.3, 0.65, 0.98, 0.85 * a)); _fx.draw_circle(f[0] + Vector2(-0.8, -1), f[3] * 0.45, Color(1, 1, 1, 0.8 * a))
+			"zeus":
+				_fx.draw_line(f[0], f[0] - f[1] * 0.04, Color(0.85, 0.95, 1.0, a), f[3], true)
+	if desintegracao == "zeus" and _desfaz > 0.0 and _desfaz < 1.0:  # arcos curtos atravessando o que resta do corpo
+		var r := _corpo()
+		for i in 2:
+			var a0 := Vector2(r.position.x + randf() * r.size.x, r.position.y + randf() * r.size.y)
+			var pts := PackedVector2Array([a0])
+			for k in 4: pts.append(pts[-1] + Vector2(randf_range(-18, 18), randf_range(-18, 18)))
+			_fx.draw_polyline(pts, Color(0.85, 0.95, 1.0, 0.8 * (1.0 - _desfaz)), 2.0, true)
+
+func _coracao(c: Vector2, t: float, cor: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 20:
+		var a: float = TAU * i / 20.0
+		pts.append(c + Vector2(16.0 * pow(sin(a), 3), -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))) * t / 16.0)
+	_fx.draw_colored_polygon(pts, cor)
