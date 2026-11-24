@@ -48,56 +48,63 @@ func _tocar(corpo: Node) -> void:
 			corpo.velocity.x = direcao * empurrao; corpo.velocity.y = -200.0
 		Audio.tocar("projetil_impacto", -3.0)
 
+## Paleta pintada (perto dos azuis da cúpula e da Travessia): fundo, meio e luz da água.
+const AZUL_FUNDO := Color(0.07, 0.3, 0.46)
+const AZUL_MEIO := Color(0.2, 0.52, 0.7)
+const AZUL_LUZ := Color(0.62, 0.86, 0.94)
+
+func _ruido(x: float) -> float:  # 0..1, irregular e estável (espuma que não pisca)
+	return 0.5 + 0.5 * sin(x * 1.7 + 0.6 * sin(x * 3.1 + _t * 2.0)) * cos(x * 0.73 - _t * 1.3)
+
 func _espuma_residual(a: float) -> void:
-	# rastro inofensivo: lençol de espuma baixo (≤ 6 px), contraste suave — dá para pousar aqui
+	# rastro inofensivo: lençol baixo (≤ 6 px), translúcido e de pouco contraste — dá para pousar aqui
 	var d := direcao; var w := 35.0
 	var pts := PackedVector2Array()
 	for i in 13:
 		var x := -d * (w + i * 14.0)
-		pts.append(Vector2(x, -3.0 - 2.5 * (1.0 - i / 12.0) - 1.2 * sin(_t * 8.0 + i * 1.3)))
+		pts.append(Vector2(x, -2.5 - 2.5 * (1.0 - i / 12.0) * (0.6 + 0.4 * _ruido(i * 1.3))))
 	pts.append(Vector2(-d * (w + 12 * 14.0), 0)); pts.append(Vector2(-d * w, 0))
-	draw_colored_polygon(pts, Color(0.75, 0.9, 1.0, 0.22 * a))
+	draw_colored_polygon(pts, Color(AZUL_LUZ, 0.16 * a))
 	for i in 9:
-		draw_circle(Vector2(-d * (w + 8 + i * 18.0), -3.0 - sin(_t * 7.0 + i) * 1.5), 3.5 - i * 0.3, Color(1, 1, 1, (0.32 - i * 0.03) * a))
+		var r: float = (3.2 - i * 0.28) * (0.7 + 0.5 * _ruido(i * 2.1))
+		draw_circle(Vector2(-d * (w + 8 + i * 18.0 + 4.0 * _ruido(i)), -2.5 - 1.5 * _ruido(i + 5.0)), r, Color(0.92, 0.97, 1.0, (0.2 - i * 0.018) * a))
 
 func _draw() -> void:
-	# Área de dano = 70 px × (altura − 6) centrada na onda; a borda dianteira clara marca onde começa o perigo.
-	# A crista desenhada sobe acima dela (espuma e lábio enrolando) só para a onda ser lida como onda à distância;
-	# atrás, o lençol de espuma baixo e apagado é inofensivo (dá para pousar).
+	# Área de dano = 70 px × (altura − 6) centrada na onda; a borda dianteira branca marca onde ela começa.
+	# Corpo translúcido nos azuis do cenário; contorno escuro só suave e só na base/traseira (a crista branca já se
+	# destaca do fundo); espuma irregular na crista; lençol de espuma de pouco contraste atrás (inofensivo).
 	var d := direcao; var w := 35.0; var hh := altura - 6.0
 	if _dissipando >= 0.0:  # crista baixa e vira espuma de contraste suave
 		var f: float = _dissipando / DISSIPAR
 		var hd: float = hh * 1.1 * (1.0 - f)
 		_espuma_residual(1.0 - f)
 		var pts := PackedVector2Array([Vector2(-d * w * 1.6, 0), Vector2(-d * w * 0.5, -hd * 0.5), Vector2(d * w * 0.2, -hd), Vector2(d * (w + 25 * f), -hd * 0.45), Vector2(d * (w + 40 * f), 0)])
-		_sobre_cor(pts, Color(0.62, 0.82, 0.96, 0.5 * (1.0 - f)))
+		_sobre_cor(pts, Color(AZUL_LUZ, 0.4 * (1.0 - f)))
 		for i in 14:
 			var a := i * 0.63
-			draw_circle(Vector2(d * (-w * 1.4 + i * 8.0 + 30 * f * sin(a)), -3.0 - hd * 0.6 * abs(sin(a + f * 3.0))), 4.5 - 3.0 * f, Color(1, 1, 1, 0.5 * (1.0 - f)))
+			draw_circle(Vector2(d * (-w * 1.4 + i * 8.0 + 30 * f * sin(a)), -3.0 - hd * 0.6 * abs(sin(a + f * 3.0))), (4.5 - 3.0 * f) * (0.6 + 0.6 * _ruido(i)), Color(0.95, 0.98, 1.0, 0.45 * (1.0 - f)))
 		return
 	var nasc: float = clampf(_t / NASCER, 0.0, 1.0)
-	var H := hh * 1.55 * (0.3 + 0.7 * nasc)       # altura visual da crista
+	var H := hh * 1.55 * (0.3 + 0.7 * nasc)
 	_espuma_residual(nasc)
-	draw_rect(Rect2(-w - 6, -2, w * 2 + 12, 4), Color(0, 0.05, 0.15, 0.55))  # sombra molhada sob a onda
-	var c: float = fmod(_t * 2.4, 1.0)            # ciclo do lábio: sobe → enrola → quebra
-	var en: float = sin(c * PI * 0.5)             # 0 → 1 (quanto já enrolou)
+	draw_rect(Rect2(-w - 6, -2, w * 2 + 12, 3), Color(0.0, 0.06, 0.14, 0.3))  # sombra molhada (suave)
+	var c: float = fmod(_t * 2.4, 1.0)
+	var en: float = sin(c * PI * 0.5)
 	var pico := Vector2(d * w * 0.15, -H)
-	# corpo: rampa longa atrás (baixa, fora da área de dano) → pico → face dianteira côncava até a borda
 	var corpo := PackedVector2Array([
 		Vector2(-d * w * 2.2, 0), Vector2(-d * w * 1.5, -H * 0.12), Vector2(-d * w * 0.9, -H * 0.32), Vector2(-d * w * 0.35, -H * 0.66),
 		pico, Vector2(d * w * 0.62, -H * 0.86), Vector2(d * w * 0.86, -H * 0.62), Vector2(d * w * 0.95, -H * 0.36), Vector2(d * w, 0)])
-	var contorno := corpo.duplicate(); contorno.append(corpo[0])
-	draw_polyline(contorno, Color(0, 0.04, 0.12, 0.85), 6.0, true)
-	_sobre_cor(corpo, Color(cor.darkened(0.35), 0.97))
-	_sobre_cor(PackedVector2Array([Vector2(-d * w * 0.9, -H * 0.32), Vector2(-d * w * 0.35, -H * 0.66), pico, Vector2(d * w * 0.62, -H * 0.86), Vector2(d * w * 0.5, -H * 0.5), Vector2(-d * w * 0.2, -H * 0.25)]), Color(cor, 0.95))
-	_sobre_cor(PackedVector2Array([Vector2(-d * w * 0.35, -H * 0.66), pico, Vector2(d * w * 0.62, -H * 0.86), Vector2(d * w * 0.3, -H * 0.72)]), Color(cor.lightened(0.45), 0.95))
-	for i in 3:  # veios de água clara subindo pela face
+	# contorno suave só na base e na traseira (onde a água encontra o chão/o fundo); a crista dispensa
+	draw_polyline(PackedVector2Array([corpo[3], corpo[2], corpo[1], corpo[0], Vector2(d * w, 0)]), Color(0.0, 0.07, 0.16, 0.32), 3.0, true)
+	# corpo em camadas translúcidas: fundo → meio → luz (o cenário aparece um pouco através da água)
+	_sobre_cor(corpo, Color(AZUL_FUNDO, 0.78))
+	_sobre_cor(PackedVector2Array([Vector2(-d * w * 0.9, -H * 0.32), Vector2(-d * w * 0.35, -H * 0.66), pico, Vector2(d * w * 0.62, -H * 0.86), Vector2(d * w * 0.5, -H * 0.5), Vector2(-d * w * 0.2, -H * 0.25)]), Color(AZUL_MEIO, 0.75))
+	_sobre_cor(PackedVector2Array([Vector2(-d * w * 0.35, -H * 0.66), pico, Vector2(d * w * 0.62, -H * 0.86), Vector2(d * w * 0.3, -H * 0.72)]), Color(AZUL_LUZ, 0.7))
+	for i in 3:  # veios de luz subindo pela face (variam de azul)
 		var y0: float = -H * (0.18 + 0.16 * i) - 2.0 * sin(_t * 10.0 + i * 1.7)
-		draw_line(Vector2(-d * w * (1.1 - i * 0.25), y0 + 6), Vector2(d * w * 0.55, y0 - H * 0.1), Color(cor.lightened(0.5), 0.55), 2.5, true)
-	# tubo escuro sob o lábio
-	var barril := Vector2(d * w * 0.62, -H * 0.5)
-	draw_circle(barril, H * 0.17, Color(0.01, 0.08, 0.22, 0.9))
-	# lábio: nasce no pico, avança e enrola para baixo à frente (no máximo 10 px além da borda de perigo)
+		draw_line(Vector2(-d * w * (1.1 - i * 0.25), y0 + 6), Vector2(d * w * 0.55, y0 - H * 0.1), Color(AZUL_LUZ.lerp(AZUL_MEIO, i * 0.3), 0.4), 2.5, true)
+	var barril := Vector2(d * w * 0.62, -H * 0.5)  # tubo sob o lábio (mais fundo, translúcido)
+	draw_circle(barril, H * 0.17, Color(AZUL_FUNDO.darkened(0.35), 0.75))
 	var lp := PackedVector2Array()
 	var raio: float = H * 0.34
 	var cen := Vector2(d * w * 0.55, -H * 0.62)
@@ -105,32 +112,35 @@ func _draw() -> void:
 	for i in 10:
 		var u: float = i / 9.0
 		var a2: float = lerpf(a_ini, a_fim, u)
-		var px: float = cen.x + d * cos(a2) * raio
-		lp.append(Vector2(px, cen.y + sin(a2) * raio))
+		lp.append(Vector2(cen.x + d * cos(a2) * raio, cen.y + sin(a2) * raio))
 	lp[0] = pico
-	draw_polyline(lp, Color(0, 0.04, 0.12, 0.75), 11.0, true)
-	draw_polyline(lp, Color(cor.lightened(0.55), 1.0), 8.0, true)
-	draw_polyline(lp, Color(1, 1, 1, 0.95), 4.0, true)
-	# espuma da crista
-	draw_polyline(PackedVector2Array([Vector2(-d * w * 0.9, -H * 0.32), Vector2(-d * w * 0.35, -H * 0.66), pico]), Color(1, 1, 1, 0.9), 4.0, true)
-	for i in 5:
+	draw_polyline(lp, Color(AZUL_MEIO, 0.85), 8.0, true)
+	draw_polyline(lp, Color(1, 1, 1, 0.95), 3.5, true)
+	# espuma irregular na crista: bolhas de tamanhos variados ao longo do topo e do lábio
+	var topo := PackedVector2Array([Vector2(-d * w * 0.9, -H * 0.32), Vector2(-d * w * 0.35, -H * 0.66), pico])
+	for k in topo.size() - 1:
+		for m in 5:
+			var u: float = m / 5.0
+			var q: Vector2 = topo[k].lerp(topo[k + 1], u)
+			var rr: float = 1.8 + 2.6 * _ruido(k * 5.0 + m)
+			draw_circle(q + Vector2(0, -1.0 - 1.5 * _ruido(m + k * 7.0 + 3.0)), rr, Color(1, 1, 1, 0.55 + 0.4 * _ruido(m * 1.9 + k)))
+	for i in 6:
 		var a := _t * 11.0 + i * 1.9
-		draw_circle(pico + Vector2(-d * (i * 7.0), -3.0 - 3.0 * abs(sin(a))), 3.6 - i * 0.5, Color(1, 1, 1, 0.9))
-	# quebra: no fim do ciclo o lábio solta respingos que caem à frente
-	if c > 0.65:
+		draw_circle(pico + Vector2(-d * (i * 6.0 + 3.0 * _ruido(i)), -3.0 - 3.5 * abs(sin(a))), (3.4 - i * 0.4) * (0.7 + 0.5 * _ruido(i * 3.0)), Color(1, 1, 1, 0.85))
+	if c > 0.65:  # quebra: respingos caindo à frente
 		var q: float = (c - 0.65) / 0.35
 		for i in 7:
 			var p := lp[lp.size() - 1] + Vector2(d * (3.0 + i * 2.5 + 12.0 * q), -4.0 + 26.0 * q * q + sin(i * 2.3) * 5.0)
-			draw_circle(p, 3.4 - i * 0.35, Color(1, 1, 1, 0.9 * (1.0 - q * 0.5)))
-	# frente do perigo: traço claro na borda dianteira, do chão até a altura da área de dano
-	draw_line(Vector2(d * w, 2), Vector2(d * w, -hh), Color(0, 0.04, 0.12, 0.6), 6.0, true)
+			draw_circle(p, (3.2 - i * 0.35) * (0.7 + 0.5 * _ruido(i)), Color(1, 1, 1, 0.85 * (1.0 - q * 0.5)))
+	# frente do perigo: traço branco na borda dianteira, do chão até a altura da área de dano (sombra fina para ler)
+	draw_line(Vector2(d * (w + 1.5), 2), Vector2(d * (w + 1.5), -hh), Color(0, 0.05, 0.12, 0.35), 3.0, true)
 	draw_line(Vector2(d * w, 2), Vector2(d * w, -hh), Color(1, 1, 1, 0.95), 3.0, true)
 	for i in 4:  # espuma na base da frente
-		draw_circle(Vector2(d * (w + 2 + i * 5), -3 - sin(_t * 15.0 + i) * 2.0), 3.5 - i * 0.6, Color(1, 1, 1, 0.85))
-	if nasc < 1.0:  # jorro do nascimento
+		draw_circle(Vector2(d * (w + 2 + i * 5), -3 - sin(_t * 15.0 + i) * 2.0), (3.5 - i * 0.6) * (0.8 + 0.4 * _ruido(i * 2.0)), Color(1, 1, 1, 0.8))
+	if nasc < 1.0:
 		for i in 7:
 			draw_circle(Vector2(d * (-12 + i * 7), -H - 14 * (1.0 - nasc) - i * 3), 4.5 * (1.0 - nasc), Color(1, 1, 1, 0.85))
 
 func _sobre_cor(pts: PackedVector2Array, cor: Color) -> void:
-	if Geometry2D.triangulate_polygon(pts).is_empty(): draw_polyline(pts, cor, 3.0)  # polígono degenerado (lado invertido)
+	if Geometry2D.triangulate_polygon(pts).is_empty(): draw_polyline(pts, cor, 3.0)
 	else: draw_colored_polygon(pts, cor)

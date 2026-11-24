@@ -109,3 +109,4 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Fase 4 (Pedro): reforma visual de Poseidon (ruínas alagadas, travessia, arena); Etapa 1 = onda animada sincronizada com o tridente, preservando tempos e alcance. Sem geração por IA nesta etapa (poses do rig existente no Blender + desenho procedural na Godot).
 - Fase 5 (Pedro): reforma visual de Zeus (área 09, subida, arena final); Etapa 1 = raios animados com avisos precisos (simples e duplo), preservando dano, alcance e tempos. Sem geração por IA (poses do rig existente no Blender + desenho procedural na Godot).
 - Polimento, prioridade 1 (espada): nenhum asset novo gerado ou retocado — só código (quadros do clipe existente escolhidos por fase, rastro e efeitos desenhados na Godot).
+- Polimento, prioridade 2 (onda): nenhum asset gerado — só o desenho procedural de `onda.gd` (paleta e opacidades no README).
