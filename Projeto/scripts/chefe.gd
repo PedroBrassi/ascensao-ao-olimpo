@@ -51,6 +51,10 @@ signal abriu_guarda # entrou na recuperação (abertura)
 ## Sons próprios: "<ataque>_preparo", "<ataque>_golpe", "<ataque>_recupera" → nome do efeito em assets/audio/sfx.
 @export var sons: Dictionary = {}
 var _sobre: Node2D = null
+var _atras: Node2D = null
+var _semente_raio: int = 0
+var _desde_golpe: float = 9.0       # tempo desde o último impacto de raio (faíscas, cicatriz no chão)
+var _alvo_impacto: Vector2 = Vector2.ZERO
 @export var estilo: String = ""   # "hades": correntes que rompem o chão e afundam; arco espectral do machado
                                   # "poseidon": água sobe pelo tridente, jorro no impacto, jato da estocada, gotas na recuperação
 var _bloqueio_t: float = 0.0
@@ -100,8 +104,11 @@ func _ready() -> void:
 	sprite.position = Vector2(0, -(128 - 16) * escala)
 	add_child(sprite)
 	if OS.get_environment("SEM_POSES") != "": poses_extras = {}; estilo = ""; sons = {}  # comparação antes/depois
-	if estilo == "poseidon":
+	if estilo in ["poseidon", "zeus"]:
 		_sobre = Node2D.new(); _sobre.z_index = 1; add_child(_sobre); _sobre.draw.connect(_desenhar_sobre)
+	if estilo == "zeus":  # marca, raio e clarão: por cima do piso e ATRÁS dos personagens (o herói continua visível)
+		_atras = Node2D.new(); _atras.draw.connect(_desenhar_atras_zeus)
+		_colocar_atras.call_deferred()
 	if not quadros_preparo.is_empty() or not poses_extras.is_empty(): _montar_animacoes()
 	sprite.play("parado")
 	var forma := CollisionShape2D.new()
@@ -204,7 +211,10 @@ func _physics_process(delta: float) -> void:
 						"onda":
 							_soltar_onda()
 							if not sons.has("onda_golpe"): Audio.tocar("golpe_inimigo", -2.0, 0.0)
-						"raio": Audio.tocar("raio_queda"); Efeitos.tremer(10.0, 0.35)
+						"raio":
+							if not sons.has("raio_golpe"): Audio.tocar("raio_queda")
+							Efeitos.tremer(10.0, 0.35)
+							_semente_raio = randi(); _desde_golpe = 0.0; _alvo_impacto = alvo_raio
 						"faixa":
 							if not sons.has("faixa_golpe"): Audio.tocar("golpe_inimigo", 0.0)
 							Efeitos.tremer(8.0, 0.3)
@@ -219,7 +229,7 @@ func _physics_process(delta: float) -> void:
 						# segundo raio: novo alvo onde o jogador está agora, aviso curto mas visível
 						_raios = 1; fase = Fase.PREPARANDO; tempo = preparacao_segundo_raio; _atingidos.clear()
 						alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
-						Audio.tocar("raio_aviso", -3.0)
+						Audio.tocar(sons.get("raio_preparo2", "raio_aviso"), -3.0)
 					else:
 						fase = Fase.RECUPERANDO; tempo = recuperacao; abriu_guarda.emit()
 						if sons.has(atual + "_recupera"): Audio.tocar(sons[atual + "_recupera"], -6.0)
@@ -227,6 +237,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	sprite.flip_h = lado < 0
 	if _sobre: _sobre.queue_redraw()
+	if _atras and _atras.is_inside_tree(): _atras.global_position = global_position; _atras.queue_redraw()
+	_desde_golpe += delta
 	if _tem("guarda"):  # poses próprias (Ares): cada fase do combate tem uma silhueta diferente
 		var nomes: Array = poses_ataque.get(atual, ["preparo", "estocada", "recupera"])
 		if fase == Fase.RECUPERANDO: _animar(nomes[2])
@@ -417,7 +429,8 @@ func _draw() -> void:
 
 		"raio":
 			var x: float = z.position.x + z.size.x / 2
-			if fase == Fase.PREPARANDO:  # alvo no chão que se fecha na largura real + coluna
+			if estilo == "zeus": pass  # desenhado em _desenhar_atras_zeus / _desenhar_sobre
+			elif fase == Fase.PREPARANDO:  # alvo no chão que se fecha na largura real + coluna
 				var meia: float = z.size.x / 2  # zona real de dano
 				_borda_elipse(Vector2(x, 0), meia + 50.0 * (1.0 - k), 12.0, 0.4 + 0.6 * k)
 				_elipse(Vector2(x, 0), meia, 12.0, Color(cor_ataque, 0.15 + 0.35 * k * pulso), true)
@@ -655,6 +668,7 @@ func _c_elipse_linha(c: Vector2, rx: float, ry: float, cor: Color, w: float) -> 
 
 ## Água de Poseidon por cima do sprite (o _draw do próprio chefe fica atrás do corpo).
 func _desenhar_sobre() -> void:
+	if estilo == "zeus": _zeus_cajado(); return
 	if derrotado or fase == Fase.ESPERA: return
 	if fase == Fase.RECUPERANDO: _agua_recuperacao(recuperacao - tempo); return
 	var k: float = clampf(1.0 - tempo / maxf(preparacao, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
@@ -664,6 +678,152 @@ func _desenhar_sobre() -> void:
 	elif atual == "corpo":
 		if fase == Fase.PREPARANDO: _agua_pontas(k)
 		else: _jato_tridente(_zona_golpe(), clampf((duracao_golpe - tempo) / maxf(duracao_golpe * 0.5, 0.01), 0.0, 1.0))
+
+## --- Zeus (estilo "zeus"): posições medidas nos quadros das poses (× escala 0,95), pés na origem ---
+const ZEUS_PONTA_0 := Vector2(51, -208)    # ponta do cajado no começo da preparação
+const ZEUS_PONTA_1 := Vector2(10, -280)    # cajado erguido acima da cabeça
+const ZEUS_PONTA_GOLPE := Vector2(163, -106)  # apontando para o alvo
+const ZEUS_PONTA_REC := Vector2(91, -8)       # cajado baixo (guarda aberta)
+const COR_MARCA := Color(0.72, 0.9, 1.0)      # azul-elétrico claro: lê sobre o piso dourado (o dourado é o cenário)
+const COR_MARCA_2 := Color(0.86, 0.62, 1.0)   # 2º raio: violeta, outra marca e outro som
+
+func _raio_caminho(topo: Vector2, base: Vector2, semente: int, n: int, amp: float) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new(); rng.seed = semente
+	var pts := PackedVector2Array([topo])
+	for i in range(1, n):
+		var u: float = float(i) / n
+		var desvio: float = rng.randf_range(-amp, amp) * (1.0 - u * 0.75)
+		pts.append(topo.lerp(base, u) + Vector2(desvio, 0))
+	pts.append(base)
+	return pts
+
+func _traco_eletrico(pts: PackedVector2Array, a: float, larg: float, cor: Color) -> void:
+	_atras.draw_polyline(pts, Color(cor, 0.28 * a), larg * 2.6, true)
+	_atras.draw_polyline(pts, Color(cor.lerp(Color.WHITE, 0.4), 0.85 * a), larg, true)
+	_atras.draw_polyline(pts, Color(1, 1, 1, a), maxf(larg * 0.35, 1.5), true)
+
+func _ponta_cajado_zeus() -> Vector2:
+	var k: float = clampf(1.0 - tempo / maxf(preparacao if _raios == 0 else preparacao_segundo_raio, 0.01), 0.0, 1.0)
+	if fase == Fase.PREPARANDO: return _lx(ZEUS_PONTA_0.lerp(ZEUS_PONTA_1, clampf(k * 1.5, 0.0, 1.0)))
+	if fase == Fase.GOLPE: return _lx(ZEUS_PONTA_GOLPE)
+	return _lx(ZEUS_PONTA_REC)
+
+## Marca no chão (área real: 90 px), raio e cicatriz — atrás dos personagens.
+func _colocar_atras() -> void:
+	var pai := get_parent(); var j := _jogador()
+	pai.add_child(_atras); _atras.global_position = global_position
+	var i: int = get_index()
+	if j and j.get_parent() == pai: i = mini(i, j.get_index())
+	pai.move_child(_atras, i)  # logo antes do herói e do chefe (o piso vem antes)
+
+func _desenhar_atras_zeus() -> void:
+	if derrotado: return
+	var meia: float = 45.0
+	# cicatriz e brasas do último impacto (já não fere)
+	if _desde_golpe < 1.6:
+		var cx: float = _alvo_impacto.x - global_position.x
+		var f: float = 1.0 - _desde_golpe / 1.6
+		_atras_elipse(Vector2(cx, 0), meia + 10, 9.0, Color(0.12, 0.08, 0.05, 0.45 * f))
+		var rng := RandomNumberGenerator.new(); rng.seed = _semente_raio + 7
+		for i in 10:
+			var ang: float = rng.randf_range(-PI, 0.0); var v: float = rng.randf_range(80, 200)
+			var tt: float = _desde_golpe
+			var p := Vector2(cx + cos(ang) * v * tt, sin(ang) * v * tt + 420.0 * tt * tt)
+			if p.y < 2.0: _atras.draw_circle(p, 2.2 * f + 0.5, Color(1, 0.95, 0.7, 0.9 * f))
+	if atual != "raio": return
+	var x: float = alvo_raio.x - global_position.x
+	var cor: Color = COR_MARCA_2 if _raios == 1 else COR_MARCA
+	var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
+	if fase == Fase.PREPARANDO:
+		var k: float = clampf(1.0 - tempo / maxf(preparacao if _raios == 0 else preparacao_segundo_raio, 0.01), 0.0, 1.0)
+		_atras.draw_rect(Rect2(x - meia, -420, meia * 2, 420), Color(cor, 0.03 + 0.07 * k))  # coluna fraca: de onde cai
+		_atras_elipse(Vector2(x, 0), meia + 8, 14.0, Color(0.02, 0.02, 0.08, 0.55))          # fundo escuro: lê sobre o dourado
+		_atras_elipse(Vector2(x, 0), meia, 11.0, Color(cor, 0.18 + 0.32 * k * (0.7 + 0.3 * pulso)))
+		var rf: float = meia + 70.0 * (1.0 - k)  # anel que se fecha até a borda real no impacto
+		_atras_anel(Vector2(x, 0), rf, 11.0 + 6.0 * (1.0 - k), Color(0, 0, 0, 0.55), 6.0)
+		_atras_anel(Vector2(x, 0), rf, 11.0 + 6.0 * (1.0 - k), Color(cor, 0.6 + 0.4 * k), 3.0)
+		_atras_anel(Vector2(x, 0), meia, 11.0, Color(1, 1, 1, 0.55 + 0.45 * k * pulso), 2.5)
+		if _raios == 1: _atras_anel(Vector2(x, 0), meia + 6, 15.0, Color(cor, 0.8), 2.0)  # 2º: anel duplo
+		for sx in [-1.0, 1.0]:  # bordas da área
+			_atras.draw_line(Vector2(x + sx * meia, -18), Vector2(x + sx * meia, 6), Color(0, 0, 0, 0.6), 6.0)
+			_atras.draw_line(Vector2(x + sx * meia, -18), Vector2(x + sx * meia, 6), Color(1, 1, 1, 0.9), 2.5)
+		var rng := RandomNumberGenerator.new(); rng.seed = int(_t * 20.0)  # faíscas correndo pela borda
+		for i in int(3 + 9 * k):
+			var a: float = rng.randf() * TAU
+			_atras.draw_circle(Vector2(x + cos(a) * meia, sin(a) * 11.0), 1.8, Color(1, 1, 1, 0.9))
+		if _furioso:  # contagem: ◆◇ no 1º, ◆◆ no 2º (a abertura só vem depois do 2º)
+			for i in 2:
+				var pp := Vector2(x - 10 + i * 20, -44)
+				var aceso: bool = i <= _raios
+				var dia := PackedVector2Array([pp + Vector2(0, -7), pp + Vector2(6, 0), pp + Vector2(0, 7), pp + Vector2(-6, 0)])
+				_atras.draw_colored_polygon(dia, Color(cor, 0.95) if aceso else Color(0, 0, 0, 0.45))
+				_atras.draw_polyline(dia + PackedVector2Array([dia[0]]), Color(1, 1, 1, 0.8), 1.5, true)
+		if _raios == 1: _texto_aviso_em(_atras, Vector2(x, -70), "2º RAIO!")
+	elif fase == Fase.GOLPE:
+		var sub: float = clampf((duracao_golpe - tempo) / maxf(duracao_golpe, 0.01), 0.0, 1.0)
+		var a: float = 1.0 if sub < 0.45 else clampf(1.0 - (sub - 0.45) / 0.55, 0.0, 1.0)
+		if int(_t * 30.0) % 3 == 2: a *= 0.6  # tremulação
+		var principal := _raio_caminho(Vector2(x + 10, -720), Vector2(x, 0), _semente_raio, 13, 26.0)
+		_atras_elipse(Vector2(x, 0), 120.0 * (1.0 - sub * 0.4), 26.0, Color(1, 1, 0.92, 0.55 * (1.0 - sub)))  # clarão localizado
+		_atras_elipse(Vector2(x, 0), meia, 11.0, Color(1, 1, 1, 0.85 * (1.0 - sub)))
+		_traco_eletrico(principal, a, 9.0, cor)
+		for b in 4:  # ramificações a partir do meio do raio, mais curtas perto do chão
+			var ini: Vector2 = principal[3 + b * 2]
+			var lado_r: float = -1.0 if (b + _semente_raio) % 2 == 0 else 1.0
+			var ram := _raio_caminho(ini, ini + Vector2(lado_r * (50.0 + 20.0 * b), 70.0 + 30.0 * b), _semente_raio + b, 5, 12.0)
+			_traco_eletrico(ram, a * 0.8, 4.0, cor)
+		for i in 3:  # ramos rasteiros no ponto atingido
+			var ang: float = PI + (i + 0.5) * PI / 3.0
+			_traco_eletrico(_raio_caminho(Vector2(x, 0), Vector2(x, 0) + Vector2(cos(ang) * 60.0, sin(ang) * 22.0), _semente_raio + 11 + i, 4, 8.0), a * 0.9, 3.0, cor)
+
+func _atras_elipse(c: Vector2, rx: float, ry: float, cor: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 25: pts.append(c + Vector2(cos(TAU * i / 24.0) * rx, sin(TAU * i / 24.0) * ry))
+	_atras.draw_colored_polygon(pts, cor)
+
+func _atras_anel(c: Vector2, rx: float, ry: float, cor: Color, w: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 33: pts.append(c + Vector2(cos(TAU * i / 32.0) * rx, sin(TAU * i / 32.0) * ry))
+	_atras.draw_polyline(pts, cor, w, true)
+
+func _texto_aviso_em(no: CanvasItem, pos: Vector2, texto: String, tam: int = 20) -> void:
+	var f: Font = UiEstilo.fonte_titulo(800)
+	var w: float = f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	no.draw_string_outline(f, pos + Vector2(-w / 2.0, 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.08, 0.04, 0.02))
+	no.draw_string(f, pos + Vector2(-w / 2.0, 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 0.95, 0.8))
+
+## Cajado de Zeus (por cima do sprite): eletricidade se concentra na ponta na preparação; no golpe, clarão na ponta e
+## um arco fino até o raio; na recuperação, faíscas apagando na ponta baixa.
+func _zeus_cajado() -> void:
+	if derrotado or atual != "raio": return
+	var pt := _ponta_cajado_zeus()
+	var cor: Color = COR_MARCA_2 if _raios == 1 else COR_MARCA
+	var rng := RandomNumberGenerator.new(); rng.seed = int(_t * 24.0)
+	if fase == Fase.PREPARANDO:
+		var k: float = clampf(1.0 - tempo / maxf(preparacao if _raios == 0 else preparacao_segundo_raio, 0.01), 0.0, 1.0)
+		var rb: float = 5.0 + 16.0 * k
+		_sobre.draw_circle(pt, rb * 2.2, Color(cor, 0.12 * k))
+		_sobre.draw_circle(pt, rb, Color(cor, 0.45 + 0.3 * k))
+		_sobre.draw_circle(pt, rb * 0.45, Color(1, 1, 1, 0.9))
+		for i in int(2 + 6 * k):  # arcos curtos estalando em volta da ponta
+			var a: float = rng.randf() * TAU; var l: float = rng.randf_range(12, 22 + 26 * k)
+			var fim := pt + Vector2(cos(a), sin(a)) * l
+			var meio := pt.lerp(fim, 0.5) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6))
+			_sobre.draw_polyline(PackedVector2Array([pt, meio, fim]), Color(cor.lerp(Color.WHITE, 0.5), 0.9), 2.0, true)
+		if k > 0.5:  # fio subindo para as nuvens: a carga vem do céu
+			var topo := pt + Vector2(rng.randf_range(-30, 30), -160)
+			_sobre.draw_polyline(_raio_caminho(topo, pt, int(_t * 24.0), 5, 10.0), Color(cor, 0.4 * (k - 0.5) * 2.0), 2.0, true)
+	elif fase == Fase.GOLPE:
+		var sub: float = clampf((duracao_golpe - tempo) / maxf(duracao_golpe, 0.01), 0.0, 1.0)
+		_sobre.draw_circle(pt, 14.0 * (1.0 - sub), Color(1, 1, 0.95, 0.6 * (1.0 - sub)))
+		var alvo_topo := Vector2(alvo_raio.x - global_position.x, -330)
+		_sobre.draw_polyline(_raio_caminho(pt, alvo_topo, _semente_raio + 3, 6, 14.0), Color(cor, 0.55 * (1.0 - sub)), 2.5, true)
+	elif fase == Fase.RECUPERANDO:
+		var dec: float = recuperacao - tempo
+		var f: float = clampf(1.0 - dec / 0.7, 0.0, 1.0)
+		for i in int(1 + 5 * f):
+			var a: float = rng.randf() * TAU
+			_sobre.draw_circle(pt + Vector2(cos(a), sin(a)) * rng.randf_range(4, 14), 1.6, Color(1, 0.95, 0.75, 0.8 * f))
 
 func _corrente(base: Vector2, altura: float, cor: Color, semente: int) -> void:
 	if altura < 4.0: return

@@ -9,7 +9,7 @@
 script = ExtResource("1")
 fundos = Array[Texture2D]([ExtResource("f0"), ExtResource("f1")])
 piso = ExtResource("p")
-chefe_config = {"nome_exibicao": "Zeus", "personagem": "zeus", "indice_essencia": 5, "vida_maxima": 16, "tipo_ataque": "raio", "raio_duplo": true, "preparacao_segundo_raio": 0.8, "velocidade": 70.0, "distancia_preferida": 240.0, "preparacao": 0.9, "duracao_golpe": 0.25, "recuperacao": 1.4, "intervalo": 0.6, "cor_ataque": Color(1, 0.85, 0.3, 1)}
+chefe_config = {"nome_exibicao": "Zeus", "personagem": "zeus", "indice_essencia": 5, "vida_maxima": 16, "tipo_ataque": "raio", "raio_duplo": true, "preparacao_segundo_raio": 0.8, "velocidade": 70.0, "distancia_preferida": 240.0, "preparacao": 0.9, "duracao_golpe": 0.25, "recuperacao": 1.4, "intervalo": 0.6, "cor_ataque": Color(1, 0.85, 0.3, 1), "estilo": "zeus", "poses_extras": {"guarda": [10, true], "raio_preparo": [14, false], "raio_golpe": [30, false], "raio_recupera": [12, false], "furia": [14, false]}, "poses_ataque": {"raio": ["raio_preparo", "raio_golpe", "raio_recupera"]}, "sons": {"raio_preparo": "raio_carga", "raio_preparo2": "raio_aviso2", "raio_golpe": "raio_estalo", "raio_recupera": "raio_dissipar"}}
 proxima_cena = "res://cenas/historia/epilogo.tscn"
 titulo = "Trono dos Céus"
 paralaxe = Array[float]([0.0, 0.02])
