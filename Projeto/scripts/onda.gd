@@ -6,6 +6,10 @@ var cor: Color = Color(0.25, 0.65, 1)
 var dano: int = 1
 var altura: float = 48.0
 var _t: float = 0.0
+var x_min: float = 150.0
+var x_max: float = 1160.0
+var empurrao: float = 300.0  # com dano 0 a onda só empurra (travessia)
+signal empurrou
 
 func _ready() -> void:
 	collision_layer = 0; collision_mask = 2
@@ -17,13 +21,16 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	position.x += direcao * velocidade * delta
-	if position.x < 150 or position.x > 1160: queue_free()
+	if position.x < x_min or position.x > x_max: queue_free()
 	queue_redraw()
 
 func _tocar(corpo: Node) -> void:
 	if corpo.is_in_group(&"jogador") and corpo.has_method("receber_dano"):
-		if corpo.receber_dano(dano) and "velocity" in corpo:
-			corpo.velocity.x = direcao * 300.0; corpo.velocity.y = -200.0
+		if dano <= 0:
+			if corpo.has_method("empurrar"): corpo.empurrar(Vector2(direcao * empurrao, -300.0), 0.45)
+			empurrou.emit()
+		elif corpo.receber_dano(dano) and "velocity" in corpo:
+			corpo.velocity.x = direcao * empurrao; corpo.velocity.y = -200.0
 		Audio.tocar("projetil_impacto", -3.0)
 
 func _draw() -> void:

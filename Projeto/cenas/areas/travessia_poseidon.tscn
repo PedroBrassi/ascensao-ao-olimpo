@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/travessia.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area07_L1_ceu.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/cenario/poseidon/area07_L2_meio.png" id="f1"]
+
+[node name="TravessiaPoseidon" type="Node2D"]
+script = ExtResource("1")
+fundos = Array[Texture2D]([ExtResource("f0"), ExtResource("f1")])

@@ -28,6 +28,7 @@ var _coyote: float = 0.0
 var _buffer: float = 0.0
 var _no_chao: bool = true
 var _passo: float = 0.0
+var _empurrado: float = 0.0  # durante um empurrão o jogador não controla o movimento horizontal
 
 func _ready() -> void:
 	var sombra := Node2D.new(); sombra.set_script(load("res://scripts/sombra.gd")); sombra.name = "Sombra"
@@ -48,12 +49,15 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var direcao: float = Input.get_axis("mover_esquerda", "mover_direita")
+	_empurrado = maxf(_empurrado - delta, 0.0)
+	if _empurrado > 0.0: direcao = 0.0
 	if not is_on_floor():
 		var g: float = gravidade if velocity.y < 0.0 else gravidade_na_queda
 		velocity.y = minf(velocity.y + g * delta, velocidade_maxima_de_queda)
 	var taxa: float = aceleracao_no_ar
 	if is_on_floor():
 		taxa = aceleracao if direcao != 0.0 else atrito
+	if _empurrado > 0.0: taxa = 300.0  # deixa o empurrão agir
 	velocity.x = move_toward(velocity.x, direcao * velocidade_maxima, taxa * delta)
 	_coyote = tempo_coyote if is_on_floor() else maxf(_coyote - delta, 0.0)
 	_buffer = maxf(_buffer - delta, 0.0)
@@ -86,6 +90,10 @@ func reaparecer() -> void:
 	velocity = Vector2.ZERO
 	_coyote = 0.0
 	_buffer = 0.0
+
+## Empurrão (onda, escudo): aplica a velocidade e tira o controle horizontal por um instante.
+func empurrar(v: Vector2, tempo: float = 0.35) -> void:
+	velocity = v; _empurrado = tempo
 
 func invulneravel() -> bool:
 	return _protecao > 0.0
