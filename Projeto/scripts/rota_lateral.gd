@@ -51,6 +51,7 @@ func _pedra(i: int, p: Array) -> void:
 	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/hades/lateral_plat_%d.png" % i); s.centered = false
 	s.scale = Vector2.ONE * (larg / s.texture.get_width()); s.position = Vector2(0, 3); corpo.add_child(s)
 	if i == 0: s.scale.y *= 0.55  # ressalto e sacada: lajes finas presas à arquitetura, não rochas flutuando
+	s.modulate = Color(0.78, 0.84, 0.82)  # no tom frio das pedras pintadas (sem o violeta da arte original)
 	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 30); col.shape = r; col.position = Vector2(larg / 2, 15)
 	col.one_way_collision = true; corpo.add_child(col)  # dá para passar por baixo e subir pulando
 
@@ -86,6 +87,7 @@ func puxar() -> void:
 func _draw() -> void:
 	var verde := Color(0.45, 1, 0.6)
 	var pulso: float = 0.5 + 0.5 * sin(_t * 3.0)
+	_desenhar_apoios()
 	_desenhar_alavanca(verde, pulso)
 	var b := ALAVANCA
 	# correntes da levadiça (do topo da coluna até a ponta)
@@ -115,7 +117,8 @@ func _draw() -> void:
 			var f0: float = i / 9.0; var f1: float = (i + 1) / 9.0
 			var p0 := a0.lerp(a1, f0) + Vector2(0, -70.0 * sin(PI * f0)); var p1 := a0.lerp(a1, f1) + Vector2(0, -70.0 * sin(PI * f1))
 			draw_line(p0, p1, Color(0.75, 1, 0.82, 0.45 + 0.25 * pulso), 3.0, true)
-	if aberta:
+	if aberta:  # área de pouso do salto: faixa verde viva no começo do terraço
+		draw_rect(Rect2(PLAT_3[0] + 4, PLAT_3[2] - 4, 70, 6), Color(0.6, 1, 0.7, 0.45 + 0.3 * pulso))
 		for x in [LEVADICA[1] - 6.0, PLAT_3[0] + 6.0]:
 			draw_circle(Vector2(x, (LEVADICA[2] if x < LEVADICA[1] + 1.0 else PLAT_3[2]) - 6.0), 5.0 + 1.5 * pulso, Color(0.6, 1, 0.7, 0.9))
 	# brilho na abertura
@@ -172,11 +175,36 @@ func _desenhar_alavanca(verde: Color, pulso: float) -> void:
 	if not aberta: draw_circle(ponta, 15.0 + 4.0 * pulso, Color(verde, 0.22))
 
 func _borda(x0: float, x1: float, y: float, pulso: float) -> void:
-	draw_line(Vector2(x0 + 4, y + 2), Vector2(x1 - 4, y + 2), Color(0, 0, 0, 0.6), 6.0)
-	draw_line(Vector2(x0 + 4, y), Vector2(x1 - 4, y), Color(0.55, 1, 0.65, 0.55 + 0.2 * pulso), 3.0)
-	var x := x0 + 10.0
-	while x < x1 - 8.0:
-		draw_circle(Vector2(x, y - 2), 2.5, Color(0.6, 1, 0.7, 0.5)); x += 23.0
+	# quina caminhável: fio frio e discreto (lê-se a borda sem competir com a alavanca, o pouso e a saída)
+	draw_line(Vector2(x0 + 4, y + 2), Vector2(x1 - 4, y + 2), Color(0, 0, 0, 0.5), 5.0)
+	draw_line(Vector2(x0 + 4, y), Vector2(x1 - 4, y), Color(0.72, 0.82, 0.8, 0.32 + 0.08 * pulso), 2.0)
+
+## Apoios: cada laje se prende à arquitetura — pilar de pedra até o chão, mísulas cravadas na parede do templo
+## da esquerda e correntes presas ao alto; o terraço do templo do meio tem colunas até a água.
+func _desenhar_apoios() -> void:
+	var pedra := Color(0.14, 0.17, 0.17); var luz := Color(0.27, 0.32, 0.31); var esc := Color(0.04, 0.05, 0.05, 0.8)
+	var pilar := func(x: float, y0: float, y1: float, larg: float) -> void:  # some na névoa embaixo (não é um bloco)
+		var n: int = int((y1 - y0) / 12.0)
+		for k in n:
+			var a: float = 1.0 - smoothstep(0.45, 1.0, float(k) / n)
+			var yy: float = y0 + k * 12.0
+			draw_rect(Rect2(x - larg / 2, yy, larg, 12.5), Color(pedra, 0.95 * a))
+			draw_line(Vector2(x - larg / 2 + 2, yy), Vector2(x - larg / 2 + 2, yy + 12), Color(luz, 0.8 * a), 2.0)
+			draw_line(Vector2(x + larg / 2 - 1, yy), Vector2(x + larg / 2 - 1, yy + 12), Color(esc, 0.7 * a), 2.0)
+			if k % 2 == 1: draw_line(Vector2(x - larg / 2, yy), Vector2(x + larg / 2, yy), Color(esc, 0.6 * a), 1.5)
+		draw_rect(Rect2(x - larg / 2 - 4, y0 - 2, larg + 8, 7), luz)  # capitel
+	var misula := func(x: float, y: float, lado: float) -> void:  # suporte triangular preso à parede
+		draw_colored_polygon(PackedVector2Array([Vector2(x, y + 4), Vector2(x + lado * 46, y + 4), Vector2(x, y + 44)]), pedra)
+		draw_polyline(PackedVector2Array([Vector2(x + lado * 46, y + 4), Vector2(x, y + 44)]), esc, 2.0, true)
+	var corrente := func(a: Vector2, b: Vector2) -> void:
+		for k in 9: _elo(a.lerp(b, k / 8.0), Color(0.3, 0.33, 0.32))
+	pilar.call(175.0, PLAT_1[2] + 8.0, 655.0, 26.0)                        # margem de pedras: pilar até o chão
+	misula.call(PLAT_2[0] + 2.0, PLAT_2[2] + 4.0, 1.0)                     # base do templo: mísula na parede
+	corrente.call(Vector2(PLAT_2[1] - 12.0, PLAT_2[2] - 4.0), Vector2(PLAT_2[1] + 8.0, PLAT_2[2] - 120.0))
+	pilar.call(PLAT_2B[1] - 30.0, PLAT_2B[2] + 8.0, PLAT_2[2] + 40.0, 26.0)  # topo da escadaria apoiado num pilar curto
+	misula.call(PLAT_2B[0] + 4.0, PLAT_2B[2] + 4.0, 1.0)
+	corrente.call(Vector2(PLAT_2B[0] + 16.0, PLAT_2B[2] - 4.0), Vector2(PLAT_2B[0] + 40.0, PLAT_2B[2] - 130.0))
+	for x in [PLAT_3[0] + 24.0, PLAT_3[1] - 24.0]: pilar.call(x, PLAT_3[2] + 8.0, 560.0, 18.0)  # terraço: colunas até a água
 
 func _elo(p: Vector2, c: Color) -> void:
 	var pts := PackedVector2Array()

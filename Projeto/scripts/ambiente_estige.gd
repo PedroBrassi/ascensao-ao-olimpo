@@ -18,6 +18,9 @@ func _ready() -> void:
 	for s in get_parent().find_children("*", "Sprite2D", true, false):
 		if s.texture and "area05_L1" in s.texture.resource_path:
 			var m := ShaderMaterial.new(); m.shader = load("res://shaders/agua_estige.gdshader"); s.material = m
+			m.set_shader_parameter("verde_menos", 0.8); m.set_shader_parameter("poupar", Vector4(0.56, 0.2, 0.68, 0.45))  # a porta da saída fica viva
+		elif s.texture and "area05_L3" in s.texture.resource_path:  # portões das bordas: verde contido
+			var m3 := ShaderMaterial.new(); m3.shader = load("res://shaders/verde_contido.gdshader"); m3.set_shader_parameter("forca", 0.95); s.material = m3
 	for i in 4: _almas.append([randf_range(560, 1000), randf_range(0.6, 1.0), randf() * TAU, 1.0 if i % 2 == 0 else -1.0])
 
 func _process(dt: float) -> void:

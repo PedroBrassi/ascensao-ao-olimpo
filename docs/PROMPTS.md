@@ -111,3 +111,4 @@ Observação: a predefinição "cortar" (slash) é a mesma animação de "golpea
 - Polimento, prioridade 1 (espada): nenhum asset novo gerado ou retocado — só código (quadros do clipe existente escolhidos por fase, rastro e efeitos desenhados na Godot).
 - Polimento, prioridade 2 (onda): nenhum asset gerado — só o desenho procedural de `onda.gd` (paleta e opacidades no README).
 - Polimento, prioridade 3 (interface): nenhum asset gerado — só textos e regras de exibição da HUD.
+- Polimento, prioridade 4 (Estige): nenhum asset gerado — apoios desenhados na Godot e shaders de cor (verde_contido, agua_estige.verde_menos).
