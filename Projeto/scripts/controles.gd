@@ -80,5 +80,5 @@ static func restaurar_padrao() -> void:
 
 ## Linha com todos os controles (pausa e menu).
 static func resumo() -> String:
-	return "%s / %s  mover     %s  pular     %s  atacar     %s  bênção     %s  interagir     %s  pausa" % [
+	return "%s / %s  mover     %s  pular     %s  atacar     %s  poder     %s  interagir     %s  pausa" % [
 		tecla("mover_esquerda"), tecla("mover_direita"), tecla("pular"), tecla("atacar"), tecla("magia"), tecla("interagir"), tecla("pausa")]

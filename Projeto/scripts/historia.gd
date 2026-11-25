@@ -182,5 +182,4 @@ func _terminar() -> void:
 	if modo == "abertura":
 		get_tree().change_scene_to_file("res://cenas/teste_afrodite.tscn")
 	else:
-		EstadoTeste.abrir_creditos = true
 		get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn")

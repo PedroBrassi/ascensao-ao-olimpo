@@ -1,11 +1,10 @@
 extends Control
 ## Menu principal: Olimpo ao fundo com movimento lento, título em Cinzel, botões no estilo da HUD,
-## Continuar (última área visitada), Novo jogo (com confirmação), Créditos e Sair.
+## Continuar (última área visitada), Novo jogo (com confirmação e escolha da dificuldade), Controles e Sair.
 @onready var estado = get_node("/root/EstadoTeste")
 const NOMES_FASE := {"afrodite": "Afrodite", "ares": "Ares", "hades": "Hades", "poseidon": "Poseidon", "zeus": "Zeus"}
 var _camadas: Array = []
 var _t: float = 0.0
-var _creditos: Control
 
 func _ready() -> void:
 	Audio.ambiente("", 0.0)  # menu sem som de ambiente
@@ -24,7 +23,6 @@ func _ready() -> void:
 	sub.add_theme_font_size_override("font_size", 24)
 	var x := 640 - 170
 	var botoes := [[$Continuar, "Continuar"], [$Novo, "Novo jogo"]]
-	var cred := Button.new(); cred.name = "Creditos"; add_child(cred); botoes.append([cred, "Créditos"])
 	var ctl := Button.new(); ctl.name = "BotaoControles"; add_child(ctl); botoes.append([ctl, "Controles"])
 	ctl.pressed.connect(func():
 		var tc := Control.new(); tc.set_script(load("res://scripts/tela_controles.gd")); tc.name = "TelaControles"; add_child(tc)
@@ -39,7 +37,6 @@ func _ready() -> void:
 	$Continuar.disabled = not tem_jogo
 	$Continuar.pressed.connect(continuar)
 	$Novo.pressed.connect(novo)
-	cred.pressed.connect(func(): _creditos.show(); _creditos.get_node("Voltar").grab_focus())
 	$Sair.pressed.connect(func(): get_tree().quit())
 	$ConfirmarNovo.dialog_text = "A jornada concluída será apagada e recomeça no Jardim de Afrodite." if estado.jornada_concluida else "O progresso salvo será apagado e a jornada recomeça no Jardim de Afrodite."
 	$ConfirmarNovo.ok_button_text = "Começar do zero"
@@ -50,16 +47,11 @@ func _ready() -> void:
 	info.text = "Jornada concluída · 5 de 5 essências · Novo jogo recomeça no Jardim" if concluida else ("Jornada salva · Fase de %s · %d de 5 essências · %s" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia, estado.NOMES_DIFICULDADE[estado.dificuldade]]) if tem_jogo else "Nenhuma jornada salva"
 	var ajuda := Label.new(); ajuda.text = Controles.resumo(); ajuda.name = "Ajuda"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
 	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ajuda.modulate = Color(1, 1, 1, 0.7); ajuda.add_theme_font_size_override("font_size", 17); add_child(ajuda)
-	_montar_creditos()
 	_montar_escolha()
 	var vol := Audio.criar_controles_volume(); vol.position = Vector2(640 - 190, 578); add_child(vol)
-	move_child(_creditos, -1)  # créditos por cima de tudo
 	move_child(_escolha, -1)
 	Audio.ligar_botoes(self); Audio.musica("menu")
 	(($Continuar as Button) if tem_jogo else ($Novo as Button)).grab_focus()
-	if OS.get_cmdline_user_args().has("--creditos") or estado.abrir_creditos:  # fim do epílogo (ou captura de teste)
-		if estado.abrir_creditos: _creditos.get_node("Fim").show()
-		estado.abrir_creditos = false; _creditos.show(); _creditos.get_node("Voltar").grab_focus()
 
 func _montar_fundo() -> void:
 	# Olimpo (área 09) em camadas, com deriva lenta
@@ -74,24 +66,6 @@ func _process(delta: float) -> void:
 	_t += delta
 	for c in _camadas:
 		c[0].position.x = 640 + sin(_t * 0.15) * 1280 * c[1] * 2.5
-
-func _montar_creditos() -> void:
-	_creditos = Control.new(); _creditos.set_anchors_preset(Control.PRESET_FULL_RECT); _creditos.hide(); add_child(_creditos)
-	var escuro := ColorRect.new(); escuro.color = Color(0, 0, 0, 0.6); escuro.set_anchors_preset(Control.PRESET_FULL_RECT); _creditos.add_child(escuro)
-	var p := UiEstilo.painel(); p.position = Vector2(240, 80); p.size = Vector2(800, 560); _creditos.add_child(p)
-	var t := UiEstilo.rotulo_titulo("CRÉDITOS", 38); t.position = Vector2(0, 40); t.size = Vector2(800, 50); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t)
-	var txt := Label.new(); txt.position = Vector2(70, 110); txt.size = Vector2(660, 340); txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; txt.add_theme_font_size_override("font_size", 19)
-	txt.text = "Trabalho de Computação Gráfica — UNIFAL\nEquipe: Aurélio · Julia · Pedro\n\n" \
-		+ "Personagens: modelos 3D (Tripo3D) animados e renderizados em sprites no Blender\n" \
-		+ "Cenários e interface: pintura digital gerada com Flux (ComfyUI) e editada para o jogo\n" \
-		+ "Motor: Godot 4.7\n\n" \
-		+ "Fontes: Cinzel (The Cinzel Project Authors) e Alegreya Sans (The Alegreya Sans Project Authors), SIL Open Font License 1.1"
-	p.add_child(txt)
-	var fim := UiEstilo.rotulo_titulo("FIM DA JORNADA · OBRIGADO POR JOGAR", 20); fim.name = "Fim"; fim.position = Vector2(240, 40); fim.size = Vector2(800, 30)
-	fim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; fim.hide(); _creditos.add_child(fim)
-	var v := Button.new(); v.name = "Voltar"; v.text = "Voltar"; v.position = Vector2(470, 550); v.size = Vector2(340, 56); _creditos.add_child(v)
-	v.pressed.connect(func(): _creditos.hide(); $Novo.grab_focus())
 
 func continuar() -> void:
 	if estado.jornada_concluida:  # rever o epílogo (com a escolha final)
