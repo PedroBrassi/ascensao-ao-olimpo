@@ -36,6 +36,13 @@ var _dica: Label
 var _escolhas: HBoxContainer
 var _tw: Tween
 var _saindo: bool = false
+## Poder de Zeus no epílogo (o último poder roubado não tem "próxima fase"): na escolha final o Raio de Zeus pulsa
+## sobre os botões; romper o vínculo = usar o raio (botão ou K) e ele cai do céu; entregar = o raio se apaga e as
+## faíscas escorrem para baixo junto com as essências.
+var _raio: Control
+var _raio_estado := ""      # "", "pulsa", "romper", "entregar"
+var _raio_t := 0.0
+var _tex_zeus: Texture2D
 
 func _ready() -> void:
 	get_tree().paused = false
@@ -54,6 +61,8 @@ func _ready() -> void:
 	_escolhas.add_theme_constant_override("separation", 40); _escolhas.hide(); add_child(_escolhas)
 	for d in [["Entregar as essências", "entregar"], ["Romper o vínculo", "romper"]]:
 		var b := Button.new(); b.text = d[0]; b.custom_minimum_size = Vector2(400, 60); b.pressed.connect(_escolher.bind(d[1])); _escolhas.add_child(b)
+	_raio = Control.new(); _raio.set_anchors_preset(Control.PRESET_FULL_RECT); _raio.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_raio)
+	_raio.draw.connect(_desenhar_raio); _tex_zeus = load("res://assets/portais/zeus/emblema.png")
 	_flash = ColorRect.new(); _flash.set_anchors_preset(Control.PRESET_FULL_RECT); _flash.color = Color(1, 1, 0.9, 0); _flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_flash)
 	Audio.ligar_botoes(self)
 	paginas = ABERTURA.duplicate() if modo == "abertura" else EPILOGO.duplicate()
@@ -101,17 +110,55 @@ func _brasa() -> Texture2D:
 
 func _mostrar_escolha() -> void:
 	if indice < 0 or not paginas[indice].get("escolha", false) or _escolhas.visible: return
-	_escolhas.show(); _escolhas.get_child(1).grab_focus(); _dica.text = "Escolha"
+	_escolhas.show(); _escolhas.get_child(1).grab_focus(); _dica.text = "Escolha  ·  %s  usar o Raio de Zeus (romper)" % Controles.tecla("magia")
+	(_escolhas.get_child(1) as Button).text = "Romper com o Raio de Zeus"
+	_raio_estado = "pulsa"; _raio_t = 0.0; Audio.tocar("raio_carga", -10.0)
 
 func _escolher(ramo: String) -> void:
 	EstadoTeste.ramo_final = ramo
+	_raio_estado = ramo; _raio_t = 0.0
+	if ramo == "romper": Audio.tocar("raio_queda", -2.0); Efeitos.tremer(10.0, 0.4)
+	else: Audio.tocar("raio_dissipar", -4.0)
 	_escolhas.hide(); _dica.text = "Espaço  continuar      Esc  pular"
 	paginas = paginas.slice(0, indice + 1) + (FINAL_ROMPER if ramo == "romper" else FINAL_ENTREGAR)
 	paginas[indice] = paginas[indice].duplicate(); paginas[indice].erase("escolha")
 	Audio.tocar("ui_confirmar"); _avancar()
 
+func _process(delta: float) -> void:
+	if _raio_estado == "": return
+	_raio_t += delta
+	if _raio_estado != "pulsa" and _raio_t > 1.6: _raio_estado = ""
+	_raio.queue_redraw()
+
+func _desenhar_raio() -> void:
+	if _raio_estado == "": return
+	var c := Vector2(640, 330); var t := _raio_t
+	var d: float = 92.0; var a: float = 1.0; var desce: float = 0.0
+	if _raio_estado == "pulsa": d = 88.0 + 6.0 * sin(t * 6.0); a = minf(0.5 + t * 2.5, 1.0)
+	elif _raio_estado == "romper": a = clampf(1.0 - (t - 0.35) * 2.0, 0.0, 1.0); d = 92.0 + 120.0 * clampf(t * 3.0, 0.0, 1.0)
+	else: a = clampf(1.0 - t * 0.9, 0.0, 1.0); desce = 60.0 * t
+	var cor_e := Color(1, 1, 1, a) if _raio_estado != "entregar" else Color(0.6, 0.6, 0.65, a)
+	_raio.draw_circle(c + Vector2(0, desce), d * 0.62, Color(1.0, 0.92, 0.6, 0.18 * a))
+	_raio.draw_texture_rect(_tex_zeus, Rect2(c + Vector2(0, desce) - Vector2(d, d) / 2.0, Vector2(d, d)), false, cor_e)
+	if _raio_estado == "pulsa" or _raio_estado == "romper":  # arcos elétricos em volta do emblema
+		for i in 5:
+			var ang: float = TAU * randf(); var r0: float = d * 0.45; var r1: float = d * (0.7 + 0.4 * randf())
+			var pts := PackedVector2Array([c + Vector2.from_angle(ang) * r0])
+			for k in 4: pts.append(c + Vector2.from_angle(ang + randf_range(-0.3, 0.3)) * lerpf(r0, r1, (k + 1) / 4.0))
+			_raio.draw_polyline(pts, Color(0.8, 0.92, 1.0, 0.8 * a), 2.0, true)
+	if _raio_estado == "romper" and t < 0.45:  # o raio cai do céu sobre o emblema (o golpe contra o vínculo)
+		var pts := PackedVector2Array([Vector2(c.x + randf_range(-40, 40), 0)])
+		for k in 9: pts.append(Vector2(c.x + randf_range(-36, 36), lerpf(0.0, c.y, (k + 1) / 9.0)))
+		_raio.draw_polyline(pts, Color(0.75, 0.88, 1.0, 0.6), 14.0, true); _raio.draw_polyline(pts, Color(1, 1, 1, 1), 4.0, true)
+	if _raio_estado == "entregar":  # faíscas escorrendo para baixo, apagando
+		for i in 14:
+			var f: float = fmod(i * 0.137 + t * 0.6, 1.0)
+			_raio.draw_circle(c + Vector2(sin(i * 2.3) * 50.0, 30.0 + f * 160.0 + desce), 2.2, Color(1.0, 0.9, 0.55, a * (1.0 - f)))
+
 func _unhandled_input(ev: InputEvent) -> void:
-	if _escolhas.visible: return  # na escolha, só os botões
+	if _escolhas.visible:  # na escolha, só os botões (e K = usar o Raio de Zeus: romper)
+		if ev.is_action_pressed("magia"): _escolher("romper"); accept_event()
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_ESCAPE: _pular(); accept_event()
 		elif ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_J]: _avancar(); accept_event()

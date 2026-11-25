@@ -173,7 +173,7 @@ func set_tentativas_livres() -> void:
 ## Ícone do poder roubado ao lado da vida (um só: o do último deus vencido): emblema do deus dentro do selo, arco de
 ## recarga (ou do tempo que resta, com o escudo erguido) e a tecla; pulsa ao ficar pronto.
 const COR_PODER := {"afrodite": Color(1, 0.5, 0.85), "ares": Color(1, 0.55, 0.25), "hades": Color(0.45, 1, 0.7), "poseidon": Color(0.45, 0.8, 1), "zeus": Color(1, 0.9, 0.45)}
-const NO_PODER := {"afrodite": "Bencao", "ares": "Escudo", "hades": "Passo"}
+const NO_PODER := {"afrodite": "Bencao", "ares": "Escudo", "hades": "Passo", "poseidon": "Salto"}
 var _icone_bencao: Control
 var _bencao_pronta: bool = false
 var _emblemas := {}

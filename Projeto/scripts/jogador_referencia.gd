@@ -41,6 +41,7 @@ func _ready() -> void:
 	var b := Node.new(); b.set_script(load("res://scripts/bencao.gd")); b.name = "Bencao"; add_child(b)
 	var e := Node2D.new(); e.set_script(load("res://scripts/escudo_ares.gd")); e.name = "Escudo"; add_child(e)  # poder de Ares (fase de Hades)
 	var ps := Node2D.new(); ps.set_script(load("res://scripts/passo_sombras.gd")); ps.name = "Passo"; add_child(ps)  # poder de Hades (fase de Poseidon)
+	var sm := Node2D.new(); sm.set_script(load("res://scripts/salto_mare.gd")); sm.name = "Salto"; add_child(sm)  # poder de Poseidon (fase de Zeus)
 
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)
@@ -75,6 +76,8 @@ func _physics_process(delta: float) -> void:
 		Audio.tocar("pulo", -6.0)
 		_buffer = 0.0
 		_coyote = 0.0
+	elif _buffer > 0.0 and Input.is_action_just_pressed("pular") and has_node("Salto") and $Salto.pode_pular():  # Salto da Maré
+		velocity.y = -velocidade_do_salto * $Salto.FORCA; $Salto.usar(); _buffer = 0.0
 	elif Input.is_action_just_released("pular") and velocity.y < 0.0:
 		velocity.y *= corte_do_salto
 	move_and_slide()

@@ -43,7 +43,7 @@ func dificil() -> bool: return dificuldade == 2
 const PODERES := {1: "afrodite", 2: "ares", 3: "hades", 4: "poseidon", 5: "zeus"}
 const NOMES_PODER := {"afrodite": "Bênção de Afrodite", "ares": "Escudo de Ares", "hades": "Passo das Sombras", "poseidon": "Salto da Maré", "zeus": "Raio de Zeus"}
 const USO_PODER := {"afrodite": "lança pétalas à frente", "ares": "segure na hora do golpe para bloquear",
-	"hades": "vira névoa e atravessa um golpe", "poseidon": "segundo pulo no ar", "zeus": ""}
+	"hades": "vira névoa e atravessa um golpe", "poseidon": "no ar, pule de novo (ou K) para um segundo pulo", "zeus": ""}
 func poder_atual() -> String: return PODERES.get(fase_essencia, "")
 
 func tem_bencao() -> bool:  # Bênção de Afrodite: só na fase de Ares (depois, o Escudo de Ares toma o lugar)
