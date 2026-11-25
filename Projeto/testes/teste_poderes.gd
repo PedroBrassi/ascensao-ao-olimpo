@@ -1,9 +1,10 @@
 extends SceneTree
 ## Poderes roubados (um só: o do último deus vencido, só na fase seguinte).
-## Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/teste_poderes.gd -- <regra|escudo|vitoria_ares>
+## Uso: godot --headless --fixed-fps 60 --path Projeto -s res://testes/teste_poderes.gd -- <regra|escudo|vitoria_ares|passo>
 ## regra: poder por essência (0 nenhum, 1 Afrodite, 2 Ares, 3 Hades, 4 Poseidon, 5 Zeus); Bênção só com essência 1
 ## escudo: na área de Hades (essência 2) K não lança pétalas; segurar K bloqueia um golpe; depois de soltar há recarga
 ## vitoria_ares: o painel de vitória sobre Ares anuncia o Escudo e que a Bênção se apagou
+## passo: na arena de Poseidon (essência 3) K vira névoa: avança ~180 px atravessando o chefe, sem dano e sem empurrão de onda
 var cen := ""; var q := 0; var d := {}
 func _initialize() -> void: cen = OS.get_cmdline_user_args()[0]
 func _process(_d: float) -> bool:
@@ -15,8 +16,8 @@ func _process(_d: float) -> bool:
 		for k in 6: e.fase_essencia = k; r.append("%d:%s%s" % [k, e.poder_atual() if e.poder_atual() != "" else "-", "*" if e.tem_bencao() else ""])
 		print("RESULTADO regra: ", " ".join(r)); return true
 	if q == 1:
-		e.fase_essencia = 2 if cen == "escudo" else 1
-		change_scene_to_file("res://cenas/areas/area05_hades.tscn" if cen == "escudo" else "res://cenas/chefes/chefe_ares.tscn"); return false
+		e.fase_essencia = {"escudo": 2, "vitoria_ares": 1, "passo": 3}[cen]
+		change_scene_to_file({"escudo": "res://cenas/areas/area05_hades.tscn", "vitoria_ares": "res://cenas/chefes/chefe_ares.tscn", "passo": "res://cenas/chefes/chefe_poseidon.tscn"}[cen]); return false
 	var c := current_scene
 	if c == null or not ("jogador" in c) or c.jogador == null: return q > 600
 	var j = c.jogador
@@ -32,6 +33,18 @@ func _process(_d: float) -> bool:
 		if q == 150: var v1: int = j.vida; j._protecao = 0.0; j.receber_dano(1); d["sem_escudo"] = v1 - j.vida
 		if q == 160:
 			print("RESULTADO escudo: poder=%s | K lança pétalas=%s | escudo erguido=%s, golpe bloqueado=%s | logo depois de soltar fica em recarga=%s | sem escudo perde %d" % [e.poder_atual(), d.projeteis > 0, d.erguido, d.bloq, d.recarga, d.sem_escudo]); return true
+	if cen == "passo":
+		var ch = c.chefe; ch._protecao = 5.0; ch.set_physics_process(false)
+		if q == 20: j.global_position.x = ch.global_position.x - 110.0; j.velocity = Vector2.ZERO; j.get_node("Visual").scale.x = 1.0
+		if q == 40: d["x0"] = j.global_position.x; d["chefe_x"] = ch.global_position.x; Input.action_press("magia")
+		if q == 42:
+			Input.action_release("magia"); d["nevoa"] = j.get_node("Passo").em_nevoa()
+			var v0: int = j.vida; j.receber_dano(1); d["dano"] = v0 - j.vida
+			var o = load("res://scripts/onda.gd").new(); o.dano = 0; o.direcao = -1.0; d["vx0"] = j.velocity.x; o._tocar(j); d["empurrao"] = j._empurrado > 0.0; o.free()
+		if q == 60: d["x1"] = j.global_position.x; Input.action_press("magia")
+		if q == 62: Input.action_release("magia"); d["recarga"] = not j.get_node("Passo").em_nevoa()
+		if q == 70:
+			print("RESULTADO passo: poder=%s | em névoa=%s | avançou %.0f px | passou do chefe=%s | dano na névoa=%d | empurrão de onda na névoa=%s | recarga logo depois=%s" % [e.poder_atual(), d.nevoa, d.x1 - d.x0, d.x1 > d.chefe_x, d.dano, d.empurrao, d.recarga]); return true
 	if cen == "vitoria_ares":
 		if q == 30: c.chefe._protecao = 0.0; c.chefe.escudo_frontal = false; c.chefe.vida = 1; c.chefe.receber_dano(1)
 		if c.hud._resultado.visible and not d.has("txt"):

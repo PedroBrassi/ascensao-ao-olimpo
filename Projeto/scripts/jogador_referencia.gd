@@ -40,10 +40,14 @@ func _ready() -> void:
 	vida = vida_maxima
 	var b := Node.new(); b.set_script(load("res://scripts/bencao.gd")); b.name = "Bencao"; add_child(b)
 	var e := Node2D.new(); e.set_script(load("res://scripts/escudo_ares.gd")); e.name = "Escudo"; add_child(e)  # poder de Ares (fase de Hades)
+	var ps := Node2D.new(); ps.set_script(load("res://scripts/passo_sombras.gd")); ps.name = "Passo"; add_child(ps)  # poder de Hades (fase de Poseidon)
 
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)
 	$Visual.modulate = Color(0.45, 0.45, 0.45) if derrotado else Color(1, 1, 1, 0.45 if invulneravel() and int(_protecao * 10) % 2 == 0 else 1.0)
+	if has_node("Passo") and $Passo.em_nevoa() and not derrotado:  # Passo das Sombras: vira névoa e dispara reto
+		$Visual.modulate = Color(0.55, 1.0, 0.8, 0.3)
+		velocity = $Passo.velocidade(); move_and_slide(); return
 	if derrotado:
 		velocity.x = 0.0
 		if not is_on_floor():
@@ -99,7 +103,7 @@ func empurrar(v: Vector2, tempo: float = 0.35) -> void:
 	velocity = v; _empurrado = tempo
 
 func invulneravel() -> bool:
-	return _protecao > 0.0
+	return _protecao > 0.0 or (has_node("Passo") and $Passo.em_nevoa())
 
 func receber_dano(quantidade: int) -> bool:
 	if derrotado or invulneravel() or quantidade <= 0:

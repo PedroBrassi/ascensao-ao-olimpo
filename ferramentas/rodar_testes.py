@@ -28,6 +28,7 @@ TESTES = [
     ("poderes: um por fase", "ares", 60, "teste_poderes.gd", ["regra"], ["0:- 1:afrodite* 2:ares 3:hades 4:poseidon 5:zeus"]),
     ("poderes: escudo de ares", "hades", 60, "teste_poderes.gd", ["escudo"], ["poder=ares", "K lança pétalas=false", "golpe bloqueado=true", "fica em recarga=true", "sem escudo perde 1"]),
     ("poderes: troca na vitória", "ares", 60, "teste_poderes.gd", ["vitoria_ares"], ["poder agora=ares", "Escudo de Ares", "Bênção de Afrodite se apagou"]),
+    ("poderes: passo das sombras", "hades", 60, "teste_poderes.gd", ["passo"], ["poder=hades", "em névoa=true", "passou do chefe=true", "dano na névoa=0", "empurrão de onda na névoa=false", "recarga logo depois=true"]),
     ("ares ciclo", "ares", 60, "teste_ares_ciclo.gd", [], ["estocada evitada=true", "contra-ataque acertou=true", "bloqueado=true"]),
     ("ares vitória", "ares", 60, "teste_ares_vitoria.gd", [], ["essencia=2", "cena depois = res://cenas/areas/area05_hades.tscn"]),
     ("estige rota", "hades", 60, "teste_estige.gd", ["lateral"], ["saiu para res://cenas/chefes/chefe_hades.tscn"]),

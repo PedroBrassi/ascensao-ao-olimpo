@@ -72,6 +72,7 @@ func _ready() -> void:
 	add_child(amb)
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(EstadoTeste.tentativas)
+	hud.lembrar_poder.call_deferred()
 	hud.reinicio_gasta_tentativa = false  # reiniciar a travessia é grátis (volta ao começo do trecho)
 	hud.mostrar_objetivo("Atravesse até a cúpula de Atlântida. Na plataforma longa, pule as ondas.", 6.0)
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))

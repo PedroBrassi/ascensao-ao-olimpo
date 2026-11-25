@@ -173,7 +173,7 @@ func set_tentativas_livres() -> void:
 ## Ícone do poder roubado ao lado da vida (um só: o do último deus vencido): emblema do deus dentro do selo, arco de
 ## recarga (ou do tempo que resta, com o escudo erguido) e a tecla; pulsa ao ficar pronto.
 const COR_PODER := {"afrodite": Color(1, 0.5, 0.85), "ares": Color(1, 0.55, 0.25), "hades": Color(0.45, 1, 0.7), "poseidon": Color(0.45, 0.8, 1), "zeus": Color(1, 0.9, 0.45)}
-const NO_PODER := {"afrodite": "Bencao", "ares": "Escudo"}
+const NO_PODER := {"afrodite": "Bencao", "ares": "Escudo", "hades": "Passo"}
 var _icone_bencao: Control
 var _bencao_pronta: bool = false
 var _emblemas := {}
@@ -234,6 +234,12 @@ func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
 	tw.tween_property(_obj_linha, "modulate:a", 0.0, 0.2); tw.tween_property(_objetivo, "modulate:a", 1.0, 0.35)
 	tw.tween_interval(duracao); tw.tween_property(_objetivo, "modulate:a", 0.0, 0.6)
 	tw.tween_property(_obj_linha, "modulate:a", 0.95, 0.5)
+
+## Lembrete do poder carregado (só no Fácil, uma vez por sessão por poder): tecla, nome e uso.
+func lembrar_poder() -> void:
+	var p: String = EstadoTeste.poder_atual()
+	if p == "" or p == "zeus": return
+	dica("%s · %s: %s" % [Controles.tecla("magia"), EstadoTeste.NOMES_PODER[p], EstadoTeste.USO_PODER[p]], 5.0, "poder_" + p)
 
 func mostrar_dica_controles() -> void:
 	if not EstadoTeste.com_dicas(): return

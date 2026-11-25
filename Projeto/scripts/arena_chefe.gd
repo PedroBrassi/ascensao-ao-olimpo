@@ -298,9 +298,7 @@ func _texto_poder_novo() -> String:
 
 ## Lembrete do poder carregado ao entrar numa cena da fase (só no Fácil; uma vez por sessão).
 func _lembrar_poder() -> void:
-	var p: String = EstadoTeste.poder_atual()
-	if p == "" or p == "zeus" or (inimigos_config.is_empty() and p == "afrodite" and fase_id == "afrodite"): return
-	hud.dica("%s · %s: %s" % [Controles.tecla("magia"), EstadoTeste.NOMES_PODER[p], EstadoTeste.USO_PODER[p]], 5.0, "poder_" + p)
+	hud.lembrar_poder()
 
 func _derrota() -> void:
 	if resultado != "": return

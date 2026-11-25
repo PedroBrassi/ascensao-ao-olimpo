@@ -41,6 +41,7 @@ func _dissipar() -> void:
 func _tocar(corpo: Node) -> void:
 	if _dissipando >= 0.0: return
 	if corpo.is_in_group(&"jogador") and corpo.has_method("receber_dano"):
+		if corpo.has_method("invulneravel") and corpo.invulneravel() and corpo.has_node("Passo") and corpo.get_node("Passo").em_nevoa(): return  # névoa atravessa a onda
 		if dano <= 0:
 			if corpo.has_method("empurrar"): corpo.empurrar(Vector2(direcao * empurrao, -300.0), 0.45)
 			empurrou.emit()
