@@ -15,7 +15,8 @@ run/main_scene="res://cenas/menu_inicial.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="AscensaoOlimpo"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icone.png"
+config/windows_native_icon="res://icone.ico"
 
 [autoload]
 
