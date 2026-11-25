@@ -8,7 +8,7 @@ const ACOES := [
 	["mover_direita", "Mover para a direita", [KEY_D, KEY_RIGHT]],
 	["pular", "Pular", [KEY_SPACE, KEY_W, KEY_UP]],
 	["atacar", "Atacar com a espada", [KEY_J]],
-	["magia", "Bênção de Afrodite", [KEY_K]],
+	["magia", "Poder do deus", [KEY_K]],
 	["interagir", "Interagir (espelho, alavanca)", [KEY_E]],
 	["pausa", "Pausa", [KEY_ESCAPE]],
 ]

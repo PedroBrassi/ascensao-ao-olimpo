@@ -170,13 +170,18 @@ func set_tentativas_livres() -> void:
 		_livres.text = "TUTORIAL · TENTATIVAS LIVRES"; $Raiz.add_child(_livres)
 	_contador.position.x = 300; $Raiz/Placa.size.x = 278
 
-## Ícone da Bênção de Afrodite ao lado da vida: selo rosa com a recarga em arco e a tecla K; pisca ao ficar pronto.
+## Ícone do poder roubado ao lado da vida (um só: o do último deus vencido): emblema do deus dentro do selo, arco de
+## recarga (ou do tempo que resta, com o escudo erguido) e a tecla; pulsa ao ficar pronto.
+const COR_PODER := {"afrodite": Color(1, 0.5, 0.85), "ares": Color(1, 0.55, 0.25), "hades": Color(0.45, 1, 0.7), "poseidon": Color(0.45, 0.8, 1), "zeus": Color(1, 0.9, 0.45)}
+const NO_PODER := {"afrodite": "Bencao", "ares": "Escudo"}
 var _icone_bencao: Control
 var _bencao_pronta: bool = false
+var _emblemas := {}
 func _atualizar_bencao() -> void:
 	var j := get_tree().get_first_node_in_group(&"jogador")
-	var b: Node = j.get_node_or_null("Bencao") if j else null
-	var ativo: bool = b != null and EstadoTeste.tem_bencao()
+	var poder: String = EstadoTeste.poder_atual()
+	var b: Node = j.get_node_or_null(NO_PODER.get(poder, "-")) if j else null
+	var ativo: bool = b != null
 	if _icone_bencao == null:
 		_icone_bencao = Control.new(); _icone_bencao.position = Vector2(174, 10); _icone_bencao.size = Vector2(56, 56)
 		_icone_bencao.mouse_filter = Control.MOUSE_FILTER_IGNORE; $Raiz.add_child(_icone_bencao)
@@ -188,16 +193,18 @@ func _atualizar_bencao() -> void:
 		var tw := create_tween(); _icone_bencao.pivot_offset = Vector2(28, 28)
 		tw.tween_property(_icone_bencao, "scale", Vector2(1.25, 1.25), 0.08); tw.tween_property(_icone_bencao, "scale", Vector2.ONE, 0.18)
 	_bencao_pronta = pronta
-	_icone_bencao.set_meta("frac", b.fracao())
+	_icone_bencao.set_meta("frac", b.fracao()); _icone_bencao.set_meta("poder", poder)
 	_icone_bencao.queue_redraw()
 
 func _desenhar_bencao() -> void:
 	var c := Vector2(28, 28); var fr: float = _icone_bencao.get_meta("frac", 1.0)
+	var poder: String = _icone_bencao.get_meta("poder", "afrodite"); var cor: Color = COR_PODER.get(poder, Color.WHITE)
 	var pronta: bool = fr >= 1.0
-	_icone_bencao.draw_circle(c, 26, Color(0.03, 0.02, 0.02, 0.65))
-	_icone_bencao.draw_circle(c, 19, Color(1, 0.5, 0.85, 0.95 if pronta else 0.3))
-	_icone_bencao.draw_circle(c, 8, Color(1, 1, 1, 0.9 if pronta else 0.3))
-	_icone_bencao.draw_arc(c, 24, -PI / 2, -PI / 2 + TAU * fr, 32, Color(1, 0.8, 0.95) if pronta else Color(1, 0.6, 0.85, 0.9), 4.0, true)
+	if not _emblemas.has(poder): _emblemas[poder] = load("res://assets/portais/%s/emblema.png" % poder)
+	_icone_bencao.draw_circle(c, 26, Color(0.03, 0.02, 0.02, 0.7))
+	_icone_bencao.draw_circle(c, 21, Color(cor, 0.35 if pronta else 0.12))
+	_icone_bencao.draw_texture_rect(_emblemas[poder], Rect2(c - Vector2(19, 19), Vector2(38, 38)), false, Color(1, 1, 1, 1.0 if pronta else 0.4))
+	_icone_bencao.draw_arc(c, 24, -PI / 2, -PI / 2 + TAU * fr, 32, cor.lightened(0.3) if pronta else Color(cor, 0.9), 4.0, true)
 	var f: Font = UiEstilo.fonte_titulo(800)
 	var kt := Controles.tecla("magia")
 	_icone_bencao.draw_string_outline(f, Vector2(37, 54), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0, 0, 0))

@@ -123,6 +123,7 @@ func _ready() -> void:
 	Audio.musica(musica if musica != "" else fase_id)
 	_ambiente()
 	_montar_hud()
+	_lembrar_poder.call_deferred()
 	if EstadoTeste.entrada_pendente != "":
 		var ep: String = EstadoTeste.entrada_pendente
 		EstadoTeste.entrada_pendente = ""
@@ -284,7 +285,22 @@ func _vitoria() -> void:
 	if _portal_t: EstadoTeste.cena_atual = proxima_cena; EstadoTeste.salvar()  # retomar pelo menu já vai ao destino
 	await get_tree().create_timer(0.8).timeout
 	Audio.tocar("vitoria")
-	hud.mostrar_resultado("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), "Uma nova marca percorre o corpo do mortal.", "Continuar")
+	hud.mostrar_resultado("ESSÊNCIA DE %s ABSORVIDA" % chefe.nome_exibicao.to_upper(), _texto_poder_novo(), "Continuar")
+
+## Texto do painel de vitória: o poder roubado deste deus entra no lugar do anterior (só até o fim da próxima fase).
+func _texto_poder_novo() -> String:
+	var novo: String = EstadoTeste.poder_atual()
+	if novo == "" or novo == "zeus": return "Uma nova marca percorre o corpo do mortal."
+	var antigo: String = EstadoTeste.PODERES.get(EstadoTeste.fase_essencia - 1, "")
+	var t := "Novo poder até o fim da próxima fase: %s (%s)." % [EstadoTeste.NOMES_PODER[novo], Controles.tecla("magia")]
+	if antigo != "": t += "\n%s se apagou." % {"afrodite": "A Bênção de Afrodite", "ares": "O Escudo de Ares", "hades": "O Passo das Sombras", "poseidon": "O Salto da Maré"}[antigo]
+	return t
+
+## Lembrete do poder carregado ao entrar numa cena da fase (só no Fácil; uma vez por sessão).
+func _lembrar_poder() -> void:
+	var p: String = EstadoTeste.poder_atual()
+	if p == "" or p == "zeus" or (inimigos_config.is_empty() and p == "afrodite" and fase_id == "afrodite"): return
+	hud.dica("%s · %s: %s" % [Controles.tecla("magia"), EstadoTeste.NOMES_PODER[p], EstadoTeste.USO_PODER[p]], 5.0, "poder_" + p)
 
 func _derrota() -> void:
 	if resultado != "": return

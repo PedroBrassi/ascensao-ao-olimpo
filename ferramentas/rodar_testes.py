@@ -22,9 +22,12 @@ TESTES = [
     ("bênção ensino ares", "afrodite", 60, "teste_bencao.gd", ["ensino_ares"], ["vigia morto=true, fogo=false"]),
     ("bênção escudo ares", "afrodite", 60, "teste_bencao.gd", ["escudo_ares"], ["vida 12->12, bloqueios 0->1", "na abertura: vida 12->11"]),
     ("bênção morte/reinício", "afrodite", 60, "teste_bencao.gd", ["morte_reinicio"], ["tem_bencao=true"]),
-    ("bênção save antigo", "afrodite", 60, "teste_bencao.gd", ["save_antigo"], ["tem_bencao=true"]),
+    ("bênção save antigo", "afrodite", 60, "teste_bencao.gd", ["save_antigo"], ["tem_bencao=false"]),  # essência 2 = fase de Hades: o poder é o Escudo
     ("bênção bloqueada", "afrodite", 60, "teste_bencao.gd", ["sem_bencao"], ["tem_bencao=false | projéteis após K = 0"]),
     ("bênção ganha", "afrodite", 60, "teste_bencao.gd", ["vitoria_afrodite"], ["antes=false depois=true"]),
+    ("poderes: um por fase", "ares", 60, "teste_poderes.gd", ["regra"], ["0:- 1:afrodite* 2:ares 3:hades 4:poseidon 5:zeus"]),
+    ("poderes: escudo de ares", "hades", 60, "teste_poderes.gd", ["escudo"], ["poder=ares", "K lança pétalas=false", "golpe bloqueado=true", "fica em recarga=true", "sem escudo perde 1"]),
+    ("poderes: troca na vitória", "ares", 60, "teste_poderes.gd", ["vitoria_ares"], ["poder agora=ares", "Escudo de Ares", "Bênção de Afrodite se apagou"]),
     ("ares ciclo", "ares", 60, "teste_ares_ciclo.gd", [], ["estocada evitada=true", "contra-ataque acertou=true", "bloqueado=true"]),
     ("ares vitória", "ares", 60, "teste_ares_vitoria.gd", [], ["essencia=2", "cena depois = res://cenas/areas/area05_hades.tscn"]),
     ("estige rota", "hades", 60, "teste_estige.gd", ["lateral"], ["saiu para res://cenas/chefes/chefe_hades.tscn"]),
@@ -67,8 +70,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--godot", required=True); ap.add_argument("filtro", nargs="?", default="")
     ap.add_argument("--tempo", type=int, default=90, help="limite por teste (s)")
     a = ap.parse_args()
-    dados = pasta_dados(); dados.mkdir(parents=True, exist_ok=True); save = dados / "progresso_v1.json"
+    dados = pasta_dados(); dados.mkdir(parents=True, exist_ok=True); save = dados / "progresso_v1.json"; opcoes = dados / "opcoes.cfg"
     reserva = save.read_bytes() if save.exists() else None
+    reserva_op = opcoes.read_bytes() if opcoes.exists() else None  # o teste de controles troca teclas e salva
     falhas = 0; t0 = time.time()
     try:
         for nome, sv, fps, script, args, esperado in TESTES:
@@ -87,7 +91,9 @@ def main() -> int:
     finally:
         if reserva is None: save.unlink(missing_ok=True)
         else: save.write_bytes(reserva)
-    print(f"\n{'Tudo certo' if falhas == 0 else f'{falhas} falha(s)'} em {time.time() - t0:.0f} s (progresso salvo do jogador restaurado).")
+        if reserva_op is None: opcoes.unlink(missing_ok=True)
+        else: opcoes.write_bytes(reserva_op)
+    print(f"\n{'Tudo certo' if falhas == 0 else f'{falhas} falha(s)'} em {time.time() - t0:.0f} s (progresso salvo e teclas do jogador restaurados).")
     return 1 if falhas else 0
 
 if __name__ == "__main__": sys.exit(main())

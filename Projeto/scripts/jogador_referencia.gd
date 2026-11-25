@@ -39,6 +39,7 @@ func _ready() -> void:
 	ponto_de_retorno = global_position
 	vida = vida_maxima
 	var b := Node.new(); b.set_script(load("res://scripts/bencao.gd")); b.name = "Bencao"; add_child(b)
+	var e := Node2D.new(); e.set_script(load("res://scripts/escudo_ares.gd")); e.name = "Escudo"; add_child(e)  # poder de Ares (fase de Hades)
 
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)
@@ -59,7 +60,8 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		taxa = aceleracao if direcao != 0.0 else atrito
 	if _empurrado > 0.0: taxa = 300.0  # deixa o empurrão agir
-	velocity.x = move_toward(velocity.x, direcao * velocidade_maxima, taxa * delta)
+	var lento: float = 0.35 if has_node("Escudo") and $Escudo.erguido() else 1.0  # escudo erguido: anda devagar
+	velocity.x = move_toward(velocity.x, direcao * velocidade_maxima * lento, taxa * delta)
 	_coyote = tempo_coyote if is_on_floor() else maxf(_coyote - delta, 0.0)
 	_buffer = maxf(_buffer - delta, 0.0)
 	if Input.is_action_just_pressed("pular"):
@@ -101,6 +103,9 @@ func invulneravel() -> bool:
 
 func receber_dano(quantidade: int) -> bool:
 	if derrotado or invulneravel() or quantidade <= 0:
+		return false
+	if has_node("Escudo") and $Escudo.tentar_bloquear():  # Escudo de Ares erguido: golpe bloqueado
+		_protecao = 0.25
 		return false
 	vida = maxi(vida - quantidade, 0)
 	_protecao = tempo_invulneravel

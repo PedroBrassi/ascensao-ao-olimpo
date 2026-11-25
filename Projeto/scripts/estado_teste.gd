@@ -37,8 +37,17 @@ func _ready() -> void:
 func com_dicas() -> bool: return dificuldade == 0
 func dificil() -> bool: return dificuldade == 2
 
-func tem_bencao() -> bool:
-	return fase_essencia >= 1
+## Poder roubado: o herói carrega o poder do ÚLTIMO deus vencido, só durante a fase seguinte (tecla K); na próxima
+## vitória ele se apaga e entra o novo. Sai direto de fase_essencia (nada novo no save; retomar/recomeçar devolve o certo).
+## Zeus (5) não tem fase seguinte: o poder dele aparece no epílogo.
+const PODERES := {1: "afrodite", 2: "ares", 3: "hades", 4: "poseidon", 5: "zeus"}
+const NOMES_PODER := {"afrodite": "Bênção de Afrodite", "ares": "Escudo de Ares", "hades": "Passo das Sombras", "poseidon": "Salto da Maré", "zeus": "Raio de Zeus"}
+const USO_PODER := {"afrodite": "lança pétalas à frente", "ares": "segure na hora do golpe para bloquear",
+	"hades": "vira névoa e atravessa um golpe", "poseidon": "segundo pulo no ar", "zeus": ""}
+func poder_atual() -> String: return PODERES.get(fase_essencia, "")
+
+func tem_bencao() -> bool:  # Bênção de Afrodite: só na fase de Ares (depois, o Escudo de Ares toma o lugar)
+	return poder_atual() == "afrodite"
 
 ## Atalhos de desenvolvimento (E, G, N, R…) só existem rodando pelo editor da Godot.
 static func modo_dev() -> bool:

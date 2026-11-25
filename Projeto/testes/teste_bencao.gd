@@ -61,5 +61,5 @@ func _process(dt: float) -> bool:
 			if f == 2 and t - d.t > 0.5:
 				print("RESULTADO morte_reinicio: depois de morrer e recomeçar a área: tem_bencao=%s | fogo de ensino=%s" % [e.tem_bencao(), is_instance_valid(current_scene._fogo)]); return true
 		"save_antigo":
-			if t > 0.3: print("RESULTADO save_antigo: save sem campo novo (essência 2, Hades) → tem_bencao=%s" % e.tem_bencao()); return true
+			if t > 0.3: print("RESULTADO save_antigo: save sem campo novo (essência 2, Hades: o poder é o Escudo de Ares) → tem_bencao=%s" % e.tem_bencao()); return true
 	return t > 20
