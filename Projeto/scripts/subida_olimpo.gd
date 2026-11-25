@@ -182,6 +182,7 @@ func _desenhar_nuvens(n: Node2D) -> void:
 
 ## Lugares seguros: halo calmo no pé da escada e no patamar do palácio; um brilho dourado corre pelos degraus.
 func _desenhar_destaques(n: Node2D) -> void:
+	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil
 	for c in [Vector2(450.0, _y_caminho(450.0) + 6.0), Vector2(1010.0, CAMINHO[2].y + 6.0)]:
 		var halo := PackedVector2Array()
 		for a in 25: halo.append(c + Vector2(cos(TAU * a / 24.0) * 40.0, sin(TAU * a / 24.0) * 7.0))

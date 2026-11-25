@@ -119,7 +119,7 @@ func _draw() -> void:
 	var b := ALAVANCA
 	for i in RUINAS.size():
 		var r: Array = RUINAS[i]; var cx: float = (r[0] + r[1]) / 2.0; var lw: float = (r[1] - r[0])
-		if _sub[i] < 0.02:  # antes: brilho fraco onde a ruína dorme (água ou rachadura na calçada)
+		if _sub[i] < 0.02 and EstadoTeste.com_dicas():  # antes: brilho fraco onde a ruína dorme (água ou rachadura na calçada)
 			var a0: float = (0.18 + 0.1 * pulso) if liberada() else 0.08
 			draw_set_transform(Vector2(cx, r[4] - 2.0), 0.0, Vector2(1.0, 0.25))
 			draw_arc(Vector2.ZERO, lw * 0.45 + 6.0 * pulso, 0, TAU, 24, Color(verde, a0), 3.0, true)
@@ -189,10 +189,12 @@ func _desenhar_alavanca(verde: Color, pulso: float) -> void:
 	if not aberta and livre: draw_circle(ponta, 15.0 + 4.0 * pulso, Color(verde, 0.22))  # acesa só quando as almas caem
 
 func _borda(x0: float, x1: float, y: float, pulso: float) -> void:
+	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil
 	# quina caminhável: fio frio e discreto sobre o capitel
 	draw_line(Vector2(x0 + 4, y), Vector2(x1 - 4, y), Color(0.72, 0.9, 0.82, 0.28 + 0.08 * pulso), 2.0)
 
 func _texto(pos: Vector2, txt: String, tam: int, c: Color) -> void:
+	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil
 	var w: float = _fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	draw_string_outline(_fonte, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.03, 0.05, 0.04))
 	draw_string(_fonte, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, c)

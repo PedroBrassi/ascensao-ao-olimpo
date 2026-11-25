@@ -156,6 +156,7 @@ func _mergulhar() -> void:
 ## Silhuetas legíveis: brilho molhado na quina de cada plataforma; nas plataformas seguras (sem ondas) uma concha
 ## clara gravada na pedra e um halo calmo — ponto de espera. A longa (perigosa) não tem marca.
 func _desenhar_destaques(n: Node2D) -> void:
+	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil
 	for i in PLATAFORMAS.size():
 		var p: Array = PLATAFORMAS[i]
 		var y: float = p[2] + 4.0
@@ -247,6 +248,7 @@ func _cair_na_agua() -> void:
 	hud.dica("Caiu na água: você volta à última plataforma (não gasta tentativa).", 3.0, "agua_travessia")
 
 func _texto(pos: Vector2, txt: String, tam: int, c: Color) -> void:
+	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil
 	var f: Font = UiEstilo.fonte_titulo(800)
 	var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	draw_string_outline(f, pos - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 7, Color(0.05, 0.03, 0.02))

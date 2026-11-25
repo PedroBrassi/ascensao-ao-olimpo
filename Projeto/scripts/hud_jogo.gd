@@ -132,6 +132,7 @@ func _ha_aviso() -> bool:
 	return not get_tree().get_nodes_in_group(&"raios_marcados").is_empty()
 
 func dica(texto: String, duracao: float = 4.0, chave: String = "", fixa: bool = false) -> void:
+	if not EstadoTeste.com_dicas(): return  # Médio e Difícil: sem dicas
 	if chave != "":
 		if EstadoTeste.dicas_vistas.has(chave): return
 		EstadoTeste.dicas_vistas[chave] = true
@@ -228,6 +229,7 @@ func mostrar_objetivo(texto: String, duracao: float = 4.5) -> void:
 	tw.tween_property(_obj_linha, "modulate:a", 0.95, 0.5)
 
 func mostrar_dica_controles() -> void:
+	if not EstadoTeste.com_dicas(): return
 	var d := Label.new(); d.text = Controles.resumo(); d.position = Vector2(0, 96); d.size = Vector2(1280, 30)
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.add_theme_font_size_override("font_size", 19)
 	$Raiz.add_child(d); $Raiz.move_child(d, _pausa.get_index())  # fica atrás da pausa e dos resultados
@@ -289,7 +291,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _abrir_pausa() -> void:
 	_confirmar_reinicio = false
 	var p := _pausa_painel
-	p.get_node("Objetivo").text = ("Objetivo: " + objetivo) if objetivo != "" else ""
+	p.get_node("Objetivo").text = (("Objetivo: " + objetivo) if objetivo != "" else "") + ("  ·  " if objetivo != "" else "") + "Dificuldade: " + EstadoTeste.NOMES_DIFICULDADE[EstadoTeste.dificuldade]
 	p.get_node("Controles").text = Controles.resumo()
 	var selos := p.get_node("Selos")
 	for i in 5:

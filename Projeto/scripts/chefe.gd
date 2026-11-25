@@ -810,6 +810,7 @@ func _atras_anel(c: Vector2, rx: float, ry: float, cor: Color, w: float) -> void
 	_atras.draw_polyline(pts, cor, w, true)
 
 func _texto_aviso_em(no: CanvasItem, pos: Vector2, texto: String, tam: int = 20) -> void:
+	if not EstadoTeste.com_dicas(): return
 	var f: Font = UiEstilo.fonte_titulo(800)
 	var w: float = f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	no.draw_string_outline(f, pos + Vector2(-w / 2.0, 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 6, Color(0.08, 0.04, 0.02))
@@ -918,6 +919,7 @@ func _elipse_linha(centro: Vector2, rx: float, ry: float, cor: Color, w: float) 
 
 ## Texto centrado pela largura real (nunca corta), com contorno.
 func _texto_aviso(pos: Vector2, texto: String, tam: int = 20) -> void:
+	if not EstadoTeste.com_dicas(): return  # textos de aviso são dica (Fácil)
 	var f: Font = UiEstilo.fonte_titulo(800)
 	var w: float = f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	var p := pos + Vector2(-w / 2.0, 0)
@@ -926,11 +928,13 @@ func _texto_aviso(pos: Vector2, texto: String, tam: int = 20) -> void:
 
 ## Seta horizontal (direção para onde ir).
 func _seta(c: Vector2, d: float, cor: Color, tam: float = 18.0) -> void:
+	if not EstadoTeste.com_dicas(): return
 	draw_colored_polygon(PackedVector2Array([c + Vector2(d * tam, 0), c + Vector2(-d * tam * 0.2, -tam * 0.8), c + Vector2(-d * tam * 0.2, tam * 0.8)]), cor)
 	draw_line(c - Vector2(d * tam * 1.1, 0), c, cor, tam * 0.55)
 
 ## Seta para cima + "PULE!" (ataques rentes ao chão).
 func _seta_pular(pos: Vector2, k: float) -> void:
+	if not EstadoTeste.com_dicas(): return
 	var c := Color(1, 0.95, 0.8, 0.4 + 0.6 * k)
 	draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -16), pos + Vector2(12, 0), pos + Vector2(-12, 0)]), c)
 	draw_rect(Rect2(pos.x - 4, pos.y, 8, 14), c)
@@ -945,6 +949,7 @@ func _elipse(centro: Vector2, rx: float, ry: float, cor: Color, cheia: bool) -> 
 	else: draw_polyline(pts, cor, 3.0, true)
 
 static func desenhar_abertura(no: CanvasItem, topo: Vector2, restante: float, t: float) -> void:
+	if not EstadoTeste.com_dicas(): return  # "ATAQUE!" (janela de contra-ataque) só no Fácil
 	var p: float = 0.5 + 0.5 * sin(t * 14.0)
 	var c := topo + Vector2(0, -18)
 	var r: float = 11.0 + 3.0 * p
@@ -1033,3 +1038,10 @@ func _coracao(c: Vector2, t: float, cor: Color) -> void:
 		var a: float = TAU * i / 20.0
 		pts.append(c + Vector2(16.0 * pow(sin(a), 3), -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))) * t / 16.0)
 	_fx.draw_colored_polygon(pts, cor)
+
+## Difícil (só os deuses): aviso ~30% mais curto, recuperação e intervalo menores, um pouco mais de velocidade e
+## golpes (corpo, projétil, onda, raio) tirando 2 de vida.
+func aplicar_dificil() -> void:
+	preparacao *= 0.7; preparacao_segundo_raio *= 0.75
+	recuperacao *= 0.85; intervalo *= 0.75; velocidade *= 1.15
+	dano = 2

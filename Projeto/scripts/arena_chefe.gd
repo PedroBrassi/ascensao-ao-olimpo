@@ -93,6 +93,7 @@ func _ready() -> void:
 	if inimigos_config.is_empty():
 		chefe = _criar_inimigo(chefe_config, 960.0)
 		chefe.desintegracao = fase_id  # o deus se desfaz no próprio elemento ao morrer
+		if EstadoTeste.dificil(): chefe.aplicar_dificil()
 		if chefe.escudo_frontal: jogador.collision_mask &= ~4
 	else:
 		# Encontro de ensino da Bênção (Ares): um "vigia" parado atrás de uma muralha de fogo; os inimigos marcados

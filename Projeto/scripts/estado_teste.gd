@@ -7,6 +7,11 @@ var fase_essencia: int = 0
 const TENTATIVAS_POR_FASE := 3
 var tentativas: int = TENTATIVAS_POR_FASE
 var fase_id: String = ""
+## Dificuldade (escolhida no Novo jogo, salva): 0 Fácil = como sempre, com dicas; 1 Médio = sem dicas (textos,
+## "ATAQUE!", setas e brilhos de caminho; as marcas de onde o golpe cai continuam); 2 Difícil = Médio + deuses
+## mais rápidos (aviso ~30% mais curto, recuperação menor) e golpes dos deuses tirando 2 de vida.
+var dificuldade: int = 0
+const NOMES_DIFICULDADE := ["Fácil", "Médio", "Difícil"]
 var cena_atual: String = ""     # para "Continuar" no menu
 var jornada_concluida: bool = false  # Zeus vencido (saves antigos: deduzido de fase_essencia >= 5)
 var dica_mostrada: bool = false  # dica de controles só na primeira vez
@@ -29,6 +34,9 @@ func _ready() -> void:
 
 ## Bênção de Afrodite: desbloqueada para sempre ao absorver a 1ª essência. Derivada de fase_essencia (já salva),
 ## então saves antigos de quem passou por Afrodite já a têm; "Novo jogo" zera.
+func com_dicas() -> bool: return dificuldade == 0
+func dificil() -> bool: return dificuldade == 2
+
 func tem_bencao() -> bool:
 	return fase_essencia >= 1
 
@@ -67,7 +75,7 @@ func limpar() -> void:
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": checkpoint_ativo, "inimigo_derrotado": inimigo_derrotado and checkpoint_ativo, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido, "dificuldade": dificuldade}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -112,6 +120,7 @@ func _falha(erro: int) -> bool:
 	return false
 
 func carregar() -> bool:
+	dificuldade = 0
 	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false; espelho_resolvido = false
 	checkpoint_ativo = false
 	inimigo_derrotado = false
@@ -135,6 +144,8 @@ func carregar() -> bool:
 	var c = dados.get("cena", "")
 	cena_atual = c if c is String and c.begins_with("res://cenas/") and ResourceLoader.exists(c) else ""
 	espelho_resolvido = dados.get("espelho_resolvido", false) == true
+	var di = dados.get("dificuldade", 0)  # saves antigos: Fácil
+	dificuldade = clampi(int(di), 0, 2) if typeof(di) in [TYPE_INT, TYPE_FLOAT] else 0
 	var jc = dados.get("jornada_concluida", false)
 	jornada_concluida = (jc == true) or fase_essencia >= 5  # compatível com saves anteriores
 	if jornada_concluida: cena_atual = ""  # não reabre a luta com Zeus

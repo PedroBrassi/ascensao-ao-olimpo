@@ -43,16 +43,18 @@ func _ready() -> void:
 	$Sair.pressed.connect(func(): get_tree().quit())
 	$ConfirmarNovo.dialog_text = "A jornada concluída será apagada e recomeça no Jardim de Afrodite." if estado.jornada_concluida else "O progresso salvo será apagado e a jornada recomeça no Jardim de Afrodite."
 	$ConfirmarNovo.ok_button_text = "Começar do zero"
-	$ConfirmarNovo.confirmed.connect(_iniciar_novo)
+	$ConfirmarNovo.confirmed.connect(_abrir_escolha)
 	var info: Label = $Estado
 	info.position = Vector2(0, 654); info.size = Vector2(1280, 30); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_size_override("font_size", 18)
-	info.text = "Jornada concluída · 5 de 5 essências · Novo jogo recomeça no Jardim" if concluida else ("Jornada salva · Fase de %s · %d de 5 essências" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia]) if tem_jogo else "Nenhuma jornada salva"
+	info.text = "Jornada concluída · 5 de 5 essências · Novo jogo recomeça no Jardim" if concluida else ("Jornada salva · Fase de %s · %d de 5 essências · %s" % [NOMES_FASE.get(estado.fase_id, "Afrodite"), estado.fase_essencia, estado.NOMES_DIFICULDADE[estado.dificuldade]]) if tem_jogo else "Nenhuma jornada salva"
 	var ajuda := Label.new(); ajuda.text = Controles.resumo(); ajuda.name = "Ajuda"; ajuda.position = Vector2(0, 688); ajuda.size = Vector2(1280, 30)
 	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ajuda.modulate = Color(1, 1, 1, 0.7); ajuda.add_theme_font_size_override("font_size", 17); add_child(ajuda)
 	_montar_creditos()
+	_montar_escolha()
 	var vol := Audio.criar_controles_volume(); vol.position = Vector2(640 - 190, 578); add_child(vol)
 	move_child(_creditos, -1)  # créditos por cima de tudo
+	move_child(_escolha, -1)
 	Audio.ligar_botoes(self); Audio.musica("menu")
 	(($Continuar as Button) if tem_jogo else ($Novo as Button)).grab_focus()
 	if OS.get_cmdline_user_args().has("--creditos") or estado.abrir_creditos:  # fim do epílogo (ou captura de teste)
@@ -103,8 +105,35 @@ func novo() -> void:
 	if estado.cena_atual != "" or estado.checkpoint_ativo or estado.jornada_concluida:
 		$ConfirmarNovo.popup_centered()
 	else:
-		_iniciar_novo()
+		_abrir_escolha()
 
-func _iniciar_novo() -> void:
+## Escolha da dificuldade (só no Novo jogo; fica salva e não muda durante a jornada).
+var _escolha: Control
+const DESC_DIFICULDADE := [  # quebras de linha à mão (a caixa tem largura fixa)
+	"Como o jogo foi pensado para aprender: dicas na tela,\n\"ATAQUE!\" na hora de contra-atacar e o caminho destacado.",
+	"Sem dicas nem destaques: só as marcas no chão\nmostram onde cada golpe vai cair.",
+	"Como o Médio, mas os deuses avisam menos antes de golpear,\nse recuperam mais rápido e cada golpe deles tira 2 corações."]
+
+func _montar_escolha() -> void:
+	_escolha = Control.new(); _escolha.set_anchors_preset(Control.PRESET_FULL_RECT); _escolha.hide(); add_child(_escolha)
+	var escuro := ColorRect.new(); escuro.color = Color(0, 0, 0, 0.6); escuro.set_anchors_preset(Control.PRESET_FULL_RECT); _escolha.add_child(escuro)
+	var p := UiEstilo.painel(); p.position = Vector2(220, 60); p.size = Vector2(840, 560); _escolha.add_child(p)
+	var t := UiEstilo.rotulo_titulo("ESCOLHA A DIFICULDADE", 34); t.position = Vector2(0, 36); t.size = Vector2(840, 50); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t)
+	var aviso := Label.new(); aviso.text = "Vale para a jornada inteira (para trocar, comece um novo jogo)."; aviso.position = Vector2(0, 86); aviso.size = Vector2(840, 26)
+	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; aviso.modulate = Color(1, 1, 1, 0.75); aviso.add_theme_font_size_override("font_size", 16); p.add_child(aviso)
+	for i in 3:
+		var b := Button.new(); b.name = "Dif%d" % i; b.text = estado.NOMES_DIFICULDADE[i]; b.position = Vector2(70, 128 + i * 112); b.size = Vector2(220, 56); p.add_child(b)
+		b.pressed.connect(_iniciar_novo.bind(i))
+		var d := Label.new(); d.text = DESC_DIFICULDADE[i]; d.position = Vector2(310, 122 + i * 112); d.size = Vector2(500, 68)
+		d.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; d.add_theme_font_size_override("font_size", 17); p.add_child(d)
+	var v := Button.new(); v.name = "Voltar"; v.text = "Voltar"; v.position = Vector2(470, 640); v.size = Vector2(340, 56); _escolha.add_child(v)
+	v.pressed.connect(func(): _escolha.hide(); $Novo.grab_focus())
+	Audio.ligar_botoes(_escolha)
+
+func _abrir_escolha() -> void:
+	_escolha.show(); (_escolha.find_child("Dif0", true, false) as Button).grab_focus()
+
+func _iniciar_novo(dif: int = 0) -> void:
+	estado.dificuldade = dif
 	estado.limpar()
 	get_tree().change_scene_to_file("res://cenas/historia/abertura.tscn")  # abertura → Jardim

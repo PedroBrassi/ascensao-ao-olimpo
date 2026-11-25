@@ -51,6 +51,10 @@ TESTES = [
     ("subida retomada", "zeus", 60, "teste_retomada_subida.gd", [], ["→ res://cenas/areas/subida_olimpo.tscn"]),
     ("zeus ciclo", "zeus", 60, "teste_zeus_ciclo.gd", [], ["saiu da marca (vida herói 3 -> 3)", "fúria=true"]),
     ("zeus final", "zeus", 30, "teste_zeus_final.gd", ["romper"], ["jornada concluída=true", "Rever o final"]),
+    ("dificuldade fácil", "ares", 60, "teste_dificuldade.gd", ["facil"], ["dicas=true", "dano=1"]),
+    ("dificuldade médio", "ares", 60, "teste_dificuldade.gd", ["medio"], ["dicas=false", "preparação do deus=1.00", "dano=1"]),
+    ("dificuldade difícil", "ares", 60, "teste_dificuldade.gd", ["dificil"], ["dicas=false", "preparação do deus=0.70", "vida perdida num golpe=2"]),
+    ("dificuldade no novo jogo", "ares", 60, "teste_dificuldade.gd", ["menu"], ["painel aberto=true", "carregado=2"]),
 ] + [(f"desintegração {d}", s, 30, "teste_desintegrar.gd", [f"res://cenas/chefes/chefe_{d}.tscn"], ["desfaz=1.00 corpo visível=false"])
      for d, s in [("afrodite", "afrodite"), ("ares", "ares"), ("hades", "hades"), ("poseidon", "hades"), ("zeus", "zeus")]]
 
