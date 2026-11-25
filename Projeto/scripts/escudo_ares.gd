@@ -3,6 +3,7 @@ extends Node2D
 ## Segurar a ação "magia" (K) ergue o escudo de bronze por até DURACAO s: nesse tempo QUALQUER golpe é bloqueado
 ## (sem dano; faíscas, som de metal e um leve recuo). Soltar ou esgotar → recarga. Com o escudo erguido o herói anda
 ## devagar e não ataca: o poder pede tempo certo, não dá para andar protegido o tempo todo.
+## Fora do uso o escudo fica pendurado nas costas do herói (mostra que ele carrega o poder); ao erguer ele vem para a frente.
 signal bloqueou
 const DURACAO := 0.9
 const RECARGA := 1.6
@@ -26,6 +27,7 @@ func fracao() -> float:  # 1 = pronto; com o escudo erguido mostra o tempo que r
 func _physics_process(delta: float) -> void:
 	_flash = maxf(_flash - delta * 3.0, 0.0)
 	if not disponivel(): ativo = 0.0; _erguer = 0.0; visible = false; return
+	visible = true
 	var antes := recarga
 	recarga = maxf(recarga - delta, 0.0)
 	if antes > 0.0 and recarga <= 0.0: Audio.tocar("ui_navegar", -10.0, 0.0)
@@ -36,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	elif pode and Input.is_action_just_pressed("magia") and recarga <= 0.0:
 		ativo = DURACAO; Audio.tocar("escudo_bloqueio", -12.0, 0.05)
 	_erguer = move_toward(_erguer, 1.0 if ativo > 0.0 else 0.0, delta * 9.0)
-	visible = _erguer > 0.01
+	z_index = 2 if _erguer > 0.5 else -1  # nas costas: atrás do herói; erguido: na frente
 	queue_redraw()
 
 func _baixar() -> void:
@@ -57,7 +59,13 @@ func tentar_bloquear() -> bool:
 func _draw() -> void:
 	if _tex == null: return
 	var lado: float = signf(jogador.get_node("Visual").scale.x)
-	var d: float = 74.0 * (0.6 + 0.4 * _erguer)
-	var c := Vector2(lado * (22.0 + 12.0 * _erguer), -78.0)
+	var k: float = _erguer * _erguer * (3.0 - 2.0 * _erguer)  # suaviza a ida das costas para a frente
+	var costas := Vector2(-lado * 18.0, -90.0); var frente := Vector2(lado * 34.0, -78.0)
+	var c := costas.lerp(frente, k) + Vector2(0, -10.0 * sin(PI * k))  # passa por cima do ombro
+	var d: float = lerpf(52.0, 74.0, k)
+	var ang: float = lerpf(-lado * 0.35, 0.0, k)  # nas costas fica inclinado
+	var a: float = lerpf(0.9, 0.95, k) if jogador.get_node("Visual").modulate.a > 0.5 else 0.45
 	if _flash > 0.0: draw_circle(c, d * 0.62, Color(1, 0.8, 0.45, 0.45 * _flash))
-	draw_texture_rect(_tex, Rect2(c - Vector2(d, d) / 2.0, Vector2(d, d)), false, Color(1, 1, 1, 0.95 * _erguer))
+	draw_set_transform(c, ang, Vector2.ONE)
+	draw_texture_rect(_tex, Rect2(-Vector2(d, d) / 2.0, Vector2(d, d)), false, Color(lerpf(0.8, 1.0, k), lerpf(0.8, 1.0, k), lerpf(0.8, 1.0, k), a))
+	draw_set_transform(Vector2.ZERO)
