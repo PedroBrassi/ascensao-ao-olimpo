@@ -14,7 +14,7 @@ signal porta_aberta
 
 const CHAO := 574.0
 const FONTE := Vector2(150, 72)             # onde o facho de sol entra (janela alta à esquerda, pintada no fundo)
-const M1 := Vector2(430, 468)              # centro do 1º espelho (no pedestal, mesma altura do Jardim)
+const M1 := Vector2(430, 487)              # pivô do 1º espelho (modelo 3D apoiado no chão: laje em y 574)
 const M2 := Vector2(760, 300)              # centro do 2º espelho (no alto da coluna)
 const RECEPTOR := Vector2(1120, 206)       # disco sobre a porta
 const PORTA_X := 1120.0
@@ -51,13 +51,16 @@ var _fonte: Font
 var _saindo: bool = false
 var _dicas_dadas: Dictionary = {}
 const ESPERA_ILUSAO := 2.5                 # tempo para o jogador perceber que acertou o 2º espelho
-const SAIDA_ILUSAO := Vector2(620, 574)    # espelho pintado na parede de onde ela sai
+const SAIDA_ILUSAO := Vector2(624, 574)    # sob o espelho pintado na parede de onde ela sai (centro ~ 624, 306)
 var ilusao: CharacterBody2D
 var _ilusao_feita: bool = false
 var _m2_desde: float = 0.0
 var _desalinhado: float = 0.0              # > 0: placa "DESALINHADO" e brilho vermelho no 1º espelho
 var ilusao_golpes: int = 0                 # testes
 var ilusao_desfeitas: int = 0
+const DEMORA_CORRIGIR := 8.0               # sem corrigir o espelho sabotado por este tempo → dica de correção (Fácil)
+var _sabotado_desde: float = -1.0          # >= 0: o 1º espelho foi sabotado e ainda não voltou
+var _no_lugar: float = 0.0                 # > 0: placa "NO LUGAR" (ilusão desfeita a tempo)
 
 func _ready() -> void:
 	_fonte = UiEstilo.fonte_titulo(700)
@@ -145,17 +148,19 @@ func _fim(o: Vector2, d: Vector2) -> Vector2:  # chão, teto ou paredes
 	return o + d * t
 
 # ---------- montagem ----------
+## Os dois espelhos são o MESMO modelo 3D (scripts/espelho_3d.gd). O 1º fica no chão; o 2º sobre a coluna de
+## mármore (sprite: espelho_coluna.png sem o garfo de cima, que no 3D já vem no modelo).
+const ALTURA_PIVO := 87.0                  # do chão do modelo até o pivô (0,657 m × 133 px/m)
 func _montar_espelhos() -> void:
-	var mold: Texture2D = load(C + "espelho_moldura.png")
-	var ped: Texture2D = load(C + "espelho_pedestal.png")
 	var col: Texture2D = load(C + "espelho_coluna.png")
-	var base1 := Sprite2D.new(); base1.texture = ped; base1.scale = Vector2.ONE * (130.0 / ped.get_height()); base1.position = Vector2(M1.x, CHAO - 65.0); base1.z_index = 1; add_child(base1)
-	var alt_col: float = CHAO - M2.y + 34.0  # o garfo de bronze no topo segura a moldura
-	var base2 := Sprite2D.new(); base2.texture = col; base2.scale = Vector2.ONE * (alt_col / col.get_height()); base2.position = Vector2(M2.x, CHAO - alt_col / 2.0); base2.z_index = 1; add_child(base2)
+	var topo_col: float = M2.y + ALTURA_PIVO                     # onde a laje do modelo apoia
+	var at := AtlasTexture.new(); at.atlas = col; var corte: float = col.get_height() * 0.14
+	at.region = Rect2(0, corte, col.get_width(), col.get_height() - corte)
+	var base2 := Sprite2D.new(); base2.texture = at; var alt_col: float = CHAO - topo_col + 6.0
+	base2.scale = Vector2.ONE * (alt_col / at.region.size.y); base2.position = Vector2(M2.x, CHAO - alt_col / 2.0); base2.z_index = 1; add_child(base2)
 	for i in 2:
-		var s := Sprite2D.new(); s.texture = mold; s.scale = Vector2.ONE * (70.0 / mold.get_height()); s.position = [M1, M2][i]; s.z_index = 2
-		var v := ShaderMaterial.new(); v.shader = load("res://shaders/vidro_espelho.gdshader"); s.material = v
-		s.rotation_degrees = _ang[i]; add_child(s); _corpo.append(s); _vidro.append(v)
+		var e := Node2D.new(); e.set_script(load("res://scripts/espelho_3d.gd")); e.position = [M1, M2][i]; e.z_index = 3  # na frente do herói: a peça sabotada fica sempre à vista
+		e.angulo = _ang[i]; add_child(e); _corpo.append(e); _vidro.append(e)
 
 func _montar_porta() -> void:
 	var alt := 330.0
@@ -175,7 +180,7 @@ func _montar_porta() -> void:
 
 func _restaurar() -> void:
 	estado = certo.duplicate(); _ang = [angulos[0][certo[0]], angulos[1][certo[1]]]
-	for i in 2: _corpo[i].rotation_degrees = _ang[i]; _vidro[i].set_shader_parameter("aceso", 1.0)
+	for i in 2: _corpo[i].angulo = _ang[i]; _vidro[i].set_shader_parameter("aceso", 1.0)
 	m2_aceso = true; resolvido = true; _abrir_porta(false)
 
 # ---------- jogo ----------
@@ -208,7 +213,7 @@ func _avaliar() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta; _flash = maxf(_flash - delta * 0.8, 0.0)
-	for i in _corpo.size(): _corpo[i].rotation_degrees = _ang[i]
+	for i in _corpo.size(): _corpo[i].angulo = _ang[i]
 	if is_instance_valid(jogador):
 		var x: float = jogador.global_position.x; _perto = -1
 		if jogador.is_on_floor():
@@ -233,6 +238,14 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _ilusao_processar(delta: float) -> void:
+	_no_lugar = maxf(_no_lugar - delta, 0.0)
+	if _sabotado_desde >= 0.0:
+		if m2_aceso or resolvido: _sabotado_desde = -1.0; _desalinhado = minf(_desalinhado, 0.6)  # corrigiu
+		else:
+			_sabotado_desde += delta; _desalinhado = maxf(_desalinhado, 1.0)  # a marca fica no espelho até ele voltar
+			if _sabotado_desde > DEMORA_CORRIGIR and EstadoTeste.com_dicas() and not _dicas_dadas.has("corrigir"):
+				_dicas_dadas["corrigir"] = true
+				hud.dica("Gire o primeiro espelho de volta até a luz chegar de novo ao espelho da coluna.", 5.0)
 	_desalinhado = maxf(_desalinhado - delta, 0.0)
 	_m2_desde = _m2_desde + delta if m2_aceso else 0.0
 	if not _ilusao_feita and not resolvido and _carga < 0.0 and m2_aceso and _m2_desde > ESPERA_ILUSAO and not EstadoTeste.sala_espelhos:
@@ -240,7 +253,6 @@ func _ilusao_processar(delta: float) -> void:
 		ilusao = CharacterBody2D.new(); ilusao.set_script(load("res://scripts/ilusao_espelho.gd"))
 		ilusao.sala = self; ilusao.espelho = 0; ilusao.alvo_x = M1.x + 78.0; ilusao.position = SAIDA_ILUSAO; add_child(ilusao)
 		ilusao.golpeou.connect(_ilusao_golpeou); ilusao.desfeita.connect(_ilusao_desfeita)
-		if EstadoTeste.com_dicas(): hud.dica("Uma ilusão saiu do espelho! Golpeie-a (%s) antes que ela gire o espelho." % Controles.tecla("atacar"), 3.5, "ilusao")
 	# o 1º espelho treme durante o aviso
 	var treme: bool = is_instance_valid(ilusao) and ilusao.fase == "aviso"
 	if _corpo.size() > 0: _corpo[0].position = M1 + (Vector2(sin(_t * 70.0) * 2.5, 0) if treme else Vector2.ZERO)
@@ -251,13 +263,14 @@ func _ilusao_golpeou() -> void:
 	if resolvido or _carga >= 0.0: return
 	ilusao_golpes += 1
 	girar(0, false)            # só o 1º espelho, uma posição; o 2º mantém o ângulo
-	_desalinhado = 3.0
+	_desalinhado = 1.0; _sabotado_desde = 0.0   # a marca fica na própria peça; dica só se demorar
 	Efeitos.tremer(5.0, 0.25); Efeitos.faiscas(M1, Color(1, 0.4, 0.55), 16)
-	hud.dica("A ilusão desalinhou o primeiro espelho! Gire-o de volta até a luz chegar ao espelho da coluna.", 5.0)
+	Audio.tocar("vidro_partir", -14.0, 0.1)
+	var tw := create_tween(); tw.tween_property(_corpo[0], "modulate", Color(1.6, 0.6, 0.7), 0.08); tw.tween_property(_corpo[0], "modulate", Color.WHITE, 0.5)
 
 func _ilusao_desfeita() -> void:
 	ilusao_desfeitas += 1
-	hud.dica("Você desfez a ilusão a tempo: o espelho ficou no lugar.", 3.5)
+	_no_lugar = 2.5   # confirmação na própria peça
 
 func _acender() -> void:
 	resolvido = true; _carga = -1.0; _flash = 1.0
@@ -344,6 +357,12 @@ func _draw() -> void:
 		var tx := "DESALINHADO"; var w: float = _fonte.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		draw_string_outline(_fonte, M1 + Vector2(-w / 2.0, -RAIO_M - 104.0), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.1, 0.02, 0.03, a))
 		draw_string(_fonte, M1 + Vector2(-w / 2.0, -RAIO_M - 104.0), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.45, 0.5, a))
+	if _no_lugar > 0.0:
+		var a2: float = clampf(_no_lugar, 0.0, 1.0)
+		draw_arc(M1, RAIO_M + 14.0, 0, TAU, 40, Color(0.6, 1, 0.75, 0.8 * a2), 4.0, true)
+		var t2 := "NO LUGAR"; var w2: float = _fonte.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		draw_string_outline(_fonte, M1 + Vector2(-w2 / 2.0, -RAIO_M - 104.0), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.02, 0.08, 0.04, a2))
+		draw_string(_fonte, M1 + Vector2(-w2 / 2.0, -RAIO_M - 104.0), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.7, 1, 0.8, a2))
 	# espelho ao alcance: contorno de luz e a tecla junto dele
 	if _perto >= 0 and not resolvido and _carga < 0.0:
 		var c: Vector2 = [M1, M2][_perto]

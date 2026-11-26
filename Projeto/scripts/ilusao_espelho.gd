@@ -11,7 +11,10 @@ const AVISO := 1.0
 var sala: Node2D
 var espelho: int = 0          # qual espelho ela ataca (0 = o primeiro)
 var alvo_x: float = 0.0
-var fase: String = "surgindo" # surgindo → indo → aviso → golpe/desfeita → sumindo
+var fase: String = "surgindo" # surgindo (sai do espelho da parede) → indo → aviso → golpe/desfeita → sumindo
+const SAIDA_DUR := 1.1
+const ESPELHO_PAREDE := Vector2(0, -268)   # centro do espelho pintado, relativo ao ponto de saída no chão
+var _saida: float = 0.0
 var _t: float = 0.0
 var _spr: AnimatedSprite2D
 var _fonte: Font
@@ -25,14 +28,21 @@ func _ready() -> void:
 	_spr.scale = Vector2.ONE * (150.0 / h); _spr.position = Vector2(0, -150.0 * 0.5 + 6.0)
 	_spr.modulate = Color(1.25, 0.8, 1.15, 0.0); add_child(_spr)
 	_fonte = UiEstilo.fonte_titulo(700)
-	Audio.tocar("correntes_afundar", -12.0, 0.0); Efeitos.faiscas(global_position + Vector2(0, -70), Color(1, 0.7, 0.9), 14)
-	create_tween().tween_property(_spr, "modulate:a", 0.72, 0.5)
+	# sai de dentro do espelho da parede: começa pequena no vidro, cresce e desce até o chão
+	var base_esc: Vector2 = _spr.scale; var base_pos: Vector2 = _spr.position
+	_spr.scale = base_esc * 0.45; _spr.position = ESPELHO_PAREDE + Vector2(0, 40)
+	Audio.tocar("correntes_afundar", -12.0, 0.0); Efeitos.faiscas(global_position + ESPELHO_PAREDE, Color(1, 0.7, 0.9), 18)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_spr, "modulate:a", 0.72, 0.5)
+	tw.tween_property(_spr, "scale", base_esc, SAIDA_DUR).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_spr, "position", base_pos, SAIDA_DUR).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(self, "_saida", 1.0, SAIDA_DUR)
 
 func _physics_process(delta: float) -> void:
 	_t += delta
 	match fase:
 		"surgindo":
-			if _t > 0.5: _mudar("indo")
+			if _t > SAIDA_DUR: _mudar("indo")
 		"indo":
 			var dx: float = alvo_x - global_position.x
 			_spr.flip_h = dx < 0
@@ -70,6 +80,15 @@ func _sumir(atraso: float) -> void:
 	tw.tween_property(_spr, "modulate:a", 0.0, 0.5); tw.tween_callback(queue_free)
 
 func _draw() -> void:
+	if fase == "surgindo":  # o vidro do espelho da parede acende em rosa enquanto ela sai
+		var a: float = 0.55 * (1.0 - absf(_saida * 2.0 - 1.0)) + 0.2
+		var pts := PackedVector2Array()
+		for k in 33: pts.append(ESPELHO_PAREDE + Vector2(cos(TAU * k / 32.0) * 46.0, sin(TAU * k / 32.0) * 120.0))
+		draw_colored_polygon(pts, Color(1, 0.6, 0.85, a * 0.5)); draw_polyline(pts, Color(1, 0.8, 0.95, a), 3.0, true)
+	if fase in ["indo", "aviso"] and EstadoTeste.com_dicas():  # a tecla aparece na própria ilusão
+		var kt := "%s · desfazer" % Controles.tecla("atacar"); var w: float = _fonte.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		draw_string_outline(_fonte, Vector2(-w / 2.0, -168), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.1, 0.02, 0.05))
+		draw_string(_fonte, Vector2(-w / 2.0, -168), kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.8, 0.92))
 	if fase != "aviso" or sala == null: return
 	var k: float = clampf(_t / AVISO, 0.0, 1.0)
 	var c: Vector2 = sala.centro_espelho(espelho) - global_position
