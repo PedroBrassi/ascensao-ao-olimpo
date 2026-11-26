@@ -174,6 +174,11 @@ func _draw() -> void:
 	# alvo: anel pulsando em volta do disco enquanto não acende
 	if not resolvido and _carga < 0.0:
 		draw_arc(rc, raio_receptor + 8.0 + 4.0 * pulso, 0, TAU, 40, Color(1, 0.85, 0.5, 0.5), 3.0, true)
+		draw_arc(rc, raio_receptor + 20.0 + 10.0 * fmod(_t * 0.8, 1.0), 0, TAU, 40, Color(1, 0.9, 0.6, 0.45 * (1.0 - fmod(_t * 0.8, 1.0))), 2.0, true)  # onda saindo do alvo
+		if EstadoTeste.com_dicas():  # o tutorial diz o que é o disco
+			var tx := "LEVE A LUZ ATÉ AQUI"; var w: float = _fonte.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			draw_string_outline(_fonte, rc + Vector2(-raio_receptor - 18.0 - w, 6.0), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 6, Color(0.05, 0.03, 0.02))
+			draw_string(_fonte, rc + Vector2(-raio_receptor - 18.0 - w, 6.0), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.92, 0.65, 0.75 + 0.25 * pulso))
 	# instrução no próprio objeto
 	if _perto and not resolvido and _carga < 0.0:  # "E · Girar espelho" só enquanto dá para interagir
 		var txt := "Girar espelho"; var tam := 18

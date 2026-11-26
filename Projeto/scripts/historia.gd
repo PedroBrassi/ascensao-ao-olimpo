@@ -6,11 +6,17 @@ extends Control
 
 const C := "res://assets/cenario/"
 const H := "res://assets/historia/"  # ilustrações (Drive/07_documentos/historia_ilustracoes)
+## Prólogo (Fase 1, revisão de 26/11): a oficina com a mãe e a folha de bronze, os sonhos, Zeus tentando arrancar a
+## força (o desabamento mata a mãe), a folha amassada nos escombros, a VOZ (sem nome: não revela Cronos) apontando os
+## espelhos de Afrodite e a tarefa concreta. Chaves extras: "inset" (detalhe em moldura), "voz" (fala da voz, outro
+## estilo e sussurro), "tarefa" (cartão de objetivo).
 const ABERTURA := [
-	{"fundo": H + "a1_oficina.jpg", "tom": Color(1, 1, 1), "texto": "Você era apenas um jovem mortal. Consertava ferramentas com sua mãe numa pequena oficina. Ela dizia que consertar exige mais paciência que quebrar."},
-	{"fundo": H + "a2_sonhos.jpg", "tom": Color(1, 1, 1), "texto": "Então vieram os sonhos: um gigante acorrentado na pedra escura e cinco luzes ao redor de um abismo. Ao acordar, algo pulsava sob o seu peito."},
-	{"fundo": H + "a3_zeus_porta.jpg", "tom": Color(1, 1, 1), "raio": true, "texto": "Na terceira manhã, Zeus surgiu à porta e tentou arrancar de você uma força que você nem sabia carregar. O raio derrubou a casa. Sua mãe não sobreviveu."},
-	{"fundo": H + "a4_ruinas.jpg", "tom": Color(1, 1, 1), "texto": "Entre as ruínas, restou a folha de bronze que você fez para ela — e uma voz: cinco deuses guardam cinco essências. Absorva-as e terá poder para chegar a Zeus. O caminho começa nos jardins de Afrodite."},
+	{"fundo": H + "a1_oficina.jpg", "tom": Color(1, 1, 1), "inset": H + "a1b_folha.jpg", "texto": "Você consertava ferramentas com sua mãe. Quando a raiva vinha, ela batia duas vezes na bancada e esperava. No pescoço, levava a folha de bronze que você fez para ela."},
+	{"fundo": H + "a2_sonhos.jpg", "tom": Color(1, 1, 1), "texto": "Vieram os sonhos: um gigante acorrentado e cinco luzes ao redor de um abismo. Ao acordar, algo pulsava no seu peito."},
+	{"fundo": H + "a3_zeus_porta.jpg", "tom": Color(1, 1, 1), "raio": true, "texto": "Zeus surgiu à porta e tentou arrancar de você aquela força. Ela reagiu, e o raio partiu as vigas. A casa caiu sobre sua mãe."},
+	{"fundo": H + "a4_ruinas.jpg", "tom": Color(1, 1, 1), "inset": H + "a1b_folha.jpg", "inset_tom": Color(0.55, 0.5, 0.55), "texto": "À noite, entre as pedras, você encontrou a folha de bronze, amassada. Então uma voz falou, clara pela primeira vez."},
+	{"fundo": H + "a4_ruinas.jpg", "tom": Color(0.55, 0.45, 0.65), "voz": true, "texto": "— Os espelhos de Afrodite mostram o que seus olhos não viram. E podem mostrar o caminho até Zeus."},
+	{"fundo": H + "a4_ruinas.jpg", "tom": Color(0.35, 0.3, 0.4), "tarefa": true, "texto": "Procure os espelhos no Jardim de Afrodite."},
 ]
 const EPILOGO := [
 	{"fundo": H + "e1_queda.jpg", "tom": Color(1, 1, 1), "texto": "A quinta essência se acendeu no seu peito. Zeus caiu — e o chão do salão se abriu sob os seus pés."},
@@ -43,6 +49,10 @@ var _raio: Control
 var _raio_estado := ""      # "", "pulsa", "romper", "entregar"
 var _raio_t := 0.0
 var _tex_zeus: Texture2D
+var _inset: TextureRect      # detalhe em moldura (a folha de bronze)
+var _moldura: Panel
+var _tw_inset: Tween
+var _rotulo_tarefa: Label
 
 func _ready() -> void:
 	get_tree().paused = false
@@ -61,6 +71,11 @@ func _ready() -> void:
 	_escolhas.add_theme_constant_override("separation", 40); _escolhas.hide(); add_child(_escolhas)
 	for d in [["Entregar as essências", "entregar"], ["Romper o vínculo", "romper"]]:
 		var b := Button.new(); b.text = d[0]; b.custom_minimum_size = Vector2(400, 60); b.pressed.connect(_escolher.bind(d[1])); _escolhas.add_child(b)
+	_moldura = UiEstilo.painel(true); _moldura.position = Vector2(856, 40); _moldura.size = Vector2(380, 230); _moldura.modulate.a = 0.0; _moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_moldura)
+	_inset = TextureRect.new(); _inset.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _inset.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_inset.position = Vector2(16, 14); _inset.size = Vector2(348, 202); _moldura.add_child(_inset)
+	_rotulo_tarefa = UiEstilo.rotulo_titulo("OBJETIVO", 22); _rotulo_tarefa.position = Vector2(0, 470); _rotulo_tarefa.size = Vector2(1280, 30)
+	_rotulo_tarefa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _rotulo_tarefa.hide(); add_child(_rotulo_tarefa)
 	_raio = Control.new(); _raio.set_anchors_preset(Control.PRESET_FULL_RECT); _raio.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_raio)
 	_raio.draw.connect(_desenhar_raio); _tex_zeus = load("res://assets/portais/zeus/emblema.png")
 	_flash = ColorRect.new(); _flash.set_anchors_preset(Control.PRESET_FULL_RECT); _flash.color = Color(1, 1, 0.9, 0); _flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_flash)
@@ -91,6 +106,20 @@ func _avancar() -> void:
 		var f := create_tween(); f.tween_interval(0.7); f.tween_property(_flash, "color:a", 0.9, 0.05); f.tween_property(_flash, "color:a", 0.0, 0.5)
 		f.tween_callback(func(): Audio.tocar("raio_queda", -4.0))
 	if has_node("Fagulhas"): get_node("Fagulhas").emitting = p.fundo == "brasa"
+	# detalhe em moldura (folha de bronze): entra devagar depois do fundo
+	if _tw_inset and _tw_inset.is_valid(): _tw_inset.kill()  # avançar rápido não deixa a moldura da página anterior aparecer
+	if p.has("inset"):
+		_inset.texture = load(p.inset); _inset.modulate = p.get("inset_tom", Color.WHITE)
+		_tw_inset = create_tween(); _tw_inset.tween_interval(0.9); _tw_inset.tween_property(_moldura, "modulate:a", 1.0, 0.6)
+	else: _moldura.modulate.a = 0.0
+	# a voz: violeta, em itálico (outra fonte não; cor e sussurro marcam quem fala), sem nome
+	_texto.add_theme_color_override("font_color", Color(0.82, 0.7, 1.0) if p.get("voz", false) else (UiEstilo.OURO if p.get("tarefa", false) else Color(1, 0.96, 0.88)))
+	_texto.add_theme_font_size_override("font_size", 30 if p.get("tarefa", false) else 25)
+	if p.get("tarefa", false): _texto.add_theme_font_override("font", UiEstilo.fonte_titulo(700))
+	else: _texto.remove_theme_font_override("font")
+	_rotulo_tarefa.visible = p.get("tarefa", false)
+	if p.get("voz", false): Audio.tocar("correntes_afundar", -14.0, 0.0); Audio.tocar("raio_dissipar", -18.0, 0.0)
+	if p.get("tarefa", false): Audio.tocar("checkpoint", -6.0, 0.0); EstadoTeste.dicas_vistas["tarefa_prologo"] = true
 	_texto.text = p.texto; _texto.visible_ratio = 0.0; _escolhas.hide()
 	_tw = create_tween(); _tw.tween_property(_texto, "visible_ratio", 1.0, p.texto.length() / 55.0); _tw.tween_callback(_mostrar_escolha)
 

@@ -135,7 +135,7 @@ func _ready() -> void:
 		elif fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
 		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
 		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "O portão de Ares se fechou atrás de você")
-		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite aguarda no alto do terraço" if fase_id == "afrodite" else "")
+		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite guarda os espelhos que viram aquela noite" if fase_id == "afrodite" else "")
 		if chefe and inimigos_config.is_empty(): chefe.tempo = 2.2  # o chefe espera o nome do lugar aparecer antes do primeiro golpe
 	if inimigos_config.is_empty():
 		chefe.vida_alterada.connect(func(a, m): hud.set_vida_chefe(a, m))

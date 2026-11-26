@@ -33,7 +33,11 @@ func _ready() -> void:
 
 ## Bênção de Afrodite: desbloqueada para sempre ao absorver a 1ª essência. Derivada de fase_essencia (já salva),
 ## então saves antigos de quem passou por Afrodite já a têm; "Novo jogo" zera.
-func com_dicas() -> bool: return dificuldade == 0
+func com_dicas() -> bool:
+	if dificuldade == 0: return true
+	# o Jardim é o tutorial: ensina em qualquer dificuldade (Médio e Difícil tiram as dicas só do Santuário em diante)
+	var c: Node = get_tree().current_scene if is_inside_tree() else null
+	return c != null and c.scene_file_path.ends_with("teste_afrodite.tscn")
 func dificil() -> bool: return dificuldade == 2
 
 ## Poder roubado: o herói carrega o poder do ÚLTIMO deus vencido, só durante a fase seguinte (tecla K); na próxima

@@ -141,6 +141,12 @@ func dica(texto: String, duracao: float = 4.0, chave: String = "", fixa: bool = 
 	_mostrar_dica(texto, duracao)
 	if fixa: $Raiz.get_node("Dica").set_meta("fixa", true)  # explica o próprio aviso (ex.: raio de demonstração): não recua
 
+## Some com a dica atual antes do tempo (ex.: "mover" some assim que o jogador anda).
+func esconder_dica() -> void:
+	var d := $Raiz.get_node_or_null("Dica")
+	if d == null: return
+	d.name = "DicaSaindo"; var tw := create_tween(); tw.tween_property(d, "modulate:a", 0.0, 0.25); tw.tween_callback(d.queue_free)
+
 func _recuar(no: CanvasItem, alvo: float, delta: float) -> void:  # self_modulate no nó e nos filhos (o modulate é do fade)
 	no.self_modulate.a = move_toward(no.self_modulate.a, alvo, delta * 6.0)
 	for f in no.get_children():

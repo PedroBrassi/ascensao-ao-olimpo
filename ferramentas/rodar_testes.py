@@ -14,6 +14,10 @@ RAIZ = Path(__file__).resolve().parent.parent / "Projeto"
 SAVES = RAIZ / "testes" / "saves"
 # nome, save inicial, fps, script, argumentos, trechos que precisam aparecer na saída
 TESTES = [
+    ("fase1 fluxo completo", "jardim", 30, "teste_fase1_fluxo.gd", ["completo"], ["páginas=6 (voz=true, tarefa=true)", "Encontre o espelho de Afrodite", "dica mover some ao andar=true", "dica do espelho=true", "FALTA: VENCER O ESPINHEIRO", "dica pular=true", "passou a coluna=true", "SANTUÁRIO DE AFRODITE", "viram aquela noite"]),
+    ("fase1 pular prólogo", "jardim", 30, "teste_fase1_fluxo.gd", ["pular"], ["objetivo ao entrar='Encontre o espelho de Afrodite"]),
+    ("fase1 morte no jardim", "jardim", 30, "teste_fase1_fluxo.gd", ["morte"], ["TENTE NOVAMENTE", "vida=3/3", "tentativas 3 → 3"]),
+    ("fase1 interagir remapeado", "jardim", 30, "teste_fase1_fluxo.gd", ["remap"], ["tecla=F", "(F)", "E girou=false"]),
     ("fase1 jardim", "jardim", 30, "teste_fase1.gd", ["jardim"], ['"portal_liberado": 2', "chefe_afrodite.tscn"]),
     ("fase1 contato", "afrodite", 30, "teste_fase1.gd", ["contato"], ["vida 3 -> 1"]),
     ("fase1 vitória", "afrodite", 30, "teste_fase1.gd", ["vitoria"], ["bencao=true", "cena depois = res://cenas/areas/area03_ares.tscn"]),

@@ -12,6 +12,14 @@ var _vida_jogador: int = 0
 var _apanhou_no_golpe: bool = false
 const INICIO_JOGADOR := Vector2(230, 510)
 const POS_ESPELHO := Vector2(345, 574)
+## Tutorial da Fase 1 (revisão de 26/11): uma ação por vez, no lugar em que ela é usada.
+##   entrada: objetivo da história (achar o espelho) → mover (some quando anda) → espelho (girar junto ao objeto;
+##   o disco do portal pulsa "LEVE A LUZ ATÉ AQUI"; 2 giros sem acertar = dica) → confirmação (luz, som, mensagem,
+##   placa "FALTA: VENCER O ESPINHEIRO") → pular a coluna caída (antes do perigo) → combate (aviso, guarda aberta,
+##   dica do erro) → saída (placa "SANTUÁRIO DE AFRODITE →" e objetivo ligando à busca por respostas).
+const COLUNA := Vector2(535, 574)       # coluna de mármore caída: o pulo é ensinado aqui, antes do Espinheiro
+const CAMADA_COLUNA := 32               # só o herói colide (o Espinheiro passa por ela)
+var _giros := 0; var _estado_espelho := -1; var _perto_espelho := false; var _portal_avisado := false; var _andou := false
 
 func _enter_tree() -> void:
 	# Ações locais deste projeto isolado, disponíveis também nos testes sem editor.
@@ -39,8 +47,12 @@ func _ready() -> void:
 	$Portal/Legenda.offset_top = -268.0; $Portal/Legenda.offset_bottom = -244.0; $Portal/Legenda.offset_left = -150.0; $Portal/Legenda.offset_right = 110.0  # recuado para a esquerda: a coluna da frente cobre a borda direita
 	jogador.global_position = INICIO_JOGADOR; jogador.ponto_de_retorno = INICIO_JOGADOR
 	_vida_espinheiro = inimigo.vida; _vida_jogador = jogador.vida
-	_atualizar_objetivo(7.0)
-	hud.dica("%s / %s · mover      %s · pular" % [Controles.tecla("mover_esquerda"), Controles.tecla("mover_direita"), Controles.tecla("pular")], 4.0, "mover")  # controles aparecem quando são necessários; a lista completa fica na pausa
+	_montar_coluna()
+	$Portal/Legenda.text = "FECHADO: ACENDA O DISCO"
+	# objetivo da história ao entrar (aparece também para quem pulou o prólogo)
+	if espelho.resolvido: _atualizar_objetivo(7.0)
+	else: hud.mostrar_objetivo("Encontre o espelho de Afrodite: ele pode mostrar o que aconteceu e o caminho até Zeus.", 7.0)
+	hud.dica("%s / %s · mover" % [Controles.tecla("mover_esquerda"), Controles.tecla("mover_direita")], 30.0, "mover")  # some quando o herói anda; a lista completa fica na pausa
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	hud.pedido_reiniciar_area.connect(func(): $Encontro.reiniciar())
 	hud.pedido_menu.connect(func(): $Encontro.voltar_menu())
@@ -84,19 +96,53 @@ func _montar_cenario() -> void:
 	var t := GradientTexture2D.new(); t.gradient = g; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.45); t.fill_to = Vector2(1.05, 0.45); t.width = 256; t.height = 144
 	var vin := Sprite2D.new(); vin.texture = t; vin.centered = false; vin.scale = Vector2(5, 5); vin.z_index = 9; add_child(vin)
 
+## Coluna de mármore caída com rosas: obstáculo baixo (~40 px) entre o espelho e o Espinheiro, só para o herói.
+func _montar_coluna() -> void:
+	var corpo := StaticBody2D.new(); corpo.name = "Coluna"; corpo.position = COLUNA; corpo.collision_layer = CAMADA_COLUNA; corpo.collision_mask = 0; add_child(corpo)
+	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/afrodite/coluna_caida.png"); var esc: float = 150.0 / s.texture.get_width()
+	s.scale = Vector2.ONE * esc; s.position = Vector2(0, -s.texture.get_height() * esc / 2.0 + 6.0); corpo.add_child(s)
+	var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(112, 40); c.shape = r; c.position = Vector2(0, -20); corpo.add_child(c)
+	move_child(corpo, jogador.get_index())  # atrás do herói
+	jogador.collision_mask |= CAMADA_COLUNA
+
+## Ensino passo a passo (mover, espelho, pular, saída): cada dica no momento e no lugar da ação.
+func _tutorial_exploracao() -> void:
+	if not is_instance_valid(jogador) or jogador.derrotado: return
+	var x: float = jogador.global_position.x
+	if not _andou and absf(x - INICIO_JOGADOR.x) > 40.0:
+		_andou = true; hud.esconder_dica()
+	# espelho: ao chegar perto, o objetivo vira a instrução da ação
+	if not espelho.resolvido and not _perto_espelho and absf(x - POS_ESPELHO.x) < 110.0:
+		_perto_espelho = true; _atualizar_objetivo(6.0)
+	# giros: a cada giro errado conta; no 2º, a dica explica como ler o feixe
+	if espelho.estado != _estado_espelho:
+		if _estado_espelho >= 0 and not espelho.resolvido and not espelho._trajeto(espelho.ANGULOS[espelho.estado])[1]:
+			_giros += 1
+			if _giros >= 2: hud.dica("Veja onde a luz bate e continue girando até ela tocar o disco do portal.", 4.5, "espelho_errado")
+		_estado_espelho = espelho.estado
+	# pular: a coluna caída antes do perigo
+	if x > COLUNA.x - 150.0 and x < COLUNA.x - 40.0 and jogador.is_on_floor():
+		hud.dica("%s · pular a coluna" % Controles.tecla("pular"), 5.0, "pular")
+	# saída: quando o portal libera, diz para onde ele leva
+	if $Encontro.portal_aberto and not _portal_avisado:
+		_portal_avisado = true
+		$Portal/Legenda.text = "SANTUÁRIO DE AFRODITE  →"
+		hud.dica("O portal leva ao Santuário de Afrodite.", 4.0)
+		_atualizar_objetivo(7.0)
+
 func cas_shader() -> Shader: return load("res://shaders/ceu_vivo.gdshader")
 
 func _atualizar_objetivo(dur: float = 5.0) -> void:
 	if not espelho.resolvido:
-		hud.mostrar_objetivo("O portal está apagado. Gire o espelho (%s) até a luz acender o disco sobre ele." % Controles.tecla("interagir"), dur)
+		hud.mostrar_objetivo("Gire o espelho (%s) até a luz tocar o disco sobre o portal." % Controles.tecla("interagir"), dur)
 	elif not inimigo.derrotado:
-		hud.mostrar_objetivo("O disco acendeu. Derrote o Espinheiro: observe o aviso, desvie e contra-ataque.", dur)
+		hud.mostrar_objetivo("O portal despertou. Vença o Espinheiro que guarda a passagem: observe o aviso, desvie e contra-ataque.", dur)
 	else:
-		hud.mostrar_objetivo("O caminho está livre: alcance o portal à direita.", dur)
+		hud.mostrar_objetivo("Entre no portal: ele leva ao Santuário de Afrodite, onde estão os espelhos que viram aquela noite.", dur)
 
 func _espelho_ativado() -> void:
 	EstadoTeste.espelho_resolvido = true; EstadoTeste.salvar()
-	hud.dica("A luz chegou ao disco do portal!", 3.0)
+	hud.dica("A luz despertou o portal!  Ainda falta vencer o guardião.", 4.0)
 	_portal_parcial(true)
 	_atualizar_objetivo(6.0)
 
@@ -104,7 +150,7 @@ func _espelho_ativado() -> void:
 func _portal_parcial(animar: bool) -> void:
 	if inimigo.derrotado: return
 	$Portal/Visual.definir_estado(1, animar)
-	$Portal/Legenda.text = "FALTA O ESPINHEIRO"
+	$Portal/Legenda.text = "FALTA: VENCER O ESPINHEIRO"
 
 ## Tutorial do ciclo de combate com o Espinheiro: observar o aviso → evitar → contra-atacar.
 func _tutorial_combate() -> void:
@@ -169,7 +215,7 @@ func _process(_delta: float) -> void:
 	if hud and inimigo.derrotado and not _contou_derrota:
 		_contou_derrota = true; hud.set_contador(0, 1)
 		_atualizar_objetivo(4.5)
-	if hud: _tutorial_combate()
+	if hud: _tutorial_combate(); _tutorial_exploracao()
 	if hud: hud.bloquear_pausa = $Encontro.resultado != ""
 	var sensor = inimigo.get_node("DeteccaoJogador")
 	var estado: String = "PATRULHA"

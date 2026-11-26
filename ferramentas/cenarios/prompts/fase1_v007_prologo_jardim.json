@@ -1,0 +1,66 @@
+[
+ {
+  "nome": "fase1_v007_folha_s31",
+  "prompt": "Close-up illustration of a small handmade bronze pendant shaped like a single leaf with engraved veins, hanging on a simple leather cord around the neck of a woman in a plain beige ancient Greek linen dress, warm oil lamp light in a cluttered blacksmith workshop, shallow depth of field, intimate quiet moment, painterly digital illustration in the style of a hand-painted fantasy storybook, soft warm palette, no face visible above the chin, no text",
+  "w": 1344,
+  "h": 768,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_folha_s31"
+ },
+ {
+  "nome": "fase1_v007_folha_s47",
+  "prompt": "Close-up illustration of a small handmade bronze pendant shaped like a single leaf with engraved veins, hanging on a simple leather cord around the neck of a woman in a plain beige ancient Greek linen dress, warm oil lamp light in a cluttered blacksmith workshop, shallow depth of field, intimate quiet moment, painterly digital illustration in the style of a hand-painted fantasy storybook, soft warm palette, no face visible above the chin, no text",
+  "w": 1344,
+  "h": 768,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_folha_s47"
+ },
+ {
+  "nome": "fase1_v007_folha_s59",
+  "prompt": "Close-up illustration of a small handmade bronze pendant shaped like a single leaf with engraved veins, hanging on a simple leather cord around the neck of a woman in a plain beige ancient Greek linen dress, warm oil lamp light in a cluttered blacksmith workshop, shallow depth of field, intimate quiet moment, painterly digital illustration in the style of a hand-painted fantasy storybook, soft warm palette, no face visible above the chin, no text",
+  "w": 1344,
+  "h": 768,
+  "seed": 59,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_folha_s59"
+ },
+ {
+  "nome": "fase1_v007_folha_s73",
+  "prompt": "Close-up illustration of a small handmade bronze pendant shaped like a single leaf with engraved veins, hanging on a simple leather cord around the neck of a woman in a plain beige ancient Greek linen dress, warm oil lamp light in a cluttered blacksmith workshop, shallow depth of field, intimate quiet moment, painterly digital illustration in the style of a hand-painted fantasy storybook, soft warm palette, no face visible above the chin, no text",
+  "w": 1344,
+  "h": 768,
+  "seed": 73,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_folha_s73"
+ },
+ {
+  "nome": "fase1_v007_coluna_s31",
+  "prompt": "A fallen broken white marble Greek column segment lying horizontally on its side, low and long, with climbing pink roses and green ivy growing over it, a few fallen petals, cracked fluted marble. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm afternoon light, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 640,
+  "seed": 31,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_coluna_s31"
+ },
+ {
+  "nome": "fase1_v007_coluna_s47",
+  "prompt": "A fallen broken white marble Greek column segment lying horizontally on its side, low and long, with climbing pink roses and green ivy growing over it, a few fallen petals, cracked fluted marble. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm afternoon light, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 640,
+  "seed": 47,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_coluna_s47"
+ },
+ {
+  "nome": "fase1_v007_coluna_s59",
+  "prompt": "A fallen broken white marble Greek column segment lying horizontally on its side, low and long, with climbing pink roses and green ivy growing over it, a few fallen petals, cracked fluted marble. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm afternoon light, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 640,
+  "seed": 59,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_coluna_s59"
+ },
+ {
+  "nome": "fase1_v007_coluna_s73",
+  "prompt": "A fallen broken white marble Greek column segment lying horizontally on its side, low and long, with climbing pink roses and green ivy growing over it, a few fallen petals, cracked fluted marble. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm afternoon light, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text",
+  "w": 1024,
+  "h": 640,
+  "seed": 73,
+  "prefixo": "Ascensao_Cenarios/fase1_v007_coluna_s73"
+ }
+]

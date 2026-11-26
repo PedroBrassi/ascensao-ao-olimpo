@@ -35,11 +35,11 @@ func _physics_process(_delta: float) -> void:
 		estado.inimigo_derrotado = true
 		estado.salvar()
 	if inimigo.derrotado and not portal_aberto and not cena.espelho.resolvido:
-		portal.get_node("Legenda").text = "ACENDA O DISCO"
+		portal.get_node("Legenda").text = "FALTA: ACENDER O DISCO"
 	if inimigo.derrotado and not portal_aberto and cena.espelho.resolvido:
 		portal_aberto = true
 		portal.get_node("Visual").definir_estado(2, true)
-		portal.get_node("Legenda").text = "SAÍDA LIBERADA"
+		portal.get_node("Legenda").text = "SANTUÁRIO DE AFRODITE  →"
 		portal.get_node("Legenda").modulate = Color(0.6, 1, 0.8)
 		cena.get_node("HUD/Painel/Escopo").text = "Objetivo: alcance o portal à direita para concluir o trecho."
 	# Os contatos da Area2D podem ainda refletir o passo anterior após um retorno.
