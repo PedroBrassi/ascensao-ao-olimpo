@@ -1,0 +1,20 @@
+[
+ {
+  "nome": "fase1_v008_porta_aberta_s11",
+  "ref": "ascensao_porta_v008_s29.png",
+  "seed": 11,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_porta_aberta_s11",
+  "prompt": "Edit this game asset: the two bronze door leaves are now swung wide open inward, and the doorway is filled with a soft glowing warm pink and golden light with a few floating rose petals. Keep the white marble arch frame, its carvings, the proportions, the flat solid pure green (#00FF00) background and the exact same hand-painted style and lighting. No people, no text."
+ },
+ {
+  "nome": "fase1_v008_porta_aberta_s29",
+  "ref": "ascensao_porta_v008_s29.png",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_porta_aberta_s29",
+  "prompt": "Edit this game asset: the two bronze door leaves are now swung wide open inward, and the doorway is filled with a soft glowing warm pink and golden light with a few floating rose petals. Keep the white marble arch frame, its carvings, the proportions, the flat solid pure green (#00FF00) background and the exact same hand-painted style and lighting. No people, no text."
+ }
+]

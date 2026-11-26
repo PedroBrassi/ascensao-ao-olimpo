@@ -1,0 +1,152 @@
+[
+ {
+  "nome": "fase1_v008_sala_s11",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_sala_s11",
+  "prompt": "In the exact same hand-painted fantasy storybook style, palette, brushwork and warm golden lighting as the reference image, paint a NEW scene: the interior Hall of Mirrors inside Aphrodite's palace, seen from the side as a 2D platformer room at 16:9. On the far left a tall arched window lets in one strong diagonal shaft of golden sunlight coming down from the upper left. The back wall is pale rose marble with slender white columns, and between them several tall ornate gilded mirrors that reflect only a soft pink haze. Climbing roses and rose garlands on the columns. On the right side of the room an empty tall arched marble doorway alcove, dark inside. The lower third is a wide flat empty polished marble floor with a subtle rose mosaic, clear for gameplay, horizon of the floor at about 80% of the image height. Calm, mysterious, slightly unreal mood. No characters, no people, no text."
+ },
+ {
+  "nome": "fase1_v008_sala_s23",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 23,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_sala_s23",
+  "prompt": "In the exact same hand-painted fantasy storybook style, palette, brushwork and warm golden lighting as the reference image, paint a NEW scene: the interior Hall of Mirrors inside Aphrodite's palace, seen from the side as a 2D platformer room at 16:9. On the far left a tall arched window lets in one strong diagonal shaft of golden sunlight coming down from the upper left. The back wall is pale rose marble with slender white columns, and between them several tall ornate gilded mirrors that reflect only a soft pink haze. Climbing roses and rose garlands on the columns. On the right side of the room an empty tall arched marble doorway alcove, dark inside. The lower third is a wide flat empty polished marble floor with a subtle rose mosaic, clear for gameplay, horizon of the floor at about 80% of the image height. Calm, mysterious, slightly unreal mood. No characters, no people, no text."
+ },
+ {
+  "nome": "fase1_v008_sala_s37",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_sala_s37",
+  "prompt": "In the exact same hand-painted fantasy storybook style, palette, brushwork and warm golden lighting as the reference image, paint a NEW scene: the interior Hall of Mirrors inside Aphrodite's palace, seen from the side as a 2D platformer room at 16:9. On the far left a tall arched window lets in one strong diagonal shaft of golden sunlight coming down from the upper left. The back wall is pale rose marble with slender white columns, and between them several tall ornate gilded mirrors that reflect only a soft pink haze. Climbing roses and rose garlands on the columns. On the right side of the room an empty tall arched marble doorway alcove, dark inside. The lower third is a wide flat empty polished marble floor with a subtle rose mosaic, clear for gameplay, horizon of the floor at about 80% of the image height. Calm, mysterious, slightly unreal mood. No characters, no people, no text."
+ },
+ {
+  "nome": "fase1_v008_sala_s53",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 53,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_sala_s53",
+  "prompt": "In the exact same hand-painted fantasy storybook style, palette, brushwork and warm golden lighting as the reference image, paint a NEW scene: the interior Hall of Mirrors inside Aphrodite's palace, seen from the side as a 2D platformer room at 16:9. On the far left a tall arched window lets in one strong diagonal shaft of golden sunlight coming down from the upper left. The back wall is pale rose marble with slender white columns, and between them several tall ornate gilded mirrors that reflect only a soft pink haze. Climbing roses and rose garlands on the columns. On the right side of the room an empty tall arched marble doorway alcove, dark inside. The lower third is a wide flat empty polished marble floor with a subtle rose mosaic, clear for gameplay, horizon of the floor at about 80% of the image height. Calm, mysterious, slightly unreal mood. No characters, no people, no text."
+ },
+ {
+  "nome": "fase1_v008_porta_s11",
+  "seed": 11,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_porta_s11",
+  "prompt": "A tall closed arched double door made of aged bronze with relief carvings of roses and doves, set inside a thick white marble arch frame with carved rose garlands, seen straight from the front, flat side view. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_porta_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_porta_s29",
+  "prompt": "A tall closed arched double door made of aged bronze with relief carvings of roses and doves, set inside a thick white marble arch frame with carved rose garlands, seen straight from the front, flat side view. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_porta_s43",
+  "seed": 43,
+  "w": 768,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_porta_s43",
+  "prompt": "A tall closed arched double door made of aged bronze with relief carvings of roses and doves, set inside a thick white marble arch frame with carved rose garlands, seen straight from the front, flat side view. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_coluna_s11",
+  "seed": 11,
+  "w": 512,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_coluna_s11",
+  "prompt": "A tall slender white marble pedestal column with fluted shaft and a carved capital, topped by an empty bronze swivel fork bracket (a U-shaped holder made to hold a round mirror), thin climbing pink rose vine around the shaft, seen from the side. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_coluna_s29",
+  "seed": 29,
+  "w": 512,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_coluna_s29",
+  "prompt": "A tall slender white marble pedestal column with fluted shaft and a carved capital, topped by an empty bronze swivel fork bracket (a U-shaped holder made to hold a round mirror), thin climbing pink rose vine around the shaft, seen from the side. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_coluna_s43",
+  "seed": 43,
+  "w": 512,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_coluna_s43",
+  "prompt": "A tall slender white marble pedestal column with fluted shaft and a carved capital, topped by an empty bronze swivel fork bracket (a U-shaped holder made to hold a round mirror), thin climbing pink rose vine around the shaft, seen from the side. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_mapa_s11",
+  "seed": 11,
+  "w": 1344,
+  "h": 768,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_mapa_s11",
+  "prompt": "An old unrolled parchment map, hand-drawn in brown ink with soft watercolor washes, seen flat from above. From left to right: a small rose garden temple of Aphrodite, a winding dotted road crossing a barren battlefield with broken spears, a dark stone fortress with red banners on a rocky hill blocking the road, a range of snowy mountains, and on the far right Mount Olympus with a small golden palace above the clouds. Simple readable pictograms, plenty of empty parchment around them, no writing, no letters, no labels, no compass text. Edges of the parchment slightly curled and worn, isolated on a flat solid pure green (#00FF00) background, painterly fantasy storybook style."
+ },
+ {
+  "nome": "fase1_v008_mapa_s29",
+  "seed": 29,
+  "w": 1344,
+  "h": 768,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_mapa_s29",
+  "prompt": "An old unrolled parchment map, hand-drawn in brown ink with soft watercolor washes, seen flat from above. From left to right: a small rose garden temple of Aphrodite, a winding dotted road crossing a barren battlefield with broken spears, a dark stone fortress with red banners on a rocky hill blocking the road, a range of snowy mountains, and on the far right Mount Olympus with a small golden palace above the clouds. Simple readable pictograms, plenty of empty parchment around them, no writing, no letters, no labels, no compass text. Edges of the parchment slightly curled and worn, isolated on a flat solid pure green (#00FF00) background, painterly fantasy storybook style."
+ },
+ {
+  "nome": "fase1_v008_mapa_s43",
+  "seed": 43,
+  "w": 1344,
+  "h": 768,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_mapa_s43",
+  "prompt": "An old unrolled parchment map, hand-drawn in brown ink with soft watercolor washes, seen flat from above. From left to right: a small rose garden temple of Aphrodite, a winding dotted road crossing a barren battlefield with broken spears, a dark stone fortress with red banners on a rocky hill blocking the road, a range of snowy mountains, and on the far right Mount Olympus with a small golden palace above the clouds. Simple readable pictograms, plenty of empty parchment around them, no writing, no letters, no labels, no compass text. Edges of the parchment slightly curled and worn, isolated on a flat solid pure green (#00FF00) background, painterly fantasy storybook style."
+ },
+ {
+  "nome": "fase1_v008_mapa_s61",
+  "seed": 61,
+  "w": 1344,
+  "h": 768,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_mapa_s61",
+  "prompt": "An old unrolled parchment map, hand-drawn in brown ink with soft watercolor washes, seen flat from above. From left to right: a small rose garden temple of Aphrodite, a winding dotted road crossing a barren battlefield with broken spears, a dark stone fortress with red banners on a rocky hill blocking the road, a range of snowy mountains, and on the far right Mount Olympus with a small golden palace above the clouds. Simple readable pictograms, plenty of empty parchment around them, no writing, no letters, no labels, no compass text. Edges of the parchment slightly curled and worn, isolated on a flat solid pure green (#00FF00) background, painterly fantasy storybook style."
+ },
+ {
+  "nome": "fase1_v008_cacos_s11",
+  "seed": 11,
+  "w": 1024,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_cacos_s11",
+  "prompt": "Eight separate sharp shards of broken stained glass from a rose window, pink, rose-gold and amber glass with thin lead lines, each shard clearly separated from the others with space between them, varied sizes and shapes, glowing slightly. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_cacos_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_cacos_s29",
+  "prompt": "Eight separate sharp shards of broken stained glass from a rose window, pink, rose-gold and amber glass with thin lead lines, each shard clearly separated from the others with space between them, varied sizes and shapes, glowing slightly. 2D hand-painted fantasy video game asset, painterly digital illustration, soft brush strokes, warm golden light from the left, crisp clean silhouette, centered, isolated on a flat solid pure green (#00FF00) background, no ground, no shadow on the background, no text."
+ },
+ {
+  "nome": "fase1_v008_rosacea_partida_s11",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_rosacea_partida_s11",
+  "prompt": "Edit this painted game background: the huge round rose window behind the statue is now shattered: many glass panes broken out and dark, jagged cracks spreading across the remaining pink and gold glass, a few fragments falling. Keep everything else exactly the same: statue, columns, stairs, floor, braziers, roses, sky, the same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v008_rosacea_partida_s29",
+  "ref": "ascensao_santuario_afrodite_C_s7.png",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v008_rosacea_partida_s29",
+  "prompt": "Edit this painted game background: the huge round rose window behind the statue is now shattered: many glass panes broken out and dark, jagged cracks spreading across the remaining pink and gold glass, a few fragments falling. Keep everything else exactly the same: statue, columns, stairs, floor, braziers, roses, sky, the same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ }
+]

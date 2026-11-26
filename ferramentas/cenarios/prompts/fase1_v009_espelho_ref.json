@@ -1,0 +1,74 @@
+[
+ {
+  "nome": "fase1_v009_espelho_vistas_s5",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 5,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_vistas_s5",
+  "prompt": "A clean orthographic turnaround reference sheet of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. Two views side by side at exactly the same scale, standing on the same ground line: on the left the FRONT view facing the mirror glass, on the right the SIDE view rotated 90 degrees showing the thin edge profile of the oval frame, the pivot pin and the fork prong. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_vistas_s17",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 17,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_vistas_s17",
+  "prompt": "A clean orthographic turnaround reference sheet of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. Two views side by side at exactly the same scale, standing on the same ground line: on the left the FRONT view facing the mirror glass, on the right the SIDE view rotated 90 degrees showing the thin edge profile of the oval frame, the pivot pin and the fork prong. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_vistas_s31",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 31,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_vistas_s31",
+  "prompt": "A clean orthographic turnaround reference sheet of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. Two views side by side at exactly the same scale, standing on the same ground line: on the left the FRONT view facing the mirror glass, on the right the SIDE view rotated 90 degrees showing the thin edge profile of the oval frame, the pivot pin and the fork prong. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_vistas_s47",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 47,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_vistas_s47",
+  "prompt": "A clean orthographic turnaround reference sheet of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. Two views side by side at exactly the same scale, standing on the same ground line: on the left the FRONT view facing the mirror glass, on the right the SIDE view rotated 90 degrees showing the thin edge profile of the oval frame, the pivot pin and the fork prong. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_partes_s5",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 5,
+  "w": 1024,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_partes_s5",
+  "prompt": "An exploded view reference of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. The three parts are shown separated and floating apart along a vertical line, same scale, front view: at the bottom the fixed part (marble pedestal with the bronze fork bracket), in the middle the rotating part (the empty oval gilded frame with its two pivot pins), and at the top the separate oval reflective glass plate. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_partes_s17",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 17,
+  "w": 1024,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_partes_s17",
+  "prompt": "An exploded view reference of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. The three parts are shown separated and floating apart along a vertical line, same scale, front view: at the bottom the fixed part (marble pedestal with the bronze fork bracket), in the middle the rotating part (the empty oval gilded frame with its two pivot pins), and at the top the separate oval reflective glass plate. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_34_s5",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 5,
+  "w": 1024,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_34_s5",
+  "prompt": "A single clean three-quarter view of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. Seen from slightly to the side so both the reflective glass and the side profile with the pivot pin are visible, centered, whole object visible. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ },
+ {
+  "nome": "fase1_v009_espelho_34_s17",
+  "ref": "ascensao_espelho_jardim_ref.png",
+  "seed": 17,
+  "w": 1024,
+  "h": 1024,
+  "prefixo": "Ascensao_Cenarios/fase1_v009_espelho_34_s17",
+  "prompt": "A single clean three-quarter view of the same rotating mirror object as the reference image: a white marble pedestal with a carved Greek key band, a bronze U-shaped fork bracket on a round bronze base, and an oval gilded bronze frame with small rose ornaments and a pearl on top, holding a clear silvery-blue reflective glass. The oval frame is held between the two prongs of the fork by two short round bronze pivot pins at the middle of its left and right edges, so it can tilt around that horizontal axis. Seen from slightly to the side so both the reflective glass and the side profile with the pivot pin are visible, centered, whole object visible. Same hand-painted fantasy storybook game asset style, colors and warm light as the reference. Plain flat light grey background, the whole object fully visible with margin, no shadow on the background, no text, no labels."
+ }
+]

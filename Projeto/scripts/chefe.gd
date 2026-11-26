@@ -13,6 +13,7 @@ signal bloqueou
 signal furia  # meia vida (Zeus passa a lançar dois raios)
 signal preparando   # começou o aviso de um ataque
 signal abriu_guarda # entrou na recuperação (abertura)
+signal piso_atingido # chegou a vida_minima (Afrodite: começa a contenção)
 
 @export var nome_exibicao: String = "Afrodite"
 @export var personagem: String = "afrodite"
@@ -66,6 +67,12 @@ const ALTURA_ESFERA := 36.0   # altura do centro da esfera de Afrodite (acima do
 const ALTURA_ONDA := 44.0
 var vida: int
 var derrotado: bool = false
+## Piso de vida (Afrodite = 1): golpe nenhum, por mais forte, passa daqui; ao chegar emite piso_atingido uma vez.
+var vida_minima: int = 0
+var _piso_emitido: bool = false
+## Contido: parado, sem atacar e sem levar dano (cena da contenção; o golpe final vem da narrativa).
+var contido: bool = false
+var desintegracao_adiada: String = ""  # narrativa de Afrodite: ela se desfaz só depois da última fala
 ## Morte do chefe: o corpo se desfaz no elemento do deus ("afrodite" corações e pétalas, "ares" brasas e cinzas,
 ## "hades" névoa verde, "poseidon" água que despenca em respingos, "zeus" faíscas e arcos elétricos).
 ## A arena define pelo fase_id; vazio = morte comum (só a pose de derrota).
@@ -189,6 +196,8 @@ func _physics_process(delta: float) -> void:
 	sprite.position.x = lerpf(sprite.position.x, desloc * _k(), 0.3)
 	if derrotado:
 		_atualizar_desfazer(delta); move_and_slide(); return
+	if contido:
+		fase = Fase.ESPERA; velocity.x = 0.0; _animar("parado", 0.6); move_and_slide(); queue_redraw(); return
 	var j := _jogador()
 	if j == null:
 		_animar("parado"); move_and_slide(); return
@@ -353,8 +362,9 @@ func _soltar_onda() -> void:
 	Efeitos.tremer(5.0, 0.25)
 
 func receber_dano(quantidade: int) -> bool:
-	if derrotado or _protecao > 0 or quantidade <= 0:
+	if derrotado or _protecao > 0 or quantidade <= 0 or contido:
 		return false
+	if vida_minima > 0 and vida <= vida_minima: return false
 	var j := _jogador()
 	var dir: float = signf(global_position.x - j.global_position.x) if j else -lado
 	if escudo_frontal and fase != Fase.RECUPERANDO and j and signf(j.global_position.x - global_position.x) == lado:
@@ -368,7 +378,7 @@ func receber_dano(quantidade: int) -> bool:
 		if "velocity" in j: j.velocity.x = lado * 380.0
 		bloqueou.emit(); bloqueios_total += 1
 		return false
-	vida = maxi(vida - quantidade, 0)
+	vida = maxi(vida - quantidade, vida_minima)
 	_protecao = 0.35; _flash = 0.25
 	_recuo = dir * (90.0 if vida_maxima > 6 else 240.0)  # chefes recuam pouco, inimigos comuns mais
 	Efeitos.impacto(global_position + Vector2(-dir * 20, -95 * _k()), Color(1, 0.85, 0.45), vida == 0)
@@ -376,6 +386,8 @@ func receber_dano(quantidade: int) -> bool:
 	if raio_duplo and not _furioso and vida <= vida_maxima / 2 and vida > 0:
 		_furioso = true; furia.emit()
 		if _tem("furia"): _pose_furia = 1.2  # postura de fúria (peito aberto, cajado erguido) antes do 1º raio duplo
+	if vida_minima > 0 and vida == vida_minima and not _piso_emitido:
+		_piso_emitido = true; piso_atingido.emit()
 	if vida == 0:
 		derrotado = true
 		remove_from_group(&"inimigos")

@@ -32,7 +32,7 @@ func _ready() -> void:
 		var b: Button = botoes[i][0]; b.text = botoes[i][1]
 		b.position = Vector2(x, 252 + i * 62); b.size = Vector2(340, 54)
 	var concluida: bool = estado.jornada_concluida
-	var tem_jogo: bool = estado.cena_atual != "" or estado.checkpoint_ativo or concluida
+	var tem_jogo: bool = estado.cena_atual != "" or concluida
 	if concluida: $Continuar.text = "Rever o final"
 	$Continuar.disabled = not tem_jogo
 	$Continuar.pressed.connect(continuar)
@@ -72,11 +72,9 @@ func continuar() -> void:
 		estado.ramo_final = ""; get_tree().change_scene_to_file("res://cenas/historia/epilogo.tscn"); return
 	if estado.cena_atual != "":
 		get_tree().change_scene_to_file(estado.cena_atual)
-	elif estado.checkpoint_ativo:
-		get_tree().change_scene_to_file("res://cenas/teste_afrodite.tscn")
 
 func novo() -> void:
-	if estado.cena_atual != "" or estado.checkpoint_ativo or estado.jornada_concluida:
+	if estado.cena_atual != "" or estado.jornada_concluida:
 		$ConfirmarNovo.popup_centered()
 	else:
 		_abrir_escolha()

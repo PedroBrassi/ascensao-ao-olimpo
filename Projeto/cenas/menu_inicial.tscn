@@ -76,7 +76,7 @@ offset_top = 285.0
 offset_right = 840.0
 offset_bottom = 340.0
 theme_override_font_sizes/font_size = 23
-text = "Continuar do checkpoint"
+text = "Continuar"
 [node name="Novo" type="Button" parent="."]
 offset_left = 440.0
 offset_top = 355.0
@@ -108,6 +108,6 @@ text = "A/D: mover · Espaço: pular · J: atacar · Esc: pausa"
 [node name="ConfirmarNovo" type="ConfirmationDialog" parent="."]
 title = "Começar do zero?"
 size = Vector2i(520, 150)
-dialog_text = "O checkpoint salvo será substituído por uma nova tentativa."
+dialog_text = "O progresso salvo será substituído por uma nova tentativa."
 ok_button_text = "Começar do zero"
 cancel_button_text = "Cancelar"

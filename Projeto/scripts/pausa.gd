@@ -25,7 +25,7 @@ func retomar() -> void:
 
 func voltar_menu() -> void:
 	var estado = get_node("/root/EstadoTeste")
-	if estado.checkpoint_ativo: estado.salvar()
+	estado.salvar()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn")
 

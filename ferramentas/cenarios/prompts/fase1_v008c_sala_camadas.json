@@ -1,0 +1,38 @@
+[
+ {
+  "nome": "fase1_v008c_sala_sem_porta_s11",
+  "ref": "ascensao_sala_v008_s53.png",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v008c_sala_sem_porta_s11",
+  "prompt": "Edit this painted game background: remove the arched doorway and its dark door on the far right side, and continue the same pale rose marble wall there with one more slender white column with climbing roses and an empty wall panel. Keep the window, the sunbeams, the mirrors, the columns, the roses and the floor exactly the same, with the same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v008c_sala_sem_porta_s29",
+  "ref": "ascensao_sala_v008_s53.png",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v008c_sala_sem_porta_s29",
+  "prompt": "Edit this painted game background: remove the arched doorway and its dark door on the far right side, and continue the same pale rose marble wall there with one more slender white column with climbing roses and an empty wall panel. Keep the window, the sunbeams, the mirrors, the columns, the roses and the floor exactly the same, with the same hand-painted style, colors, lighting, perspective and composition. No people, no text."
+ },
+ {
+  "nome": "fase1_v008c_sala_frente_s11",
+  "ref": "ascensao_sala_v008_s53.png",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v008c_sala_frente_s11",
+  "prompt": "Edit this painted game background: replace the whole image with a perfectly flat solid pure blue chroma key color (#0000FF), EXCEPT for new foreground elements at the very bottom: a low cluster of pink rose bushes with leaves in the bottom-left corner and another smaller one in the bottom-right corner, close to the viewer, slightly out of focus, warm backlight. Keep the same hand-painted style and colors. No people, no text."
+ },
+ {
+  "nome": "fase1_v008c_sala_frente_s29",
+  "ref": "ascensao_sala_v008_s53.png",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Camadas/fase1_v008c_sala_frente_s29",
+  "prompt": "Edit this painted game background: replace the whole image with a perfectly flat solid pure blue chroma key color (#0000FF), EXCEPT for new foreground elements at the very bottom: a low cluster of pink rose bushes with leaves in the bottom-left corner and another smaller one in the bottom-right corner, close to the viewer, slightly out of focus, warm backlight. Keep the same hand-painted style and colors. No people, no text."
+ }
+]

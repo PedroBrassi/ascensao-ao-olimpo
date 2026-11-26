@@ -16,7 +16,7 @@ const POS_ESPELHO := Vector2(345, 574)
 ##   entrada: objetivo da história (achar o espelho) → mover (some quando anda) → espelho (girar junto ao objeto;
 ##   o disco do portal pulsa "LEVE A LUZ ATÉ AQUI"; 2 giros sem acertar = dica) → confirmação (luz, som, mensagem,
 ##   placa "FALTA: VENCER O ESPINHEIRO") → pular a coluna caída (antes do perigo) → combate (aviso, guarda aberta,
-##   dica do erro) → saída (placa "SANTUÁRIO DE AFRODITE →" e objetivo ligando à busca por respostas).
+##   dica do erro) → saída (placa "GALERIA DOS ESPELHOS →" e objetivo ligando à busca por respostas).
 const COLUNA := Vector2(535, 574)       # coluna de mármore caída: o pulo é ensinado aqui, antes do Espinheiro
 const CAMADA_COLUNA := 32               # só o herói colide (o Espinheiro passa por ela)
 var _giros := 0; var _estado_espelho := -1; var _perto_espelho := false; var _portal_avisado := false; var _andou := false
@@ -60,10 +60,6 @@ func _ready() -> void:
 	_estilizar_resultado()
 	Audio.musica("afrodite"); Audio.ligar_botoes($HUD/Resultado)
 	inimigo.get_node("DeteccaoJogador").mostrar_area = false
-	var estado = get_node("/root/EstadoTeste")
-	if estado.checkpoint_ativo:
-		jogador.ponto_de_retorno = estado.posicao_checkpoint
-		jogador.global_position = estado.posicao_checkpoint
 
 ## Travessia: o herói caminha para dentro do redemoinho, encolhe e some; a luz rosa toma a tela e leva ao Santuário.
 func atravessar_portal(depois: Callable) -> void:
@@ -126,8 +122,8 @@ func _tutorial_exploracao() -> void:
 	# saída: quando o portal libera, diz para onde ele leva
 	if $Encontro.portal_aberto and not _portal_avisado:
 		_portal_avisado = true
-		$Portal/Legenda.text = "SANTUÁRIO DE AFRODITE  →"
-		hud.dica("O portal leva ao Santuário de Afrodite.", 4.0)
+		$Portal/Legenda.text = "GALERIA DOS ESPELHOS  →"
+		hud.dica("O portal leva à Galeria dos Espelhos, no caminho do Santuário de Afrodite.", 4.0)
 		_atualizar_objetivo(7.0)
 
 func cas_shader() -> Shader: return load("res://shaders/ceu_vivo.gdshader")
@@ -138,7 +134,7 @@ func _atualizar_objetivo(dur: float = 5.0) -> void:
 	elif not inimigo.derrotado:
 		hud.mostrar_objetivo("O portal despertou. Vença o Espinheiro que guarda a passagem: observe o aviso, desvie e contra-ataque.", dur)
 	else:
-		hud.mostrar_objetivo("Entre no portal: ele leva ao Santuário de Afrodite, onde estão os espelhos que viram aquela noite.", dur)
+		hud.mostrar_objetivo("Entre no portal: ele leva à Galeria dos Espelhos, a caminho do Santuário de Afrodite e dos espelhos que viram aquela noite.", dur)
 
 func _espelho_ativado() -> void:
 	EstadoTeste.espelho_resolvido = true; EstadoTeste.salvar()
@@ -241,8 +237,5 @@ func _process(_delta: float) -> void:
 	$HUD/Painel/BarraVida.max_value = jogador.vida_maxima
 	$HUD/Painel/BarraVida.value = jogador.vida
 	$HUD/Painel/Vida.text = "DERROTA — pressione R para tentar novamente" if jogador.derrotado else "VIDA %d / %d%s" % [jogador.vida, jogador.vida_maxima, " · proteção temporária" if jogador.invulneravel() else ""]
-
-	if get_node("/root/EstadoTeste").checkpoint_ativo and not jogador.derrotado:
-		$HUD/Painel/Vida.text += " · checkpoint ativo"
 
 	$HUD/Painel/Salvamento.text = get_node("/root/EstadoTeste").mensagem

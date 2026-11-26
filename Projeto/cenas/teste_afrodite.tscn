@@ -13,12 +13,7 @@
 [ext_resource type="Script" path="res://scripts/encontro.gd" id="10_encounter"]
 [ext_resource type="Script" path="res://scripts/portal_jardim.gd" id="11_portal"]
 
-[ext_resource type="Texture2D" path="res://assets/cenario/objetos/afrodite_ponto_de_controle.png" id="12_checkpoint"]
-
 [ext_resource type="PackedScene" path="res://cenas/pausa.tscn" id="13_pause"]
-
-[sub_resource type="RectangleShape2D" id="CheckpointShape"]
-size = Vector2(28, 80)
 
 [sub_resource type="RectangleShape2D" id="PortalShape"]
 size = Vector2(70, 130)
@@ -273,35 +268,6 @@ offset_right = 820.0
 offset_bottom = 485.0
 theme_override_font_sizes/font_size = 22
 text = "Jogar novamente · R"
-
-
-[node name="Checkpoint" type="Area2D" parent="."]
-position = Vector2(470, 574)
-z_index = -1
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-
-[node name="Visual" type="Sprite2D" parent="Checkpoint"]
-position = Vector2(0, -44)
-scale = Vector2(0.07878245299910475, 0.07878245299910475)
-modulate = Color(0.5, 0.5, 0.65, 0.7)
-texture = ExtResource("12_checkpoint")
-
-[node name="Colisao" type="CollisionShape2D" parent="Checkpoint"]
-position = Vector2(0, -40)
-shape = SubResource("CheckpointShape")
-
-[node name="Legenda" type="Label" parent="Checkpoint"]
-offset_left = -85.0
-offset_top = -125.0
-offset_right = 85.0
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(1, 0.85, 0.65, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.07, 1)
-theme_override_constants/outline_size = 4
-horizontal_alignment = 1
-text = "PONTO SEGURO"
 
 
 [node name="Salvamento" type="Label" parent="HUD/Painel"]

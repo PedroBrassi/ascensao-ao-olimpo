@@ -57,6 +57,9 @@ var _reserva: Array = []   # inimigos que só entram quando os outros caem (um d
 var _fogo: StaticBody2D
 var _portal_aberto: bool = false
 var _tempo: float = 0.0
+var _cen: Node2D          # nó dos fundos (a narrativa põe a rosácea escura/partida aqui)
+var _mapa_visto: bool = false
+var _narr: Node2D         # narrativa do Santuário de Afrodite (scripts/narrativa_afrodite.gd)
 const PORTAL_X := 1060.0
 const TELA := Vector2(1280, 720)
 
@@ -69,7 +72,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	var cam := Camera2D.new(); cam.position = TELA / 2; add_child(cam); cam.make_current()
-	var cen := Node2D.new(); cen.z_index = -10; add_child(cen)
+	var cen := Node2D.new(); cen.z_index = -10; add_child(cen); _cen = cen
 	var bg := ColorRect.new(); bg.color = cor_fundo; bg.size = TELA; bg.z_index = -1; cen.add_child(bg)
 	for i in fundos.size():
 		var fator: float = paralaxe[i] if i < paralaxe.size() else 0.0
@@ -124,6 +127,8 @@ func _ready() -> void:
 	_ambiente()
 	_montar_hud()
 	_lembrar_poder.call_deferred()
+	if fase_id == "afrodite" and inimigos_config.is_empty():  # conversa, contenção, preço e mapa (Área 02 do PDF)
+		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_afrodite.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if EstadoTeste.entrada_pendente != "":
 		var ep: String = EstadoTeste.entrada_pendente
 		EstadoTeste.entrada_pendente = ""
@@ -134,7 +139,7 @@ func _ready() -> void:
 		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
 		elif fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
 		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
-		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "O portão de Ares se fechou atrás de você")
+		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "A fortaleza de Ares guarda a estrada para o Olimpo" if not inimigos_config.is_empty() else "O portão de Ares se fechou atrás de você")
 		else: hud.entrada(Color(1, 0.8, 0.55, 1.0), titulo, "Afrodite guarda os espelhos que viram aquela noite" if fase_id == "afrodite" else "")
 		if chefe and inimigos_config.is_empty(): chefe.tempo = 2.2  # o chefe espera o nome do lugar aparecer antes do primeiro golpe
 	if inimigos_config.is_empty():
@@ -145,6 +150,7 @@ func _ready() -> void:
 		chefe.furia.connect(func(): hud.dica("%s furioso: agora são dois raios." % chefe.nome_exibicao, 3.5); Efeitos.tremer(12.0, 0.5); Audio.tocar("raio_queda", -2.0))
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(_derrota)
+	if _narr: _narr.iniciar(self)
 
 ## Primeira linha em que a maior parte do piso já é opaca (margem transparente/borda de cima da arte).
 func _topo_piso(tex: Texture2D) -> float:
@@ -273,8 +279,11 @@ func _vitoria() -> void:
 	resultado = "vitoria"; hud.bloquear_pausa = true
 	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
 	if jogador.has_node("Visual"): jogador.get_node("Visual").modulate = Color.WHITE  # não congela no pisca da invulnerabilidade
-	if _portal_t: get_tree().create_timer(1.3).timeout.connect(_portal_t.cair)  # o portão do próximo deus cai do céu
-	await get_tree().create_timer(2.9 if fase_id == "zeus" else 2.4).timeout  # o deus se desfaz no elemento (Zeus: antes a queda e a tempestade enfraquecendo)
+	if _narr:  # Afrodite: espelhos partem, a perda, a última fala e só então ela se desfaz; o portal cai depois do mapa
+		await _narr.preco()
+	else:
+		if _portal_t: get_tree().create_timer(1.3).timeout.connect(_portal_t.cair)  # o portão do próximo deus cai do céu
+		await get_tree().create_timer(2.9 if fase_id == "zeus" else 2.4).timeout  # o deus se desfaz no elemento (Zeus: antes a queda e a tempestade enfraquecendo)
 	_brilho = 1.0
 	EstadoTeste.fase_essencia = maxi(EstadoTeste.fase_essencia, chefe.indice_essencia)
 	Audio.tocar("selo_absorver")
@@ -293,6 +302,7 @@ func _texto_poder_novo() -> String:
 	if novo == "" or novo == "zeus": return "Uma nova marca percorre o corpo do mortal."
 	var antigo: String = EstadoTeste.PODERES.get(EstadoTeste.fase_essencia - 1, "")
 	var t := "Novo poder até o fim da próxima fase: %s (%s)." % [EstadoTeste.NOMES_PODER[novo], Controles.tecla("magia")]
+	if fase_id == "afrodite": t += "\nPerdeu: o som da risada da sua mãe."
 	if antigo != "": t += "\n%s se apagou." % {"afrodite": "A Bênção de Afrodite", "ares": "O Escudo de Ares", "hades": "O Passo das Sombras", "poseidon": "O Salto da Maré"}[antigo]
 	return t
 
@@ -339,10 +349,18 @@ func _continuar() -> void:
 	match resultado:
 		"vitoria":
 			if is_instance_valid(_portal_t) and _portal_t.estado == 0:
-				hud._resultado.hide(); hud.bloquear_pausa = false
+				if _mapa_visto: return
+				hud._resultado.hide()
+				if _narr:  # mapa da rota e a voz; depois o portal de Ares cai e abre
+					_mapa_visto = true
+					await _narr.mapa()
+					_portal_t.cair(); await get_tree().create_timer(1.1).timeout
+				hud.bloquear_pausa = false
 				jogador.set_physics_process(true)
+				if jogador.has_node("Ataque"): jogador.get_node("Ataque").set_physics_process(true)
 				_portal_t.abrir()
-				hud.mostrar_objetivo("O portal se abriu: entre nele para seguir.", 4.0)
+				if _narr: hud.mostrar_objetivo("Siga para a fortaleza de Ares: ela controla a estrada até o Olimpo.", 6.0)
+				else: hud.mostrar_objetivo("O portal se abriu: entre nele para seguir.", 4.0)
 			elif not is_instance_valid(_portal_t): get_tree().change_scene_to_file(proxima_cena)
 		"fim_tentativas": get_tree().change_scene_to_file(inicio_fase if inicio_fase != "" else scene_file_path)
 		_: get_tree().reload_current_scene()
