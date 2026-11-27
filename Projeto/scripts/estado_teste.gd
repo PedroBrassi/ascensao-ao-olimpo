@@ -20,6 +20,7 @@ var dica_mostrada: bool = false  # dica de controles só na primeira vez
 var checkpoint_ativo: bool = false
 const JARDIM := "res://cenas/teste_afrodite.tscn"
 var inimigo_derrotado: bool = false   # Espinheiro do Jardim vencido (salvo; antes dependia do checkpoint)
+var corrente_estige: bool = false     # corrente do rio partida (primeiro desafio do Estige, três bloqueios)
 var sala_espelhos: bool = false       # porta do Galeria dos Espelhos aberta (dois espelhos)
 var conversa_afrodite: bool = false   # conversa antes da luta já vista (não repete ao morrer ou retomar)
 var espelho_resolvido: bool = false   # puzzle do Jardim
@@ -86,12 +87,12 @@ func limpar() -> void:
 	fase_essencia = 0; jornada_concluida = false
 	tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
 	checkpoint_ativo = false
-	inimigo_derrotado = false; espelho_resolvido = false; sala_espelhos = false; conversa_afrodite = false
+	inimigo_derrotado = false; espelho_resolvido = false; sala_espelhos = false; conversa_afrodite = false; corrente_estige = false
 	carregado = false
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": false, "inimigo_derrotado": inimigo_derrotado, "sala_espelhos": sala_espelhos, "conversa_afrodite": conversa_afrodite, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido, "dificuldade": dificuldade}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": false, "inimigo_derrotado": inimigo_derrotado, "sala_espelhos": sala_espelhos, "conversa_afrodite": conversa_afrodite, "corrente_estige": corrente_estige, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido, "dificuldade": dificuldade}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -138,7 +139,7 @@ func carregar() -> bool:
 	dificuldade = 0
 	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false; espelho_resolvido = false
 	checkpoint_ativo = false
-	inimigo_derrotado = false; sala_espelhos = false; conversa_afrodite = false
+	inimigo_derrotado = false; sala_espelhos = false; conversa_afrodite = false; corrente_estige = false
 	carregado = false
 	var dados: Dictionary = _ler(_arquivo)
 	var recuperado: bool = false
@@ -151,6 +152,7 @@ func carregar() -> bool:
 	inimigo_derrotado = dados.inimigo_derrotado
 	sala_espelhos = dados.get("sala_espelhos", false) == true
 	conversa_afrodite = dados.get("conversa_afrodite", false) == true
+	corrente_estige = dados.get("corrente_estige", false) == true
 	var fe = dados.get("fase_essencia", 0)  # opcional: saves antigos não têm
 	fase_essencia = clampi(int(fe), 0, 6) if typeof(fe) in [TYPE_INT, TYPE_FLOAT] else 0
 	var te = dados.get("tentativas", TENTATIVAS_POR_FASE)

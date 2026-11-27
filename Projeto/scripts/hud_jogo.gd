@@ -131,8 +131,9 @@ func _ha_aviso() -> bool:
 		if "fase" in e and e.fase in [1, 2] and not e.derrotado: return true
 	return not get_tree().get_nodes_in_group(&"raios_marcados").is_empty()
 
-func dica(texto: String, duracao: float = 4.0, chave: String = "", fixa: bool = false) -> void:
-	if not EstadoTeste.com_dicas(): return  # Médio e Difícil: sem dicas
+## sempre = true: aparece em qualquer dificuldade (ajuda depois de erros repetidos, ex.: corrente do Estige).
+func dica(texto: String, duracao: float = 4.0, chave: String = "", fixa: bool = false, sempre: bool = false) -> void:
+	if not sempre and not EstadoTeste.com_dicas(): return  # Médio e Difícil: sem dicas
 	if chave != "":
 		if EstadoTeste.dicas_vistas.has(chave): return
 		EstadoTeste.dicas_vistas[chave] = true

@@ -45,14 +45,16 @@ func _baixar() -> void:
 	ativo = 0.0; recarga = RECARGA
 
 ## Chamado pelo protagonista quando um golpe o atingiria: bloqueia se o escudo estiver erguido.
-func tentar_bloquear() -> bool:
+## firme = true (corrente do Estige): o herói finca os pés — sem o recuo que os golpes de combate dão.
+func tentar_bloquear(firme: bool = false) -> bool:
 	if ativo <= 0.0: return false
 	_flash = 1.0
 	var lado: float = signf(jogador.get_node("Visual").scale.x)
 	Audio.tocar("escudo_bloqueio", 0.0, 0.06)
 	Efeitos.faiscas(jogador.global_position + Vector2(lado * 34, -80), Color(1, 0.75, 0.35), 18)
 	Efeitos.tremer(4.0, 0.12)
-	if jogador.has_method("empurrar"): jogador.empurrar(Vector2(-lado * 160.0, -60.0), 0.15)
+	if firme: jogador.velocity = Vector2.ZERO; Efeitos.tremer(6.0, 0.15)
+	elif jogador.has_method("empurrar"): jogador.empurrar(Vector2(-lado * 160.0, -60.0), 0.15)
 	bloqueou.emit()
 	return true
 

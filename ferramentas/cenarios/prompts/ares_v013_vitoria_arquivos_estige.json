@@ -1,0 +1,119 @@
+[
+ {
+  "nome": "ares_v013_arena_ruinas_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_arena_ruinas_s7",
+  "prompt": "The same fortress arena as the reference image, same camera, framing and floor, right after the war god died: the giant statue of Ares is cracked, its head and spear arm broken off; the iron gate on the left is buried under collapsed stones and dust; behind, the high rampart road has collapsed into rubble; on the far right, a large breach has opened in the fortress wall at floor level, showing dark stone stairs going down into the fortress; drifting dust and ash in the air, embers dying out. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_arena_ruinas_s19",
+  "seed": 19,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_arena_ruinas_s19",
+  "prompt": "The same fortress arena as the reference image, same camera, framing and floor, right after the war god died: the giant statue of Ares is cracked, its head and spear arm broken off; the iron gate on the left is buried under collapsed stones and dust; behind, the high rampart road has collapsed into rubble; on the far right, a large breach has opened in the fortress wall at floor level, showing dark stone stairs going down into the fortress; drifting dust and ash in the air, embers dying out. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_bloco_s3",
+  "seed": 3,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_bloco_s3",
+  "prompt": "A single large broken block of dark stone from a giant statue (part of a bronze-trimmed shoulder with cracked edges), isolated in the center on a perfectly flat pure green background (#00FF00), game sprite, full object visible with margin, no shadow on the background. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_bloco_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_bloco_s29",
+  "prompt": "A single large broken block of dark stone from a giant statue (part of a bronze-trimmed shoulder with cracked edges), isolated in the center on a perfectly flat pure green background (#00FF00), game sprite, full object visible with margin, no shadow on the background. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_arquivos_s5",
+  "seed": 5,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_arquivos_s5",
+  "prompt": "A new location inside the same fortress: a dark military archive hall seen from the side like a 2D platform game level. A long stone room with wooden shelves full of scrolls and bronze tablets on the back wall. On the left, a huge old torn war banner hangs from the wall, embroidered with a single bronze leaf emblem. In the middle, a heavy stone table with an open ledger, a candle and an old map. On the right, an archway with stone stairs going down into a dark passage lit by a faint green glow from below. A flat stone floor along the bottom quarter, open space for gameplay, warm torch light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_arquivos_s23",
+  "seed": 23,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_arquivos_s23",
+  "prompt": "A new location inside the same fortress: a dark military archive hall seen from the side like a 2D platform game level. A long stone room with wooden shelves full of scrolls and bronze tablets on the back wall. On the left, a huge old torn war banner hangs from the wall, embroidered with a single bronze leaf emblem. In the middle, a heavy stone table with an open ledger, a candle and an old map. On the right, an archway with stone stairs going down into a dark passage lit by a faint green glow from below. A flat stone floor along the bottom quarter, open space for gameplay, warm torch light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_arquivos_s41",
+  "seed": 41,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_arquivos_s41",
+  "prompt": "A new location inside the same fortress: a dark military archive hall seen from the side like a 2D platform game level. A long stone room with wooden shelves full of scrolls and bronze tablets on the back wall. On the left, a huge old torn war banner hangs from the wall, embroidered with a single bronze leaf emblem. In the middle, a heavy stone table with an open ledger, a candle and an old map. On the right, an archway with stone stairs going down into a dark passage lit by a faint green glow from below. A flat stone floor along the bottom quarter, open space for gameplay, warm torch light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_estandarte_s11",
+  "seed": 11,
+  "w": 1024,
+  "h": 768,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_estandarte_s11",
+  "prompt": "Close-up illustration of an old torn red war banner hanging from a bronze pole, embroidered in the middle with a single bronze leaf emblem with fine veins, the same leaf shape as a small pendant; dust, frayed edges, warm torch light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_estandarte_s37",
+  "seed": 37,
+  "w": 1024,
+  "h": 768,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_estandarte_s37",
+  "prompt": "Close-up illustration of an old torn red war banner hanging from a bronze pole, embroidered in the middle with a single bronze leaf emblem with fine veins, the same leaf shape as a small pendant; dust, frayed edges, warm torch light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_registro_s13",
+  "seed": 13,
+  "w": 1024,
+  "h": 768,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_registro_s13",
+  "prompt": "Close-up illustration of an old military ledger lying open on a stone table: handwritten columns in an unknown ancient script, a small drawing of a bronze leaf in the margin, and an old map pinned beside it showing a black river, a city of the dead and a path down to a sea coast; candle light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_registro_s31",
+  "seed": 31,
+  "w": 1024,
+  "h": 768,
+  "ref": "ascensao_arena_ares_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_registro_s31",
+  "prompt": "Close-up illustration of an old military ledger lying open on a stone table: handwritten columns in an unknown ancient script, a small drawing of a bronze leaf in the margin, and an old map pinned beside it showing a black river, a city of the dead and a path down to a sea coast; candle light. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_coluna_s9",
+  "seed": 9,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_estige_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_coluna_s9",
+  "prompt": "A single broken stone column stump with green moss and a cracked capital lying beside it, isolated in the center on a perfectly flat pure magenta background (#FF00FF), game sprite, full object visible with margin, no shadow on the background. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v013_coluna_s27",
+  "seed": 27,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_estige_ref.png",
+  "prefixo": "Ascensao_Cenarios/ares_v013_coluna_s27",
+  "prompt": "A single broken stone column stump with green moss and a cracked capital lying beside it, isolated in the center on a perfectly flat pure magenta background (#FF00FF), game sprite, full object visible with margin, no shadow on the background. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ }
+]

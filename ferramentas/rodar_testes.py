@@ -58,7 +58,20 @@ TESTES = [
     ("poderes: passo das sombras", "hades", 60, "teste_poderes.gd", ["passo"], ["poder=hades", "em névoa=true", "passou do chefe=true", "dano na névoa=0", "empurrão de onda na névoa=false", "recarga logo depois=true"]),
     ("poderes: salto da maré", "zeus", 60, "teste_poderes.gd", ["salto"], ["poder=poseidon", "usado no ar=true", "volta ao tocar o chão=true"]),
     ("ares ciclo", "ares", 60, "teste_ares_ciclo.gd", [], ["estocada evitada=true", "contra-ataque acertou=true", "bloqueado=true"]),
-    ("ares vitória", "ares", 60, "teste_ares_vitoria.gd", [], ["essencia=2", "cena depois = res://cenas/areas/area05_hades.tscn"]),
+    ("ares vitória", "ares", 60, "teste_ares_vitoria.gd", [], ["essencia=2", "cena salva = res://cenas/areas/sala_arquivos.tscn"]),
+    ("ares narrativa golpe forte e tecla presa 30 fps", "ares", 30, "teste_ares_narrativa.gd", ["forte"], ["vida após o golpe=1", "piso 1×", "rendição 1×", "golpes finais=1", "morreu 1×", "painel 1×", "Perdeu: o medo que o fazia recuar", "essência=2 poder=ares", "dano depois=false", "cena salva=sala_arquivos.tscn", "Antes eu recuava.", "Antes você tinha medo.", "não recuou=true", "Desça pela brecha", "Falta examinar o registro", "Cidade dos Condenados.' (HUD", "corrente=true", "tecla presa: 0, solta: 0", "dica do golpe=true"]),
+    ("ares narrativa golpe forte 60 fps", "ares", 60, "teste_ares_narrativa.gd", ["forte"], ["vida após o golpe=1", "piso 1×", "rendição 1×", "golpes finais=1", "morreu 1×", "painel 1×", "Perdeu: o medo que o fazia recuar", "essência=2 poder=ares", "dano depois=false", "cena salva=sala_arquivos.tscn", "Antes eu recuava.", "Antes você tinha medo.", "não recuou=true", "Desça pela brecha", "Falta examinar o registro", "Cidade dos Condenados.' (HUD", "corrente=true", "tecla presa: 0, solta: 0", "dica do golpe=true"]),
+    ("ares narrativa dois acertos", "ares", 30, "teste_ares_narrativa.gd", ["simultaneos"], ["vida após o golpe=1", "piso 1×", "rendição 1×", "golpes finais=1", "morreu 1×", "painel 1×", "Perdeu: o medo que o fazia recuar", "essência=2 poder=ares", "dano depois=false", "cena salva=sala_arquivos.tscn", "Antes eu recuava.", "Antes você tinha medo.", "não recuou=true", "Desça pela brecha", "Falta examinar o registro", "Cidade dos Condenados.' (HUD", "corrente=true"]),
+    ("ares narrativa pulando com Esc", "ares", 30, "teste_ares_narrativa.gd", ["esc"], ["vida após o golpe=1", "piso 1×", "rendição 1×", "golpes finais=1", "morreu 1×", "painel 1×", "Perdeu: o medo que o fazia recuar", "essência=2 poder=ares", "dano depois=false", "cena salva=sala_arquivos.tscn", "Antes eu recuava.", "Antes você tinha medo.", "não recuou=true", "Desça pela brecha", "Falta examinar o registro", "Cidade dos Condenados.' (HUD", "corrente=true", "após Esc: 0"]),
+    ("ares narrativa concessão única", "ares", 30, "teste_ares_narrativa.gd", ["unica"], ["vida após o golpe=1", "piso 1×", "rendição 1×", "golpes finais=1", "morreu 1×", "painel 1×", "Perdeu: o medo que o fazia recuar", "essência=2 poder=ares", "dano depois=false", "cena salva=sala_arquivos.tscn", "Antes eu recuava.", "Antes você tinha medo.", "não recuou=true", "Desça pela brecha", "Falta examinar o registro", "Cidade dos Condenados.' (HUD", "corrente=true", "depois da 2ª vitória: 2"]),
+    ("ares narrativa sair pelo menu", "ares", 30, "teste_ares_narrativa.gd", ["menu"], ["cena salva=sala_arquivos.tscn", "Continuar → sala_arquivos.tscn", "essência=2 poder=ares"]),
+    ("estige corrente fácil 30 fps", "hades", 30, "teste_corrente_estige.gd", ["normal", "0"], ["acertos=3 erros=2", "4:ultimo Δx=0", "1:bloco Δx=0", "dica após 2 erros=true", "antes do golpe=true", "pronto nos avisos=[true, true, true, true, true]", "inimigos antes=0 depois=3", "salvo=true", "Derrote as almas", "vida 3→3", "com 'K'"]),
+    ("estige corrente médio 30 fps", "hades", 30, "teste_corrente_estige.gd", ["normal", "1"], ["acertos=3 erros=2", "4:ultimo Δx=0", "1:bloco Δx=0", "dica após 2 erros=true", "antes do golpe=true", "pronto nos avisos=[true, true, true, true, true]", "inimigos antes=0 depois=3", "salvo=true", "Derrote as almas", "vida 3→1", "com 'K'"]),
+    ("estige corrente difícil 60 fps", "hades", 60, "teste_corrente_estige.gd", ["normal", "2"], ["acertos=3 erros=2", "4:ultimo Δx=0", "1:bloco Δx=0", "dica após 2 erros=true", "antes do golpe=true", "pronto nos avisos=[true, true, true, true, true]", "inimigos antes=0 depois=3", "salvo=true", "Derrote as almas", "vida 3→1", "com 'K'"]),
+    ("estige corrente fácil 60 fps", "hades", 60, "teste_corrente_estige.gd", ["normal", "0"], ["acertos=3 erros=2", "4:ultimo Δx=0", "1:bloco Δx=0", "dica após 2 erros=true", "antes do golpe=true", "pronto nos avisos=[true, true, true, true, true]", "inimigos antes=0 depois=3", "salvo=true", "Derrote as almas", "vida 3→3", "com 'K'"]),
+    ("estige corrente remap 30 fps", "hades", 30, "teste_corrente_estige.gd", ["remap", "2"], ["acertos=3 erros=2", "4:ultimo Δx=0", "1:bloco Δx=0", "dica após 2 erros=true", "antes do golpe=true", "pronto nos avisos=[true, true, true, true, true]", "inimigos antes=0 depois=3", "salvo=true", "Derrote as almas", "vida 3→1", "com 'L'", "K com remap ergueu=false"]),
+    ("estige corrente remap 60 fps", "hades", 60, "teste_corrente_estige.gd", ["remap", "1"], ["acertos=3 erros=2", "4:ultimo Δx=0", "1:bloco Δx=0", "dica após 2 erros=true", "antes do golpe=true", "pronto nos avisos=[true, true, true, true, true]", "inimigos antes=0 depois=3", "salvo=true", "Derrote as almas", "vida 3→1", "com 'L'", "K com remap ergueu=false"]),
+    ("estige corrente já partida (salvo)", "hades", 30, "teste_corrente_estige.gd", ["salvo", "0"], ["corrente criada=false", "inimigos em cena=3"]),
     ("estige rota", "hades", 60, "teste_estige.gd", ["lateral"], ["saiu para res://cenas/chefes/chefe_hades.tscn"]),
     ("estige sem alavanca", "hades", 60, "teste_estige.gd", ["lateral_sem_alavanca"], ["não chegou à saída"]),
     ("estige trancada", "hades", 60, "teste_estige.gd", ["trancada"], ["alavanca abriu = false"]),
@@ -98,13 +111,16 @@ def pasta_dados() -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--godot", required=True); ap.add_argument("filtro", nargs="?", default="")
     ap.add_argument("--tempo", type=int, default=90, help="limite por teste (s)")
+    ap.add_argument("--de", type=int, default=0, help="roda a partir do teste N (contando de 0), para dividir em lotes")
+    ap.add_argument("--ate", type=int, default=10**6, help="para antes do teste N")
     a = ap.parse_args()
     dados = pasta_dados(); dados.mkdir(parents=True, exist_ok=True); save = dados / "progresso_v1.json"; opcoes = dados / "opcoes.cfg"
     reserva = save.read_bytes() if save.exists() else None
     reserva_op = opcoes.read_bytes() if opcoes.exists() else None  # o teste de controles troca teclas e salva
     falhas = 0; t0 = time.time()
     try:
-        for nome, sv, fps, script, args, esperado in TESTES:
+        for i, (nome, sv, fps, script, args, esperado) in enumerate(TESTES):
+            if not (a.de <= i < a.ate): continue
             if a.filtro and a.filtro.lower() not in nome.lower(): continue
             shutil.copyfile(SAVES / f"{sv}.json", save)
             cmd = [a.godot, "--headless", "--fixed-fps", str(fps), "--path", str(RAIZ), "-s", f"res://testes/{script}"] + (["--"] + args if args else [])

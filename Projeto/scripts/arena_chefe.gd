@@ -43,6 +43,9 @@ extends Node2D
 ## Saída por um portão físico em 3D (portao_ares_3d.gd) no lugar do portal de luz: x do centro do vão (0 = sem portão).
 ## Vencer abre a grade; a saída só libera quando a grade sobe acima da altura do herói.
 @export var portao_3d_x: float = 0.0
+## Estige: primeiro desafio do Escudo (corrente_estige.gd) antes dos inimigos, até a corrente partir (salvo).
+@export var desafio_corrente: bool = false
+var corrente: Node2D = null
 ## Script do portão (portao_ares_3d.gd = modelo inteiro em 3D; portao_s41.gd = grade 3D projetada na pintura s41).
 @export var portao_script: String = "res://scripts/portao_ares_3d.gd"
 var portao3d: Node2D = null
@@ -110,8 +113,9 @@ func _ready() -> void:
 		# Encontro de ensino da Bênção (Ares): um "vigia" parado atrás de uma muralha de fogo; os inimigos marcados
 		# "depois" só chegam quando ele cai. Sem a bênção (save sem Afrodite), tudo vira encontro normal.
 		var ensino: bool = EstadoTeste.tem_bencao() and inimigos_config.any(func(c): return c.get("vigia", false))
+		var desafio: bool = desafio_corrente and not EstadoTeste.corrente_estige and EstadoTeste.poder_atual() == "ares"
 		for cfg in inimigos_config:
-			if ensino and cfg.get("depois", false):
+			if (ensino and cfg.get("depois", false)) or desafio:
 				_pendentes.append(cfg); continue
 			var c2: Dictionary = cfg.duplicate()
 			if c2.get("vigia", false) and not ensino: c2["velocidade"] = 85.0; c2["alcance_corpo"] = 175.0
@@ -127,6 +131,9 @@ func _ready() -> void:
 				jogador.collision_mask |= 8
 				e.morreu.connect(_vigia_caiu, CONNECT_DEFERRED)
 		_restantes = inimigos_config.size()
+		if desafio:   # a corrente do rio primeiro; as almas só depois que ela partir
+			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; add_child(corrente)
+			corrente.partida.connect(_corrente_partida)
 	if portao_3d_x > 0.0:
 		portao3d = Node2D.new(); portao3d.set_script(load(portao_script)); portao3d.position = Vector2(portao_3d_x, y_chao)
 		portao3d.z_index = -2; add_child(portao3d)
@@ -143,11 +150,14 @@ func _ready() -> void:
 	_lembrar_poder.call_deferred()
 	if fase_id == "afrodite" and inimigos_config.is_empty():  # conversa, contenção, preço e mapa (Área 02 do PDF)
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_afrodite.gd")); _narr.name = "Narrativa"; add_child(_narr)
+	if fase_id == "ares" and inimigos_config.is_empty():  # rendição, golpe final, absorção, a fortaleza cede (Área 03 do PDF)
+		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_ares.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if EstadoTeste.entrada_pendente != "":
 		var ep: String = EstadoTeste.entrada_pendente
 		EstadoTeste.entrada_pendente = ""
 		const PELO_PORTAL := {  # chegou por um portal temático: a entrada fala do portão que ficou para trás
 			"hades": [Color(0.16, 0.36, 0.3, 1.0), "As correntes se fecharam atrás de você"],
+			"estige": [Color(0.16, 0.36, 0.3, 1.0), "A escada dos arquivos terminou na água escura"],
 			"poseidon": [Color(0.05, 0.28, 0.45, 1.0), "A cortina d'água se fechou atrás de você"],
 			"zeus": [Color(1.0, 0.95, 0.82, 1.0), "O portão do Olimpo se fechou atrás de você"]}
 		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
@@ -165,6 +175,7 @@ func _ready() -> void:
 	jogador.vida_alterada.connect(func(a, m): hud.set_vida(a, m))
 	jogador.morreu.connect(_derrota)
 	if _narr: _narr.iniciar(self)
+	if corrente: corrente.iniciar(self)
 
 ## Primeira linha em que a maior parte do piso já é opaca (margem transparente/borda de cima da arte).
 func _topo_piso(tex: Texture2D) -> float:
@@ -231,6 +242,15 @@ func _vigia_caiu() -> void:
 		if cfg.get("reserva", false): _reserva.append(cfg); continue
 		var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)) + 120.0)
 		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
+	_pendentes.clear()
+
+func _corrente_partida() -> void:
+	hud.mostrar_objetivo(objetivo, 7.0)
+	for cfg in _pendentes:   # as almas saem da névoa
+		if cfg.get("reserva", false): _reserva.append(cfg); continue
+		var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)))
+		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
+		if chefe == null: chefe = e
 	_pendentes.clear()
 
 func _inimigo_caiu() -> void:
@@ -313,11 +333,13 @@ func _texto_poder_novo() -> String:
 	var antigo: String = EstadoTeste.PODERES.get(EstadoTeste.fase_essencia - 1, "")
 	var t := "Novo poder até o fim da próxima fase: %s (%s)." % [EstadoTeste.NOMES_PODER[novo], Controles.tecla("magia")]
 	if fase_id == "afrodite": t += "\nPerdeu: o som da risada da sua mãe."
+	if fase_id == "ares": t += "\nPerdeu: o medo que o fazia recuar."
 	if antigo != "": t += "\n%s se apagou." % {"afrodite": "A Bênção de Afrodite", "ares": "O Escudo de Ares", "hades": "O Passo das Sombras", "poseidon": "O Salto da Maré"}[antigo]
 	return t
 
 ## Lembrete do poder carregado ao entrar numa cena da fase (só no Fácil; uma vez por sessão).
 func _lembrar_poder() -> void:
+	if corrente: return   # Estige: a tecla só aparece se o jogador errar duas vezes
 	if is_instance_valid(_fogo): return  # Portões: o vigia ensina pela posição; a tecla só aparece se o jogador demorar
 	hud.lembrar_poder()
 
@@ -373,6 +395,11 @@ func _entrar_portao() -> void:
 func _continuar() -> void:
 	match resultado:
 		"vitoria":
+			if _narr and _narr.has_method("fortaleza"):  # Ares: o bloco cai, a fortaleza cede, a brecha leva aos Arquivos
+				if _mapa_visto: return
+				_mapa_visto = true; hud._resultado.hide()
+				await _narr.fortaleza()
+				return
 			if is_instance_valid(_portal_t) and _portal_t.estado == 0:
 				if _mapa_visto: return
 				hud._resultado.hide()

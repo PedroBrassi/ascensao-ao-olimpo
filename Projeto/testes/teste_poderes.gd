@@ -64,7 +64,10 @@ func _process(_d: float) -> bool:
 		if q == 245:
 			print("RESULTADO salto: poder=%s | altura pulo simples=%.0f | com o segundo pulo=%.0f | usado no ar=%s | volta ao tocar o chão=%s" % [e.poder_atual(), d.y0 - d.min1, d.y0 - d.min2, d.usado, d.volta]); return true
 	if cen == "vitoria_ares":
-		if q == 30: c.chefe._protecao = 0.0; c.chefe.escudo_frontal = false; c.chefe.vida = 1; c.chefe.receber_dano(1)
+		if q == 30: c.chefe._protecao = 0.0; c.chefe.escudo_frontal = false; c.chefe.vida = 2; c.chefe.receber_dano(1)   # → 1: Ares se rende
+		var n = c.get("_narr")   # a rendição (fala e golpe final por toque) é coberta por teste_ares_narrativa.gd
+		if n and n.estado == "rendicao" and n.dialogo.ativo: n.dialogo.pular()
+		if n and n.estado == "armado" and not d.has("golpe"): d["golpe"] = true; n._golpe_final()
 		if c.hud._resultado.visible and not d.has("txt"):
 			d["txt"] = str(c.hud._resultado.find_children("*", "Label", true, false).map(func(l): return l.text))
 			print("RESULTADO vitoria_ares: poder agora=%s | painel=%s" % [e.poder_atual(), d.txt.replace("\n", " / ")]); return true

@@ -13,7 +13,11 @@ func _process(_dt: float) -> bool:
 	var ch = c.chefe
 	c.jogador._protecao = 5.0
 	if q == 22: c.jogador.global_position.x = ch.global_position.x - 260.0
-	if q == 40: ch._protecao = 0.0; ch.escudo_frontal = false; ch.vida = 1; ch.receber_dano(1); morte = q
+	var n = c.get("_narr")   # deuses com conversa de abertura: pula as falas e espera a luta começar
+	if n and n.get("dialogo") and n.dialogo.ativo: n.dialogo.pular()
+	if q >= 40 and morte < 0 and (n == null or n.estado == "luta"):   # só o efeito: sem a parada com 1 de vida das cenas de vitória (cobertas pelos testes de narrativa)
+		if "vida_minima" in ch: ch.vida_minima = 0
+		ch._protecao = 0.0; ch.escudo_frontal = false; ch.vida = 1; ch.receber_dano(1); morte = q
 	if morte > 0:
 		var k := q - morte
 		if saida != "" and k in [10, 24, 34, 44, 60]: root.get_texture().get_image().save_png("%s/morte_%02d.png" % [saida, k])

@@ -18,8 +18,8 @@ void fragment() {
 	float faixa = smoothstep(0.62, 0.9, ruido(vec2(uv.x * 18.0 - TIME * 0.05, uv.y * 140.0))) * 0.10;
 	c.rgb += vec3(0.55, 0.65, 0.7) * faixa * agua;
 	float verde = smoothstep(0.0, 0.08, c.g - max(c.r, c.b)) * smoothstep(0.12, 0.35, c.g);
-	float dentro = step(poupar.x, uv.x) * step(uv.x, poupar.z) * step(poupar.y, uv.y) * step(uv.y, poupar.w);
+	float poupado = step(poupar.x, uv.x) * step(uv.x, poupar.z) * step(poupar.y, uv.y) * step(uv.y, poupar.w);
 	float l2 = dot(c.rgb, vec3(0.3, 0.59, 0.11));
-	c.rgb = mix(c.rgb, vec3(l2 * 0.82, l2 * 0.9, l2 * 0.88) * 0.85, verde_menos * verde * (1.0 - dentro));
+	c.rgb = mix(c.rgb, vec3(l2 * 0.82, l2 * 0.9, l2 * 0.88) * 0.85, verde_menos * verde * (1.0 - poupado));
 	COLOR = c;
 }

@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "ares_v014_ruinas_s7",
+  "prefixo": "Ascensao_Cenarios/ares_v014_ruinas_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_L12_ref.png",
+  "prompt": "Exactly the same fortress courtyard as the reference image, same camera, same framing, same horizon and same floor line, moments after the fortress started to collapse: the giant statue of the war god keeps its place but is cracked with its spear broken; the tall towers have partly crumbled; the iron gate is half buried under fallen blocks; piles of rubble and broken red banners on the ground; on the far right, a large breach opened in the fortress wall at floor level revealing dark stone stairs going down; drifting dust and ash, embers dying out, the red sky darker and smoky. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v014_ruinas_s19",
+  "prefixo": "Ascensao_Cenarios/ares_v014_ruinas_s19",
+  "seed": 19,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_L12_ref.png",
+  "prompt": "Exactly the same fortress courtyard as the reference image, same camera, same framing, same horizon and same floor line, moments after the fortress started to collapse: the giant statue of the war god keeps its place but is cracked with its spear broken; the tall towers have partly crumbled; the iron gate is half buried under fallen blocks; piles of rubble and broken red banners on the ground; on the far right, a large breach opened in the fortress wall at floor level revealing dark stone stairs going down; drifting dust and ash, embers dying out, the red sky darker and smoky. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v014_ruinas_s31",
+  "prefixo": "Ascensao_Cenarios/ares_v014_ruinas_s31",
+  "seed": 31,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_arena_ares_L12_ref.png",
+  "prompt": "Exactly the same fortress courtyard as the reference image, same camera, same framing, same horizon and same floor line, moments after the fortress started to collapse: the giant statue of the war god keeps its place but is cracked with its spear broken; the tall towers have partly crumbled; the iron gate is half buried under fallen blocks; piles of rubble and broken red banners on the ground; on the far right, a large breach opened in the fortress wall at floor level revealing dark stone stairs going down; drifting dust and ash, embers dying out, the red sky darker and smoky. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v014_coluna_alta_s5",
+  "prefixo": "Ascensao_Cenarios/ares_v014_coluna_alta_s5",
+  "seed": 5,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_estige_ref.png",
+  "prompt": "A single tall broken ancient stone column standing upright, about three times taller than it is wide, the top snapped off in a jagged break, weathered grey-green stone with moss and a few cracks, a square base, isolated in the center on a perfectly flat pure magenta background (#FF00FF), game sprite, full object visible with margin, no shadow on the background, nothing else in the image. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ },
+ {
+  "nome": "ares_v014_coluna_alta_s17",
+  "prefixo": "Ascensao_Cenarios/ares_v014_coluna_alta_s17",
+  "seed": 17,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_estige_ref.png",
+  "prompt": "A single tall broken ancient stone column standing upright, about three times taller than it is wide, the top snapped off in a jagged break, weathered grey-green stone with moss and a few cracks, a square base, isolated in the center on a perfectly flat pure magenta background (#FF00FF), game sprite, full object visible with margin, no shadow on the background, nothing else in the image. Same hand-painted dark fantasy 2D game art style, palette and lighting as the reference image. No characters, no text."
+ }
+]
