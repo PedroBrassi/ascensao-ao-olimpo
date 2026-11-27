@@ -20,4 +20,4 @@ paralaxe_frente = 0.05
 cor_fundo = Color(0.25, 0.06, 0.04, 1)
 fase_id = "ares"
 inicio_fase = "res://cenas/areas/area03_ares.tscn"
-objetivo = "Ares bloqueia pela frente com o escudo. Recue da estocada e ataque quando ele baixar a guarda."
+objetivo = "Como o guarda da antecâmara: o escudo bloqueia pela frente. Saia da faixa da estocada e ataque na recuperação."

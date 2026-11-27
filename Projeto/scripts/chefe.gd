@@ -72,7 +72,11 @@ var vida_minima: int = 0
 var _piso_emitido: bool = false
 ## Contido: parado, sem atacar e sem levar dano (cena da contenção; o golpe final vem da narrativa).
 var contido: bool = false
-var desintegracao_adiada: String = ""  # narrativa de Afrodite: ela se desfaz só depois da última fala
+var desintegracao_adiada: String = ""
+## Guarda de elite da antecâmara de Ares: não cai (imune) e, na recuperação da estocada, deixa a Bênção passar por cima
+## dele (corpo curvado, escudo baixo) até o mecanismo da grade.
+var imune: bool = false
+var deixa_passar_magia: bool = false  # narrativa de Afrodite: ela se desfaz só depois da última fala
 ## Morte do chefe: o corpo se desfaz no elemento do deus ("afrodite" corações e pétalas, "ares" brasas e cinzas,
 ## "hades" névoa verde, "poseidon" água que despenca em respingos, "zeus" faíscas e arcos elétricos).
 ## A arena define pelo fase_id; vazio = morte comum (só a pose de derrota).
@@ -376,6 +380,11 @@ func receber_dano(quantidade: int) -> bool:
 		_bloqueio_t = 0.3
 		if _tem("bloqueio") and fase == Fase.ESPERA: sprite.play("bloqueio"); sprite.speed_scale = 1.0
 		if "velocity" in j: j.velocity.x = lado * 380.0
+		bloqueou.emit(); bloqueios_total += 1
+		return false
+	if imune:  # a guarda não cede: faíscas de metal, sem dano
+		Efeitos.faiscas(global_position + Vector2(-lado * -30, -95 * _k()), Color(1, 0.85, 0.5), 8)
+		Audio.tocar("escudo_bloqueio" if not poses_extras.is_empty() else "projetil_impacto", -6.0, 0.06)
 		bloqueou.emit(); bloqueios_total += 1
 		return false
 	vida = maxi(vida - quantidade, vida_minima)

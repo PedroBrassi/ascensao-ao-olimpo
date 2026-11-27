@@ -59,6 +59,8 @@ var _portal_aberto: bool = false
 var _tempo: float = 0.0
 var _cen: Node2D          # nó dos fundos (a narrativa põe a rosácea escura/partida aqui)
 var _mapa_visto: bool = false
+var _vigia_t: float = 0.0          # tempo sem acertar o vigia (dica da tecla se demorar)
+var _dica_vigia: bool = false
 var _narr: Node2D         # narrativa do Santuário de Afrodite (scripts/narrativa_afrodite.gd)
 const PORTAL_X := 1060.0
 const TELA := Vector2(1280, 720)
@@ -257,8 +259,9 @@ func _montar_hud() -> void:
 	else:
 		hud.set_contador(_restantes, inimigos_config.size())
 		if is_instance_valid(_fogo):
-			hud.mostrar_objetivo("Bênção de Afrodite: aperte %s para lançar um projétil. Derrube o vigia atrás do fogo." % Controles.tecla("magia"), 8.0)
-			hud.dica("Nova habilidade · %s · projétil mágico (recarga curta)" % Controles.tecla("magia"), 4.5, "bencao_ensino")
+			# ensino pela cena: o vigia parado atrás das chamas, a faixa clara atravessando o fogo até ele e a mira nele;
+			# a tecla só aparece se o jogador demorar (ver _dica_vigia em _process)
+			hud.mostrar_objetivo("O vigia atrás do fogo mantém a barreira. A Bênção de Afrodite atravessa as chamas.", 7.0)
 		else:
 			hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote os inimigos para abrir o caminho.")
 	if not is_instance_valid(_fogo): hud.dica("%s · pausa (controles, objetivo e teclas)" % Controles.tecla("pausa"), 3.5, "esc_pausa")  # uma vez por sessão
@@ -308,6 +311,7 @@ func _texto_poder_novo() -> String:
 
 ## Lembrete do poder carregado ao entrar numa cena da fase (só no Fácil; uma vez por sessão).
 func _lembrar_poder() -> void:
+	if is_instance_valid(_fogo): return  # Portões: o vigia ensina pela posição; a tecla só aparece se o jogador demorar
 	hud.lembrar_poder()
 
 func _derrota() -> void:
@@ -367,6 +371,12 @@ func _continuar() -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	if is_instance_valid(_fogo) and _fogo._apagando < 0.0 and not _dica_vigia and resultado == "":
+		_vigia_t += delta
+		var parado_no_fogo: bool = is_instance_valid(jogador) and jogador.global_position.x > _fogo.global_position.x - 140.0
+		if _vigia_t > (5.0 if parado_no_fogo else 9.0) and (_fogo.alvo == null or _fogo.alvo.vida == _fogo.alvo.vida_maxima):
+			_dica_vigia = true
+			hud.dica("%s · Bênção de Afrodite: lance através do fogo" % Controles.tecla("magia"), 5.0, "bencao_ensino")
 	for e in get_tree().get_nodes_in_group(&"inimigos"):  # rede de segurança: ninguém fica preso no limbo
 		if e.global_position.y > y_chao + 250.0:
 			e.global_position = Vector2(clampf(e.global_position.x, paredes.x + 50.0, paredes.y - 60.0), y_chao - 54); e.velocity = Vector2.ZERO

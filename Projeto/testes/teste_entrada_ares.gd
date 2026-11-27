@@ -1,8 +1,8 @@
 extends SceneTree
 ## Entrada da fortaleza (área 03): muralha de fogo bloqueia o herói → Bênção derruba o vigia → espartano de
 ## estocada lenta (recuar da faixa, contra-atacar na abertura) → segundo espartano entra sozinho depois → portal → Ares.
-## Uso: godot --headless --fixed-fps 30 --path Projeto -s res://testes/teste_entrada_ares.gd -- [pasta_capturas]
-var q := 0; var c: Node; var j: Node; var etapa := 0; var marca := 0; var d := {}; var saida := ""
+## Uso: godot --headless --fixed-fps 30|60 --path Projeto -s res://testes/teste_entrada_ares.gd -- [pasta_capturas]
+var q := 0; var t := 0.0; var c: Node; var j: Node; var etapa := 0; var marca := 0; var d := {}; var saida := ""
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); saida = a[0] if a.size() > 0 else ""
 	if saida != "": DirAccess.make_dir_recursive_absolute(saida)
@@ -12,8 +12,11 @@ func _acao(n: String, p: bool) -> void:
 func _cap(n: String) -> void:
 	if saida != "": root.get_texture().get_image().save_png("%s/%s.png" % [saida, n])
 func _inimigos() -> Array: return get_nodes_in_group(&"inimigos")
-func _process(_dt: float) -> bool:
-	q += 1; c = current_scene
+func _process(dt: float) -> bool:
+	# relógio em "quadros de 30 FPS": a lógica avança pelo tempo, então roda igual a 30 e a 60 FPS
+	t += dt; var qn := int(t * 30.0)
+	if qn == q: return false
+	q = qn; c = current_scene
 	if c == null or not ("jogador" in c) or c.jogador == null: return false
 	j = c.jogador
 	match etapa:

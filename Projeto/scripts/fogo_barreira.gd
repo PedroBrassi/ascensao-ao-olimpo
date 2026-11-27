@@ -7,6 +7,8 @@ var _apagando: float = -1.0
 var alvo: Node2D = null          # vigia atrás do fogo (mira desenhada nele)
 const Y_MAGIA := -95.0           # altura do projétil da Bênção (relativa ao chão)
 var _chamas: Array = []
+var _reacao: float = 0.0          # 1 → 0: a magia acabou de atravessar (as chamas se abrem e clareiam)
+var atravessaram: int = 0
 
 func _ready() -> void:
 	collision_layer = 8; collision_mask = 0; z_index = 2
@@ -26,6 +28,12 @@ func apagar() -> void:
 
 func _process(d: float) -> void:
 	_t += d
+	_reacao = maxf(_reacao - d * 1.8, 0.0)
+	for n in get_parent().get_children():  # projétil da Bênção cruzando a muralha
+		if n is Area2D and n.get("direcao") != null and n.has_method("_sumir") and not n.has_meta("cruzou") and absf(n.global_position.x - global_position.x) < 20.0:
+			n.set_meta("cruzou", true); _reacao = 1.0; atravessaram += 1
+			Audio.tocar("raio_dissipar", -14.0, 0.1)
+	for f in _chamas: if _apagando < 0.0: f.modulate = Color(1.0 + 0.6 * _reacao, 1.0 + 0.3 * _reacao, 1.0 + 0.5 * _reacao)
 	if _apagando >= 0.0:
 		_apagando -= d * 1.2
 		for f in _chamas: f.modulate.a = clampf(_apagando, 0.0, 1.0); f.scale.y = 0.35 + 0.65 * clampf(_apagando, 0.0, 1.0); f.position.y = -f.size.y * f.scale.y + 6
@@ -39,6 +47,9 @@ func _draw() -> void:
 	for k in 7:
 		var bx: float = -LARG / 2 - 14 + (LARG + 28) * k / 6.0 + sin(k * 3.7) * 6.0
 		draw_circle(Vector2(bx, -2), 7.0 + 2.0 * sin(k * 2.3), Color(0.25, 0.07, 0.02, 0.7 * a)); draw_circle(Vector2(bx, -3), 3.0 + 1.5 * absf(sin(_t * 5.0 + k * 1.7)), Color(1, 0.55, 0.15, 0.75 * a))
+	if _reacao > 0.0:  # as chamas se abrem em volta da magia: um anel rosa e um rasgo claro na altura do projétil
+		draw_arc(Vector2(0, Y_MAGIA), 20.0 + 60.0 * (1.0 - _reacao), 0, TAU, 32, Color(1, 0.75, 0.95, 0.8 * _reacao), 4.0, true)
+		draw_rect(Rect2(-LARG, Y_MAGIA - 22.0 * _reacao, LARG * 2.0, 44.0 * _reacao), Color(1, 0.85, 0.95, 0.35 * _reacao))
 	if _apagando < 0.0 and EstadoTeste.tem_bencao():
 		# passagem da magia: faixa clara atravessando o fogo na altura do projétil, com setas indo até o vigia
 		var y := Y_MAGIA; var pulso: float = 0.5 + 0.5 * sin(_t * 4.0)

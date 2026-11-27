@@ -1,6 +1,8 @@
 extends Area2D
 ## Projétil da Bênção de Afrodite: reto, rosa, some ao bater em parede ou após o alcance.
 ## Contra um escudo pela frente (Ares), é rebatido: faíscas claras + "BLOQUEADO!" e não causa dano.
+signal passou_por(corpo: Node)
+signal bloqueado(corpo: Node)
 var direcao: float = 1.0
 var velocidade: float = 640.0
 var alcance: float = 520.0
@@ -25,6 +27,8 @@ func _physics_process(delta: float) -> void:
 
 func _tocar(corpo: Node) -> void:
 	if _acabou: return
+	if corpo.get("deixa_passar_magia") == true and corpo.fase == 3:  # guarda curvada na recuperação: a magia passa por cima
+		corpo.set_meta("passagens", int(corpo.get_meta("passagens", 0)) + 1); passou_por.emit(corpo); return
 	if corpo.is_in_group(&"inimigos") and corpo.has_method("receber_dano"):
 		var bloqueia: bool = "escudo_frontal" in corpo and corpo.escudo_frontal
 		if corpo.receber_dano(dano):
@@ -34,6 +38,7 @@ func _tocar(corpo: Node) -> void:
 			Efeitos.faiscas(global_position, Color(1, 0.95, 0.8), 8)  # o som de metal vem do escudo (chefe.gd)
 			var t := Node2D.new(); t.set_script(load("res://scripts/texto_flutuante.gd")); t.texto = "BLOQUEADO!"
 			t.global_position = global_position + Vector2(0, -30); get_parent().add_child(t)
+			bloqueado.emit(corpo)
 			_sumir(false)
 	elif corpo is StaticBody2D:
 		_sumir(false)

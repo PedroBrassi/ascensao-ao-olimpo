@@ -9,7 +9,7 @@
 script = ExtResource("1")
 fundos = Array[Texture2D]([ExtResource("f0"), ExtResource("f1")])
 primeiro_plano = ExtResource("pp")
-proxima_cena = "res://cenas/chefes/chefe_ares.tscn"
+proxima_cena = "res://cenas/areas/antecamara_ares.tscn"
 titulo = "Portões da Fortaleza"
 paralaxe = Array[float]([0.025, 0.0])
 paralaxe_frente = 0.0
