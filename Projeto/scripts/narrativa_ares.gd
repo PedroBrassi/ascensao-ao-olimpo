@@ -254,8 +254,16 @@ func fortaleza() -> void:
 		else: s.play("parado")   # este baixa a lança: livre da repetição
 	await tw2.finished
 	if ResourceLoader.exists(RUINAS):
-		var r := Sprite2D.new(); r.texture = load(RUINAS); r.centered = false; r.scale = Vector2(1280.0, 720.0) / r.texture.get_size(); r.z_index = -9
-		arena.add_child(r)
+		# dentro dos fundos da arena, logo acima da pintura e ABAIXO da máscara `atenuar` da estátua: a mesma luz antes e depois
+		var r := Sprite2D.new(); r.texture = load(RUINAS); r.centered = false; r.scale = Vector2(1280.0, 720.0) / r.texture.get_size(); r.name = "Ruinas"
+		var cen: Node2D = arena.get("_cen")
+		if cen:
+			var antes: int = cen.get_child_count()
+			for k in cen.get_child_count():
+				var no := cen.get_child(k)
+				if no is ColorRect and no.material is ShaderMaterial and str(no.material.shader.resource_path).ends_with("atenuar.gdshader"): antes = k; break
+			cen.add_child(r); cen.move_child(r, antes)
+		else: r.z_index = -9; arena.add_child(r)
 	bloco.modulate = Color(0.85, 0.82, 0.8)
 	await get_tree().create_timer(0.6).timeout
 	var tw4 := create_tween(); tw4.tween_property(po, "color:a", 0.0, 1.4)

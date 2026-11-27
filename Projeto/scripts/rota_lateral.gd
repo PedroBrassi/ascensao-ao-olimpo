@@ -30,6 +30,9 @@ var _col: Array = []
 var _onda := -1.0           # luz correndo pela água (0 → 1), da alavanca até a primeira ruína
 var _respingos: Array = []  # [pos, vel, vida, tam]
 var _dica_dada := false
+var reagiu := false          # as almas caíram: a alavanca acende e as ruínas espiam da água (mostra o que ela libera)
+var _reacao := 0.0           # 1 → 0: feixe e anel na alavanca
+var alcancou: Array = [false, false, false, false]   # degraus em que o herói já pisou (a luz forte vai para o próximo)
 
 func _ready() -> void:
 	arena = get_parent()
@@ -66,6 +69,12 @@ func _physics_process(delta: float) -> void:
 	var j: Node2D = arena.jogador if arena and "jogador" in arena else null
 	if j == null: return
 	_perto = not aberta and absf(j.global_position.x - ALAVANCA.x) < 70 and absf(j.global_position.y - ALAVANCA.y) < 60
+	_reacao = maxf(_reacao - delta * 0.6, 0.0)
+	if not reagiu and liberada() and arena.get("almas_visiveis") == true: _reagir()
+	if aberta and j.is_on_floor():
+		for i in RUINAS.size():
+			var r: Array = RUINAS[i]
+			if not alcancou[i] and absf(j.global_position.y - r[2]) < 8.0 and j.global_position.x > r[0] - 10.0 and j.global_position.x < r[1] + 10.0: alcancou[i] = true
 	if _perto and Input.is_action_just_pressed("interagir"):
 		if liberada(): puxar()
 		else: Audio.tocar("escudo_bloqueio", -8.0); arena.hud.dica("Travada pelas almas: derrote-as primeiro.", 2.5)
@@ -76,12 +85,39 @@ func _physics_process(delta: float) -> void:
 	if aberta and not _dica_dada and absf(j.global_position.y - RUINAS[0][2]) < 6 and j.global_position.x > RUINAS[0][0]:
 		_dica_dada = true; arena.hud.dica("%s · suba de coluna em coluna até a porta do templo" % Controles.tecla("pular"), 3.0, "salto_estige")
 	if j.global_position.x > SAIDA_X - 12 and absf(j.global_position.y - RUINAS[3][2]) < 12:
+		if arena.resultado == "": EstadoTeste.entrada_pendente = "trono"   # chega ao trono pela porta do templo
 		arena.sair_por_rota("rota lateral")
 	queue_redraw()
 
 ## A alavanca só funciona depois que todas as almas caem.
 func liberada() -> bool:
+	if arena and arena.has_method("almas_vencidas") and not arena.almas_vencidas(): return false   # antes de surgirem também não
 	return get_tree().get_nodes_in_group(&"inimigos").is_empty()
+
+## Índice do próximo ponto de passagem: 0–3 as ruínas, 4 a porta do templo.
+func proximo() -> int:
+	for i in alcancou.size():
+		if not alcancou[i]: return i
+	return alcancou.size()
+
+## A última alma caiu: a alavanca responde (feixe, anel, som) e a luz corre pela água até onde as ruínas dormem;
+## as pontas delas aparecem acima da água — o jogador vê o que a alavanca vai erguer antes de puxá-la.
+func _reagir() -> void:
+	reagiu = true; _reacao = 1.0
+	Audio.tocar("checkpoint", -6.0); Audio.tocar("aviso_carga", -10.0, 0.0)
+	Efeitos.faiscas(ALAVANCA + Vector2(0, -110), Color(0.5, 1, 0.65), 26)
+	var tw := create_tween(); tw.tween_interval(0.5)
+	tw.tween_callback(func(): _onda = 0.0)
+	tw.tween_property(self, "_onda", 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): _onda = -1.0)
+	for i in RUINAS.size():
+		tw.tween_callback(func():
+			if aberta: return
+			var t2 := create_tween(); t2.tween_method(func(v: float): if not aberta: _sub[i] = v, 0.0, 0.26, 0.4).set_trans(Tween.TRANS_SINE)
+			t2.tween_method(func(v: float): if not aberta: _sub[i] = v, 0.26, 0.14, 0.7)
+			Audio.tocar("onda_quebrar", -16.0, 0.1))
+		tw.tween_interval(0.22)
+	arena.hud.mostrar_objetivo("A alavanca acendeu. Puxe-a (%s): as ruínas que espiam da água vão subir até a porta do templo." % Controles.tecla("interagir"), 7.0)
 
 func puxar() -> void:
 	if aberta or not liberada(): return
@@ -105,7 +141,7 @@ func _emergir(i: int) -> void:
 	Audio.tocar("onda_quebrar" if r[4] < 640.0 else "aterrissar", -6.0 if i > 0 else 0.0)
 	Efeitos.tremer(4.0 + i, 0.3)
 	var tw := create_tween()
-	tw.tween_method(func(v: float): _sub[i] = v, 0.0, 1.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): _sub[i] = v, _sub[i], 1.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): _col[i].disabled = false)
 	for k in 26:  # respingos (água) ou lascas de pedra (calçada)
 		var x: float = randf_range(r[0] - 10.0, r[1] + 10.0)
@@ -124,10 +160,12 @@ func _draw() -> void:
 			draw_set_transform(Vector2(cx, r[4] - 2.0), 0.0, Vector2(1.0, 0.25))
 			draw_arc(Vector2.ZERO, lw * 0.45 + 6.0 * pulso, 0, TAU, 24, Color(verde, a0), 3.0, true)
 			draw_set_transform(Vector2.ZERO)
-		else:  # depois: espuma/poeira na base e o capitel com fio de luz (lê-se onde pisar)
-			draw_set_transform(Vector2(cx, r[4] - 1.0), 0.0, Vector2(1.0, 0.22))
-			draw_circle(Vector2.ZERO, lw * 0.55, Color(0.75, 0.95, 0.85, 0.22) if r[4] < 640.0 else Color(0.2, 0.22, 0.2, 0.35))
-			draw_set_transform(Vector2.ZERO)
+		else:  # depois: a pedra sai da água (reflexo e ondas) ou da calçada (poeira) — lê-se apoiada, não flutuando
+			if r[4] < 640.0: _reflexo(i, pulso)
+			else:
+				draw_set_transform(Vector2(cx, r[4] - 1.0), 0.0, Vector2(1.0, 0.22))
+				draw_circle(Vector2.ZERO, lw * 0.55, Color(0.2, 0.22, 0.2, 0.35))
+				draw_set_transform(Vector2.ZERO)
 			if _sub[i] > 0.98: _borda(r[0], r[1], r[2], pulso)
 	if _onda >= 0.0:  # a luz corre pela água, da alavanca até a primeira ruína
 		var x: float = lerpf(ALAVANCA.x, RUINAS[0][0], _onda)
@@ -137,13 +175,25 @@ func _draw() -> void:
 	for f in _respingos:
 		var cor: Color = Color(0.55, 0.85, 0.75, f[2]) if f[4] else Color(0.25, 0.27, 0.26, f[2])
 		draw_circle(f[0], f[3], cor)
+	if _reacao > 0.0:   # a alavanca responde quando a última alma cai: feixe subindo e anel que se abre
+		var k: float = _reacao
+		for i in 6: draw_rect(Rect2(b.x - 10 + i * 2, b.y - 60 - 260 * (1.0 - k * 0.3), 20 - i * 4, 260 * (1.0 - k * 0.3)), Color(verde, 0.05 * k))
+		draw_set_transform(b + Vector2(0, -4), 0.0, Vector2(1.0, 0.28))
+		draw_arc(Vector2.ZERO, 40.0 + 140.0 * (1.0 - k), 0, TAU, 32, Color(verde, 0.6 * k), 4.0, true)
+		draw_set_transform(Vector2.ZERO)
 	if _flash > 0.0: draw_circle(b + Vector2(0, -50), 30.0 + 60.0 * (1.0 - _flash), Color(verde, 0.4 * _flash))
-	# saída: a porta do templo acende (a pintura já tem a porta)
+	# luz forte só no próximo ponto de passagem: a alavanca (antes), depois cada degrau, por fim a porta do templo
+	if not aberta and reagiu: _luz_forte(ALAVANCA + Vector2(0, -48), 1.0, pulso)
+	var prox: int = proximo()
+	if aberta and prox < RUINAS.size() and _sub[prox] > 0.98:
+		var rp: Array = RUINAS[prox]; _luz_forte(Vector2((rp[0] + rp[1]) / 2.0, rp[2]), 0.8, pulso)
+	# saída: a porta do templo acende (a pintura já tem a porta); forte só quando é o próximo passo
 	var ax := SAIDA_X; var ay: float = RUINAS[3][2]
-	draw_rect(Rect2(ax - 18, ay - 78, 36, 78), Color(verde, (0.22 + 0.14 * pulso) if aberta else 0.08))
-	draw_arc(Vector2(ax, ay - 78), 18.0, PI, TAU, 16, Color(verde, (0.35 + 0.2 * pulso) if aberta else 0.12), 3.0, true)
+	var porta: float = 1.0 if (aberta and prox >= RUINAS.size() - 1) else (0.35 if aberta else 0.0)
+	draw_rect(Rect2(ax - 18, ay - 78, 36, 78), Color(verde, 0.08 + (0.14 + 0.14 * pulso) * porta))
+	draw_arc(Vector2(ax, ay - 78), 18.0, PI, TAU, 16, Color(verde, 0.12 + (0.23 + 0.2 * pulso) * porta), 3.0, true)
 	_texto(Vector2(ax, ay - 96), "SAÍDA", 15, Color(0.8, 1, 0.85, 0.9 if aberta else 0.45))
-	if aberta:
+	if aberta and porta >= 1.0:
 		var pc := Vector2(ax, ay - 40)
 		for i in 4: draw_arc(pc, 26.0 + i * 7.0 + pulso * 4.0, -PI, PI, 32, Color(verde, 0.5 - i * 0.11), 4.0, true)
 	if _perto:
@@ -187,6 +237,34 @@ func _desenhar_alavanca(verde: Color, pulso: float) -> void:
 	var livre: bool = liberada()
 	draw_circle(ponta, 5.5, (verde if livre else Color(0.55, 0.2, 0.16)) if not aberta else Color(0.3, 0.42, 0.36))
 	if not aberta and livre: draw_circle(ponta, 15.0 + 4.0 * pulso, Color(verde, 0.22))  # acesa só quando as almas caem
+
+## Ruína que sai da água: reflexo escuro e espelhado da base, linha d'água clara rente à pedra e ondas finas em volta.
+func _reflexo(i: int, pulso: float) -> void:
+	var r: Array = RUINAS[i]; var s: Sprite2D = _spr[i]
+	if not s.visible: return
+	var reg: Rect2 = s.region_rect; var esc: float = s.scale.x
+	var h: float = minf(reg.size.y, 90.0 / esc)
+	var src := Rect2(0, reg.size.y - h, reg.size.x, h)
+	var w: float = reg.size.x * esc
+	var x0: float = s.position.x + (w if r[5] else 0.0)
+	draw_set_transform(Vector2(x0, r[4]), 0.0, Vector2(-1.0 if r[5] else 1.0, -0.55))   # espelha abaixo da linha d'água, achatado
+	draw_texture_rect_region(s.texture, Rect2(0, -h * esc, w, h * esc), src, Color(0.32, 0.46, 0.42, 0.38))
+	draw_set_transform(Vector2.ZERO)
+	var cx: float = (r[0] + r[1]) / 2.0; var lw: float = r[1] - r[0]
+	draw_set_transform(Vector2(cx, r[4]), 0.0, Vector2(1.0, 0.2))
+	draw_arc(Vector2.ZERO, lw * 0.5, 0, TAU, 28, Color(0.8, 0.95, 0.9, 0.35), 2.0, true)   # linha d'água rente à pedra
+	for k in 2: draw_arc(Vector2.ZERO, lw * (0.65 + 0.2 * k) + 6.0 * pulso, 0, TAU, 28, Color(0.7, 0.9, 0.85, 0.16 - 0.06 * k), 1.5, true)
+	draw_set_transform(Vector2.ZERO)
+
+## Luz do próximo ponto de passagem (todas as dificuldades: é iluminação do cenário, não texto de ajuda).
+func _luz_forte(c: Vector2, forca: float, pulso: float) -> void:
+	var verde := Color(0.55, 1.0, 0.7)
+	for i in 5:   # brilho em camadas, achatado sobre a pedra
+		draw_set_transform(c, 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 70.0 - i * 12.0 + 5.0 * pulso, Color(verde, (0.05 + 0.025 * i) * forca))
+		draw_set_transform(Vector2.ZERO)
+	for i in 4: draw_rect(Rect2(c.x - 14 + i * 3, c.y - 150, 28 - i * 6, 150), Color(verde, 0.04 * forca))   # coluna de luz fria
+	draw_line(c + Vector2(-34, 0), c + Vector2(34, 0), Color(0.85, 1.0, 0.9, (0.45 + 0.25 * pulso) * forca), 3.0)
 
 func _borda(x0: float, x1: float, y: float, pulso: float) -> void:
 	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil

@@ -39,9 +39,9 @@ func _process(dt: float) -> bool:
 	if c == null or not c.scene_file_path.ends_with("area05_hades.tscn") or c.get("jogador") == null: return false
 	var j = c.jogador; var corr = c.get("corrente")
 	if modo == "salvo":
-		if t > 3.0:
+		if t > 6.0:
 			var almas := c.get_tree().get_nodes_in_group("inimigos").size()
-			print("RESULTADO salvo: corrente criada=%s | inimigos em cena=%d | objetivo='%s'" % [corr != null, almas, c.hud.objetivo]); return true
+			print("RESULTADO salvo: desafio ativo=%s (poste e coluna no cais=%s) | inimigos em cena=%d | objetivo='%s'" % [corr != null and not corr.quebrada, corr != null, almas, c.hud.objetivo]); return true
 		return false
 	if corr == null: print("RESULTADO %s: sem corrente" % modo); return true
 	if not d.has("ini"):
@@ -49,7 +49,7 @@ func _process(dt: float) -> bool:
 		d["tecla"] = Controles.tecla("magia")
 	if corr.quebrada:
 		if not d.has("fim"): d["fim"] = t; _acao("mover_direita", false); _acao("mover_esquerda", false); _tecla(_mag(), false); _cap("e5_partida")
-		if t > d.fim + 1.2:
+		if t > d.fim + 3.4:   # a 1ª alma sai da névoa 1,6 s depois (as outras só quando ela cair)
 			var inim := c.get_tree().get_nodes_in_group("inimigos").size()
 			print("RESULTADO %s dif=%d (%s FPS): golpes=%d acertos=%d erros=%d | ciclos=%s | vida %d→%d | dica após 2 erros=%s (com '%s') | K com remap ergueu=%s | último instante: escudo subiu %s antes do golpe=%s | pronto nos avisos=%s | inimigos antes=%d depois=%d | salvo=%s | objetivo antes='%s' depois='%s'" % [
 				modo, dif, OS.get_environment("FPS"), corr.golpes, corr.acertos, corr.erros, log_ciclos, d.vida0, j.vida, d.get("dica", false), d.tecla, d.get("k_ergueu", "-"),

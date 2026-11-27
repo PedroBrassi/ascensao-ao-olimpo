@@ -46,6 +46,13 @@ extends Node2D
 ## Estige: primeiro desafio do Escudo (corrente_estige.gd) antes dos inimigos, até a corrente partir (salvo).
 @export var desafio_corrente: bool = false
 var corrente: Node2D = null
+## Estige: as almas põem o Escudo em prática — a 1ª entra sozinha (aviso longo e abertura larga), as outras só depois
+## que ela cai, uma de cada vez, para os avisos não se sobreporem (chefe._vez_do_comum também evita golpes juntos).
+@export var almas_em_etapas: bool = false
+var almas_visiveis: bool = false   # o contador só aparece quando elas surgem
+var primeira_alma: Node = null
+var _abertura_dita := false
+var chegada: Node2D = null   # trono de Hades pela porta do templo: registros da família e falas antes da luta
 ## Script do portão (portao_ares_3d.gd = modelo inteiro em 3D; portao_s41.gd = grade 3D projetada na pintura s41).
 @export var portao_script: String = "res://scripts/portao_ares_3d.gd"
 var portao3d: Node2D = null
@@ -115,7 +122,7 @@ func _ready() -> void:
 		var ensino: bool = EstadoTeste.tem_bencao() and inimigos_config.any(func(c): return c.get("vigia", false))
 		var desafio: bool = desafio_corrente and not EstadoTeste.corrente_estige and EstadoTeste.poder_atual() == "ares"
 		for cfg in inimigos_config:
-			if (ensino and cfg.get("depois", false)) or desafio:
+			if (ensino and cfg.get("depois", false)) or desafio or almas_em_etapas:
 				_pendentes.append(cfg); continue
 			var c2: Dictionary = cfg.duplicate()
 			if c2.get("vigia", false) and not ensino: c2["velocidade"] = 85.0; c2["alcance_corpo"] = 175.0
@@ -134,6 +141,10 @@ func _ready() -> void:
 		if desafio:   # a corrente do rio primeiro; as almas só depois que ela partir
 			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; add_child(corrente)
 			corrente.partida.connect(_corrente_partida)
+		elif almas_em_etapas:   # corrente já partida (retomada, morte): as almas saem da névoa depois do nome do lugar
+			get_tree().create_timer(2.4).timeout.connect(_entrar_almas)
+		if desafio_corrente and not desafio:   # o cais guarda a coluna e o poste de amarração com o toco da corrente
+			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; corrente.quebrada = true; add_child(corrente)
 	if portao_3d_x > 0.0:
 		portao3d = Node2D.new(); portao3d.set_script(load(portao_script)); portao3d.position = Vector2(portao_3d_x, y_chao)
 		portao3d.z_index = -2; add_child(portao3d)
@@ -158,9 +169,12 @@ func _ready() -> void:
 		const PELO_PORTAL := {  # chegou por um portal temático: a entrada fala do portão que ficou para trás
 			"hades": [Color(0.16, 0.36, 0.3, 1.0), "As correntes se fecharam atrás de você"],
 			"estige": [Color(0.16, 0.36, 0.3, 1.0), "A escada dos arquivos terminou na água escura"],
+			"trono": [Color(0.3, 0.42, 0.6, 1.0), "A porta do templo levou ao salão onde a Cidade dos Condenados presta contas"],
 			"poseidon": [Color(0.05, 0.28, 0.45, 1.0), "A cortina d'água se fechou atrás de você"],
 			"zeus": [Color(1.0, 0.95, 0.82, 1.0), "O portão do Olimpo se fechou atrás de você"]}
 		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
+		if ep == "trono" and scene_file_path.ends_with("chefe_hades.tscn"):
+			chegada = Node2D.new(); chegada.set_script(load("res://scripts/chegada_hades.gd")); chegada.name = "Chegada"; add_child(chegada)
 		elif fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
 		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
 		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "A fortaleza de Ares guarda a estrada para o Olimpo" if not inimigos_config.is_empty() else "O portão de Ares se fechou atrás de você")
@@ -176,6 +190,7 @@ func _ready() -> void:
 	jogador.morreu.connect(_derrota)
 	if _narr: _narr.iniciar(self)
 	if corrente: corrente.iniciar(self)
+	if chegada: chegada.iniciar(self)
 
 ## Primeira linha em que a maior parte do piso já é opaca (margem transparente/borda de cima da arte).
 func _topo_piso(tex: Texture2D) -> float:
@@ -245,6 +260,8 @@ func _vigia_caiu() -> void:
 	_pendentes.clear()
 
 func _corrente_partida() -> void:
+	if almas_em_etapas:
+		get_tree().create_timer(1.6).timeout.connect(_entrar_almas); return   # respiro: a corrente cai, depois a névoa se mexe
 	hud.mostrar_objetivo(objetivo, 7.0)
 	for cfg in _pendentes:   # as almas saem da névoa
 		if cfg.get("reserva", false): _reserva.append(cfg); continue
@@ -252,6 +269,43 @@ func _corrente_partida() -> void:
 		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
 		if chefe == null: chefe = e
 	_pendentes.clear()
+
+## A 1ª alma, sozinha no meio do cais: aviso mais longo, abertura mais larga. Ensina bloquear (ou esquivar) e contra-atacar.
+func _entrar_almas() -> void:
+	if resultado != "" or _pendentes.is_empty(): return
+	almas_visiveis = true; hud.set_contador(_restantes, inimigos_config.size())
+	var cfg: Dictionary = _pendentes.pop_front().duplicate()
+	cfg["preparacao"] = 1.15; cfg["recuperacao"] = 1.7; cfg["intervalo"] = 1.6
+	var e := _alma_surge(cfg, 700.0)
+	primeira_alma = e
+	e.tempo = 2.2   # dá tempo de ler o objetivo antes do primeiro aviso
+	hud.mostrar_objetivo("Uma alma sai da névoa. Quando ela erguer a corrente, segure %s para bloquear com o Escudo ou recue para fora do alcance; ataque quando ela baixar a guarda." % Controles.tecla("magia"), 9.0)
+	e.abriu_guarda.connect(func():
+		if not _abertura_dita and hud: _abertura_dita = true; hud.dica("Guarda aberta: contra-ataque agora!", 2.5, "", false, true))
+	e.morreu.connect(_proximas_almas, CONNECT_DEFERRED)
+
+func _proximas_almas() -> void:
+	var lados := [1040.0, 900.0, 820.0]; var i := 0
+	while not _pendentes.is_empty():
+		await get_tree().create_timer(1.4 if i == 0 else 2.6).timeout   # uma de cada vez: cada aviso fica legível
+		if resultado != "" or not is_inside_tree(): return
+		var cfg: Dictionary = _pendentes.pop_front()
+		if i == 0: hud.mostrar_objetivo("Mais almas saem da névoa, uma de cada vez. Bloqueie ou recue no aviso e ataque na abertura.", 6.0)
+		_alma_surge(cfg, lados[mini(i, lados.size() - 1)]).tempo = 1.4
+		i += 1
+
+## Alma que sobe da névoa do rio: aparece aos poucos e só ataca depois de inteira.
+func _alma_surge(cfg: Dictionary, x: float) -> Node:
+	var e := _criar_inimigo(cfg, x)
+	e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
+	if chefe == null: chefe = e
+	e.modulate.a = 0.0; create_tween().tween_property(e, "modulate:a", 1.0, 0.9)
+	Efeitos.faiscas(e.global_position + Vector2(0, -60), Color(0.5, 1, 0.65), 14); Audio.tocar("aviso_carga", -14.0, 0.1)
+	return e
+
+## A alavanca do Estige só destrava quando todas as almas desta área caíram (não antes de elas surgirem).
+func almas_vencidas() -> bool:
+	return _restantes <= 0
 
 func _inimigo_caiu() -> void:
 	_restantes -= 1
@@ -284,7 +338,7 @@ func _montar_hud() -> void:
 		hud.configurar_chefe(chefe.nome_exibicao, chefe.cor_ataque, chefe.vida_maxima)
 		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote %s." % chefe.nome_exibicao)
 	else:
-		hud.set_contador(_restantes, inimigos_config.size())
+		if not almas_em_etapas: hud.set_contador(_restantes, inimigos_config.size())   # no Estige: só quando as almas surgem
 		if is_instance_valid(_fogo):
 			# ensino pela cena: o vigia parado atrás das chamas, a faixa clara atravessando o fogo até ele e a mira nele;
 			# a tecla só aparece se o jogador demorar (ver _dica_vigia em _process)
@@ -339,7 +393,8 @@ func _texto_poder_novo() -> String:
 
 ## Lembrete do poder carregado ao entrar numa cena da fase (só no Fácil; uma vez por sessão).
 func _lembrar_poder() -> void:
-	if corrente: return   # Estige: a tecla só aparece se o jogador errar duas vezes
+	if corrente and not corrente.quebrada: return   # Estige: a tecla só aparece se o jogador errar duas vezes
+	if chegada: return   # trono pela porta do templo: a conversa vem primeiro (o Escudo já foi praticado no Estige)
 	if is_instance_valid(_fogo): return  # Portões: o vigia ensina pela posição; a tecla só aparece se o jogador demorar
 	hud.lembrar_poder()
 

@@ -24,6 +24,7 @@ inicio_fase = "res://cenas/areas/area05_hades.tscn"
 objetivo = "Derrote as almas do Estige. Depois, puxe a alavanca à direita e suba pelas ruínas até a porta do templo."
 portal_ao_vencer = false
 desafio_corrente = true
+almas_em_etapas = true
 objetivo_ao_vencer = "As almas caíram: puxe a alavanca à direita."
 
 [node name="RotaLateral" type="Node2D" parent="."]

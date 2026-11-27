@@ -17,9 +17,8 @@ func _process(dt: float) -> bool:
 	if j == null: return false
 	d["vivos"] = root.get_tree().get_nodes_in_group(&"inimigos").size()
 	for e in root.get_tree().get_nodes_in_group(&"inimigos"): e._protecao = 0.3  # nesta medição, o foco é o caminho
-	if cen != "trancada" and t > 0.4 and not d.has("mortas"):  # as almas caem (só assim a alavanca funciona)
-		d["mortas"] = true
-		for e in root.get_tree().get_nodes_in_group(&"inimigos"): e._protecao = 0.0; e.receber_dano(999)
+	if cen != "trancada" and t > 0.4:  # as almas caem assim que surgem da névoa (só assim a alavanca funciona)
+		for e in root.get_tree().get_nodes_in_group(&"inimigos"): if not e.derrotado: e._protecao = 0.0; e.receber_dano(999)
 	j._protecao = 1.0  # e o jogador não morre
 	_pulo = maxf(_pulo - dt, 0.0)
 	if _pulo <= 0: _p("pular", false)
@@ -42,7 +41,7 @@ func _process(dt: float) -> bool:
 		"lateral", "lateral_sem_alavanca":
 			if f == 0:  # vai até a alavanca, à direita (chão pintado, y 655), depois das almas
 				_p("mover_esquerda", x > 1020); _p("mover_direita", x < 1000 and t > 0.5)
-				if absf(x - 1010) < 12 and j.is_on_floor():
+				if absf(x - 1010) < 12 and j.is_on_floor() and (r.liberada() or cen != "lateral"):   # espera as almas surgirem e caírem
 					_p("mover_esquerda", false); _p("mover_direita", false)
 					if cen == "lateral": Input.action_press("interagir")
 					f = 1; d["t1"] = t

@@ -8,6 +8,7 @@ signal terminou(pulou: bool)
 const QUEM := {
 	"afrodite": ["AFRODITE", Color(1.0, 0.62, 0.8)],
 	"ares": ["ARES", Color(1.0, 0.48, 0.3)],
+	"hades": ["HADES", Color(0.62, 0.78, 1.0)],
 	"heroi": ["VOCÊ", Color(0.95, 0.78, 0.5)],
 	"voz": ["", Color(0.82, 0.7, 1.0)]}
 const VEL := 42.0  # caracteres por segundo

@@ -42,6 +42,7 @@ func iniciar(a: Node2D) -> void:
 	if ResourceLoader.exists(TEX_COLUNA):
 		col.texture = load(TEX_COLUNA); col.scale = Vector2.ONE * (250.0 / col.texture.get_height()); col.position = Vector2(COLUNA_X, y_chao - 122.0)   # mais alta que o herói: abrigo para observar
 	add_child(col); col.set_meta("coluna", true)
+	if quebrada: return   # já partida (retomada, morte): ficam a coluna e o poste com o toco da corrente
 	_parede = StaticBody2D.new(); _parede.position = Vector2(POSTE_X - 6.0, 300)
 	var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 760); c.shape = r; _parede.add_child(c); add_child(_parede)
 	hud.mostrar_objetivo("Uma corrente do rio barra o cais. Observe de trás da coluna e bloqueie o golpe com o Escudo de Ares.", 8.0)
@@ -102,6 +103,7 @@ func _partir() -> void:
 	partida.emit()
 
 func _draw() -> void:
+	if quebrada: _poste(y_chao - 95.0)
 	if not quebrada:
 		var peito := y_chao - 95.0
 		# anel do aviso: fecha sobre a água até o golpe
@@ -114,15 +116,35 @@ func _draw() -> void:
 			draw_line(Vector2(ZONA.x, peito), Vector2(ZONA.y, peito), Color(0.5, 1.0, 0.65, 0.12 + 0.25 * k), 18.0)   # faixa do golpe
 		# corrente em repouso: da água até o poste (barra o cais); no golpe varre a faixa até a coluna
 		var ponta: Vector2 = Vector2(POSTE_X, peito).lerp(Vector2(ZONA.x - 10.0, peito), _chicote)
-		_corrente(ORIGEM, Vector2(POSTE_X, peito), 0.55 + 0.45 * _brilho)
-		if _chicote > 0.0: _corrente(Vector2(POSTE_X, peito), ponta, 1.0)
-		draw_rect(Rect2(POSTE_X - 8, peito - 40, 16, y_chao - peito + 40), Color(0.15, 0.17, 0.16))   # poste
+		var argola := Vector2(POSTE_X - 22.0, peito)
+		_corrente(ORIGEM, argola, 0.55 + 0.45 * _brilho)
+		if _chicote > 0.0: _corrente(argola, ponta, 1.0)
+		_poste(peito)
 		for i in 3:   # os três elos que precisam trincar
 			var c := Vector2(POSTE_X - 30 + i * 30, peito - 66)
 			var rachado: bool = i < acertos
 			draw_arc(c, 9.0, 0, TAU, 20, Color(1.0, 0.45, 0.3) if rachado else Color(0.55, 1.0, 0.7, 0.9), 3.0, true)
 			if rachado: draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), Color(1, 0.8, 0.6), 2.0)
 		if _estalo > 0.0: draw_circle(Vector2(POSTE_X - 30 + (acertos - 1) * 30, peito - 66), 16.0 * _estalo + 6.0, Color(1, 0.9, 0.6, 0.6 * _estalo))
+
+## Poste de amarração do cais: pedra lavrada com cinta e argola de ferro (onde a corrente prende) e sombra de contato.
+## Fica também depois que a corrente parte (com um toco de elos pendurado).
+func _poste(peito: float) -> void:
+	var x := POSTE_X; var base := y_chao
+	draw_set_transform(Vector2(x + 6, base + 2), 0.0, Vector2(1.0, 0.22))   # sombra de contato na calçada
+	for i in 4: draw_circle(Vector2.ZERO, 56.0 - i * 11.0, Color(0, 0, 0, 0.16 + 0.09 * i))
+	draw_set_transform(Vector2.ZERO)
+	var pedra := Color(0.34, 0.38, 0.36); var luz := Color(0.58, 0.66, 0.62); var esc := Color(0.05, 0.06, 0.06)
+	draw_colored_polygon(PackedVector2Array([Vector2(x - 32, base), Vector2(x + 32, base), Vector2(x + 27, base - 16), Vector2(x - 27, base - 16)]), pedra.darkened(0.15))   # sapata
+	draw_colored_polygon(PackedVector2Array([Vector2(x - 21, base - 16), Vector2(x + 21, base - 16), Vector2(x + 17, peito - 34), Vector2(x - 17, peito - 34)]), pedra)   # fuste afunilado
+	draw_colored_polygon(PackedVector2Array([Vector2(x - 21, peito - 34), Vector2(x + 21, peito - 34), Vector2(x + 14, peito - 48), Vector2(x - 14, peito - 48)]), luz.darkened(0.1))   # topo chanfrado
+	draw_line(Vector2(x - 15, base - 16), Vector2(x - 12, peito - 34), Color(luz, 0.8), 2.0)   # aresta iluminada pela água
+	draw_line(Vector2(x + 6, base - 30), Vector2(x + 2, base - 52), Color(esc, 0.7), 1.5)    # rachadura
+	for k in 4: draw_rect(Rect2(x - 15, base - 18 - k * 9, 30, 9), Color(0, 0, 0, 0.05 * (4 - k)))   # umidade escurecendo o pé
+	draw_rect(Rect2(x - 20, peito - 8, 40, 14), Color(0.12, 0.12, 0.13)); draw_rect(Rect2(x - 20, peito - 8, 40, 3), Color(0.42, 0.42, 0.44, 0.8))   # cinta de ferro
+	draw_arc(Vector2(x - 22, peito), 9.0, 0, TAU, 16, esc, 6.0, true); draw_arc(Vector2(x - 22, peito), 9.0, 0, TAU, 16, Color(0.4, 0.42, 0.44), 2.5, true)   # argola
+	if quebrada:   # o que sobrou da corrente: três elos pendurados na argola
+		for i in 3: draw_arc(Vector2(x - 22, peito + 14 + i * 13), 6.0, 0, TAU, 10, Color(0.45, 0.6, 0.5, 0.8), 2.5, true)
 
 func _corrente(a: Vector2, b: Vector2, brilho: float) -> void:
 	var dist := a.distance_to(b); if dist < 2.0: return

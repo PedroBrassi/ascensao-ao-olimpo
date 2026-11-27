@@ -532,3 +532,39 @@ Pedido do Pedro (16:41): Portões validados; implementar o roteiro aprovado (sto
 - **Clipe:** `Drive/08_validacao/ares_vitoria_estige/ares_rendicao_ate_corrente.mp4` (77,5 s, 30 FPS, áudio): da rendição (5,9 s de jogo) até 3 s depois da corrente partir, com 1 tentativa que falha no Estige. 3 trechos da mesma partida (`GRAVAR_DE/GRAVAR_ATE` no teste) emendados em 30 e 55 s (diferença média nas emendas < 1 nível de cinza). Capturas em `.../capturas/`.
 - **Arte (ComfyUI, fila local, 0 créditos; Tripo não usado):** v013 — ruínas (descartadas: feitas sobre a referência antiga da arena e não batiam com o fundo), bloco s29, Arquivos s23, estandarte s11, registro s13, coluna (descartada: toco baixo demais para abrigo). v014 — ruínas s19 sobre a composição real L1+L2 da arena; coluna alta s17. Brutos em `Drive/03_cenarios/fase_02_ares/v013_vitoria_arquivos_estige/brutos/`.
 - **Pendências:** aprovação do Pedro; integração ao `main`; ZIP. Observação: a estátua nas ruínas fica mais iluminada que a da arena (a troca acontece sob a poeira).
+
+### Da quebra da corrente até a chegada ao trono de Hades (27/11 noite, `fase3-ares` a partir de `e17fe11`; NÃO integrado, aguardando aprovação)
+Pedido do Pedro (19:24): aprovou rendição, absorção, Arquivos e o desafio inicial do Estige; esta rodada vai da corrente partida até a chegada ao trono (a vitória sobre Hades fica para uma rodada própria).
+- **Acabamento da transição:**
+  - Estátua com a mesma luz na arena e nas ruínas: a arena escurece a estátua com a máscara `atenuar` (Rect2(730, 90, 250, 360)) dentro do nó dos fundos; as ruínas entravam por cima dela. Agora `narrativa_ares.gd` põe as ruínas dentro de `arena._cen`, logo abaixo da máscara. Média RGB da região da estátua: antes 66/45/39, depois 65/46/40.
+  - Poste de amarração de pedra no cais (`corrente_estige.gd → _poste`): sapata, fuste afunilado, topo chanfrado, cinta e argola de ferro onde a corrente prende, umidade no pé e sombra de contato. Depois que a corrente parte, o poste fica com três elos pendurados — e continua lá ao retomar (o nó da corrente é criado já `quebrada`, sem parede nem ciclo, junto com a coluna).
+  - O aviso do golpe (anel, faixa, chicote) não mudou. O contador "INIMIGOS" fica vazio durante a corrente e só aparece quando a 1ª alma surge.
+- **Almas que põem o Escudo em prática (`arena_chefe.gd`, `@export almas_em_etapas`, ligado em `area05_hades.tscn`):**
+  - A 1ª alma surge sozinha da névoa no meio do cais (x 700), com aviso mais longo (1,15 s), abertura larga (1,7 s) e 2,2 s antes do primeiro aviso. Objetivo: "Quando ela erguer a corrente, segure K para bloquear com o Escudo ou recue para fora do alcance; ataque quando ela baixar a guarda." Na primeira abertura aparece "Guarda aberta: contra-ataque agora!" em qualquer dificuldade.
+  - As outras duas só entram depois que a 1ª cai, uma de cada vez (1,4 s e mais 2,6 s), pela direita. Com `_vez_do_comum` do chefe, nunca há dois avisos ao mesmo tempo (medido: 0 em todas as partidas de teste).
+  - Recuo e recarga do Escudo nos combates seguem iguais (bloqueio normal empurra ~35 px; recarga de 1,6 s depois de soltar). Só a corrente do rio usa o bloqueio firme.
+- **Caminho até Hades (`rota_lateral.gd`):**
+  - A alavanca só destrava quando as almas desta área caíram (`arena.almas_vencidas()`); antes ela aparecia "livre" enquanto as almas ainda não tinham surgido.
+  - Quando a última alma cai, a alavanca reage: feixe de luz subindo, anel que se abre, som, faíscas. A luz corre pela água até onde as ruínas dormem e as pontas delas espiam acima da água, mostrando o que a alavanca vai erguer. Objetivo: "A alavanca acendeu. Puxe-a (E): as ruínas que espiam da água vão subir até a porta do templo."
+  - Plataformas apoiadas: as ruínas que saem da água ganham reflexo espelhado da base, linha d'água clara rente à pedra e ondas finas no lugar do disco claro que parecia um prato flutuando; o toco na calçada mantém a poeira.
+  - Luz forte só no próximo ponto de passagem, em todas as dificuldades: alavanca → toco → coluna → coluna → pórtico, e a porta do templo acende de vez quando é o próximo passo (`proximo()`, `alcancou[]`).
+- **Chegada ao trono (`scripts/chegada_hades.gd`, novo):**
+  - A rota grava `entrada_pendente = "trono"`. No trono, o subtítulo é "A porta do templo levou ao salão onde a Cidade dos Condenados presta contas".
+  - Hades fica parado durante a conversa. Ao pé do trono, à direita, há um atril de pedra com os registros amarrados e a folha de bronze no selo, que acende.
+  - Falas (novo falante `hades` em `dialogo.gd`): "Os registros da minha família foram mandados para a Cidade dos Condenados." / "E a cidade responde a este trono." / Hades: "Responde. O que ela guarda não se entrega a quem chega carregando essências roubadas." / voz: "— A folha dela está ali, aos pés dele. Ele não vai devolver."
+  - Objetivo: "Os registros da família estão com Hades, ao pé do trono. Ele marca uma faixa do chão e golpeia com atraso: saia da faixa e avance na abertura." `Esc` pula a conversa e o objetivo aparece igual. Nessa entrada a dica do Escudo não cobre a conversa.
+- **Testes:**
+  - Novo `testes/teste_estige_trono.gd`, só por teclas, com 8 entradas no `rodar_testes.py` ("estige→trono …"):
+    - `completo` a 30 e 60 FPS: 3 bloqueios partem a corrente; 1ª alma vencida com bloqueio + contra-ataque na abertura; as outras uma de cada vez; alavanca, rota, trono.
+    - `retomada` a 60 FPS (corrente já partida no save).
+    - `esquiva`: a 1ª alma é vencida recuando do aviso, sem escudo.
+    - `remap` a 30 e 60 FPS: magia em L, interagir em F; K e E não fazem nada.
+    - `morte`: no Médio, com 1 de vida, a alma acerta; "TENTE NOVAMENTE" → a área volta sem o desafio, com a corrente salva como partida.
+    - `menu`: depois da corrente partir, sair pelo menu e "Continuar" → Estige sem o desafio.
+    - `clipe`: para gravar.
+    - Checado em todos os modos: contador vazio antes das almas; com a 1ª alma viva, no máximo 1 alma em cena; 0 avisos sobrepostos; recarga depois do bloqueio; contra-ataque na abertura; a alavanca reage e as ruínas espiam antes de puxar; sequência de pontos de passagem [0, 1, 2, 3]; trono com subtítulo, Hades parado na conversa, 4 falas e o objetivo dos registros.
+  - Ajustados à entrada em etapas: `teste_corrente_estige.gd` (espera a 1ª alma; o modo `salvo` checa poste e coluna sem desafio) e `teste_estige.gd` (as almas caem quando surgem; a alavanca só é puxada liberada).
+  - Bateria completa: 99 entradas, todas passam.
+- **Clipe:** `Drive/08_validacao/estige_ate_trono/estige_corrente_ate_trono.mp4` (62 s, 30 FPS, áudio): da corrente partindo até a conversa no trono, com bloqueio e contra-ataque na 1ª alma. 2 trechos da mesma partida (`GRAVAR_DE/GRAVAR_ATE` no teste) emendados em 34 s (diferença média 0,6 nível de cinza). Capturas em `.../capturas/`.
+- **Arte:** nada novo do ComfyUI nem do Tripo nesta rodada (0 créditos). Poste, atril e luzes são desenhados em código.
+- **Pendências:** aprovação do Pedro; integração ao `main`; ZIP; vitória sobre Hades (próxima rodada).
