@@ -18,6 +18,7 @@ var _musica_nome: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().set_auto_accept_quit(false)  # fechar a janela passa por sair(): o áudio para antes do encerramento
 	for b in ["Musica", "Efeitos"]:
 		if AudioServer.get_bus_index(b) == -1:
 			AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
@@ -111,3 +112,22 @@ func criar_controles_volume() -> VBoxContainer:
 		sl.value_changed.connect(_mudar_volume.bind(d[2]))
 		linha.add_child(l); linha.add_child(sl); box.add_child(linha)
 	return box
+
+## Fechar o jogo (botão Sair ou fechar a janela): para e solta música, ambiente e efeitos e só então encerra, alguns
+## quadros depois. Antes a música do menu ainda tocava quando a Godot desmontava o servidor de áudio, e o log de saída
+## acusava "4 ObjectDB instances were leaked" / "2 resources still in use" (menu.ogg).
+func sair() -> void:
+	_parar_tudo()
+	await get_tree().create_timer(0.15).timeout
+	_parar_tudo()   # de novo: o clique do próprio botão Sair toca "ui_confirmar" depois deste sinal
+	await get_tree().process_frame
+	get_tree().quit()
+
+func _parar_tudo() -> void:
+	for p in _m + _pool:
+		p.stop(); p.stream = null
+	if is_instance_valid(_amb): _amb.stop(); _amb.stream = null
+	_cache.clear(); _musica_nome = ""
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST: sair()

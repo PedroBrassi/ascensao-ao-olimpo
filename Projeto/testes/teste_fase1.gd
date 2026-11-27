@@ -1,6 +1,6 @@
 extends SceneTree
 ## Validação da fase 1 (Jardim → Santuário). Uso: godot --headless --fixed-fps 30 --path Projeto -s res://testes/teste_fase1.gd -- <jardim|pulo|contato|vitoria>
-## jardim : 4 giros do espelho acendem o receptor (portal desperta), vencer o Espinheiro libera o portal, entrar nele leva ao Santuário
+## jardim : 4 giros do espelho acendem o receptor (portal desperta), vencer o Espinheiro libera o portal, entrar nele leva à Galeria dos Espelhos
 ## pulo   : herói pula na hora certa sobre a esfera de Afrodite → sem dano
 ## contato: herói parado no caminho da esfera → perde 1 de vida; a esfera se desfaz (rastro de pétalas)
 ## vitoria: Afrodite vencida → bênção (fase_essencia ≥ 1) → o portal de Ares cai, abre e leva à área de Ares
@@ -35,6 +35,7 @@ func _process(_d: float) -> bool:
 				print("RESULTADO jardim: ", dados, " cena=", c.scene_file_path, " entrada_pendente_consumida=", root.get_node("/root/EstadoTeste").entrada_pendente == "")
 				return true
 		"pulo", "contato":
+			if c.get("_narr") and c._narr.dialogo.ativo: c._narr.dialogo.pular()   # a conversa de abertura (26/11) vem antes da luta
 			var j := _jog()
 			if q == 5: dados["vida0"] = j.vida; dados["v"] = j.vida
 			if j.vida != dados.get("v", j.vida): print("  dano em q", q, " vida ", j.vida, " jogador y=", snappedf(j.global_position.y, 1)); dados["v"] = j.vida
@@ -47,19 +48,19 @@ func _process(_d: float) -> bool:
 			if caso == "pulo" and dados.has("pulou") and q == dados["pulou"] + 12: _acao("pular", false)
 			if esfera: dados["esfera_x_min"] = snappedf(esfera.global_position.x, 1)
 			if caso == "pulo" and dados.has("pulou") and q == dados["pulou"] + 40: dados.erase("pulou"); dados["pulos"] = dados.get("pulos", 0) + 1
-			if q == 230:
+			if q == 330:
 				var rastros := 0
 				for n in c.get_children():
 					if n.get_script() and str(n.get_script().resource_path).ends_with("petalas_soltas.gd"): rastros += 1
 				print("RESULTADO %s: vida %d -> %d | esfera vista q%s y=%s | pulo q%s | x final da esfera %s | rastros de pétalas %d" % [caso, dados.get("vida0", -1), j.vida, dados.get("viu", "-"), dados.get("esfera_y", "-"), dados.get("pulou", "-"), dados.get("esfera_x_min", "-"), rastros])
 				return true
 		"vitoria":
-			if q == 30: c.chefe.receber_dano(999)
-			if q == 200:
+			if q == 30: c._narr.vencer_para_teste()  # contenção + golpe final + preço (narrativa de 26/11)
+			if q == 420:
 				print("RESULTADO vitoria: essencia=", root.get_node("/root/EstadoTeste").fase_essencia, " bencao=", root.get_node("/root/EstadoTeste").tem_bencao(), " proxima=", c.proxima_cena)
 				var b = root.get_viewport().gui_get_focus_owner()
 				if b is BaseButton: b.pressed.emit()
-			if q == 230 and "_portal_t" in c and c._portal_t: c._entrar_portal()  # "Continuar" abriu o portal: o herói entra
-			if q == 300:
+			if q == 520 and "_portal_t" in c and c._portal_t: c._entrar_portal()  # "Continuar" abriu o portal: o herói entra
+			if q == 600:
 				print("RESULTADO vitoria: cena depois = ", c.scene_file_path); return true
-	return q > 400
+	return q > 700

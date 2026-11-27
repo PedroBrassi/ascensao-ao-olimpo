@@ -89,9 +89,16 @@ func _process(_dt: float) -> bool:
 			if cb.fase == 3: _acao("atacar", q % 6 < 3)
 			else: _acao("atacar", false)
 			if q > marca + 1800: print("RESULTADO completo: não venceu o Espinheiro"); return true
-		7:  # portal liberado → Santuário
+		7:  # portal liberado → Galeria (resolve os dois espelhos e desfaz a ilusão) → Santuário
 			if q == marca + 30: d["placa_final"] = c.get_node("Portal/Legenda").text; d["obj_final"] = c.hud.objetivo; _cap("j7_portal")
 			_acao("mover_direita", q > marca + 30 and nome.ends_with("teste_afrodite.tscn"))
+			if nome.ends_with("sala_espelhos.tscn"):
+				if not d.has("galeria"): d["galeria"] = q; _acao("mover_direita", false)
+				if q > d.galeria + 30 and not c.resolvido and q % 20 == 0:
+					if c.estado[1] != c.certo[1]: c.girar(1)
+					else: c.girar(0)
+				if is_instance_valid(c.ilusao): c.ilusao.receber_dano(1)
+				if c.resolvido: _acao("mover_direita", true)
 			if nome.ends_with("chefe_afrodite.tscn") and not d.has("santuario"): d["santuario"] = q
 			if d.has("santuario") and q == d.santuario + 40:
 				_acao("mover_direita", false); _cap("j8_santuario")
@@ -100,6 +107,28 @@ func _process(_dt: float) -> bool:
 					d.paginas.size(), d.paginas.any(func(t): return t.begins_with("—")), d.paginas.any(func(t): return t.contains("Procure os espelhos")),
 					d.obj_entrada, d.get("mover_some"), d.giros_errados, d.dicas.any(func(t): return t.contains("continue girando")), d.placa_espelho,
 					d.dicas.any(func(t): return t.contains("pular a coluna")), d.get("passou_coluna", false), d.placa_final, d.obj_final, txts])
+				if cen != "ate_ares": return true
+				f = 30; marca = q
+		30:  # (ate_ares) Santuário pela narrativa: falas com Espaço, golpe que zeraria a vida, contenção, golpe final com toque novo
+			var n = c.get("_narr")
+			if n == null: return false
+			if n.dialogo.ativo and q % 12 == 0: _tecla(KEY_SPACE)
+			if n.estado == "luta" and not d.has("forte"): d["forte"] = q; c.chefe._protecao = 0.0; c.chefe.receber_dano(50); d["vida_afrodite"] = c.chefe.vida
+			if n.estado == "armado" and n._armar_em <= 0.0 and not d.has("golpe"): d["golpe"] = q; _tecla(KEY_J)
+			if c.hud._resultado.visible and not d.has("painel"):
+				d["painel"] = c.hud._resultado.get_node("Painel/Descricao").text.replace("\n", " | "); _cap("j9_painel"); d["pq"] = q
+			if d.has("painel") and q == d.pq + 30: c.hud.botao_resultado.emit(); f = 31; marca = q
+			if q > marca + 2400: print("RESULTADO ate_ares: travou no Santuário (%s)" % n.estado); return true
+		31:  # mapa, voz, portal de Ares → Portões
+			var n = c.get("_narr")
+			if n and n.dialogo.ativo and q % 12 == 0: _tecla(KEY_SPACE)
+			if n and n.find_child("Mapa", true, false) and not d.has("mapa"): d["mapa"] = true; _cap("j10_mapa")
+			if nome.ends_with("chefe_afrodite.tscn") and c._portal_t and c._portal_t.estado == 2: _acao("mover_direita", true)
+			if nome.ends_with("area03_ares.tscn") and not d.has("ares"): d["ares"] = q; _acao("mover_direita", false)
+			if d.has("ares") and q == d.ares + 40:
+				_cap("j11_portoes")
+				var sub: Array = c.find_children("*", "Label", true, false).map(func(l): return l.text).filter(func(t): return t.contains("fortaleza"))
+				print("RESULTADO ate_ares: Afrodite com %d após golpe de 50 | painel='%s' | mapa=%s | Portões=%s | bênção=%s | essência=%d | %s" % [d.vida_afrodite, d.painel, d.has("mapa"), nome.get_file(), root.get_node("/root/EstadoTeste").tem_bencao(), root.get_node("/root/EstadoTeste").fase_essencia, sub])
 				return true
 		20:  # morte
 			if q == marca + 5: c.jogador._protecao = 0.0; c.jogador.vida = 1; c.jogador.receber_dano(1)
@@ -109,5 +138,5 @@ func _process(_dt: float) -> bool:
 		21:
 			if q == marca + 30:
 				print("RESULTADO morte: tela='%s' | '%s' | depois: vida=%d/%d | tentativas %d → %d | cena=%s" % [d.tela, d.desc.replace("\n", " "), c.jogador.vida, c.jogador.vida_maxima, d.tent, e.tentativas, nome.get_file()]); return true
-	if q == 3999: print("RESULTADO %s: parou na etapa %d (cena %s)" % [cen, f, nome.get_file()])
-	return q > 4000
+	if q == 11999: print("RESULTADO %s: parou na etapa %d (cena %s)" % [cen, f, nome.get_file()])
+	return q > 12000

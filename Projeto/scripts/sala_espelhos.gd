@@ -150,14 +150,14 @@ func _fim(o: Vector2, d: Vector2) -> Vector2:  # chão, teto ou paredes
 # ---------- montagem ----------
 ## Os dois espelhos são o MESMO modelo 3D (scripts/espelho_3d.gd). O 1º fica no chão; o 2º sobre a coluna de
 ## mármore (sprite: espelho_coluna.png sem o garfo de cima, que no 3D já vem no modelo).
-const ALTURA_PIVO := 87.0                  # do chão do modelo até o pivô (0,657 m × 133 px/m)
+const ALTURA_PIVO := 87.0                  # do pivô até o pé do modelo na tela (medido: espelho_3d.pe = (5,5; 86,7))
 func _montar_espelhos() -> void:
 	var col: Texture2D = load(C + "espelho_coluna.png")
 	var topo_col: float = M2.y + ALTURA_PIVO                     # onde a laje do modelo apoia
 	var at := AtlasTexture.new(); at.atlas = col; var corte: float = col.get_height() * 0.14
 	at.region = Rect2(0, corte, col.get_width(), col.get_height() - corte)
 	var base2 := Sprite2D.new(); base2.texture = at; var alt_col: float = CHAO - topo_col + 6.0
-	base2.scale = Vector2.ONE * (alt_col / at.region.size.y); base2.position = Vector2(M2.x, CHAO - alt_col / 2.0); base2.z_index = 1; add_child(base2)
+	base2.scale = Vector2.ONE * (alt_col / at.region.size.y); base2.position = Vector2(M2.x + 5.5, CHAO - alt_col / 2.0); base2.z_index = 1; add_child(base2)
 	for i in 2:
 		var e := Node2D.new(); e.set_script(load("res://scripts/espelho_3d.gd")); e.position = [M1, M2][i]; e.z_index = 3  # na frente do herói: a peça sabotada fica sempre à vista
 		e.angulo = _ang[i]; add_child(e); _corpo.append(e); _vidro.append(e)

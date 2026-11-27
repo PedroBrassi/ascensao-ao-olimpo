@@ -37,7 +37,7 @@ func _ready() -> void:
 	$Continuar.disabled = not tem_jogo
 	$Continuar.pressed.connect(continuar)
 	$Novo.pressed.connect(novo)
-	$Sair.pressed.connect(func(): get_tree().quit())
+	$Sair.pressed.connect(func(): Audio.sair())
 	$ConfirmarNovo.dialog_text = "A jornada concluída será apagada e recomeça no Jardim de Afrodite." if estado.jornada_concluida else "O progresso salvo será apagado e a jornada recomeça no Jardim de Afrodite."
 	$ConfirmarNovo.ok_button_text = "Começar do zero"
 	$ConfirmarNovo.confirmed.connect(_abrir_escolha)

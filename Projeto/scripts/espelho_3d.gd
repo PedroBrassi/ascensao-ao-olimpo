@@ -6,8 +6,8 @@ extends Node2D
 ## O vidro existe dos dois lados (espelho de dupla face), então continua reconhecível nas posições do puzzle.
 const MODELO := "res://assets/modelos/espelho_galeria.glb"
 const PX := 512                 # resolução da SubViewport (quadrada)
-const ORTHO := 1.25             # metros verticais visíveis
-const ALVO := Vector3(0, 0.5, 0)
+const ORTHO := 1.5              # metros verticais visíveis (modelo com acabamento: pivô a 0,76 m, topo ~1,13 m)
+const ALVO := Vector3(0, 0.6, 0)
 const YAW := 28.0               # câmera quase ao longo do pino (+X), 28° de lado …
 const ELEV := 30.0              # … e 30° de cima (o espelho quase deitado ainda mostra o vidro)
 @export var altura_tela: float = 133.0   # pixels por metro do modelo (altura total = 1 m)
@@ -20,6 +20,7 @@ var _spr: Sprite2D
 var _theta: float = 0.0         # rotação atual da moldura (rad)
 var _t: float = 0.0
 var _flash: float = 0.0
+var pe: Vector2 = Vector2.ZERO   # onde fica o chão do modelo (centro do fundo da base de bronze), relativo ao pivô, na tela
 
 func _ready() -> void:
 	_vp = SubViewport.new(); _vp.size = Vector2i(PX, PX); _vp.transparent_bg = true; _vp.own_world_3d = true
@@ -41,7 +42,14 @@ func _ready() -> void:
 	_spr.scale = Vector2.ONE * k
 	var piv: Vector2 = _cam.unproject_position(_mold.global_position)   # o pivô do modelo fica na posição deste nó
 	_spr.position = -piv * k
+	pe = (_cam.unproject_position(Vector3.ZERO) - piv) * k
 	_set_angulo(angulo)
+	queue_redraw()
+
+func _draw() -> void:  # sombra de contato sob a base (no chão ou no topo da coluna): o espelho parece apoiado
+	var pts := PackedVector2Array()
+	for i in 25: pts.append(pe + Vector2(cos(TAU * i / 24.0) * 24.0, sin(TAU * i / 24.0) * 6.0 + 1.0))
+	draw_colored_polygon(pts, Color(0.12, 0.05, 0.06, 0.35))
 
 ## Ângulo da moldura (rad) que deixa a linha do espelho, vista pela câmera, perpendicular à normal `a` (graus).
 ## Duas soluções por volta: fica a mais próxima da atual (o giro anima pelo caminho curto).

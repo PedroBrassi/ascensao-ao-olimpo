@@ -40,7 +40,10 @@ func _process(_dt: float) -> bool:
 	if p and d.has("caiu") and not p._caindo and not d.has("pousou"): d["pousou"] = q; d["pousou_y"] = p.position.y
 	if d.has("pousou") and q == d["pousou"] + 3: _cap("03_impacto")
 	if d.has("pousou") and q == d["pousou"] + 30: _cap("04_fechado")
-	if q == 40: c.chefe._protecao = 0.0; c.chefe.escudo_frontal = false; c.chefe.vida = 1; c.chefe.receber_dano(1)
+	if q == 40:
+		if c.get("_narr"): c._narr.vencer_para_teste()   # Afrodite: contenção, golpe final e preço (narrativa de 26/11)
+		else: c.chefe._protecao = 0.0; c.chefe.escudo_frontal = false; c.chefe.vida = 1; c.chefe.receber_dano(1)
+	if c.get("_narr") and c._narr.dialogo.ativo: c._narr.dialogo.pular()   # a voz no mapa
 	if c.resultado == "vitoria" and c.hud._resultado.visible and not d.has("painel"):
 		d["painel"] = q; d["cena_salva"] = root.get_node("/root/EstadoTeste").cena_atual
 	if d.has("painel") and q == d["painel"] + 10:

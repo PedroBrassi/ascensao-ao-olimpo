@@ -26,6 +26,7 @@ var hud: CanvasLayer
 var dialogo: CanvasLayer
 var estado: String = ""        # "abertura", "luta", "contencao", "armado", "golpe", "preco", "fim"
 var golpes_finais: int = 0     # testes: o golpe final acontece uma vez
+var contencoes: int = 0        # testes: a contenção começa uma vez
 var _espelhos: Array = []      # [Node2D raiz, Sprite2D reflexo]
 var _sumir: float = 0.0
 var _anel: float = 0.0
@@ -88,7 +89,7 @@ func _abertura() -> void:
 # ---------- B · a nova contenção ----------
 func _contencao() -> void:
 	if estado in ["contencao", "armado", "golpe", "preco", "fim"]: return
-	estado = "contencao"
+	estado = "contencao"; contencoes += 1
 	chefe.contido = true; _controle(false); hud.esconder_dica()
 	for n in arena.get_children():  # esferas ainda no ar se desfazem
 		if n.get_script() and String(n.get_script().resource_path).get_file().begins_with("projetil"): n.queue_free()
@@ -159,7 +160,7 @@ func _criar_espelhos() -> void:
 		var sh := ShaderMaterial.new(); sh.shader = load("res://shaders/reflexo_mae.gdshader")
 		var f := Sprite2D.new(); f.texture = rosto; f.material = sh
 		f.scale = Vector2.ONE * (alt * 0.62 / ROSTO_MAE.size.y)
-		r.add_child(f); r.add_child(m)
+		r.add_child(m); r.add_child(f)   # o rosto por cima do vidro da moldura (a moldura do Jardim já tem vidro pintado)
 		_espelhos.append([r, f])
 		var tw := create_tween().set_parallel()
 		tw.tween_property(r, "scale", Vector2.ONE, 0.6).set_delay(i * 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -274,9 +275,10 @@ func _inset_folha() -> Control:
 	var p := Panel.new(); p.size = raiz.size
 	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.08, 0.05, 0.03); sb.border_color = Color(0.82, 0.62, 0.32); sb.set_border_width_all(3); sb.set_corner_radius_all(4)
 	p.add_theme_stylebox_override("panel", sb); raiz.add_child(p)
-	var tr := TextureRect.new(); tr.texture = load(TEX_FOLHA); tr.position = Vector2(6, 6); tr.size = raiz.size - Vector2(12, 12)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; tr.modulate = Color(0.72, 0.62, 0.62); raiz.add_child(tr)
-	var sangue := Line2D.new(); sangue.points = PackedVector2Array([Vector2(196, 120), Vector2(201, 146), Vector2(198, 170), Vector2(203, 196)])
+	var folha := AtlasTexture.new(); folha.atlas = load(TEX_FOLHA); folha.region = Rect2(472, 300, 480, 290)   # recorte na folha amassada
+	var tr := TextureRect.new(); tr.texture = folha; tr.position = Vector2(6, 6); tr.size = raiz.size - Vector2(12, 12)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_SCALE; tr.modulate = Color(0.72, 0.62, 0.62); raiz.add_child(tr)
+	var sangue := Line2D.new(); sangue.points = PackedVector2Array([Vector2(228, 128), Vector2(233, 152), Vector2(230, 178), Vector2(236, 208)])
 	sangue.width = 4.0; sangue.default_color = Color(0.62, 0.05, 0.06, 0.0); sangue.begin_cap_mode = Line2D.LINE_CAP_ROUND; sangue.end_cap_mode = Line2D.LINE_CAP_ROUND; raiz.add_child(sangue)
 	var tw := create_tween(); tw.tween_property(raiz, "modulate:a", 1.0, 0.7)
 	tw.tween_property(sangue, "default_color:a", 0.85, 1.2)
@@ -319,3 +321,20 @@ func _montar_rosacea() -> void:
 		_rosacea_partida.texture = load(TEX_ROSACEA_PARTIDA); _rosacea_partida.position = ROSACEA.position
 		_rosacea_partida.scale = ROSACEA.size / _rosacea_partida.texture.get_size()
 	arena._cen.add_child(_rosacea_partida)
+
+## Atalho só para testes automatizados antigos (vitória "imediata"): pula as falas, leva Afrodite à contenção e dá
+## o golpe final pelo mesmo caminho do jogo (o preço, o selo e o salvamento continuam iguais).
+func vencer_para_teste() -> void:
+	while estado == "abertura":
+		if dialogo.ativo: dialogo.pular()
+		await get_tree().process_frame
+	if estado == "luta":
+		chefe._protecao = 0.0; chefe.receber_dano(999)
+	while estado != "armado":
+		if dialogo.ativo: dialogo.pular()
+		await get_tree().process_frame
+	while _armar_em > 0.0: await get_tree().process_frame
+	_golpe_final()
+	while estado != "fim":
+		if dialogo.ativo: dialogo.pular()
+		await get_tree().process_frame

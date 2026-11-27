@@ -33,9 +33,9 @@ func _process(dt: float) -> bool:
 			if t > 0.5 and f == 0: _k(); f = 1
 			if t > 0.6 and f == 1: print("RESULTADO sem_bencao: tem_bencao=%s | projéteis após K = %d" % [e.tem_bencao(), _projeteis(sc)]); return true
 		"vitoria_afrodite":
-			if f == 0 and t > 0.3: d["antes"] = e.tem_bencao(); for i in root.get_tree().get_nodes_in_group(&"inimigos"): i.receber_dano(999)
+			if f == 0 and t > 0.3: d["antes"] = e.tem_bencao(); sc._narr.vencer_para_teste()  # passa pela contenção e pelo golpe final
 			if f == 0 and t > 0.3: f = 1
-			if f == 1 and t > 7.0:
+			if f == 1 and t > 16.0:
 				var txt := FileAccess.get_file_as_string("user://progresso_v1.json")
 				print("RESULTADO vitoria_afrodite: antes=%s depois=%s | salvo fase_essencia=%s" % [d.antes, e.tem_bencao(), JSON.parse_string(txt).get("fase_essencia")]); return true
 		"ensino_ares":
