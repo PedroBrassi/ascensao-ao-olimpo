@@ -68,9 +68,9 @@ func _process(dt: float) -> bool:
 			if q == marca + 45:
 				for e in _inimigos(): e.receber_dano(999)
 			if q == marca + 70 and c._portal_aberto:
-				d["portal"] = true; j.global_position.x = 1060.0; _acao("mover_direita", true)
-			if q == marca + 100: _acao("mover_direita", false)
-			if q == marca + 190:
+				d["portal"] = true; j.global_position.x = 950.0; _acao("mover_direita", true)   # diante da grade: a saída espera a grade subir
+			if q == marca + 250: _acao("mover_direita", false)
+			if q == marca + 260:
 				print("RESULTADO segundo espartano: %s dentro da arena=%s" % [d.get("segundo_pos", "-"), d.get("segundo_ok", false)])
 				print("RESULTADO entrada: herói barrado pelo fogo em x=%s (fogo em 640) | vigia caiu com a Bênção=%s | estocadas vistas=%d | dano levado no espartano=%d | segundo espartano entrou sozinho %s quadros depois (antes não havia ninguém=%s) | portal=%s | cena=%s" % [d.get("barrado_x"), d.get("vigia_caiu", false), d.get("n_estocadas", 0), d.get("vida_j", 0) - d.get("vmin2", d.get("vida_j", 0)), d.get("segundo_entrou_q", "-"), d.get("reserva_ainda_fora", false), d.get("portal", false), current_scene.scene_file_path if current_scene else "(trocando)"])
 				return true

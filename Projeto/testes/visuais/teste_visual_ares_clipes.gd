@@ -3,6 +3,7 @@ extends SceneTree
 ##   portao — Portões: herói diante do portão fechado → os inimigos caem → destrava, corrente estica, grade sobe e para
 ##            com peso, luz da antecâmara pelas barras → o herói entra; antecâmara: a engrenagem é acertada → gira,
 ##            corrente estica, grade sobe → o herói passa.
+##   entrada — clipe curto: herói ao lado do portão fechado → grade sobe → o herói entra → antecâmara carregada.
 ##   fogo   — muralha acesa em loop com o herói parado diante dela → dica tardia (tecla + guia) → Bênção atravessa
 ##            (as chamas se abrem em volta dela e fecham) → segunda Bênção derruba o vigia → o fogo baixa até as brasas.
 ## Uso: xvfb-run … godot --rendering-driver opengl3 --write-movie x.avi --fixed-fps 30 --path Projeto
@@ -30,6 +31,7 @@ func _process(dt: float) -> bool:
 	if c == null or c.get("jogador") == null: return false
 	var j = c.jogador; var nome: String = c.scene_file_path
 	if modo == "fogo": return _fogo(c, j)
+	if modo == "entrada": return _entrada(c, j, nome)
 	return _portao(c, j, nome)
 
 func _fogo(c, j) -> bool:
@@ -63,7 +65,7 @@ func _portao(c, j, nome: String) -> bool:
 				continue
 			en.set_physics_process(false)
 			if s > 5.0: en.receber_dano(999)
-		if s < 5.0: _ir(j, 960.0)
+		if s < 5.0: _ir(j, 935.0)
 		else: _acao("mover_direita", false); _acao("mover_esquerda", false); j.get_node("Visual").scale.x = 1.0
 		if s > 4.6: _cap("p1_fechado")
 		if s > 4.6 and not d.has("pos"): d["pos"] = true; print("herói x=", j.global_position.x)
@@ -91,3 +93,27 @@ func _portao(c, j, nome: String) -> bool:
 		if not d.has("arena"): d["arena"] = t
 		if t - d.arena > 1.5: print("RESULTADO portao: chegou à arena"); return true
 	return t > 60.0
+
+func _entrada(c, j, nome: String) -> bool:
+	if nome.ends_with("antecamara_ares.tscn"):
+		if not d.has("a0"): d["a0"] = t
+		_ir(j, j.global_position.x)
+		if t - d.a0 > 1.6: _cap("e4_antecamara"); print("RESULTADO entrada: antecâmara carregada"); return true
+		return false
+	if not nome.ends_with("area03_ares.tscn"): return t > 40.0
+	if not d.has("t0"): d["t0"] = t
+	var s: float = t - d.t0
+	for en in c.get_tree().get_nodes_in_group(&"inimigos"):   # o clipe é do portão: inimigos fora de cena
+		en.visible = false
+		if is_instance_valid(c._fogo) and en == c._fogo.alvo: en.receber_dano(999); continue
+		en.set_physics_process(false)
+		if s > 1.2: en.receber_dano(999)
+	if s < 0.2: j.global_position.x = 887.0
+	_acao("mover_direita", false); _acao("mover_esquerda", false); j.get_node("Visual").scale.x = 1.0
+	if s > 0.9: _cap("e1_fechado")
+	if c.portao3d.estado == 1 and not d.has("ab"): d["ab"] = s
+	if d.has("ab") and s > d.ab + 2.2: _cap("e2_subindo")
+	if c.portao3d._livre and not d.has("livre"): d["livre"] = s; print("passagem livre aos %.2f s (folga %.0f px)" % [s - d.ab, c.portao3d.altura_livre_px()])
+	if d.has("ab") and s > d.ab + 4.3:
+		_cap("e3_aberto"); _acao("mover_direita", true)
+	return false

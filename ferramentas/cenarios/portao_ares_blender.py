@@ -310,5 +310,46 @@ def exportar(nome):
     print("exportado", nome, [o.name for o in bpy.data.objects])
 
 
+def rebite(c, r):
+    """Rebite de cabeça abaulada (meia esfera achatada voltada para a frente): pega luz e aparece na faixa."""
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=r)
+    for v in bm.verts: v.co.y = min(v.co.y, 0.0) * 0.75
+    bmesh.ops.translate(bm, vec=Vector(c), verts=bm.verts)
+    me = bpy.data.meshes.new("rebite"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("rebite", me); bpy.context.collection.objects.link(o); me.materials.append(mat("Bronze")); tingir(o, "Bronze")
+    for p in me.polygons: p.use_smooth = True
+    return o
+
+
+def grade_s41():
+    """Grade do cenário final dos Portões (pintura s41): 10 barras quadradas com pontas, três faixas de bronze
+    rebitadas nas alturas da pintura e o ferrolho de bronze. Feita de frente (plano XZ); a Godot a desenha numa
+    SubViewport frontal e projeta no vão do arco com uma homografia (portao_s41.gd). Pivô no centro da base."""
+    limpar(); rnd = random.Random(41)
+    W, H = 2.94, 4.6                # plano do vão: u 0..1 = x −W/2..W/2 · v 0..1 = z 0..H (v = 1 ↔ 420 px no batente esquerdo)
+    o = []
+    n = 10
+    for i in range(n):
+        x = -W / 2 + W * (0.035 + 0.93 * i / (n - 1))
+        o.append(cilindro((x, 0, 0.3 + (H + 3.0 - 0.3) / 2), 0.085, H + 3.0 - 0.3, "Ferro", eixo='Z', seg=16))   # barra redonda (como na pintura)
+        o.append(cilindro((x, 0, 0.33), 0.115, 0.09, "Ferro", eixo='Z', seg=16))          # colar da ponta
+        o.append(cilindro((x, 0, 0.15), 0.002, 0.3, "Ferro", eixo='Z', seg=12, r2=0.1))   # ponta (cone para baixo)
+    for zf in (0.77, 1.48, 3.04):   # faixas de bronze com rebites entre as barras e sobre elas
+        o.append(caixa((0, -0.1, zf), (W + 0.1, 0.12, 0.2), "Bronze", 0.03))
+        for i in range(n - 1):   # um rebite entre cada par de barras, como na pintura
+            x = -W / 2 + W * (0.035 + 0.93 * (i + 0.5) / (n - 1))
+            o.append(rebite((x, -0.16, zf), 0.075))
+    for zf in (4.1, 5.2, 6.3):      # travessas de cima (só aparecem quando a grade sobe atrás do arco)
+        o.append(caixa((0, 0.02, zf), (W + 0.1, 0.1, 0.13), "Ferro", 0.015))
+    juntar(o, "Grade")
+    ZT = 2.25                       # ferrolho a meia altura (visível acima do herói): barra que entra no batente esquerdo
+    t = [caixa((-W / 2 + 0.75, -0.24, ZT), (1.7, 0.14, 0.17), "Bronze", 0.025),
+         caixa((-W / 2 + 1.55, -0.3, ZT), (0.12, 0.08, 0.42), "Bronze", 0.015),
+         cilindro((-W / 2 + 1.62, -0.36, ZT + 0.1), 0.06, 0.1, "Ferro", eixo='Y', seg=12)]
+    juntar(t, "Trava", (-W / 2 + 0.75, -0.24, ZT))
+    exportar("grade_s41.glb")
+
+
 portao()
 antecamara()
+grade_s41()

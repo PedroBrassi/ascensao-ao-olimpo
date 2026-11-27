@@ -15,20 +15,28 @@ var atravessaram: int = 0
 var guia: float = 0.0             # 0..1 faixa/setas/mira (só depois da dica tardia)
 var _guia_alvo: float = 0.0
 var fogo: Node2D                  # muralha 3D
-var _luz: Sprite2D
-var _chao: Sprite2D               # brilho no piso em volta do sulco
+## Como o sulco atravessa o pátio na pintura (passados pela arena antes de entrar na árvore).
+var elev: float = 14.0
+var z_perto: float = 1.2
+var z_longe: float = -3.3
+var n_linguas: int = 13
+var giro: float = 0.0
+var _luz: PointLight2D
 
 func _ready() -> void:
 	collision_layer = 8; collision_mask = 0; z_index = -1   # atrás do herói, do vigia e do projétil
 	var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(LARG, ALT); c.shape = r; c.position = Vector2(0, -ALT / 2); add_child(c)
 	fogo = Node2D.new(); fogo.set_script(load("res://scripts/muralha_fogo_3d.gd")); fogo.semente = 3
+	fogo.elev = elev; fogo.z_perto = z_perto; fogo.z_longe = z_longe; fogo.n_linguas = n_linguas; fogo.giro = giro
 	fogo.show_behind_parent = true; add_child(fogo)
 	# luz quente nas pedras em volta (afeta o fundo pintado), pulsando com as chamas
-	# (halo aditivo, mais barato que Light2D, que redesenha o fundo inteiro a cada luz)
-	_luz = Sprite2D.new(); _luz.texture = Halo.textura(); _luz.position = Vector2(0, -70); _luz.show_behind_parent = true
-	var cm := CanvasItemMaterial.new(); cm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _luz.material = cm; add_child(_luz)
-	_chao = Sprite2D.new(); _chao.texture = Halo.textura(); _chao.position = Vector2(0, 6); _chao.scale = Vector2(3.4, 0.55)
-	_chao.show_behind_parent = true; var cm2 := CanvasItemMaterial.new(); cm2.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _chao.material = cm2; add_child(_chao)
+	_luz = PointLight2D.new(); _luz.texture = _textura_luz(); _luz.texture_scale = 2.6; _luz.color = Color(1.0, 0.55, 0.22)
+	_luz.energy = 0.9; _luz.blend_mode = Light2D.BLEND_MODE_ADD; _luz.position = Vector2(0, -60); add_child(_luz)
+
+func _textura_luz() -> GradientTexture2D:
+	var g := Gradient.new(); g.set_color(0, Color(1, 1, 1, 1)); g.set_color(1, Color(1, 1, 1, 0))
+	var t := GradientTexture2D.new(); t.gradient = g; t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5); t.width = 128; t.height = 128; return t
 
 func apagar() -> void:
 	if _apagando >= 0.0: return
@@ -53,10 +61,9 @@ func _process(d: float) -> void:
 				Audio.tocar("raio_dissipar", -14.0, 0.1)
 	if _apagando >= 0.0: _apagando = maxf(_apagando - d / 2.2, 0.0)
 	var f: float = fogo.forca
-	var pulso: float = 0.85 + 0.15 * sin(_t * 9.0) * sin(_t * 3.7)
-	var cor: Color = Color(1.0, 0.5, 0.2).lerp(Color(0.8, 0.2, 0.06), 1.0 - f)
-	_luz.modulate = Color(cor, (0.08 + 0.26 * f) * pulso + 0.15 * _reacao); _luz.scale = Vector2.ONE * (2.2 + 2.2 * f)
-	_chao.modulate = Color(cor, (0.18 + 0.3 * f) * pulso)
+	_luz.energy = (0.25 + 0.75 * f) * (0.85 + 0.15 * sin(_t * 9.0) * sin(_t * 3.7)) + 0.35 * _reacao
+	_luz.color = Color(1.0, 0.55, 0.22).lerp(Color(0.8, 0.22, 0.08), 1.0 - f)
+	_luz.texture_scale = 1.4 + 1.2 * f
 	if guia > 0.0 or _reacao > 0.0: queue_redraw()
 
 func _draw() -> void:

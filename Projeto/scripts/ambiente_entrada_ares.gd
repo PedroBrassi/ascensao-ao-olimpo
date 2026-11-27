@@ -4,13 +4,14 @@ extends Node2D
 ## O braseiro da direita saiu (lá fica o portão 3D da saída); as chamas pintadas foram apagadas das camadas.
 const TELA := Vector2(1280, 720)
 ## [x, y_base, largura, altura, frente?] — y_base = boca do braseiro
-@export var fogos: Array = [[70, 452, 120, 120, true], [347, 402, 60, 62, false], [921, 408, 56, 60, false], [1003, 410, 56, 60, false]]
-@export var estandartes: Array = [Rect2(330, 40, 52, 260), Rect2(900, 50, 56, 250), Rect2(1085, 0, 78, 330), Rect2(1198, 0, 82, 200)]
+## Cenário s41 (v011): três braseiros e dois estandartes da pintura.
+@export var fogos: Array = [[72, 452, 120, 110, false], [346, 414, 52, 50, false], [752, 446, 52, 52, false]]
+@export var estandartes: Array = [Rect2(332, 45, 52, 270), Rect2(722, 55, 50, 265)]
 
 func _ready() -> void:
 	var arena := get_parent()
 	for s in arena.find_children("*", "Sprite2D", true, false):
-		if s.texture and "entrada_meio" in s.texture.resource_path:
+		if s.texture and ("entrada_meio" in s.texture.resource_path or "entrada_s41_fundo" in s.texture.resource_path):
 			var m := ShaderMaterial.new(); m.shader = load("res://shaders/estandartes.gdshader"); m.set_shader_parameter("amplitude", 0.0035)
 			for i in mini(estandartes.size(), 6):
 				var r: Rect2 = estandartes[i]

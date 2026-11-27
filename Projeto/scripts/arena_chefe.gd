@@ -43,6 +43,8 @@ extends Node2D
 ## Saída por um portão físico em 3D (portao_ares_3d.gd) no lugar do portal de luz: x do centro do vão (0 = sem portão).
 ## Vencer abre a grade; a saída só libera quando a grade sobe acima da altura do herói.
 @export var portao_3d_x: float = 0.0
+## Script do portão (portao_ares_3d.gd = modelo inteiro em 3D; portao_s41.gd = grade 3D projetada na pintura s41).
+@export var portao_script: String = "res://scripts/portao_ares_3d.gd"
 var portao3d: Node2D = null
 var _portal_t: Node2D = null
 @export var objetivo_ao_vencer: String = "O caminho está livre: siga pelo portal à direita."
@@ -118,12 +120,15 @@ func _ready() -> void:
 			_ligar_dicas(e)
 			if chefe == null: chefe = e  # referência para nome, cor e HUD
 			if ensino and cfg.get("vigia", false):
-				_fogo = StaticBody2D.new(); _fogo.set_script(load("res://scripts/fogo_barreira.gd")); _fogo.position = Vector2(float(cfg.get("fogo_x", 640.0)), 574); add_child(_fogo); _fogo.alvo = e
+				_fogo = StaticBody2D.new(); _fogo.set_script(load("res://scripts/fogo_barreira.gd")); _fogo.position = Vector2(float(cfg.get("fogo_x", 640.0)), y_chao)
+				for k in ["elev", "z_perto", "z_longe", "giro"]: if cfg.has("fogo_" + k): _fogo.set(k, float(cfg["fogo_" + k]))
+				if cfg.has("fogo_linguas"): _fogo.n_linguas = int(cfg["fogo_linguas"])
+				add_child(_fogo); _fogo.alvo = e
 				jogador.collision_mask |= 8
 				e.morreu.connect(_vigia_caiu, CONNECT_DEFERRED)
 		_restantes = inimigos_config.size()
 	if portao_3d_x > 0.0:
-		portao3d = Node2D.new(); portao3d.set_script(load("res://scripts/portao_ares_3d.gd")); portao3d.position = Vector2(portao_3d_x, y_chao)
+		portao3d = Node2D.new(); portao3d.set_script(load(portao_script)); portao3d.position = Vector2(portao_3d_x, y_chao)
 		portao3d.z_index = -2; add_child(portao3d)
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)

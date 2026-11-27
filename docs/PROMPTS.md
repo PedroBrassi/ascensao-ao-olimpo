@@ -141,3 +141,8 @@ Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cenarios/fi
 - Modelos 3D: procedurais no Blender 5.3 (bpy, `portao_ares_blender.py`), 0 créditos. Texturas de pedra procedurais sem luz pintada (`textura_pedra.py`, ruído por FFT; semente 5 cinza-azulado, 9 oliva).
 - **Tripo (proposta, não gerado):** estrutura do portão e mecanismo a 30 créditos cada (H3.5 Prévia, Ultra off, 2K, PBR off), referência s41/s23 e s3; 60 créditos no total, saldo 2 275.
 - Clipes: `--write-movie` 1280×720 30 FPS (xvfb, opengl3), ffmpeg libx264 veryfast crf 22.
+
+## Ares v011 — Portões no cenário s41 (27/11)
+- Escolha do Pedro: `ares_v010_portao_cena_s41` (1536×864, a maior resolução gerada) como cenário final.
+- Placa limpa (ComfyUI Flux 3 Klein, edição com ref `ascensao_portoes_s41.png`; `ferramentas/cenarios/prompts/ares_v011_s41_limpo.json`): "mesma imagem; dentro do arco, sem a grade: túnel de pedra escuro com chão contínuo e luz quente de tocha ao fundo; sem as duas correntes curtas". Seeds 3/17/29 (a 3 não saiu); **s29** usada só dentro do vão e nas faixas das correntes curtas. Brutos em `Drive/03_cenarios/fase_02_ares/v011_portoes_s41/brutos/`.
+- Grade e ferrolho: Blender procedural (`grade_s41()`), 0 créditos. Tripo não usado.

@@ -10,7 +10,11 @@ extends Node2D
 const SHADER_CHAMA := "res://shaders/chama_3d.gdshader"
 const SHADER_BRASAS := "res://shaders/brasas_3d.gdshader"
 const SHADER_FUMACA := "res://shaders/fumaca_3d.gdshader"
-const ELEV := 14.0                      # câmera levemente de cima: o sulco recua para o fundo do pátio
+@export var elev: float = 14.0           # câmera de cima: o sulco recua para o fundo do pátio (mais alto = recua mais na tela)
+@export var z_perto: float = 1.2         # o sulco vai de z_perto (perto da câmera) a z_longe (fundo do pátio), em m
+@export var z_longe: float = -3.3
+@export var n_linguas: int = 13
+@export var giro: float = 0.0           # graus: o sulco atravessa o pátio na diagonal (vê-se a largura da muralha)
 const RES := 1.0                        # chama é macia: 1× basta (e custa 4× menos)
 var forca: float = 1.0                  # 1 acesa · 0 brasas
 var furo: float = 0.0                   # abertura atual em volta do projétil
@@ -30,7 +34,7 @@ var _tw: Tween
 func _ready() -> void:
 	_rng.seed = semente
 	var muralha := modo == "muralha"
-	var tam_m := Vector2(4.2, 7.0) if muralha else Vector2(1.3, 2.1)
+	var tam_m := Vector2(8.0, 8.0) if muralha else Vector2(1.3, 2.1)
 	_vp = SubViewport.new(); _vp.size = Vector2i(int(tam_m.x * px_por_m * RES), int(tam_m.y * px_por_m * RES))
 	_vp.transparent_bg = true; _vp.own_world_3d = true; _vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_vp)
@@ -38,29 +42,32 @@ func _ready() -> void:
 	var we := WorldEnvironment.new(); we.environment = env; _vp.add_child(we)
 	_cam = Camera3D.new(); _cam.projection = Camera3D.PROJECTION_ORTHOGONAL; _cam.size = tam_m.y; _vp.add_child(_cam)
 	var alvo := Vector3(0, tam_m.y * 0.42, 0)
-	var e := deg_to_rad(ELEV)
+	var e := deg_to_rad(elev)
 	_cam.look_at_from_position(alvo + Vector3(0, sin(e), cos(e)) * 12.0, alvo, Vector3.UP); _cam.current = true
 	var sh: Shader = load(SHADER_CHAMA)
 	if muralha:
 		# sulco de brasas atravessando o pátio (de perto, z +1,3, até o fundo, z −3,4)
-		var sulco := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(0.5, 4.9); sulco.mesh = pm
-		sulco.position = Vector3(0, 0.01, -1.05); _brasas = ShaderMaterial.new(); _brasas.shader = load(SHADER_BRASAS); _brasas.render_priority = -10; sulco.material_override = _brasas
+		var sulco := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(0.5, z_perto - z_longe + 0.4); sulco.mesh = pm
+		var dz := Vector3(sin(deg_to_rad(giro)), 0, cos(deg_to_rad(giro)))   # direção do sulco no chão
+		sulco.position = dz * ((z_perto + z_longe) / 2.0) + Vector3(0, 0.01, 0); sulco.rotation.y = deg_to_rad(giro); _brasas = ShaderMaterial.new(); _brasas.shader = load(SHADER_BRASAS); _brasas.render_priority = -10; sulco.material_override = _brasas
 		_vp.add_child(sulco)
-		var n := 13
+		var n := n_linguas
 		for i in n:
-			var z: float = lerpf(1.2, -3.3, float(i) / (n - 1)) + _rng.randf_range(-0.1, 0.1)
-			var longe: float = inverse_lerp(1.2, -3.3, z)
-			var h: float = _rng.randf_range(4.0, 6.2) * lerpf(1.0, 0.8, longe)
+			var z: float = lerpf(z_perto, z_longe, float(i) / (n - 1)) + _rng.randf_range(-0.1, 0.1)
+			var longe: float = clampf(inverse_lerp(z_perto, z_longe, z), 0.0, 1.0)
+			var k: float = lerpf(1.0, 0.62, longe)   # as do fundo menores (a câmera é ortográfica: a perspectiva vem daqui)
+			var h: float = _rng.randf_range(4.0, 6.0) * k
 			if i % 4 == 1: h *= 0.62   # línguas baixas entre as altas
-			_lingua(sh, Vector3(_rng.randf_range(-0.45, 0.45), 0, z), Vector2(_rng.randf_range(1.2, 1.7), h), i)
+			var dz2 := Vector3(sin(deg_to_rad(giro)), 0, cos(deg_to_rad(giro)))
+			_lingua(sh, dz2 * z + Vector3(_rng.randf_range(-0.25, 0.25) * k, 0, 0), Vector2(_rng.randf_range(1.2, 1.6) * k, h), i)
 	else:
 		for i in 5:
 			var a: float = TAU * i / 5.0
 			_lingua(sh, Vector3(cos(a) * 0.14, 0, sin(a) * 0.14), Vector2(_rng.randf_range(0.32, 0.42), _rng.randf_range(0.55, 0.85)), i)
-	_fumaca = _particulas_fumaca(muralha, false); _vp.add_child(_fumaca)
+	_fumaca = _particulas_fumaca(muralha, false); _vp.add_child(_fumaca); _fumaca.rotation.y = deg_to_rad(giro); _fumaca.position = _fumaca.position.rotated(Vector3.UP, deg_to_rad(giro))
 	if muralha:
-		_fumaca_apaga = _particulas_fumaca(true, true); _vp.add_child(_fumaca_apaga)
-	_fagulhas = _particulas_fagulhas(muralha); _vp.add_child(_fagulhas)
+		_fumaca_apaga = _particulas_fumaca(true, true); _vp.add_child(_fumaca_apaga); _fumaca_apaga.rotation.y = deg_to_rad(giro); _fumaca_apaga.position = _fumaca_apaga.position.rotated(Vector3.UP, deg_to_rad(giro))
+	_fagulhas = _particulas_fagulhas(muralha); _vp.add_child(_fagulhas); _fagulhas.rotation.y = deg_to_rad(giro); _fagulhas.position = _fagulhas.position.rotated(Vector3.UP, deg_to_rad(giro))
 	_spr = Sprite2D.new(); _spr.texture = _vp.get_texture(); _spr.centered = false; add_child(_spr)
 	var cm := CanvasItemMaterial.new(); cm.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA; _spr.material = cm   # a SubViewport sai pré-multiplicada (chama aditiva)
 	var k := 1.0 / RES; _spr.scale = Vector2.ONE * k
@@ -69,7 +76,7 @@ func _ready() -> void:
 
 func _lingua(sh: Shader, pos: Vector3, tam: Vector2, i: int) -> void:
 	var mi := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = tam; q.center_offset = Vector3(0, tam.y / 2.0, 0); mi.mesh = q
-	mi.position = pos; mi.rotation.x = -deg_to_rad(ELEV) * 0.5   # de frente para a câmera
+	mi.position = pos; mi.rotation.x = -deg_to_rad(elev)   # de frente para a câmera
 	var m := ShaderMaterial.new(); m.shader = sh
 	m.set_shader_parameter("semente", float(semente * 13 + i) * 1.37)
 	m.set_shader_parameter("velocidade", _rng.randf_range(1.5, 2.2))
@@ -87,8 +94,8 @@ func _particulas_fumaca(muralha: bool, rajada: bool) -> CPUParticles3D:
 	var p := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * (1.1 if muralha else 0.45)
 	var m := ShaderMaterial.new(); m.shader = load(SHADER_FUMACA); q.material = m; p.mesh = q
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.25, 0.2, 2.2) if muralha else Vector3(0.1, 0.05, 0.1)
-	p.position = Vector3(0, (4.6 if not rajada else 0.8) if muralha else 0.75, -1.05 if muralha else 0.0)
+	p.emission_box_extents = Vector3(0.25, 0.2, (z_perto - z_longe) / 2.0) if muralha else Vector3(0.1, 0.05, 0.1)
+	p.position = Vector3(0, (4.6 if not rajada else 0.8) if muralha else 0.75, (z_perto + z_longe) / 2.0 if muralha else 0.0)
 	p.direction = Vector3(0.15, 1, 0); p.spread = 18.0; p.gravity = Vector3(0.2, 0.25, 0)
 	p.initial_velocity_min = 0.35; p.initial_velocity_max = 0.7
 	p.scale_amount_min = 0.8; p.scale_amount_max = 1.4
@@ -106,8 +113,8 @@ func _particulas_fagulhas(muralha: bool) -> CPUParticles3D:
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.vertex_color_use_as_albedo = true
 	m.albedo_texture = _textura_redonda(Color(1, 1, 1, 1), Color(1, 1, 1, 0)); q.material = m; p.mesh = q
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.2, 0.3, 2.2) if muralha else Vector3(0.1, 0.05, 0.1)
-	p.position = Vector3(0, 0.8 if muralha else 0.3, -1.05 if muralha else 0.0)
+	p.emission_box_extents = Vector3(0.2, 0.3, (z_perto - z_longe) / 2.0) if muralha else Vector3(0.1, 0.05, 0.1)
+	p.position = Vector3(0, 0.8 if muralha else 0.3, (z_perto + z_longe) / 2.0 if muralha else 0.0)
 	p.direction = Vector3(0, 1, 0); p.spread = 25.0; p.gravity = Vector3(0, 0.4, 0)
 	p.initial_velocity_min = 1.0; p.initial_velocity_max = 2.4 if muralha else 1.2
 	var gr := Gradient.new(); gr.set_color(0, Color(1, 0.85, 0.45, 1)); gr.set_color(1, Color(1, 0.3, 0.05, 0)); p.color_ramp = gr

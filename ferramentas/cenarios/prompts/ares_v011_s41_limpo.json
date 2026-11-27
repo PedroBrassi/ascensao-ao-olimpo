@@ -1,0 +1,29 @@
+[
+ {
+  "nome": "ares_v011_s41_limpo_s3",
+  "seed": 3,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_portoes_s41.png",
+  "prefixo": "Ascensao_Cenarios/ares_v011_s41_limpo_s3",
+  "prompt": "Exactly the same image as the reference: same camera, framing, perspective, colors and lighting, every stone, chain, banner, brazier and the bronze Spartan helmet emblem unchanged. Change only the inside of the big stone arch on the right: remove the iron portcullis grille completely, so through the open arch we see a short dark stone tunnel going deeper into the fortress, with stone walls, a vaulted ceiling and a cobblestone floor continuing from the courtyard, lit by a faint warm torch glow far inside. Also remove the two short iron chains that hang from the top of the image down to the iron hooks on the arch, showing the stone wall behind them. No characters, no text."
+ },
+ {
+  "nome": "ares_v011_s41_limpo_s17",
+  "seed": 17,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_portoes_s41.png",
+  "prefixo": "Ascensao_Cenarios/ares_v011_s41_limpo_s17",
+  "prompt": "Exactly the same image as the reference: same camera, framing, perspective, colors and lighting, every stone, chain, banner, brazier and the bronze Spartan helmet emblem unchanged. Change only the inside of the big stone arch on the right: remove the iron portcullis grille completely, so through the open arch we see a short dark stone tunnel going deeper into the fortress, with stone walls, a vaulted ceiling and a cobblestone floor continuing from the courtyard, lit by a faint warm torch glow far inside. Also remove the two short iron chains that hang from the top of the image down to the iron hooks on the arch, showing the stone wall behind them. No characters, no text."
+ },
+ {
+  "nome": "ares_v011_s41_limpo_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_portoes_s41.png",
+  "prefixo": "Ascensao_Cenarios/ares_v011_s41_limpo_s29",
+  "prompt": "Exactly the same image as the reference: same camera, framing, perspective, colors and lighting, every stone, chain, banner, brazier and the bronze Spartan helmet emblem unchanged. Change only the inside of the big stone arch on the right: remove the iron portcullis grille completely, so through the open arch we see a short dark stone tunnel going deeper into the fortress, with stone walls, a vaulted ceiling and a cobblestone floor continuing from the courtyard, lit by a faint warm torch glow far inside. Also remove the two short iron chains that hang from the top of the image down to the iron hooks on the arch, showing the stone wall behind them. No characters, no text."
+ }
+]
