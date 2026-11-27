@@ -1,0 +1,110 @@
+[
+ {
+  "nome": "ares_v010_portao_cena_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_portao_cena_s7",
+  "prompt": "The same fortress courtyard as the reference image, same camera and framing. Change only two things: (1) the large central iron gate in the far back wall is now sunk in deep shadow and smoke, much darker and less visible, clearly not the way forward; (2) on the RIGHT side of the image, built into the near right fortress wall at ground level, there is now a massive physical portcullis gate facing the viewer: a heavy dark stone gatehouse arch with big cut blocks, a closed wrought-iron portcullis grille with thick vertical bars and spiked bottom ends, riveted bronze horizontal bands, a bronze relief emblem of Ares (a crested Spartan helmet over a spear) on the keystone, and two heavy iron chains running from the top of the grille up into the wall. The new gate is clearly the exit of the courtyard, as tall as about two and a half people, its bottom resting on the cobblestone floor. Same dark hand-painted fantasy game art style, colors and moody red-orange light as the reference image. No characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_portao_cena_s19",
+  "seed": 19,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_portao_cena_s19",
+  "prompt": "The same fortress courtyard as the reference image, same camera and framing. Change only two things: (1) the large central iron gate in the far back wall is now sunk in deep shadow and smoke, much darker and less visible, clearly not the way forward; (2) on the RIGHT side of the image, built into the near right fortress wall at ground level, there is now a massive physical portcullis gate facing the viewer: a heavy dark stone gatehouse arch with big cut blocks, a closed wrought-iron portcullis grille with thick vertical bars and spiked bottom ends, riveted bronze horizontal bands, a bronze relief emblem of Ares (a crested Spartan helmet over a spear) on the keystone, and two heavy iron chains running from the top of the grille up into the wall. The new gate is clearly the exit of the courtyard, as tall as about two and a half people, its bottom resting on the cobblestone floor. Same dark hand-painted fantasy game art style, colors and moody red-orange light as the reference image. No characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_portao_cena_s41",
+  "seed": 41,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_portao_cena_s41",
+  "prompt": "The same fortress courtyard as the reference image, same camera and framing. Change only two things: (1) the large central iron gate in the far back wall is now sunk in deep shadow and smoke, much darker and less visible, clearly not the way forward; (2) on the RIGHT side of the image, built into the near right fortress wall at ground level, there is now a massive physical portcullis gate facing the viewer: a heavy dark stone gatehouse arch with big cut blocks, a closed wrought-iron portcullis grille with thick vertical bars and spiked bottom ends, riveted bronze horizontal bands, a bronze relief emblem of Ares (a crested Spartan helmet over a spear) on the keystone, and two heavy iron chains running from the top of the grille up into the wall. The new gate is clearly the exit of the courtyard, as tall as about two and a half people, its bottom resting on the cobblestone floor. Same dark hand-painted fantasy game art style, colors and moody red-orange light as the reference image. No characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_portao_vistas_s5",
+  "seed": 5,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_portao_vistas_s5",
+  "prompt": "Game asset concept sheet of a single massive fortress portcullis gate of the war god Ares, in the art style of the reference image. Front orthographic view on the left and side profile view on the right, same scale, same ground line. Dark stone gatehouse frame of big cut blocks with an arch and keystone; a separate wrought-iron portcullis grille with thick square vertical bars, spiked bottom ends and riveted bronze horizontal bands, sliding in stone grooves; a bronze relief emblem of Ares (crested Spartan helmet over a spear) on the keystone; two heavy iron chains from the top of the grille to bronze winch drums. Plain flat light grey background, whole object visible with margin, no text, no labels.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_portao_vistas_s23",
+  "seed": 23,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_portao_vistas_s23",
+  "prompt": "Game asset concept sheet of a single massive fortress portcullis gate of the war god Ares, in the art style of the reference image. Front orthographic view on the left and side profile view on the right, same scale, same ground line. Dark stone gatehouse frame of big cut blocks with an arch and keystone; a separate wrought-iron portcullis grille with thick square vertical bars, spiked bottom ends and riveted bronze horizontal bands, sliding in stone grooves; a bronze relief emblem of Ares (crested Spartan helmet over a spear) on the keystone; two heavy iron chains from the top of the grille to bronze winch drums. Plain flat light grey background, whole object visible with margin, no text, no labels.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_antecamara_s11",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_antecamara_s11",
+  "prompt": "A new location in the same fortress as the reference image: a narrow, dark vaulted stone antechamber seen from the side like a 2D platform game level, same art style, palette and torch light. A low cobblestone floor along the bottom quarter, heavy stone walls with a few red Ares banners and small wall torches on the left and middle. The RIGHT third of the image is a thick stone wall section that closes the room: at its far right a tall closed iron portcullis grille between two vertical iron guide rails set in the stone; to the left of the portcullis, at chest height above the floor, a narrow arrow-slit window opening in the wall where a large bronze cog wheel winch mechanism is visible, with an iron chain going from the cog up over a pulley to the top of the portcullis. The middle and left of the room are open, uncluttered space for gameplay. No characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_antecamara_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_antecamara_s29",
+  "prompt": "A new location in the same fortress as the reference image: a narrow, dark vaulted stone antechamber seen from the side like a 2D platform game level, same art style, palette and torch light. A low cobblestone floor along the bottom quarter, heavy stone walls with a few red Ares banners and small wall torches on the left and middle. The RIGHT third of the image is a thick stone wall section that closes the room: at its far right a tall closed iron portcullis grille between two vertical iron guide rails set in the stone; to the left of the portcullis, at chest height above the floor, a narrow arrow-slit window opening in the wall where a large bronze cog wheel winch mechanism is visible, with an iron chain going from the cog up over a pulley to the top of the portcullis. The middle and left of the room are open, uncluttered space for gameplay. No characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_antecamara_s53",
+  "seed": 53,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_antecamara_s53",
+  "prompt": "A new location in the same fortress as the reference image: a narrow, dark vaulted stone antechamber seen from the side like a 2D platform game level, same art style, palette and torch light. A low cobblestone floor along the bottom quarter, heavy stone walls with a few red Ares banners and small wall torches on the left and middle. The RIGHT third of the image is a thick stone wall section that closes the room: at its far right a tall closed iron portcullis grille between two vertical iron guide rails set in the stone; to the left of the portcullis, at chest height above the floor, a narrow arrow-slit window opening in the wall where a large bronze cog wheel winch mechanism is visible, with an iron chain going from the cog up over a pulley to the top of the portcullis. The middle and left of the room are open, uncluttered space for gameplay. No characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_mecanismo_s3",
+  "seed": 3,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_mecanismo_s3",
+  "prompt": "Game asset concept of a bronze winch mechanism of the war god Ares, in the art style of the reference image: a large bronze cog wheel with a spear emblem at its hub and a ratchet pawl, mounted on an iron axle inside a stone arrow-slit niche, with an iron chain wound on a drum next to the cog. Front orthographic view on the left and three-quarter view on the right, same scale. Plain flat light grey background, no text, no labels.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_mecanismo_s37",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_mecanismo_s37",
+  "prompt": "Game asset concept of a bronze winch mechanism of the war god Ares, in the art style of the reference image: a large bronze cog wheel with a spear emblem at its hub and a ratchet pawl, mounted on an iron axle inside a stone arrow-slit niche, with an iron chain wound on a drum next to the cog. Front orthographic view on the left and three-quarter view on the right, same scale. Plain flat light grey background, no text, no labels.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_muralha_fogo_s13",
+  "seed": 13,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_muralha_fogo_s13",
+  "prompt": "Game visual effect concept in the art style of the reference image, side view on dark cobblestone: a wall of fire rising from a narrow glowing trench of embers cut across the stone floor. Many separate tongues of flame of different heights, bright yellow-white at the base, orange and deep red at the tips, soft transparent edges, thin grey smoke drifting above, warm light spilling on the nearby stones. Three panels side by side: left the full burning wall, middle the flames parting around a small glowing pink magic orb passing through it at chest height, right the fire died down to glowing embers and smoke in the trench. Plain dark background, no characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ },
+ {
+  "nome": "ares_v010_muralha_fogo_s31",
+  "seed": 31,
+  "w": 1536,
+  "h": 864,
+  "prefixo": "Ascensao_Cenarios/ares_v010_muralha_fogo_s31",
+  "prompt": "Game visual effect concept in the art style of the reference image, side view on dark cobblestone: a wall of fire rising from a narrow glowing trench of embers cut across the stone floor. Many separate tongues of flame of different heights, bright yellow-white at the base, orange and deep red at the tips, soft transparent edges, thin grey smoke drifting above, warm light spilling on the nearby stones. Three panels side by side: left the full burning wall, middle the flames parting around a small glowing pink magic orb passing through it at chest height, right the fire died down to glowing embers and smoke in the trench. Plain dark background, no characters, no text.",
+  "ref": "ascensao_portoes_v010_ref.png"
+ }
+]

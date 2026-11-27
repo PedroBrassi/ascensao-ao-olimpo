@@ -1,9 +1,10 @@
 extends Node2D
-## Entrada da fortaleza de Ares: braseiros com fogo animado (shader) e estandartes balançando.
-## Tudo decorativo e discreto; o ponto focal é a muralha de fogo no meio do pátio.
+## Entrada da fortaleza de Ares: braseiros com a mesma chama da muralha (chama_2d.gdshader: forma e paleta de
+## chama_3d.gdshader, mais fraca; em 2D porque uma SubViewport 3D por braseiro custava caro) e estandartes balançando. Tudo discreto; o ponto focal é a muralha de fogo no meio do pátio.
+## O braseiro da direita saiu (lá fica o portão 3D da saída); as chamas pintadas foram apagadas das camadas.
 const TELA := Vector2(1280, 720)
 ## [x, y_base, largura, altura, frente?] — y_base = boca do braseiro
-@export var fogos: Array = [[66, 470, 120, 120, true], [1212, 478, 110, 115, true], [345, 420, 60, 62, false], [920, 422, 56, 60, false], [1000, 425, 56, 60, false]]
+@export var fogos: Array = [[70, 452, 120, 120, true], [347, 402, 60, 62, false], [921, 408, 56, 60, false], [1003, 410, 56, 60, false]]
 @export var estandartes: Array = [Rect2(330, 40, 52, 260), Rect2(900, 50, 56, 250), Rect2(1085, 0, 78, 330), Rect2(1198, 0, 82, 200)]
 
 func _ready() -> void:
@@ -15,10 +16,22 @@ func _ready() -> void:
 				var r: Rect2 = estandartes[i]
 				m.set_shader_parameter("r%d" % i, Vector4(r.position.x / TELA.x, r.position.y / TELA.y, r.end.x / TELA.x, r.end.y / TELA.y))
 			s.material = m
-	var sh: Shader = load("res://shaders/fogo.gdshader")
 	for i in fogos.size():
 		var f: Array = fogos[i]
-		var c := ColorRect.new(); c.size = Vector2(f[2], f[3]); c.position = Vector2(f[0] - f[2] / 2.0, f[1] - f[3] + 8); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var m := ShaderMaterial.new(); m.shader = sh; m.set_shader_parameter("semente", i * 7.1); m.set_shader_parameter("velocidade", 1.7 + 0.1 * i); c.material = m
-		c.z_index = 11 if f[4] else -9   # braseiros da frente ficam na frente dos personagens, como a pintura
-		add_child(c)
+		var b := ColorRect.new(); b.size = Vector2(f[2] * 0.8, f[3] * 1.25); b.position = Vector2(f[0] - b.size.x / 2.0, f[1] - b.size.y + 4.0)
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/chama_2d.gdshader"); m.set_shader_parameter("semente", 3.3 + i * 5.1)
+		m.set_shader_parameter("brilho", 0.62 if f[4] else 0.5); b.material = m
+		b.z_index = 11 if f[4] else -9   # braseiros da frente ficam na frente dos personagens, como a pintura
+		add_child(b)
+		# luz quente nas pedras: halo aditivo (mais barato que Light2D, que redesenha o fundo inteiro a cada luz)
+		var l := Sprite2D.new(); l.texture = Halo.textura(); l.scale = Vector2.ONE * 2.2 * f[3] / 60.0
+		var cm := CanvasItemMaterial.new(); cm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; l.material = cm
+		l.modulate = Color(1.0, 0.5, 0.2, 0.22); l.position = Vector2(f[0], f[1] - 6); l.z_index = -9; add_child(l); _luzes.append(l)
+
+var _luzes: Array = []
+var _t := 0.0
+func _process(d: float) -> void:
+	_t += d
+	for i in _luzes.size():   # luz dos braseiros pulsando nas pedras (mais fraca que a da muralha)
+		_luzes[i].modulate.a = 0.22 * (0.8 + 0.2 * sin(_t * (6.0 + i)) * sin(_t * 2.3 + i))

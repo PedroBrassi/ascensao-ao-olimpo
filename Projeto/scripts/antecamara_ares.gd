@@ -1,5 +1,8 @@
 extends Node2D
-## Antecâmara da Fortaleza de Ares (entre os Portões e a arena). Protótipo com os assets atuais.
+## Antecâmara da Fortaleza de Ares (entre os Portões e a arena). Composição própria: corredor abobadado pintado
+## (ComfyUI, antecamara_fundo.png) e, à direita, a parede 3D (portao_ares_3d.gd, modelo "antecamara") com a seteira
+## onde gira a engrenagem, as polias, os trilhos e a grade. Acertar a engrenagem: ela gira, a corrente estica e a
+## grade sobe; a passagem só libera quando a grade passa da altura do herói.
 ## Uma grade fecha a passagem; o mecanismo que a ergue fica numa seteira atrás de um GUARDA DE ELITE parado no posto.
 ## - De frente, o escudo do guarda bloqueia a Bênção ("BLOQUEADO!") e a espada (faíscas): ele não cai.
 ## - Chegando perto, ele prepara uma estocada (mesmo aviso de Ares: faixa + setas + "RECUE"). Quem sai da faixa vê a
@@ -11,7 +14,8 @@ extends Node2D
 const CHAO := 574.0
 const POSTO := 860.0                         # onde o guarda fica (volta para cá depois de cada estocada)
 const MEC := Vector2(1018, 479)              # mecanismo na seteira, na altura da Bênção (chão − 95)
-const GRADE_X := 1100.0
+const GRADE_X := 1100.0                     # frente da grade (colisão)
+const GRADE_CENTRO := 1170.0                # centro do vão da parede 3D
 const SALA := "res://cenas/areas/antecamara_ares.tscn"
 const ARENA := "res://cenas/chefes/chefe_ares.tscn"
 const C := "res://assets/cenario/ares/"
@@ -30,6 +34,8 @@ var _giro: float = 0.0
 var _flash: float = 0.0
 var _t: float = 0.0
 var _parede: StaticBody2D
+var parede3d: Node2D
+var livre: bool = false            # a grade já passou da altura do herói
 var _saindo: bool = false
 var resultado: String = ""
 var bloqueios: int = 0             # testes
@@ -50,8 +56,10 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_fonte = UiEstilo.fonte_titulo(700)
 	var cam := Camera2D.new(); cam.position = Vector2(640, 360); add_child(cam); cam.make_current()
-	for d in [[C + "entrada_ceu.png", Color(0.5, 0.42, 0.42)], [C + "entrada_meio.png", Color(0.62, 0.5, 0.48)]]:  # provisório: o corredor dos Portões, mais escuro
-		var s := Sprite2D.new(); s.texture = load(d[0]); s.centered = false; s.scale = Vector2(1280.0 / s.texture.get_width(), 720.0 / s.texture.get_height()); s.modulate = d[1]; s.z_index = -10; add_child(s)
+	var fundo := Sprite2D.new(); fundo.texture = load(C + "antecamara_fundo.png"); fundo.centered = false; fundo.z_index = -10; add_child(fundo)
+	parede3d = Node2D.new(); parede3d.set_script(load("res://scripts/portao_ares_3d.gd")); parede3d.modelo = "antecamara"
+	parede3d.position = Vector2(GRADE_CENTRO, CHAO); parede3d.z_index = -5; add_child(parede3d)
+	parede3d.passagem_livre.connect(_passagem_livre)
 	var chao := StaticBody2D.new(); chao.position = Vector2(0, CHAO); chao.collision_mask = 6; add_child(chao)
 	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(1400, 52); col.shape = rs; col.position = Vector2(640, 26); chao.add_child(col)
 	_parede_em(150.0)
@@ -66,7 +74,6 @@ func _ready() -> void:
 	guarda.tempo = 2.0   # a 1ª estocada só depois de o herói ter tempo de ver o guarda
 	guarda.preparando.connect(_preparando); guarda.abriu_guarda.connect(func(): if hud and _primeira: hud.dica("Guarda aberta!", 2.0, "ante_abertura"))
 	guarda.bloqueou.connect(func(): bloqueios += 1)
-	var fr := Sprite2D.new(); fr.texture = load(C + "entrada_frente.png"); fr.centered = false; fr.scale = Vector2(1280.0 / fr.texture.get_width(), 720.0 / fr.texture.get_height()); fr.modulate = Color(0.55, 0.45, 0.45); fr.z_index = 10; add_child(fr)
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); hud.name = "HUD"; add_child(hud)
 	EstadoTeste.entrar_cena(SALA, "ares")
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(EstadoTeste.tentativas)
@@ -106,23 +113,27 @@ func _physics_process(delta: float) -> void:
 		if (bloqueios >= 2 or _dica_t > 14.0) and not _dicas.has("como"):
 			_dicas["como"] = true
 			hud.dica("Chegue perto para atrair a estocada, saia da faixa e lance a Bênção (%s) enquanto ele se recupera." % Controles.tecla("magia"), 6.0)
-	if aberta and not _saindo and is_instance_valid(jogador) and jogador.global_position.x > GRADE_X + 20.0: _sair()
+	if livre and not _saindo and is_instance_valid(jogador) and jogador.global_position.x > GRADE_X + 20.0: _sair()
 	queue_redraw()
 
 func _abrir() -> void:
 	if aberta: return
 	aberta = true; _flash = 1.0
-	Audio.tocar("correntes_irromper", -4.0, 0.0); Audio.tocar("portal_abre", -6.0, 0.0); Efeitos.tremer(6.0, 0.4)
-	_parede.queue_free()
+	Efeitos.tremer(4.0, 0.3)
+	parede3d.abrir()   # engrenagem gira → corrente estica → grade sobe (sons na própria peça)
 	hud.esconder_dica()
-	# o guarda reage: para, olha a grade subindo e recua por ela para dentro da fortaleza
+	# o guarda reage: para e olha a grade subindo; quando a passagem libera, recua por ela para dentro da fortaleza
 	guarda.contido = true
-	var tw := create_tween()
-	tw.tween_interval(0.7)
-	tw.tween_callback(func(): guarda.contido = false; guarda.lado = 1.0; guarda.set_physics_process(false); guarda.sprite.flip_h = false; guarda.sprite.play("andar"))
-	tw.tween_property(guarda, "global_position:x", GRADE_X + 220.0, 1.8)
-	tw.parallel().tween_property(guarda, "modulate:a", 0.0, 0.6).set_delay(1.2)
-	tw.tween_callback(guarda.queue_free)
+
+func _passagem_livre() -> void:
+	livre = true
+	if is_instance_valid(_parede): _parede.queue_free()
+	if is_instance_valid(guarda):
+		var tw := create_tween()
+		tw.tween_callback(func(): guarda.contido = false; guarda.lado = 1.0; guarda.set_physics_process(false); guarda.sprite.flip_h = false; guarda.sprite.play("andar"))
+		tw.tween_property(guarda, "global_position:x", GRADE_CENTRO + 60.0, 1.3)
+		tw.parallel().tween_property(guarda, "modulate:a", 0.0, 0.6).set_delay(0.7)
+		tw.tween_callback(guarda.queue_free)
 	hud.mostrar_objetivo("A grade subiu. Siga até Ares: o escudo dele bloqueia pela frente como o do guarda.", 6.0)
 
 func _sair() -> void:
@@ -150,29 +161,4 @@ func _continuar() -> void:
 	else: get_tree().reload_current_scene()
 
 func _draw() -> void:
-	# grade: barras de ferro com pontas, erguendo-se para dentro da parede
-	var topo: float = 250.0; var sobe: float = (CHAO - topo + 30.0) * _grade_k
-	var gx := GRADE_X
-	draw_rect(Rect2(gx - 46, topo - 30, 92, 30), Color(0.16, 0.12, 0.1))                 # lintel
-	draw_rect(Rect2(gx - 46, topo - 30, 92, 30), Color(0.45, 0.32, 0.2), false, 3.0)
-	for i in 6:
-		var x: float = gx - 38 + i * 15.2
-		var y0: float = topo - sobe; var y1: float = CHAO - sobe
-		if y1 < topo - 6: continue
-		draw_line(Vector2(x, maxf(y0, topo)), Vector2(x, y1), Color(0.1, 0.08, 0.07), 7.0)
-		draw_line(Vector2(x, maxf(y0, topo)), Vector2(x, y1), Color(0.38, 0.33, 0.3), 3.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 5, y1 - 4), Vector2(x + 5, y1 - 4), Vector2(x, y1 + 10)]), Color(0.45, 0.4, 0.36))
-	for k in 3:
-		var yy: float = topo + 40 + k * 100 - sobe
-		if yy > topo and yy < CHAO - sobe: draw_line(Vector2(gx - 42, yy), Vector2(gx + 40, yy), Color(0.3, 0.26, 0.24), 4.0)
-	# corrente do mecanismo até o alto da grade
-	var a := MEC + Vector2(0, -26); var b := Vector2(gx - 30, topo - 20)
-	var n := 12
-	for k in n:
-		var p := a.lerp(b, float(k) / n) + Vector2(0, sin(float(k) / n * PI) * 18.0)
-		var off: float = fmod(_giro * 30.0, 1.0)
-		draw_arc(p + (b - a).normalized() * off * 6.0, 4.0, 0, TAU, 8, Color(0.55, 0.45, 0.3), 2.0)
-	# seteira em volta do mecanismo
-	draw_rect(Rect2(MEC.x - 40, MEC.y - 60, 80, 120), Color(0.05, 0.03, 0.03, 0.85))
-	draw_rect(Rect2(MEC.x - 40, MEC.y - 60, 80, 120), Color(0.5, 0.38, 0.28), false, 3.0)
 	if _flash > 0.0: draw_circle(MEC, 40.0 + 80.0 * (1.0 - _flash), Color(1, 0.6, 0.3, 0.5 * _flash))

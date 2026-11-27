@@ -25,8 +25,15 @@ func _process(d: float) -> void:
 	_t += d; _giro += _vel * d; _vel = move_toward(_vel, 0.0, 3.0 * d); _brilho = maxf(_brilho - d * 0.7, 0.0)
 	queue_redraw()
 
+## Com a parede 3D da antecâmara, a engrenagem é o modelo 3D: aqui fica só o alvo (anel) e o brilho do acerto.
+@export var so_alvo: bool = true
+
 func _draw() -> void:
 	var pulso: float = 0.5 + 0.5 * sin(_t * 3.0)
+	if so_alvo:
+		if not acionado_ja: draw_arc(Vector2.ZERO, 44.0 + 4.0 * pulso, 0, TAU, 40, Color(1, 0.75, 0.95, 0.5 + 0.3 * pulso), 3.0, true)
+		if _brilho > 0.0: draw_circle(Vector2.ZERO, 40.0, Color(1, 0.8, 0.5, 0.45 * _brilho))
+		return
 	var bronze := Color(0.72, 0.5, 0.24); var escuro := Color(0.25, 0.15, 0.08)
 	draw_circle(Vector2.ZERO, 30.0, escuro)
 	for k in 10:  # dentes

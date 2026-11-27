@@ -40,6 +40,10 @@ extends Node2D
 ## o herói volta a andar e entra nele para seguir.
 @export var portal_destino: String = ""  # "", "afrodite", "ares", "hades", "poseidon", "zeus"
 @export var portal_x: float = 1035.0
+## Saída por um portão físico em 3D (portao_ares_3d.gd) no lugar do portal de luz: x do centro do vão (0 = sem portão).
+## Vencer abre a grade; a saída só libera quando a grade sobe acima da altura do herói.
+@export var portao_3d_x: float = 0.0
+var portao3d: Node2D = null
 var _portal_t: Node2D = null
 @export var objetivo_ao_vencer: String = "O caminho está livre: siga pelo portal à direita."
 @export var chao_x: Vector2 = Vector2(206.0, 1103.0)
@@ -118,6 +122,9 @@ func _ready() -> void:
 				jogador.collision_mask |= 8
 				e.morreu.connect(_vigia_caiu, CONNECT_DEFERRED)
 		_restantes = inimigos_config.size()
+	if portao_3d_x > 0.0:
+		portao3d = Node2D.new(); portao3d.set_script(load("res://scripts/portao_ares_3d.gd")); portao3d.position = Vector2(portao_3d_x, y_chao)
+		portao3d.z_index = -2; add_child(portao3d)
 	if primeiro_plano:
 		var pp := _camada(primeiro_plano, paralaxe_frente); pp.z_index = 10; add_child(pp)
 	if portal_destino != "":  # portal do destino (atrás do herói): fora de cena na luta, cai do céu quando o deus morre
@@ -173,18 +180,12 @@ func _topo_piso(tex: Texture2D) -> float:
 func _ambiente() -> void:
 	if OS.get_environment("SEM_AMBIENTE") != "": return  # comparação de desempenho
 	var a := Node2D.new(); a.set_script(load("res://scripts/ambiente_fase.gd")); a.modo = fase_id
-	if scene_file_path.ends_with("chefe_hades.tscn"):  # câmara do trono: colunas, luz localizada, chamas frias
-		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); add_child(th)
-	if scene_file_path.ends_with("area05_hades.tscn"):  # rio, barqueiro, almas distantes, luz na alavanca e na saída
-		var es := Node2D.new(); es.set_script(load("res://scripts/ambiente_estige.gd")); add_child(es)
 	if fase_id == "zeus" and scene_file_path.ends_with("chefe_zeus.tscn"):  # trono: tempestade, feixe no trono, fúria, calmaria
 		var az := Node2D.new(); az.set_script(load("res://scripts/ambiente_trono_zeus.gd")); add_child(az)
 	if fase_id == "poseidon" and scene_file_path.ends_with("area07_poseidon.tscn"):  # mar agitado, arrebentação, chuva
 		var ar := Node2D.new(); ar.set_script(load("res://scripts/ambiente_ruinas_poseidon.gd")); add_child(ar)
 	if fase_id == "poseidon" and scene_file_path.ends_with("chefe_poseidon.tscn"):  # dentro da cúpula: raios, cáustica, bolhas
 		var ac := Node2D.new(); ac.set_script(load("res://scripts/ambiente_cupula_poseidon.gd")); add_child(ac)
-	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
-		var ae := Node2D.new(); ae.set_script(load("res://scripts/ambiente_entrada_ares.gd")); add_child(ae)
 	if fase_id == "ares" and scene_file_path.ends_with("chefe_ares.tscn"): a.forja = Rect2(990, 400, 160, 70)
 	if fase_id == "poseidon": a.bordas = [[320.0, y_chao - 8.0], [470.0, y_chao - 4.0], [640.0, y_chao - 2.0], [810.0, y_chao - 4.0], [960.0, y_chao - 8.0]]  # borda da piscina
 	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
@@ -238,7 +239,8 @@ func _inimigo_caiu() -> void:
 		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
 		return
 	if _restantes <= 0 and resultado == "":
-		if portal_ao_vencer: _portal_aberto = true; Audio.tocar("portal_abre")
+		if portal_ao_vencer and portao3d: portao3d.abrir(); _portal_aberto = true   # a grade sobe (sons no próprio portão)
+		elif portal_ao_vencer: _portal_aberto = true; Audio.tocar("portal_abre")
 		hud.mostrar_objetivo(objetivo_ao_vencer, 4.5)
 
 ## Sprite que cobre a tela; com paralaxe fica um pouco maior para não mostrar a borda ao deslocar.
@@ -349,6 +351,20 @@ func _entrar_portal() -> void:
 	tw.tween_property(f, "color:a", 1.0, 0.55).set_delay(0.45)
 	tw.chain().tween_callback(func(): EstadoTeste.entrada_pendente = portal_destino; get_tree().change_scene_to_file(proxima_cena))
 
+## Passa pela grade erguida: o herói anda para dentro do vão, some na luz da sala de trás e a próxima cena abre.
+func _entrar_portao() -> void:
+	hud.bloquear_pausa = true; jogador.set_physics_process(false)
+	if jogador.has_node("Ataque"): jogador.get_node("Ataque").set_physics_process(false)
+	var sp: AnimatedSprite2D = jogador.get_node_or_null("Visual/Sprite")
+	if sp and sp.sprite_frames and sp.sprite_frames.has_animation("andar"): sp.play("andar")
+	var c := CanvasLayer.new(); c.layer = 30; add_child(c)
+	var f := ColorRect.new(); f.color = Color(0.12, 0.05, 0.02, 0.0); f.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(f)
+	var tw := create_tween()
+	tw.tween_property(jogador, "global_position:x", portao_3d_x + 10.0, 0.75)
+	tw.parallel().tween_property(jogador, "modulate", Color(1.0, 0.75, 0.5, 0.0), 0.6).set_delay(0.3)
+	tw.parallel().tween_property(f, "color:a", 1.0, 0.5).set_delay(0.45)
+	tw.tween_callback(func(): EstadoTeste.entrada_pendente = fase_id; get_tree().change_scene_to_file(proxima_cena))
+
 func _continuar() -> void:
 	match resultado:
 		"vitoria":
@@ -377,15 +393,19 @@ func _process(delta: float) -> void:
 		if _vigia_t > (5.0 if parado_no_fogo else 9.0) and (_fogo.alvo == null or _fogo.alvo.vida == _fogo.alvo.vida_maxima):
 			_dica_vigia = true
 			hud.dica("%s · Bênção de Afrodite: lance através do fogo" % Controles.tecla("magia"), 5.0, "bencao_ensino")
+			_fogo.mostrar_guia()   # faixa e setas até o vigia só agora (antes, nada permanente na tela)
 	for e in get_tree().get_nodes_in_group(&"inimigos"):  # rede de segurança: ninguém fica preso no limbo
 		if e.global_position.y > y_chao + 250.0:
 			e.global_position = Vector2(clampf(e.global_position.x, paredes.x + 50.0, paredes.y - 60.0), y_chao - 54); e.velocity = Vector2.ZERO
 	if _portal_aberto:
 		queue_redraw()
-		if is_instance_valid(jogador) and jogador.global_position.x > PORTAL_X - 40 and resultado == "":
+		var saida_x: float = (portao_3d_x - 80.0) if portao3d else PORTAL_X - 40
+		var livre: bool = portao3d == null or portao3d.altura_livre_px() >= portao3d.ALTURA_LIVRE_PX
+		if is_instance_valid(jogador) and livre and jogador.global_position.x > saida_x and resultado == "":
 			resultado = "vitoria"
 			if EstadoTeste.has_method("salvar"): EstadoTeste.salvar()
-			get_tree().change_scene_to_file(proxima_cena)
+			if portao3d: _entrar_portao()
+			else: get_tree().change_scene_to_file(proxima_cena)
 	if is_instance_valid(jogador):
 		var dx: float = jogador.global_position.x - TELA.x / 2
 		for c in _camadas:
@@ -395,7 +415,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	if _portal_aberto:  # portal de luz na cor da fase
+	if _portal_aberto and portao3d == null:  # portal de luz na cor da fase (com portão físico, a luz é a da sala de trás)
 		var c := Vector2(PORTAL_X, y_chao - 74); var pulso := 0.5 + 0.5 * sin(_tempo * 4.0)
 		for i in 6:
 			draw_arc(c, 40.0 + i * 9.0 + pulso * 6.0, -PI, PI, 48, Color(cor_portal, 0.55 - i * 0.08), 6.0, true)

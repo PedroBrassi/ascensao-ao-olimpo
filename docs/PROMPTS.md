@@ -134,3 +134,10 @@ Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cenarios/fi
 - Protótipo feito só com assets existentes: fundo `entrada_ceu`/`entrada_meio` (Portões) escurecido, `entrada_frente` em primeiro plano; grade, corrente e mecanismo desenhados em código (`antecamara_ares.gd`, `mecanismo_grade.gd`); guarda = `inimigo_ares` (escala 0,95). Sons reaproveitados: `correntes_irromper`, `portal_abre`, `raio_dissipar`, `escudo_bloqueio`, `projetil_impacto`.
 - Nenhuma geração no ComfyUI nem no Tripo nesta rodada (0 créditos). Plano proposto: ComfyUI (Flux 3 Klein, mesma fila) para o fundo da antecâmara e vistas do mecanismo; Tripo H3.5 Prévia, Ultra desligado, textura 2K, PBR desligado (30 créditos por geração) só para o mecanismo, depois de o Pedro aprovar referências e custo.
 - Clipe: ffmpeg libx264 veryfast crf 22, yuv420p, aac 128k, a partir de `--write-movie` 1280×720 30 FPS (xvfb, opengl3).
+
+## Ares v010 — portão, antecâmara e fogo (27/11, branch `fase3-ares`)
+- ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple; ref `ascensao_portoes_v010_ref.png` (composição das camadas dos Portões). Prompts em `ferramentas/cenarios/prompts/ares_v010_portao_fogo.json`; brutos em `Drive/03_cenarios/fase_02_ares/v010_portao_fogo/brutos/`, pranchas `prancha_v010.jpg` e `prancha_v010_portao.jpg`.
+  - `portao_cena` s7/s19/**s41** (referência de composição: arco, emblema na pedra-chave, correntes laterais); `portao_vistas` s5/**s23** (frente/perfil); `antecamara` s11/**s29** (usada como fundo, 1280×720)/s53; `mecanismo` **s3**/s37 (engrenagem com lança no cubo, arco de pedra); `muralha_fogo` s13/s31 (paleta e fumaça).
+- Modelos 3D: procedurais no Blender 5.3 (bpy, `portao_ares_blender.py`), 0 créditos. Texturas de pedra procedurais sem luz pintada (`textura_pedra.py`, ruído por FFT; semente 5 cinza-azulado, 9 oliva).
+- **Tripo (proposta, não gerado):** estrutura do portão e mecanismo a 30 créditos cada (H3.5 Prévia, Ultra off, 2K, PBR off), referência s41/s23 e s3; 60 créditos no total, saldo 2 275.
+- Clipes: `--write-movie` 1280×720 30 FPS (xvfb, opengl3), ffmpeg libx264 veryfast crf 22.
