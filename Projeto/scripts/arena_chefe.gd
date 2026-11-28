@@ -52,7 +52,10 @@ var corrente: Node2D = null
 var almas_visiveis: bool = false   # o contador só aparece quando elas surgem
 var primeira_alma: Node = null
 var _abertura_dita := false
-var chegada: Node2D = null   # trono de Hades pela porta do templo: registros da família e falas antes da luta
+var chegada: Node2D = null
+## Ruínas Alagadas: a onda que ensina o Passo das Sombras (onda_praia.gd) antes dos afogados, até ser atravessada (salvo).
+@export var desafio_onda: bool = false
+var onda: Node2D = null   # trono de Hades pela porta do templo: registros da família e falas antes da luta
 ## Script do portão (portao_ares_3d.gd = modelo inteiro em 3D; portao_s41.gd = grade 3D projetada na pintura s41).
 @export var portao_script: String = "res://scripts/portao_ares_3d.gd"
 var portao3d: Node2D = null
@@ -121,6 +124,9 @@ func _ready() -> void:
 		# "depois" só chegam quando ele cai. Sem a bênção (save sem Afrodite), tudo vira encontro normal.
 		var ensino: bool = EstadoTeste.tem_bencao() and inimigos_config.any(func(c): return c.get("vigia", false))
 		var desafio: bool = desafio_corrente and not EstadoTeste.corrente_estige and EstadoTeste.poder_atual() == "ares"
+		var desafio_c: bool = desafio   # só a corrente do Estige
+		var desafio_o: bool = desafio_onda and not EstadoTeste.onda_praia and EstadoTeste.poder_atual() == "hades"
+		desafio = desafio or desafio_o   # qualquer desafio segura os inimigos
 		for cfg in inimigos_config:
 			if (ensino and cfg.get("depois", false)) or desafio or almas_em_etapas:
 				_pendentes.append(cfg); continue
@@ -138,12 +144,17 @@ func _ready() -> void:
 				jogador.collision_mask |= 8
 				e.morreu.connect(_vigia_caiu, CONNECT_DEFERRED)
 		_restantes = inimigos_config.size()
-		if desafio:   # a corrente do rio primeiro; as almas só depois que ela partir
+		if desafio_c:   # a corrente do rio primeiro; as almas só depois que ela partir
 			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; add_child(corrente)
 			corrente.partida.connect(_corrente_partida)
 		elif almas_em_etapas:   # corrente já partida (retomada, morte): as almas saem da névoa depois do nome do lugar
 			get_tree().create_timer(2.4).timeout.connect(_entrar_almas)
-		if desafio_corrente and not desafio:   # o cais guarda a coluna e o poste de amarração com o toco da corrente
+		if desafio_o:   # a onda primeiro; os afogados só depois da travessia
+			onda = Node2D.new(); onda.set_script(load("res://scripts/onda_praia.gd")); onda.name = "Onda"; add_child(onda)
+			onda.atravessou.connect(_onda_atravessada)
+		elif desafio_onda:   # já atravessada: ficam os blocos na areia
+			onda = Node2D.new(); onda.set_script(load("res://scripts/onda_praia.gd")); onda.name = "Onda"; onda.passou = true; add_child(onda)
+		if desafio_corrente and not desafio_c:   # o cais guarda a coluna e o poste de amarração com o toco da corrente
 			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; corrente.quebrada = true; add_child(corrente)
 	if portao_3d_x > 0.0:
 		portao3d = Node2D.new(); portao3d.set_script(load(portao_script)); portao3d.position = Vector2(portao_3d_x, y_chao)
@@ -161,6 +172,8 @@ func _ready() -> void:
 	_lembrar_poder.call_deferred()
 	if fase_id == "afrodite" and inimigos_config.is_empty():  # conversa, contenção, preço e mapa (Área 02 do PDF)
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_afrodite.gd")); _narr.name = "Narrativa"; add_child(_narr)
+	if fase_id == "hades" and inimigos_config.is_empty():  # rendição, exame dos registros, golpe final, preço, o salão (Áreas 05–06)
+		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_hades.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if fase_id == "ares" and inimigos_config.is_empty():  # rendição, golpe final, absorção, a fortaleza cede (Área 03 do PDF)
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_ares.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if EstadoTeste.entrada_pendente != "":
@@ -170,11 +183,12 @@ func _ready() -> void:
 			"hades": [Color(0.16, 0.36, 0.3, 1.0), "As correntes se fecharam atrás de você"],
 			"estige": [Color(0.16, 0.36, 0.3, 1.0), "A escada dos arquivos terminou na água escura"],
 			"trono": [Color(0.3, 0.42, 0.6, 1.0), "A porta do templo levou ao salão onde a Cidade dos Condenados presta contas"],
+			"subterraneo": [Color(0.05, 0.28, 0.45, 1.0), "O caminho sob o trono terminou na costa alagada"],
 			"poseidon": [Color(0.05, 0.28, 0.45, 1.0), "A cortina d'água se fechou atrás de você"],
 			"zeus": [Color(1.0, 0.95, 0.82, 1.0), "O portão do Olimpo se fechou atrás de você"]}
-		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
 		if ep == "trono" and scene_file_path.ends_with("chefe_hades.tscn"):
 			chegada = Node2D.new(); chegada.set_script(load("res://scripts/chegada_hades.gd")); chegada.name = "Chegada"; add_child(chegada)
+		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
 		elif fase_id == "poseidon": hud.entrada(Color(0.05, 0.28, 0.45, 1.0), titulo, "Sob a cúpula, Poseidon aguarda")
 		elif fase_id == "zeus": hud.entrada(Color(1.0, 0.95, 0.82, 1.0), titulo, "Diante do trono, o rei dos deuses")
 		elif fase_id == "ares": hud.entrada(Color(1.0, 0.55, 0.28, 1.0), titulo, "A fortaleza de Ares guarda a estrada para o Olimpo" if not inimigos_config.is_empty() else "O portão de Ares se fechou atrás de você")
@@ -190,6 +204,7 @@ func _ready() -> void:
 	jogador.morreu.connect(_derrota)
 	if _narr: _narr.iniciar(self)
 	if corrente: corrente.iniciar(self)
+	if onda: onda.iniciar(self)
 	if chegada: chegada.iniciar(self)
 
 ## Primeira linha em que a maior parte do piso já é opaca (margem transparente/borda de cima da arte).
@@ -222,7 +237,7 @@ func _ambiente() -> void:
 	if fase_id == "zeus" and chefe_config.size() > 0: a.trovoes = false
 	add_child(a)
 	if scene_file_path.ends_with("chefe_hades.tscn"):  # câmara do trono: colunas, luz localizada, chamas frias
-		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); add_child(th)
+		var th := Node2D.new(); th.set_script(load("res://scripts/ambiente_trono_hades.gd")); th.name = "AmbienteTrono"; add_child(th)
 	if scene_file_path.ends_with("area05_hades.tscn"):  # rio, barqueiro, almas distantes, luz na alavanca e na saída
 		var es := Node2D.new(); es.set_script(load("res://scripts/ambiente_estige.gd")); add_child(es)
 	if fase_id == "ares" and scene_file_path.ends_with("area03_ares.tscn"):  # braseiros animados e estandartes
@@ -265,6 +280,14 @@ func _vigia_caiu() -> void:
 		if cfg.get("reserva", false): _reserva.append(cfg); continue
 		var e := _criar_inimigo(cfg, float(cfg.get("x", 900.0)) + 120.0)
 		e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
+	_pendentes.clear()
+
+func _onda_atravessada() -> void:
+	hud.mostrar_objetivo(objetivo, 7.0)
+	hud.set_contador(_restantes, inimigos_config.size())
+	for cfg in _pendentes:   # os afogados se erguem da água depois da travessia
+		var e := _alma_surge(cfg, float(cfg.get("x", 900.0)))
+		e.tempo = 1.4
 	_pendentes.clear()
 
 func _corrente_partida() -> void:
@@ -346,7 +369,7 @@ func _montar_hud() -> void:
 		hud.configurar_chefe(chefe.nome_exibicao, chefe.cor_ataque, chefe.vida_maxima)
 		hud.mostrar_objetivo(objetivo if objetivo != "" else "Derrote %s." % chefe.nome_exibicao)
 	else:
-		if not almas_em_etapas: hud.set_contador(_restantes, inimigos_config.size())   # no Estige: só quando as almas surgem
+		if not almas_em_etapas and not (onda and not onda.passou): hud.set_contador(_restantes, inimigos_config.size())   # no Estige: só quando as almas surgem
 		if is_instance_valid(_fogo):
 			# ensino pela cena: o vigia parado atrás das chamas, a faixa clara atravessando o fogo até ele e a mira nele;
 			# a tecla só aparece se o jogador demorar (ver _dica_vigia em _process)
@@ -396,12 +419,14 @@ func _texto_poder_novo() -> String:
 	var t := "Novo poder até o fim da próxima fase: %s (%s)." % [EstadoTeste.NOMES_PODER[novo], Controles.tecla("magia")]
 	if fase_id == "afrodite": t += "\nPerdeu: o som da risada da sua mãe."
 	if fase_id == "ares": t += "\nPerdeu: o medo que o fazia recuar."
+	if fase_id == "hades": t += "\nPerdeu: o calor das próprias mãos."
 	if antigo != "": t += "\n%s se apagou." % {"afrodite": "A Bênção de Afrodite", "ares": "O Escudo de Ares", "hades": "O Passo das Sombras", "poseidon": "O Salto da Maré"}[antigo]
 	return t
 
 ## Lembrete do poder carregado ao entrar numa cena da fase (só no Fácil; uma vez por sessão).
 func _lembrar_poder() -> void:
 	if corrente and not corrente.quebrada: return   # Estige: a tecla só aparece se o jogador errar duas vezes
+	if onda and not onda.passou: return   # praia: a tecla do Passo só aparece se o jogador errar duas vezes
 	if chegada: return   # trono pela porta do templo: a conversa vem primeiro (o Escudo já foi praticado no Estige)
 	if is_instance_valid(_fogo): return  # Portões: o vigia ensina pela posição; a tecla só aparece se o jogador demorar
 	hud.lembrar_poder()
@@ -458,10 +483,11 @@ func _entrar_portao() -> void:
 func _continuar() -> void:
 	match resultado:
 		"vitoria":
-			if _narr and _narr.has_method("fortaleza"):  # Ares: o bloco cai, a fortaleza cede, a brecha leva aos Arquivos
+			if _narr and (_narr.has_method("fortaleza") or _narr.has_method("salao")):  # Ares: a fortaleza cede · Hades: o salão apaga
 				if _mapa_visto: return
 				_mapa_visto = true; hud._resultado.hide()
-				await _narr.fortaleza()
+				if _narr.has_method("salao"): await _narr.salao()
+				else: await _narr.fortaleza()
 				return
 			if is_instance_valid(_portal_t) and _portal_t.estado == 0:
 				if _mapa_visto: return

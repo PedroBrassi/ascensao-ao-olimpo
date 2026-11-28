@@ -581,3 +581,58 @@ Pedido do Pedro (15:23): luta e vitória de Hades, revelação dos registros e c
   - `escudo`: nunca sai do lugar; ergue o Escudo no fim de cada aviso e contra-ataca na abertura.
   - `esquiva`: nunca usa o Escudo; sai da faixa e recua do arco.
   - Os dois vencem com 0 golpes sofridos, a 30 e 60 FPS, no Fácil e no Difícil (21,8–47,3 s). As correntes vêm em média a 390–580 px de Hades e o machado a 88–110 px.
+
+### Hades — rendição, registros, preço e primeiro uso do Passo (28/11, `fase3-ares` a partir de `b6d2e8c`; NÃO integrado, aguardando aprovação)
+Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisões do doc "Hades — vitória, registros e Ruínas Alagadas" (https://claude.ai/artifact/61FLrXrGVdnfFHJTMgvWbN). Base: `Historia_Completa.pdf`, Áreas 05–07.
+- **1 · Rendição e golpe final (`scripts/narrativa_hades.gd`, novo; criado em `arena_chefe.gd` quando `fase_id == "hades"` na arena do chefe):**
+  - `vida_minima = 1`. Com 1 de vida, Hades para, sai do caminho até x 770 e fica atravessável (`collision_layer = 0`).
+  - Fala (novo falante `hades` em `dialogo.gd`): "Os registros são autênticos. Leia o que veio buscar."
+  - O jogador caminha até o atril (x 1040, agora dentro da arena; antes ficava em 1118, fora do alcance) e examina com a tecla de interagir configurada. Aparece um aviso com a tecla sobre o atril, que fica com a luz forte.
+  - Atacar antes do exame não faz nada. Depois do exame, o golpe final exige um toque novo na tecla de ataque, com a mesma regra de Ares (0,35 s com a tecla solta para armar); isso vale mesmo com a tecla presa ou com as falas puladas.
+- **2 · Registros (três quadros em tela cheia, um toque cada):**
+  - Os quadros: (1) a folha de bronze em close, com sombra, borda escura, face polida, reflexo e nervuras; (2) o registro da Cidade dos Condenados, com "Nome:", "Linhagem: da folha de bronze", "Chegada: antes da interrupção do rio" e "Destino: TRAVESSIA CONCLUÍDA" em vermelho; (3) os cinco selos em volta da prisão: Afrodite e Ares riscados, Hades piscando, **Poseidon em destaque** e a rota tracejada animada do trono até as **Ruínas Alagadas**.
+  - O nome da mãe aparece como assinatura manuscrita ilegível, porque nem o jogo nem a História dão um nome a ela. A fala do herói diz "O nome dela.".
+  - `Esc` não pula os quadros: passa um por vez, e as falas seguintes são puladas.
+  - O objetivo das Ruínas aparece assim que o exame termina, mesmo pulando tudo: "Os selos mostram o caminho: sob o trono, a rota desce até as Ruínas Alagadas, onde Poseidon guarda a última passagem ao Olimpo. Termine com Hades."
+  - Falas depois do exame: herói "O nome dela. Chegada… travessia concluída. Nem as últimas palavras." / voz "— Quem decidiu a morte dela ainda está no Olimpo." / Hades "Matar os guardiões não a devolve. Abre as portas para quem não tem destino." / herói "Não devolve. Mas cobra."
+- **3 · Preço (`preco()`):**
+  - Fios frios saem de Hades e entram pelas mãos. Marcas frias verde-água sobem pelos dois braços, com brilho e ramos, e ficam mais fracas depois.
+  - O herói leva o punho ao peito e aperta o pingente por ~1,2 s: o bronze aquece entre os dedos e o corpo se contrai.
+  - Hades se desfaz em seguida. Painel: "Novo poder até o fim da próxima fase: Passo das Sombras (K)." · "Perdeu: o calor das próprias mãos." · "O Escudo de Ares se apagou."
+  - O poder é concedido uma vez (teste `unica`). `cena_atual` passa a ser a área 07, então retomar pelo menu leva às Ruínas com o Passo.
+  - Saiu o `portal_destino = "poseidon"` de `chefe_hades.tscn`: a saída agora é pela passagem atrás do trono.
+- **4 · Consequência no salão (`salao()`, depois do botão do painel):**
+  - Os quatro braseiros apagam em sequência, da borda para o trono (`ambiente_trono_hades.gd → apagar(i)`): a chama em shader some, a luz dela vai junto e uma sombra cobre a chama que está pintada no fundo, com fumaça fria e uma brasa.
+  - As almas vêm pelo chão dos dois lados, sobem pelo pé do trono e somem atrás dele. A passagem abre uma fresta de luz fria e recebe a luz forte. Objetivo: "Os braseiros se apagaram e as almas seguem pela passagem atrás do trono. Siga-as: o caminho desce até as Ruínas Alagadas."
+  - Chegar a x 640 escurece a tela e leva às Ruínas com o subtítulo "O caminho sob o trono terminou na costa alagada".
+  - **Bug corrigido:** a criação da chegada ao trono tinha quebrado a cadeia `if/elif` das entradas, e a praia mostrava dois subtítulos sobrepostos.
+- **5 · Primeiro uso do Passo (`scripts/onda_praia.gd`, novo; `@export desafio_onda` em `arena_chefe.gd`, ligado em `area07_poseidon.tscn`; `EstadoTeste.onda_praia` salvo):**
+  - **Passagem:** entre dois blocos de pedra na praia, x 560–860 (300 px).
+  - **Ciclo de 3,2 s:**
+    - aviso de 1,0 s: a água recua para o mar, deixa a areia molhada e a crista curva cresce atrás do bloco da direita;
+    - quebra de 0,5 s: a crista varre a passagem da direita para a esquerda;
+    - água alta: a passagem fica cheia e não deixa entrar.
+  - **Ser pego:** quem a crista cruza fora da névoa volta para trás do bloco (x ~400). Sem dano no Fácil, −1 de vida no Médio e no Difícil.
+  - **Por que exige o Passo:** partindo parado, o herói anda ~230 px no aviso; andando + Passo (180 px) passa com folga. A duração (0,2 s) e a recarga (1,4 s) do Passo não mudaram. Atrás do bloco da esquerda dá para assistir a uma onda inteira.
+  - **Ajuda:** depois de 2 erros aparece "<tecla magia> · vire névoa quando a crista quebrar", em qualquer dificuldade. O contador de inimigos fica vazio até a travessia, quando os afogados se erguem e o objetivo da praia começa. A rodada termina aqui.
+  - **Bug corrigido:** ao juntar os dois desafios numa mesma condição, a praia também criava a corrente do Estige, com a parede dela em x 766.
+- **Luta:** os testes de luta (`teste_hades_luta.gd`) agora contam como vitória o momento em que Hades se rende com 1 de vida. Os dois robôs continuam com 0 golpes sofridos.
+- **Testes novos (registrados no `rodar_testes.py`; 117 entradas, todas PASSAM):**
+  - `testes/teste_hades_narrativa.gd`, 9 entradas "hades desfecho …", passando por todos os modos abaixo:
+    - `forte` a 30 e 60 FPS;
+    - `simultaneos`;
+    - `esc`: golpe só depois de um toque novo; o objetivo aparece;
+    - `presa`: tecla de ataque presa da rendição até depois de armar = 0 golpes, soltar = 0, toque novo = 1;
+    - `remap`: interagir em F; E perto do atril não examina; o objetivo mostra F;
+    - `antes`: ataque perto de Hades antes do exame = 0 golpes;
+    - `unica`: essência continua 3;
+    - `menu`: "Continuar" vai às Ruínas com o Passo e a onda ativa;
+    - `clipe`.
+    - Checado: os 3 quadros vistos, painel 1×, essência 3 e poder `hades`, dano depois ignorado, 4 braseiros apagados, almas na passagem, subtítulo da costa e onda ativa ao chegar.
+  - `testes/teste_onda_praia.gd`, 5 entradas "onda praia …": tecla padrão e remapeada (magia em L, e K não vira névoa), a 30 e 60 FPS, no Fácil, Médio e Difícil, mais o modo já atravessado.
+    - Roteiro: duas tentativas falham (empurrão para trás do bloco; dano conforme a dificuldade); a dica com a tecla configurada só aparece depois do 2º erro; a 3ª atravessa em névoa.
+    - Checado: Passo 0,2/1,4 s, pronto em todos os avisos, inimigos 0 → 3 depois, travessia salva.
+  - `teste_hades_vitoria.gd` foi refeito para o novo fluxo (atalho pelos métodos, saída pela passagem).
+- **Clipe:** `Drive/08_validacao/hades_ate_ruinas/hades_rendicao_ate_passo.mp4` (63 s, 30 FPS, áudio). Vai da rendição até a primeira travessia com o Passo: fala, atril, três quadros, falas, golpe final, marcas e pingente, painel, braseiros e almas, a costa, uma tentativa que falha na onda e a travessia. São 3 trechos da mesma partida emendados em 24 e 46 s (diferença média 0,2 nível de cinza). Capturas em `.../capturas/`.
+- **Arte:** tudo desenhado em código (atril, quadros, marcas, almas, onda, blocos). 0 créditos; Tripo não usado. O Tripo CLI foi instalado e depois removido a pedido do Pedro (o saldo da API é separado do Studio).
+- **Pendências:** aprovação; integração ao `main`; ZIP.

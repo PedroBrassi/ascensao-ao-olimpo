@@ -16,3 +16,4 @@ cor_portal = Color(0.3, 0.75, 1, 1)
 fase_id = "poseidon"
 inicio_fase = "res://cenas/areas/area07_poseidon.tscn"
 objetivo = "Vença os afogados na praia das ruínas."
+desafio_onda = true

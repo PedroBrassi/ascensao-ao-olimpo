@@ -10,7 +10,6 @@ fundos = Array[Texture2D]([ExtResource("f0")])
 primeiro_plano = ExtResource("pp")
 chefe_config = {"nome_exibicao": "Hades", "personagem": "hades", "indice_essencia": 3, "vida_maxima": 14, "tipo_ataque": "faixa", "ataque_perto": "corpo", "velocidade": 80.0, "distancia_preferida": 230.0, "alcance_corpo": 170.0, "largura_faixa": 230.0, "preparacao": 1.0, "duracao_golpe": 0.3, "recuperacao": 1.4, "intervalo": 0.7, "cor_ataque": Color(0.35, 1, 0.55, 1), "estilo": "hades", "poses_extras": {"guarda": [10, true], "correntes_preparo": [14, false], "correntes_golpe": [30, false], "correntes_recupera": [14, false], "machado_preparo": [14, false], "machado_golpe": [30, false], "machado_recupera": [14, false]}, "poses_ataque": {"faixa": ["correntes_preparo", "correntes_golpe", "correntes_recupera"], "corpo": ["machado_preparo", "machado_golpe", "machado_recupera"]}, "sons": {"faixa_preparo": "correntes_rachar", "faixa_golpe": "correntes_irromper", "faixa_recupera": "correntes_afundar", "corpo_golpe": "machado_corte", "corpo_preparo": "machado_erguer"}}
 proxima_cena = "res://cenas/areas/area07_poseidon.tscn"
-portal_destino = "poseidon"
 titulo = "Trono de Hades"
 paralaxe = Array[float]([0.015])
 paralaxe_frente = 0.045

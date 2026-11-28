@@ -3,6 +3,7 @@ extends SceneTree
 ## Uso: godot --headless --fixed-fps 30|60 --path Projeto -s res://testes/teste_hades_luta.gd -- <escudo|esquiva> [dificuldade] [pasta]
 ##   escudo  — nunca sai do lugar no aviso: ergue o Escudo no fim de cada aviso (correntes e machado) e contra-ataca na abertura
 ##   esquiva — nunca usa o Escudo: sai da faixa das correntes e recua do arco do machado; contra-ataca na abertura
+## Vitória da luta = Hades chega a 1 de vida e se rende (o desfecho é testado em teste_hades_narrativa.gd).
 ## Checa: vitória, vida que sobra, bloqueios, golpes sofridos, avisos de cada tipo (correntes no chão × machado) e a
 ## distância de Hades em cada um (as correntes vêm de longe, o machado de perto).
 var modo := ""; var dif := 0; var saida := ""; var q := 0; var t := 0.0; var d := {}
@@ -50,7 +51,8 @@ func _process(dt: float) -> bool:
 			d["dist_" + tipo] = d.get("dist_" + tipo, []) + [int(dist)])
 		h.vida_alterada.connect(func(a, _m):
 			if h.fase == h.Fase.RECUPERANDO: d["contra"] = d.get("contra", 0) + 1)
-	if h.derrotado or c.resultado == "vitoria":
+	var rendeu: bool = c.get("_narr") != null and c._narr.estado != "luta" and c._narr.estado != ""   # com 1 de vida ele para (desfecho em teste_hades_narrativa.gd)
+	if h.derrotado or c.resultado == "vitoria" or rendeu:
 		_parar(); _tecla(KEY_K, false); _acao("atacar", false)
 		var fa: Array = d.get("dist_faixa", []); var co: Array = d.get("dist_corpo", [])
 		print("RESULTADO %s dif=%d (%s FPS): venceu=true em %.1f s | vida %d→%d | golpes sofridos=%d | bloqueios=%d | acertos na abertura=%d | avisos: correntes=%d (distância média %d) machado=%d (distância média %d)" % [

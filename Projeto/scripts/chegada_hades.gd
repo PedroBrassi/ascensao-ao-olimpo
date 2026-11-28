@@ -32,7 +32,7 @@ func _conversa() -> void:
 	await get_tree().create_timer(2.4).timeout   # o nome do lugar aparece primeiro
 	if not is_inside_tree(): return
 	_controle(false)
-	create_tween().tween_property(self, "_brilho", 1.0, 0.8)
+	if arena.get("_narr"): create_tween().tween_property(arena._narr, "brilho_folha", 1.0, 0.8)   # a folha do atril acende
 	Audio.tocar("ui_navegar", -8.0, 0.0)
 	var lista := [
 		["heroi", "Os registros da minha família foram mandados para a Cidade dos Condenados."],
@@ -51,31 +51,3 @@ func _conversa() -> void:
 func _process(dt: float) -> void:
 	_t += dt; queue_redraw()
 
-## Atril de pedra com os registros amarrados e a folha de bronze no selo (ao pé do trono, à direita de Hades).
-func _draw() -> void:
-	var y: float = arena.y_chao if arena else 574.0
-	var b := Vector2(REGISTROS.x, y)
-	draw_set_transform(b + Vector2(4, 2), 0.0, Vector2(1.0, 0.22))
-	for i in 3: draw_circle(Vector2.ZERO, 40.0 - i * 10.0, Color(0, 0, 0, 0.15 + 0.08 * i))
-	draw_set_transform(Vector2.ZERO)
-	var pedra := Color(0.16, 0.18, 0.21); var luz := Color(0.34, 0.4, 0.48)
-	draw_colored_polygon(PackedVector2Array([b + Vector2(-24, 0), b + Vector2(24, 0), b + Vector2(18, -12), b + Vector2(-18, -12)]), pedra.darkened(0.2))
-	draw_rect(Rect2(b.x - 9, b.y - 62, 18, 50), pedra)
-	draw_line(b + Vector2(-9, -12), b + Vector2(-9, -62), Color(luz, 0.7), 2.0)
-	draw_colored_polygon(PackedVector2Array([b + Vector2(-34, -62), b + Vector2(34, -70), b + Vector2(34, -60), b + Vector2(-34, -54)]), pedra.lightened(0.05))   # tampo inclinado
-	# pilha de registros (rolos e um livro) presos por cordão
-	for i in 3: draw_rect(Rect2(b.x - 28 + i * 2, b.y - 84 - i * 8, 52 - i * 4, 9), Color(0.62, 0.55, 0.42).darkened(0.12 * i))
-	draw_line(b + Vector2(4, -100), b + Vector2(4, -62), Color(0.35, 0.18, 0.12), 2.0)
-	# folha de bronze no selo: acende quando o herói chega
-	var c := b + Vector2(4, -94)
-	var pulso: float = 0.5 + 0.5 * sin(_t * 2.6)
-	if _brilho > 0.0: draw_circle(c, 18.0 + 4.0 * pulso, Color(1.0, 0.7, 0.35, 0.18 * _brilho))
-	var folha := PackedVector2Array()
-	for i in 13:
-		var a: float = PI * i / 12.0
-		folha.append(c + Vector2(cos(a) * 11.0, 0).rotated(-0.5) + Vector2(0, -sin(a) * 5.5).rotated(-0.5))
-	for i in range(12, -1, -1):
-		var a2: float = PI * i / 12.0
-		folha.append(c + Vector2(cos(a2) * 11.0, 0).rotated(-0.5) + Vector2(0, sin(a2) * 5.5).rotated(-0.5))
-	draw_colored_polygon(folha, Color(0.78, 0.52, 0.24).lerp(Color(1.0, 0.78, 0.45), 0.4 * _brilho * pulso))
-	draw_line(c + Vector2(-10, 0).rotated(-0.5), c + Vector2(10, 0).rotated(-0.5), Color(0.45, 0.28, 0.12), 1.2)
