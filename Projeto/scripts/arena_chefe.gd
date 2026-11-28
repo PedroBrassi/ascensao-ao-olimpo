@@ -242,6 +242,14 @@ func _criar_inimigo(cfg: Dictionary, x: float) -> CharacterBody2D:
 
 ## Dicas escritas só na primeira ocorrência (as mesmas chaves do tutorial do Jardim: quem já viu lá não vê de novo).
 func _ligar_dicas(e: Node) -> void:
+	if e.get("estilo") == "hades" and not e._comum():   # Hades: as duas línguas do Estige, cada uma com sua resposta
+		e.preparando.connect(func():
+			if not hud: return
+			var k := Controles.tecla("magia")
+			if e.atual == "faixa": hud.dica("Correntes no chão: saia da faixa verde quando o anel fechar — ou erga o Escudo (%s)." % k, 3.5, "hades_correntes")
+			else: hud.dica("Machado erguido: recue do arco azul — ou erga o Escudo (%s)." % k, 3.5, "hades_machado"))
+		e.abriu_guarda.connect(func(): if hud: hud.dica("Guarda aberta: ataque agora!", 3.0, "abertura"))
+		return
 	if e.tipo_ataque == "estocada" and fase_id == "ares" and not scene_file_path.ends_with("chefe_ares.tscn"):
 		# espartano que ensina a estocada (mesmo aviso de Ares, mais lento)
 		e.preparando.connect(func(): if hud: hud.dica("Estocada! A faixa mostra até onde ela chega: recue para fora dela.", 3.5, "estocada"))

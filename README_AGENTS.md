@@ -568,3 +568,16 @@ Pedido do Pedro (19:24): aprovou rendição, absorção, Arquivos e o desafio in
 - **Clipe:** `Drive/08_validacao/estige_ate_trono/estige_corrente_ate_trono.mp4` (62 s, 30 FPS, áudio): da corrente partindo até a conversa no trono, com bloqueio e contra-ataque na 1ª alma. 2 trechos da mesma partida (`GRAVAR_DE/GRAVAR_ATE` no teste) emendados em 34 s (diferença média 0,6 nível de cinza). Capturas em `.../capturas/`.
 - **Arte:** nada novo do ComfyUI nem do Tripo nesta rodada (0 créditos). Poste, atril e luzes são desenhados em código.
 - **Pendências:** aprovação do Pedro; integração ao `main`; ZIP; vitória sobre Hades (próxima rodada).
+
+### Hades — luta (28/11, `fase3-ares` a partir de `6efa619`; desfecho aguardando aprovação do roteiro)
+Pedido do Pedro (15:23): luta e vitória de Hades, revelação dos registros e chegada às Ruínas Alagadas. Proposta do desfecho (para aprovação antes de implementar): doc "Hades — vitória, registros e Ruínas Alagadas" (https://claude.ai/artifact/61FLrXrGVdnfFHJTMgvWbN).
+- **Dois avisos que não se confundem (`chefe.gd`, estilo "hades"):**
+  - **Correntes (de longe):** faixa verde no chão, como antes, mais o anel do Estige fechando no chão sobre ela.
+  - **Machado (de perto):** azul-frio (`COR_MACHADO`), na altura do tronco e sem marca no chão (`_aviso_machado`). Um arco tracejado mostra o alcance e acende de trás para a frente, a lâmina erguida brilha e um traço marca o fim do alcance. O som novo `machado_erguer.ogg` é uma nota grave subindo com raspado de lâmina (numpy + ffmpeg, semente 20261128).
+  - O golpe do machado também ficou azul.
+  - **Bug corrigido:** olhando para a esquerda, o arco do golpe passava por baixo do corpo; agora passa por cima.
+- **Dicas no Fácil (uma vez cada):** "Correntes no chão: saia da faixa verde quando o anel fechar — ou erga o Escudo (K)." e "Machado erguido: recue do arco azul — ou erga o Escudo (K)." (tecla configurada).
+- **Teste novo `testes/teste_hades_luta.gd`** (4 entradas "hades luta …" no `rodar_testes.py`), só por teclas:
+  - `escudo`: nunca sai do lugar; ergue o Escudo no fim de cada aviso e contra-ataca na abertura.
+  - `esquiva`: nunca usa o Escudo; sai da faixa e recua do arco.
+  - Os dois vencem com 0 golpes sofridos, a 30 e 60 FPS, no Fácil e no Difícil (21,8–47,3 s). As correntes vêm em média a 390–580 px de Hades e o machado a 88–110 px.

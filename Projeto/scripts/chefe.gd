@@ -515,6 +515,10 @@ func _draw() -> void:
 					var yy: float = -12.0 - 22.0 * k
 					_elipse_linha(Vector2(xx, yy), 6.0, 9.0, Color(cor_ataque.lightened(0.4), 0.3 + 0.6 * k), 3.0)
 				draw_line(Vector2(0, -150 * _k()), Vector2(cx, -8), Color(cor_ataque, 0.15 + 0.2 * k), 2.0, true)  # Hades aponta
+				if estilo == "hades":  # o mesmo anel do Estige, fechando NO CHÃO: as correntes vêm de baixo
+					var rr: float = lerpf(z.size.x * 0.62, 16.0, k)
+					_elipse_linha(Vector2(cx, -2), rr, rr * 0.22, Color(0, 0, 0, 0.5), 6.0)
+					_elipse_linha(Vector2(cx, -2), rr, rr * 0.22, Color(cor_ataque.lightened(0.35), 0.45 + 0.5 * k), 3.0)
 			elif fase == Fase.GOLPE and estilo == "hades":  # correntes rompem o chão dentro da faixa
 				var sub: float = clampf((duracao_golpe - tempo) / 0.1, 0.0, 1.0)  # nascem em 0,1 s
 				draw_rect(z, Color(cor_ataque, 0.16))
@@ -565,7 +569,9 @@ func _draw() -> void:
 				draw_line(Vector2(0, z.get_center().y), Vector2(z.end.x if lado > 0 else z.position.x, z.get_center().y), Color(1, 1, 0.9, 0.9), 5.0, true)
 		_:  # corpo: área real + brilho no chão + arma acendendo
 			var cx: float = z.position.x + z.size.x / 2
-			if fase == Fase.PREPARANDO:
+			if fase == Fase.PREPARANDO and estilo == "hades":
+				_aviso_machado(z, k, pulso)
+			elif fase == Fase.PREPARANDO:
 				draw_rect(z, Color(cor_ataque, 0.06 + 0.14 * k))
 				_borda(z, 0.4 + 0.6 * k * pulso)
 				_elipse(Vector2(cx, 0), z.size.x / 2 * (0.6 + 0.4 * k), 12.0, Color(cor_ataque, 0.15 + 0.35 * k), true)
@@ -577,14 +583,14 @@ func _draw() -> void:
 				var ombro := Vector2(lado * 6, -150 * _k() * 0.75)
 				var raio_a: float = z.size.x * 0.95
 				var a_ini: float = (-PI * 0.95) if lado > 0 else (-PI * 0.05)
-				var a_fim: float = (PI * 0.12) if lado > 0 else (PI * 0.88)
+				var a_fim: float = (PI * 0.12) if lado > 0 else (-PI * 1.12)   # olhando à esquerda o arco passa por cima também (ângulo decrescente)
 				var a_atual: float = lerpf(a_ini, a_fim, prog)
-				draw_rect(z, Color(cor_ataque, 0.14))
+				draw_rect(z, Color(COR_MACHADO, 0.08))
 				for i in 4:  # rastro em leque que afina para trás
 					var f0: float = float(i) / 4.0
 					var aa: float = lerpf(a_ini, a_atual, f0)
 					draw_arc(ombro, raio_a, aa, a_atual, 16, Color(0.05, 0.12, 0.1, 0.35 * f0), 16.0 - i * 2.0, true)
-				draw_arc(ombro, raio_a, lerpf(a_ini, a_atual, 0.4), a_atual, 18, Color(cor_ataque, 0.85), 9.0, true)
+				draw_arc(ombro, raio_a, lerpf(a_ini, a_atual, 0.4), a_atual, 18, Color(COR_MACHADO, 0.85), 9.0, true)
 				draw_arc(ombro, raio_a, lerpf(a_ini, a_atual, 0.7), a_atual, 12, Color(0.92, 1, 0.95, 0.9), 3.0, true)
 			elif fase == Fase.GOLPE:  # arco do golpe dentro da área
 				var raio: float = minf(z.size.x * 0.85, z.size.y * 0.5)
@@ -594,6 +600,27 @@ func _draw() -> void:
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(cor_ataque, 0.85), 10.0, true)
 				draw_arc(c, raio, a0, a0 + lado * PI * 0.9, 24, Color(1, 1, 1, 0.7), 3.0, true)
 				_elipse(Vector2(cx, 0), z.size.x / 2, 12.0, Color(cor_ataque, 0.45), true)
+
+## Hades, golpe de machado (perto): aviso FRIO e NA ALTURA DO TRONCO — nada no chão (o chão é das correntes).
+## A lâmina erguida acende azul-branco, um arco tracejado mostra até onde o machado varre e a cor esfria até o golpe.
+const COR_MACHADO := Color(0.62, 0.86, 1.0)
+func _aviso_machado(z: Rect2, k: float, pulso: float) -> void:
+	var ombro := Vector2(lado * 6, -150 * _k() * 0.75)
+	var raio: float = z.size.x * 0.95
+	var a_ini: float = (-PI * 0.95) if lado > 0 else (-PI * 0.05)
+	var a_fim: float = (PI * 0.12) if lado > 0 else (-PI * 1.12)   # olhando à esquerda o arco passa por cima também (ângulo decrescente)
+	var n := 14
+	for i in n:   # arco tracejado do alcance: os traços acendem de trás (onde a lâmina está) para a frente
+		var f0: float = float(i) / n; var f1: float = (i + 0.55) / n
+		var acesa: float = clampf(k * 1.4 - f0, 0.0, 1.0)
+		var a0: float = lerpf(a_ini, a_fim, f0); var a1: float = lerpf(a_ini, a_fim, f1)
+		draw_arc(ombro, raio, a0, a1, 4, Color(0, 0, 0, 0.45 * (0.3 + acesa)), 7.0, true)
+		draw_arc(ombro, raio, a0, a1, 4, Color(COR_MACHADO, 0.25 + 0.7 * acesa), 3.0, true)
+	var a_lam: float = lerpf(a_ini, a_fim, 0.15); var lamina := ombro + Vector2(cos(a_lam), sin(a_lam)) * raio * 0.6   # a lâmina erguida atrás do ombro
+	for i in 3: draw_circle(lamina, (10.0 + 18.0 * k) - i * 6.0, Color(COR_MACHADO, (0.12 + 0.2 * k * pulso) * (i + 1) / 3.0))
+	draw_circle(lamina, 3.0 + 3.0 * k, Color(1, 1, 1, 0.6 + 0.4 * k))
+	var ponta := ombro + Vector2(cos(a_fim), sin(a_fim)) * raio   # onde o golpe termina: marca o fim do alcance
+	draw_line(ponta + Vector2(0, -16), ponta + Vector2(0, 16), Color(COR_MACHADO, 0.4 + 0.5 * k), 3.0, true)
 
 ## Corrente espectral subindo do chão: elos alternados (anel / elo de lado), brilho na cor do ataque e contorno escuro.
 ## --- Poseidon (estilo "poseidon"): posições medidas nos quadros das poses (× escala), pés na origem ---
