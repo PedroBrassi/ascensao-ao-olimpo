@@ -166,3 +166,48 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 - Peças: afogado, altar_tridente, plataforma_longa, plataforma_curta, coluna_quebrada, coluna_caida, casco_barco, destrocos_anforas, portal_atlantida, bloco_praia e crista_onda.
 - Folha de contato: `_revisao/v017/vistas/folha_vistas_v017.jpg`.
 - Tripo: **ainda não gerado** (proposta aguardando aprovação; 0 créditos gastos).
+
+
+## Poseidon v017 — Tripo, 9 peças geradas (28/11, aprovado até 330 créditos)
+- Conta **pedro.luccas** (Browser 1), Studio → 3D Workspace → HD Model, imagem única. Configuração conferida antes de cada geração:
+  - H3.5 Preview;
+  - Ultra Mesh off, Part completion off;
+  - Texture on, 2K;
+  - Remove Lighting on, PBR off;
+  - Polycount 200000, Private.
+  - Preço no botão: **30** (promoção, riscado 100).
+- Entradas (`_revisao/v017/tripo_entrada/`, vistas ComfyUI v017):
+
+  | Peça | Vista |
+  |---|---|
+  | altar_tridente | s7 |
+  | plataforma_curta | s29 |
+  | plataforma_longa | s7 |
+  | coluna_quebrada | s29 |
+  | coluna_caida | s7 |
+  | casco_barco | s29 |
+  | destrocos_anforas | s29 |
+  | bloco_praia | s29 |
+  | portal_atlantida | s7 |
+
+- **Gasto real:** 9 × 30 = **270 créditos** (saldo 2 275 → 2 005).
+  - Reserva de 60 não usada: nenhuma peça teve problema de geometria, textura ou exportação.
+  - Afogado não regerado; mantém o GLB, o rig e as animações atuais.
+- GLBs exportados em GLB 2K, em `Drive/03_cenarios/fase_04_poseidon/tripo_v017/glb/poseidon_<peça>_v001.glb`. Medidas no Studio (m), para o render:
+  - longa: 0,42 × 1,00 × 0,11, eixo longo em X no GLB;
+  - coluna caída: 0,42 × 1,00 × 0,38;
+  - barco: 1,00 × 0,31 × 0,34, eixo longo em Y no GLB, render com giro 90;
+  - portal: 0,56 × 1,00 × 0,87.
+- **Render na câmera do jogo:** `ferramentas/cenarios/tripo_render_v017.py`.
+  - Cycles, ortográfica de frente; elevação 6–14°, 7° nas plataformas.
+  - Giros: barco 90°, bloco 90° (face da espiral).
+- **Tom:** `ferramentas/cenarios/tripo_ajustar_tom.py`, que iguala média e desvio por canal.
+  - Plataformas: referência `travessia_plat_1/2.png`, força 0,8.
+  - Altar: referência `fonte_ondas.png`, força 0,7.
+  - Destroços: referência `area07_L3_frente.png`, força 0,45.
+- Renders: `Drive/.../tripo_v017/render/`. Provisórios do jogo: `Projeto/assets/cenario/poseidon/tripo_v017/` (`.gdignore`, carregados só com `TRIPO_V017=1`).
+- **Validação:**
+  - Altar: o tridente manteve a silhueta.
+  - Plataforma curta: quina frontal do topo a 4 px da linha da colisão.
+  - Antes e depois: `Drive/08_validacao/poseidon_v017_tripo/ad_*.jpg`. Clipe: `travessia_modelos_provisorios.mp4` (8,7 s, uma falha e a travessia).
+- **Modelos aprovados:** nenhum ainda; aguardando o Pedro.

@@ -677,3 +677,11 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
   - gerar e comparar antes/depois na câmera do jogo;
   - clipe final do 1º afogado até a arena;
   - aprovação; `main`; ZIP.
+
+- **Tripo v017 (28/11):** 9 peças geradas, 270 créditos (detalhes em PROMPTS.md).
+  - Provisórias, só com `TRIPO_V017=1` (`scripts/tripo_provisorio.gd`):
+    - travessia: plataformas curtas, laje da longa sobre a base pintada, altar e portal de Atlântida atrás do redemoinho;
+    - praia: blocos da onda com a espiral, casco, destroços, coluna em pé e coluna caída, fora da passagem da onda e do portal.
+  - Sem a variável, o jogo fica idêntico.
+  - Capturas: `testes/captura_tripo_v017.gd`, `testes/captura_tripo_praia_v017.gd`.
+  - Aguarda aprovação para virar arte final.

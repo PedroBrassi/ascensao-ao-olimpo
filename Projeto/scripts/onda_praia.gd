@@ -163,8 +163,20 @@ func _crista(x: float, h: float, k: float, quebrando: bool) -> void:
 		draw_rect(Rect2(x - 40.0, y - 8.0, 130.0, 8.0), Color(0.95, 1.0, 1.0, 0.55))
 
 ## Bloco caído de pedra (abrigo para observar), apoiado na areia com sombra de contato.
+var _tripo_bloco = null   # provisório Tripo v017 (TRIPO_V017=1): bloco da praia renderizado do modelo 3D
+
 func _bloco(x: float, w: float, h: float) -> void:
 	var y := y_chao
+	if _tripo_bloco == null:
+		_tripo_bloco = load("res://scripts/tripo_provisorio.gd").tex("bloco_praia")
+		if _tripo_bloco == null: _tripo_bloco = false
+	if _tripo_bloco is Texture2D:
+		var t: Texture2D = _tripo_bloco; var larg: float = w * 1.3; var k: float = larg / t.get_width(); var alt: float = t.get_height() * k
+		draw_set_transform(Vector2(x + 6, y + 2), 0.0, Vector2(1.0, 0.22))
+		for i in 3: draw_circle(Vector2.ZERO, w * 0.9 - i * 10.0, Color(0, 0, 0, 0.16 + 0.08 * i))
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(t, Rect2(x - larg / 2.0, y - 0.877 * alt, larg, alt), false, Color(1, 1, 1))
+		return
 	draw_set_transform(Vector2(x + 6, y + 2), 0.0, Vector2(1.0, 0.22))
 	for i in 3: draw_circle(Vector2.ZERO, w * 0.9 - i * 10.0, Color(0, 0, 0, 0.16 + 0.08 * i))
 	draw_set_transform(Vector2.ZERO)
