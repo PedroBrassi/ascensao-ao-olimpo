@@ -51,7 +51,7 @@ func _process(dt: float) -> bool:
 	if o.passou:
 		_acao("mover_direita", false); _acao("mover_esquerda", false)
 		if not d.has("fim"): d["fim"] = t; d["vida_trav"] = j.vida; _cap("o4_atravessou"); log_ev.append("%.1f atravessou" % t)
-		if t > d.fim + 0.8:
+		if t > d.fim + 2.4:
 			print("RESULTADO %s dif=%d (%s FPS): atravessou=true | ondas=%d erros=%d | usou o Passo na travessia=%s | vida %d→%d na travessia | empurrões=%s | dica após 2 erros=%s (com '%s') | K com remap virou névoa=%s | Passo %s s | pronto nos avisos=%s | contador antes='%s' | inimigos antes=%d depois=%d | salvo=%s | eventos=%s" % [
 				modo, dif, OS.get_environment("FPS"), o.ondas, o.erros, o.usou_passo_na_travessia, d.vida0, d.vida_trav, d.get("emp", []), d.get("dica", false), Controles.tecla("magia"),
 				d.get("k_nevoa", "-"), d.passo, o.pronto_no_aviso, d.contador0, d.inim0, c.get_tree().get_nodes_in_group(&"inimigos").size(), e.onda_praia, log_ev])

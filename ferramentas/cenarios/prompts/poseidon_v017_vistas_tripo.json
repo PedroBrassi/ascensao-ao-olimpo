@@ -1,0 +1,200 @@
+[
+ {
+  "nome": "poseidon_v017_afogado_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_afogado_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_ref_afogado.png",
+  "prompt": "The same drowned sailor undead enemy as the reference image, full body standing in a relaxed A-pose, three-quarter front view, arms slightly away from the body, legs apart, clear readable silhouette: torn sailor shirt and rope belt, short tattered trousers, bare feet, pale blue-green waterlogged skin, barnacles and seaweed on shoulders and forearms, a short rusted boat hook in the right hand, no cape, no loose cloth strips, nothing floating around the body. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_afogado_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_afogado_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_ref_afogado.png",
+  "prompt": "The same drowned sailor undead enemy as the reference image, full body standing in a relaxed A-pose, three-quarter front view, arms slightly away from the body, legs apart, clear readable silhouette: torn sailor shirt and rope belt, short tattered trousers, bare feet, pale blue-green waterlogged skin, barnacles and seaweed on shoulders and forearms, a short rusted boat hook in the right hand, no cape, no loose cloth strips, nothing floating around the body. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_altar_tridente_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_altar_tridente_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_altar_tridente.png",
+  "prompt": "The same sea altar as the reference image: a large stone scallop-shell basin on a rocky pedestal with a tall bronze trident standing upright in the center, wet stone, small barnacles, three-quarter front view, slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_altar_tridente_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_altar_tridente_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_altar_tridente.png",
+  "prompt": "The same sea altar as the reference image: a large stone scallop-shell basin on a rocky pedestal with a tall bronze trident standing upright in the center, wet stone, small barnacles, three-quarter front view, slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_plataforma_longa_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_plataforma_longa_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_plataforma_longa.png",
+  "prompt": "A long flat ancient stone platform slab from sunken Greek ruins, rectangular walkable top surface with carved border tiles, broken irregular edges and a chipped underside, wet stone with moss and barnacles on the sides, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_plataforma_longa_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_plataforma_longa_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_plataforma_longa.png",
+  "prompt": "A long flat ancient stone platform slab from sunken Greek ruins, rectangular walkable top surface with carved border tiles, broken irregular edges and a chipped underside, wet stone with moss and barnacles on the sides, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_plataforma_curta_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_plataforma_curta_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_plataforma_curta.png",
+  "prompt": "A short square ancient stone block platform from sunken Greek ruins, flat walkable top with a carved shell motif, cracked corners, wet weathered sides with seaweed and barnacles, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_plataforma_curta_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_plataforma_curta_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_plataforma_curta.png",
+  "prompt": "A short square ancient stone block platform from sunken Greek ruins, flat walkable top with a carved shell motif, cracked corners, wet weathered sides with seaweed and barnacles, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_coluna_quebrada_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_coluna_quebrada_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A single tall broken Greek marble column standing upright on its base, fluted shaft snapped off at the top in a jagged break, weathered pale stone stained by sea water, seaweed and barnacles near the base, three-quarter view. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_coluna_quebrada_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_coluna_quebrada_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A single tall broken Greek marble column standing upright on its base, fluted shaft snapped off at the top in a jagged break, weathered pale stone stained by sea water, seaweed and barnacles near the base, three-quarter view. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_coluna_caida_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_coluna_caida_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A fallen Greek column segment lying on its side with its broken Doric capital beside it, weathered pale marble with sea stains, seaweed, sand in the flutes, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_coluna_caida_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_coluna_caida_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A fallen Greek column segment lying on its side with its broken Doric capital beside it, weathered pale marble with sea stains, seaweed, sand in the flutes, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_casco_barco_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_casco_barco_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A broken half of a small ancient Greek wooden boat hull wrecked on the shore, cracked planks and ribs exposed, torn rope, barnacles on the wet wood, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_casco_barco_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_casco_barco_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A broken half of a small ancient Greek wooden boat hull wrecked on the shore, cracked planks and ribs exposed, torn rope, barnacles on the wet wood, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_destrocos_anforas_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_destrocos_anforas_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A small pile of shipwreck debris: three clay amphorae (one broken), a rusted bronze anchor and a tangled fishing net with cork floats, wet and sandy, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_destrocos_anforas_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_destrocos_anforas_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A small pile of shipwreck debris: three clay amphorae (one broken), a rusted bronze anchor and a tangled fishing net with cork floats, wet and sandy, three-quarter view slightly from above. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_portal_atlantida_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_portal_atlantida_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_atlantida.png",
+  "prompt": "A monumental arched gateway into the sunken city of Atlantis: two carved stone pillars wrapped in coral joined by a giant scallop-shell arch with a bronze trident emblem at the keystone, an empty dark opening in the middle, front view slightly three-quarter. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_portal_atlantida_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_portal_atlantida_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_atlantida.png",
+  "prompt": "A monumental arched gateway into the sunken city of Atlantis: two carved stone pillars wrapped in coral joined by a giant scallop-shell arch with a bronze trident emblem at the keystone, an empty dark opening in the middle, front view slightly three-quarter. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_bloco_praia_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_bloco_praia_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A single fallen block of ancient carved Greek stone, roughly cubic, one face with a worn wave meander relief, chipped edges, wet sandy base, small shells stuck to it, three-quarter view. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_bloco_praia_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_bloco_praia_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A single fallen block of ancient carved Greek stone, roughly cubic, one face with a worn wave meander relief, chipped edges, wet sandy base, small shells stuck to it, three-quarter view. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_crista_onda_s7",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_crista_onda_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A single stylized breaking ocean wave crest sculpted as a solid object, curling to the left, smooth teal-blue water body with a lighter translucent face and a thick white foam lip on top, flat bottom, side view slightly three-quarter, like a hand-painted game prop. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "poseidon_v017_crista_onda_s29",
+  "prefixo": "Ascensao_Cenarios/poseidon_v017_crista_onda_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "ref": "ascensao_ref_ruinas_alagadas.png",
+  "prompt": "A single stylized breaking ocean wave crest sculpted as a solid object, curling to the left, smooth teal-blue water body with a lighter translucent face and a thick white foam lip on top, flat bottom, side view slightly three-quarter, like a hand-painted game prop. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style and palette as the reference image, but with clean readable forms suitable for 3D modeling."
+ }
+]

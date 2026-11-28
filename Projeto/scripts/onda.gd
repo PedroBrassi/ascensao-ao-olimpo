@@ -86,9 +86,10 @@ func _draw() -> void:
 			draw_circle(Vector2(d * (-w * 1.4 + i * 8.0 + 30 * f * sin(a)), -3.0 - hd * 0.6 * abs(sin(a + f * 3.0))), (4.5 - 3.0 * f) * (0.6 + 0.6 * _ruido(i)), Color(0.95, 0.98, 1.0, 0.45 * (1.0 - f)))
 		return
 	var nasc: float = clampf(_t / NASCER, 0.0, 1.0)
-	var H := hh * 1.55 * (0.3 + 0.7 * nasc)
+	var H := hh * (0.3 + 0.7 * nasc)   # a crista branca fica no topo da área de dano: o que se vê é o que atinge
 	_espuma_residual(nasc)
 	draw_rect(Rect2(-w - 6, -2, w * 2 + 12, 3), Color(0.0, 0.06, 0.14, 0.3))  # sombra molhada (suave)
+	draw_rect(Rect2(-w, -1.5, w * 2, 3), Color(1, 1, 1, 0.55 * nasc))       # faixa no chão = largura exata de onde a onda atinge
 	var c: float = fmod(_t * 2.4, 1.0)
 	var en: float = sin(c * PI * 0.5)
 	var pico := Vector2(d * w * 0.15, -H)

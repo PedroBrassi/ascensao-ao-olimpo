@@ -31,6 +31,9 @@ var _terminou: bool = false
 var ondas_lancadas: int = 0
 var empurroes: int = 0
 var quedas: int = 0
+var _espuma: Array = []      # [x, vida] — espuma que fica na plataforma depois que a onda passa e vai baixando
+var _marca_espuma: float = 0.0
+var passo_mostrado: int = 0  # testes: quantas vezes o aviso ofereceu o Passo junto do PULE!
 
 func _enter_tree() -> void:
 	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]], ["interagir", [KEY_E]]]:
@@ -137,6 +140,13 @@ func _physics_process(delta: float) -> void:
 		print("TRAVESSIA fim t=%.1fs quedas=%d empurroes=%d ondas=%d" % [_t, quedas, empurroes, ondas_lancadas])
 		_mergulhar()
 	_mostrar_pule = _perigo_onda()
+	_marca_espuma -= delta
+	if _marca_espuma <= 0.0:
+		_marca_espuma = 0.07
+		for n in get_children():
+			if n is Area2D and "direcao" in n and n.get("_dissipando") != null and n._dissipando < 0.0: _espuma.append([n.global_position.x - n.direcao * 30.0, 1.0])
+	for e in _espuma: e[1] -= delta / 1.4
+	_espuma = _espuma.filter(func(e): return e[1] > 0.0)
 	queue_redraw(); if has_node("AguaFrente"): $AguaFrente.queue_redraw()
 
 ## Saída: o herói mergulha no portal — a água sobe da base da tela com bolhas e cobre tudo; a arena abre com o nome
@@ -178,12 +188,26 @@ func _desenhar_destaques(n: Node2D) -> void:
 
 func _anunciar() -> void:
 	_anunciando = true; Audio.tocar("aviso_carga", -14.0); Audio.tocar("onda_acumular", -7.0)
-	hud.dica("Onda chegando! Espere o PULE! aparecer sobre você.", 4.0, "onda_travessia")
+	if EstadoTeste.poder_atual() == "hades": hud.dica("Onda chegando! Pule quando o PULE! aparecer — ou atravesse a crista com o Passo (%s)." % Controles.tecla("magia"), 4.5, "onda_travessia")
+	else: hud.dica("Onda chegando! Espere o PULE! aparecer sobre você.", 4.0, "onda_travessia")
+
+## O Passo é opção quando o herói tem o poder pronto, está de frente para a onda e o pouso (≈180 px adiante) ainda
+## é plataforma longa (antes do altar) — perto da borda ou de costas para a onda, só o pulo.
+func passo_possivel() -> bool:
+	if not jogador.has_node("Passo"): return false
+	var ps: Node = jogador.get_node("Passo")
+	if not ps.pronto(): return false
+	var p: Array = PLATAFORMAS[LONGA]
+	var olha: float = signf(jogador.get_node("Visual").scale.x)
+	var pouso: float = jogador.global_position.x + olha * 190.0
+	var ok: bool = olha > 0.0 and pouso > p[0] + 10.0 and pouso < p[1] - 60.0
+	if ok and _mostrar_pule: passo_mostrado += 1
+	return ok
 
 func _lancar_onda() -> void:
 	var p: Array = PLATAFORMAS[LONGA]
 	var o := Area2D.new(); o.set_script(load("res://scripts/onda.gd"))
-	o.direcao = -1.0; o.cor = cor; o.dano = 0; o.altura = 44.0; o.velocidade = velocidade_onda
+	o.direcao = -1.0; o.cor = cor; o.dano = 0; o.altura = 52.0; o.velocidade = velocidade_onda   # crista = topo da colisão (46 px): o pulo passa com folga
 	o.x_min = p[0] + 30.0; o.x_max = p[1] + 40.0; o.empurrao = 460.0  # empurra para trás: perto da borda, cai na água (volta à plataforma anterior)
 	o.global_position = Vector2(p[1] - 30.0, p[2]); add_child(o)
 	o.empurrou.connect(func(): empurroes += 1)
@@ -210,6 +234,17 @@ func _desenhar_fonte(n: Node2D) -> void:
 	var forca: float = clampf(1.0 - _relogio_onda / aviso_onda, 0.0, 1.0) if _anunciando else 0.0
 	var nivel: float = 4.0 + 8.0 * forca  # água na bacia sobe na contagem
 	n.draw_rect(Rect2(fx - 26, fy - 24 - nivel * 0.3, 52, 3), Color(0.55, 0.85, 1.0, 0.35 + 0.35 * forca))  # a água da concha sobe na contagem
+	if forca > 0.0:   # a água se acumula: uma cúpula de água cresce sobre a concha e transborda pelas bordas
+		var borda := Vector2(fx, fy - 22.0 - FONTE_BORDA * FONTE_ALTURA * 0.0 - 4.0)
+		var rx: float = 30.0 + 10.0 * forca; var ry: float = 4.0 + 22.0 * forca
+		var cup := PackedVector2Array()
+		for a in 17: cup.append(borda + Vector2(cos(PI + PI * a / 16.0) * rx, sin(PI + PI * a / 16.0) * ry))
+		n.draw_colored_polygon(cup, Color(0.2, 0.55, 0.85, 0.35 + 0.3 * forca))
+		n.draw_polyline(cup, Color(0.9, 0.98, 1.0, 0.5 + 0.4 * forca), 2.0, true)
+		for lado in [-1.0, 1.0]:   # lençóis transbordando e escorrendo até a plataforma
+			for i in 4:
+				var yy: float = fmod(_t * 90.0 + i * 11.0, 26.0)
+				n.draw_line(borda + Vector2(lado * (rx - 2.0), 0), borda + Vector2(lado * (rx + 3.0), 6.0 + yy), Color(0.75, 0.92, 1.0, (0.45 - i * 0.08) * forca), 2.5, true)
 	for k in 3:  # borbulhas de sempre (a fonte está viva)
 		n.draw_circle(Vector2(fx + 10 * sin(_t * 4 + k * 2.0), fy - 26 - fmod(_t * 30.0 + k * 9.0, 18.0)), 2.5 + forca, Color(0.85, 0.95, 1, 0.55))
 	if forca > 0.0:  # espiral de gotas até a esfera sobre o tridente
@@ -307,9 +342,19 @@ func _draw() -> void:
 		draw_polyline(crista, Color(0, 0, 0, 0.3), 6.0, true)
 		draw_polyline(crista, Color(0.9, 0.97, 1.0, 0.25 + 0.4 * forca), 2.5, true)
 		_texto(Vector2(fx - 40, fy - 178 - 6 * forca), "ONDA CHEGANDO", 18, Color(0.85, 0.95, 1, 0.6 + 0.4 * forca))
+	# espuma deixada pela onda: lençol baixo que vai baixando e some (inofensiva)
+	var pl: Array = PLATAFORMAS[LONGA]
+	for e in _espuma:
+		var a: float = e[1]
+		draw_set_transform(Vector2(e[0], pl[2] - 1.0), 0.0, Vector2(1.0, 0.3))
+		draw_circle(Vector2.ZERO, 14.0 * a + 4.0, Color(0.92, 0.97, 1.0, 0.28 * a))
+		draw_set_transform(Vector2.ZERO)
+		draw_circle(Vector2(e[0] + 6.0 * sin(e[0]), pl[2] - 2.0 - 3.0 * a), 2.5 * a + 0.5, Color(1, 1, 1, 0.5 * a))
 	if _mostrar_pule:  # comando: só com perigo real (onda vindo na direção do jogador e perto)
 		_texto(jogador.global_position + Vector2(0, -175), "PULE!", 26, Color(1, 0.95, 0.8))
 		_seta_cima(jogador.global_position + Vector2(0, -205))
+		if passo_possivel():   # a geometria deixa atravessar em névoa (sobra plataforma do outro lado da onda)
+			_texto(jogador.global_position + Vector2(118, -178), "ou %s · Passo" % Controles.tecla("magia"), 17, Color(0.7, 1.0, 0.85))   # ao lado do PULE! (em cima sai da tela no pulo)
 	# portal para a cúpula
 	var c := Vector2(PORTAL_X, 500); var pulso := 0.5 + 0.5 * sin(_t * 4.0)
 	for i in 6:

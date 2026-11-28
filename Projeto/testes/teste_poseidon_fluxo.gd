@@ -20,10 +20,13 @@ func _process(_dt: float) -> bool:
 	if j == null: return false
 	j._protecao = 1.0
 	if nome.ends_with("area07_poseidon.tscn"):
-		if q - marca == 30:
-			_cap("01_ruinas")
-			for e in get_nodes_in_group(&"inimigos"): e.receber_dano(999)
-		if q - marca == 60: d["portal07"] = c._portal_aberto; j.global_position.x = 1000.0; _acao("mover_direita", true)
+		# os afogados entram um de cada vez (almas_em_etapas): derruba cada um assim que surge, até o portal abrir
+		if q - marca == 30: _cap("01_ruinas")
+		if q - marca >= 30 and not d.has("andou") and (q - marca) % 10 == 0:
+			for e in get_nodes_in_group(&"inimigos"):
+				if not e.get("derrotado"): e.receber_dano(999)
+		if q - marca >= 60 and not d.has("andou") and c._portal_aberto:
+			d["andou"] = true; d["portal07"] = true; j.global_position.x = 1000.0; _acao("mover_direita", true)
 	elif nome.ends_with("travessia_poseidon.tscn"):
 		if q - marca == 1: _acao("mover_direita", false); d["chegou_travessia"] = true
 		# como o robô atento: espera a onda passar antes de entrar na plataforma longa, pula as que vêm
@@ -47,4 +50,4 @@ func _process(_dt: float) -> bool:
 		if q - marca == 40:
 			print("RESULTADO fluxo: portal da área 07 aberto=%s | chegou à travessia=%s | travessia: quedas=%s empurroes=%s | mergulho=%s | arena=%s titulo='%s'" % [d.get("portal07"), d.get("chegou_travessia", false), str(d.get("quedas", "-")), str(d.get("empurroes", "-")), d.has("mergulho"), nome, d.get("titulo", "")])
 			return true
-	return q > 2400
+	return q > 4800

@@ -147,7 +147,7 @@ func _ready() -> void:
 		if desafio_c:   # a corrente do rio primeiro; as almas só depois que ela partir
 			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; add_child(corrente)
 			corrente.partida.connect(_corrente_partida)
-		elif almas_em_etapas:   # corrente já partida (retomada, morte): as almas saem da névoa depois do nome do lugar
+		elif almas_em_etapas and not desafio_o:   # corrente já partida / onda já atravessada (retomada, morte): depois do nome do lugar
 			get_tree().create_timer(2.4).timeout.connect(_entrar_almas)
 		if desafio_o:   # a onda primeiro; os afogados só depois da travessia
 			onda = Node2D.new(); onda.set_script(load("res://scripts/onda_praia.gd")); onda.name = "Onda"; add_child(onda)
@@ -283,6 +283,8 @@ func _vigia_caiu() -> void:
 	_pendentes.clear()
 
 func _onda_atravessada() -> void:
+	if almas_em_etapas:   # os afogados se erguem um de cada vez, o primeiro sozinho
+		get_tree().create_timer(1.2).timeout.connect(_entrar_almas); return
 	hud.mostrar_objetivo(objetivo, 7.0)
 	hud.set_contador(_restantes, inimigos_config.size())
 	for cfg in _pendentes:   # os afogados se erguem da água depois da travessia
@@ -307,21 +309,27 @@ func _entrar_almas() -> void:
 	almas_visiveis = true; hud.set_contador(_restantes, inimigos_config.size())
 	var cfg: Dictionary = _pendentes.pop_front().duplicate()
 	cfg["preparacao"] = 1.15; cfg["recuperacao"] = 1.7; cfg["intervalo"] = 1.6
-	var e := _alma_surge(cfg, 700.0)
+	var praia: bool = fase_id == "poseidon"
+	var e := _alma_surge(cfg, 620.0 if praia else 700.0)   # praia: na passagem já seca, com espaço dos dois lados
 	primeira_alma = e
 	e.tempo = 2.2   # dá tempo de ler o objetivo antes do primeiro aviso
-	hud.mostrar_objetivo("Uma alma sai da névoa. Quando ela erguer a corrente, segure %s para bloquear com o Escudo ou recue para fora do alcance; ataque quando ela baixar a guarda." % Controles.tecla("magia"), 9.0)
+	if praia: hud.mostrar_objetivo("Um afogado se ergue da água. Quando ele erguer o gancho, recue para fora do alcance — ou atravesse-o com o Passo das Sombras (%s) e contra-ataque pelas costas." % Controles.tecla("magia"), 9.0)
+	else: hud.mostrar_objetivo("Uma alma sai da névoa. Quando ela erguer a corrente, segure %s para bloquear com o Escudo ou recue para fora do alcance; ataque quando ela baixar a guarda." % Controles.tecla("magia"), 9.0)
 	e.abriu_guarda.connect(func():
 		if not _abertura_dita and hud: _abertura_dita = true; hud.dica("Guarda aberta: contra-ataque agora!", 2.5, "", false, true))
 	e.morreu.connect(_proximas_almas, CONNECT_DEFERRED)
 
 func _proximas_almas() -> void:
-	var lados := [1040.0, 900.0, 820.0]; var i := 0
+	var lados: Array = [1040.0, 300.0, 1000.0] if fase_id == "poseidon" else [1040.0, 900.0, 820.0]; var i := 0
 	while not _pendentes.is_empty():
 		await get_tree().create_timer(1.4 if i == 0 else 2.6).timeout   # uma de cada vez: cada aviso fica legível
+		while fase_id == "poseidon" and is_inside_tree() and get_tree().get_nodes_in_group(&"inimigos").any(func(n): return not n.derrotado):
+			await get_tree().create_timer(0.3).timeout   # praia: o próximo afogado só se ergue quando o anterior cai (lados alternados)
+		if not is_inside_tree(): return
 		if resultado != "" or not is_inside_tree(): return
 		var cfg: Dictionary = _pendentes.pop_front()
-		if i == 0: hud.mostrar_objetivo("Mais almas saem da névoa, uma de cada vez. Bloqueie ou recue no aviso e ataque na abertura.", 6.0)
+		if i == 0 and fase_id == "poseidon": hud.mostrar_objetivo("Mais afogados se erguem, um de cada vez. Recue ou atravesse no aviso e ataque na abertura.", 6.0)
+		elif i == 0: hud.mostrar_objetivo("Mais almas saem da névoa, uma de cada vez. Bloqueie ou recue no aviso e ataque na abertura.", 6.0)
 		_alma_surge(cfg, lados[mini(i, lados.size() - 1)]).tempo = 1.4
 		i += 1
 
@@ -331,7 +339,7 @@ func _alma_surge(cfg: Dictionary, x: float) -> Node:
 	e.morreu.connect(_inimigo_caiu); _ligar_dicas(e)
 	if chefe == null: chefe = e
 	e.modulate.a = 0.0; create_tween().tween_property(e, "modulate:a", 1.0, 0.9)
-	Efeitos.faiscas(e.global_position + Vector2(0, -60), Color(0.5, 1, 0.65), 14); Audio.tocar("aviso_carga", -14.0, 0.1)
+	Efeitos.faiscas(e.global_position + Vector2(0, -60), Color(0.7, 0.9, 1.0) if fase_id == "poseidon" else Color(0.5, 1, 0.65), 14); Audio.tocar("aviso_carga", -14.0, 0.1)
 	return e
 
 ## A alavanca do Estige só destrava quando todas as almas desta área caíram (não antes de elas surgirem).

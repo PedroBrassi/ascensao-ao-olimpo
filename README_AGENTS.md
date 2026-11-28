@@ -636,3 +636,44 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
 - **Clipe:** `Drive/08_validacao/hades_ate_ruinas/hades_rendicao_ate_passo.mp4` (63 s, 30 FPS, áudio). Vai da rendição até a primeira travessia com o Passo: fala, atril, três quadros, falas, golpe final, marcas e pingente, painel, braseiros e almas, a costa, uma tentativa que falha na onda e a travessia. São 3 trechos da mesma partida emendados em 24 e 46 s (diferença média 0,2 nível de cinza). Capturas em `.../capturas/`.
 - **Arte:** tudo desenhado em código (atril, quadros, marcas, almas, onda, blocos). 0 créditos; Tripo não usado. O Tripo CLI foi instalado e depois removido a pedido do Pedro (o saldo da API é separado do Studio).
 - **Pendências:** aprovação; integração ao `main`; ZIP.
+
+
+## Poseidon v017 — Ruínas Alagadas até o Abismo de Atlântida (28/11, branch `fase3-ares`, sobre `b86c38f`)
+- **Registro de Hades:** a mãe continua sem nome. No close do registro, o rabisco do campo "Nome" virou tinta gasta: manchas desbotadas e traços partidos, com a linha do formulário inteira (`_tinta_gasta` em `narrativa_hades.gd`). A fala "É o registro dela. A folha de bronze…" usa a folha de bronze como pista.
+- **Afogados ensinam o Passo** (`arena_chefe.gd`, `area07` com `almas_em_etapas = true`):
+  - O 1º afogado surge sozinho em x 620, 1,2 s depois da onda, com espaço dos dois lados. Objetivo: recuar para fora do alcance ou atravessá-lo com o Passo e contra-atacar pelas costas.
+  - Na praia, o próximo só se ergue quando o anterior cai, em lados alternados (1040 / 300 / 1000), e por isso nunca há dois avisos ao mesmo tempo. Faíscas azuis.
+  - Alcance real do golpe do afogado: ~265 px do centro (zona 20 + 220 + meia largura do herói). O robô recua para alcance + 120.
+- **Travessia** (`travessia.gd`, `onda.gd`), com as plataformas, o altar e os pontos de espera existentes:
+  - Durante o anúncio, a água acumula numa cúpula sobre a concha do altar e transborda pelos lados.
+  - A crista branca tem a mesma altura do hitbox; a faixa clara no chão tem exatamente a largura atingida (altura 52, hitbox 46).
+  - Atrás da onda fica um rastro de espuma que baixa em 1,4 s.
+  - "ou <tecla> · Passo" aparece ao lado de PULE! só quando o Passo cabe na geometria: pronto, virado para a direita, pouso dentro da plataforma longa, ou seja, x < ~710; depois disso o pouso seria no altar. A dica do anúncio cita o Passo quando o poder atual é o de Hades.
+  - A onda continua 2D, desenhada em código; não houve protótipo 3D.
+- **Testes:**
+  - Novo `testes/teste_ruinas_travessia.gd`, com 7 entradas "ruínas …":
+    - normal 30/60;
+    - Passo na onda 30/60;
+    - remap L;
+    - recuar do aviso;
+    - queda.
+  - Checado:
+    - 1 afogado vivo com o 1º;
+    - 0 avisos juntos;
+    - 1º atravessado com o Passo e golpe pelas costas;
+    - 0 golpes sofridos;
+    - portal;
+    - 1 falha (empurrão) e depois sucesso na Travessia;
+    - Passo oferecido;
+    - tentativas 3→3;
+    - chegada com "ABISMO DE ATLÂNTIDA".
+  - Ajustados:
+    - `teste_onda_praia.gd`: espera 2,4 s; inimigos 0 → 1, e 1 em cena quando já atravessada;
+    - `teste_poseidon_fluxo.gd`: derruba cada afogado assim que surge, até o portal abrir.
+  - Regressão completa: **124 entradas, todas PASSAM**, em lotes de 10 a 14.
+- **Arte 3D:** 11 peças com vistas limpas no ComfyUI (v017, ver PROMPTS.md). A proposta do Tripo aguarda aprovação: nenhum crédito gasto, saldo 2 275 na conta pedro.luccas (Browser 1).
+- **Pendências:**
+  - aprovar a lista do Tripo;
+  - gerar e comparar antes/depois na câmera do jogo;
+  - clipe final do 1º afogado até a arena;
+  - aprovação; `main`; ZIP.

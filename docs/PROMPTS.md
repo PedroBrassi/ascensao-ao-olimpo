@@ -152,3 +152,17 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 - **v013** (`prompts/ares_v013_vitoria_arquivos_estige.json`, 13 imagens): arena em ruínas s7/s19 (ref `ascensao_arena_ares_ref.png` — descartadas, referência antiga); bloco da estátua s3/**s29** (fundo verde, chave → `ares/bloco_estatua.png` 240 px); Arquivos s5/**s23**/s41 (→ `ares/arquivos_fundo.png` 1280×720); estandarte da folha **s11**/s37 (→ `ares/arquivos_estandarte.png`); registro com mapa **s13**/s31 (→ `ares/arquivos_registro.png`); coluna s9/s27 (magenta, ref `ascensao_estige_ref.png` — descartadas, baixas demais).
 - **v014** (`prompts/ares_v014_ruinas_coluna.json`): ruínas s7/**s19**/s31 com ref `ascensao_arena_ares_L12_ref.png` (= `area04_L1_ceu` + `area04_L2_meio` compostos, 1536×864): "Exactly the same fortress courtyard as the reference image, same camera…", estátua rachada, portão soterrado, brecha com escada à direita → `ares/arena_ruinas.png`; coluna alta s5/**s17** (magenta, chave → `hades/coluna_quebrada.png`, 157×400).
 - Base narrativa: `Drive/_doc_base_/Historia_Completa.pdf` (Áreas 03 e 04: a fortaleza, os registros da linhagem da folha e a Cidade dos Condenados) e o storyboard v012 aprovado.
+
+
+## Poseidon v017 — vistas limpas para o Tripo (28/11)
+- ComfyUI Flux 3 Klein int8, 16 passos, seeds 7 e 29 (`ferramentas/cenarios/prompts/poseidon_v017_vistas_tripo.json`, 22 imagens). Todo prompt termina com: objeto isolado sobre fundo cinza-claro liso (#B8B8B8), mesmo estilo de arte.
+- Referências em `ComfyUI/input/`:
+  - `ascensao_ref_ruinas_alagadas.png` (= `Drive/03_cenarios/fase_04_poseidon/aprovados/area07_ruinas_alagadas.png`);
+  - `ascensao_ref_atlantida.png` (= `area08_atlantida.png`);
+  - `ascensao_ref_altar_tridente.png` (recorte de `fonte_ondas.png`);
+  - `ascensao_ref_plataforma_longa.png`;
+  - `ascensao_ref_plataforma_curta.png`;
+  - `ascensao_ref_afogado.png` (= `Drive/02_personagens/_inimigos_conceitos/para_tripo/inimigo_poseidon_marinheiro_afogado.jpg`).
+- Peças: afogado, altar_tridente, plataforma_longa, plataforma_curta, coluna_quebrada, coluna_caida, casco_barco, destrocos_anforas, portal_atlantida, bloco_praia e crista_onda.
+- Folha de contato: `_revisao/v017/vistas/folha_vistas_v017.jpg`.
+- Tripo: **ainda não gerado** (proposta aguardando aprovação; 0 créditos gastos).

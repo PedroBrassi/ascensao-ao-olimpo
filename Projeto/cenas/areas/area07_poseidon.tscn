@@ -17,3 +17,4 @@ fase_id = "poseidon"
 inicio_fase = "res://cenas/areas/area07_poseidon.tscn"
 objetivo = "Vença os afogados na praia das ruínas."
 desafio_onda = true
+almas_em_etapas = true

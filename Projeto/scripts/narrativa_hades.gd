@@ -2,7 +2,7 @@ extends Node2D
 ## Desfecho de Hades (roteiro aprovado pelo Pedro em 28/11; História Completa, Áreas 05–07).
 ## A · com 1 de vida Hades para, abre caminho e diz "Os registros são autênticos. Leia o que veio buscar."
 ## B · o jogador caminha até o atril e examina (tecla de interagir configurada): três quadros em close —
-##     a folha de bronze, o registro da mãe (nome, chegada, "travessia concluída"), os cinco selos com Poseidon e a
+##     a folha de bronze, o registro da mãe (o nome em tinta desgastada — ela segue sem nome —, chegada, "travessia concluída"), os cinco selos com Poseidon e a
 ##     rota até as Ruínas Alagadas em destaque. Os três quadros sempre passam (um toque cada; `Esc` também só passa
 ##     um e pula as falas seguintes); o objetivo das Ruínas aparece do mesmo jeito.
 ## C · só depois do exame o golpe final se arma, e só com um toque NOVO na tecla de ataque (como Ares).
@@ -105,7 +105,8 @@ func _fim_exame(pulou: bool) -> void:
 	hud.mostrar_objetivo("Os selos mostram o caminho: sob o trono, a rota desce até as Ruínas Alagadas, onde Poseidon guarda a última passagem ao Olimpo. Termine com Hades.", 10.0)
 	if not pulou:
 		dialogo.falar([
-			["heroi", "O nome dela. Chegada… travessia concluída. Nem as últimas palavras."],
+			["heroi", "É o registro dela. A folha de bronze…"],
+			["heroi", "Chegada… travessia concluída. Nem as últimas palavras."],
 			["voz", "— Quem decidiu a morte dela ainda está no Olimpo."],
 			["hades", "Matar os guardiões não a devolve. Abre as portas para quem não tem destino."],
 			["heroi", "Não devolve. Mas cobra."]])
@@ -286,6 +287,22 @@ func _folha(c: Vector2, r: float, ang: float, cor: Color, no: CanvasItem) -> voi
 			var base: Vector2 = c + Vector2(f * r, 0).rotated(ang)
 			for s in [-1.0, 1.0]: no.draw_line(base, base + Vector2(r * 0.28, s * r * 0.3).rotated(ang), cor.darkened(0.4), r * 0.02, true)
 
+## Campo do nome com a tinta desgastada: manchas desbotadas e traços partidos, sem letra legível.
+func _tinta_gasta(n: Node2D, o: Vector2, tam: Vector2) -> void:
+	var tinta := Color(0.24, 0.15, 0.09)
+	for i in 7:   # manchas onde a tinta se espalhou e desbotou
+		var c: Vector2 = o + Vector2(tam.x * (0.08 + 0.13 * i), tam.y * (0.5 + 0.18 * sin(i * 2.7)))
+		n.draw_set_transform(c, 0.15 * sin(i * 1.3), Vector2(1.0, 0.45))
+		n.draw_circle(Vector2.ZERO, 11.0 + 5.0 * absf(sin(i * 1.9)), Color(tinta, 0.1 + 0.05 * (i % 3)))
+		n.draw_set_transform(Vector2.ZERO)
+	for i in 14:   # restos de traços: começam e param, a pena perdida pela água
+		if i % 4 == 3: continue
+		var x0: float = o.x + 10.0 + i * 20.0
+		var pts := PackedVector2Array()
+		for k in 6: pts.append(Vector2(x0 + k * 2.6, o.y + tam.y * 0.55 + sin(i * 1.7 + k * 1.1) * 6.0 - k * 0.8))
+		n.draw_polyline(pts, Color(tinta, 0.3 + 0.25 * absf(sin(i * 2.3))), 1.8, true)
+	n.draw_line(o + Vector2(0, tam.y * 0.95), o + Vector2(tam.x, tam.y * 0.95), Color(0.45, 0.35, 0.22, 0.4), 1.0)   # a linha do formulário continua inteira
+
 func _luz_forte(c: Vector2, pulso: float) -> void:
 	var cor := Color(0.65, 0.9, 1.0)
 	for i in 5:
@@ -352,9 +369,7 @@ func _desenhar_quadro() -> void:
 			var tx := pg.position + Vector2(40, 0); var esc := Color(0.2, 0.13, 0.08)
 			n.draw_string(_fonte, tx + Vector2(0, 52), "CIDADE DOS CONDENADOS — REGISTRO DE CHEGADA", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, esc)
 			n.draw_string(_corpo, tx + Vector2(0, 112), "Nome:", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, esc)
-			var ass := PackedVector2Array()   # o nome, à mão: tinta gasta
-			for i in 60: ass.append(tx + Vector2(90 + i * 4.2, 106 + sin(i * 0.9) * 7.0 + sin(i * 0.31) * 4.0))
-			n.draw_polyline(ass, Color(0.18, 0.1, 0.06, 0.85), 2.2, true)
+			_tinta_gasta(n, tx + Vector2(88, 84), Vector2(300, 32))   # o nome existe, mas a tinta se desfez (a mãe segue sem nome)
 			n.draw_string(_corpo, tx + Vector2(0, 172), "Linhagem: da folha de bronze", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, esc)
 			_folha(tx + Vector2(330, 165), 14.0, -0.4, Color(0.7, 0.46, 0.2), n)
 			n.draw_string(_corpo, tx + Vector2(0, 232), "Chegada: antes da interrupção do rio", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, esc)
