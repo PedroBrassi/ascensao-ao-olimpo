@@ -25,7 +25,8 @@ func _ready() -> void:
 func atualizar_forma() -> void:
 	var p: String = EstadoTeste.poder_atual()
 	var forma: String = ""
-	if p == "poseidon" and ResourceLoader.exists("res://assets/characters/protagonista_poseidon/personagem.tres"): forma = "protagonista_poseidon"
+	# forma de Poseidon (reforma v002, caneleira-barbatana + espada da maré): prévia até a aprovação do Pedro
+	if p == "poseidon" and OS.get_environment("REFORMA_FORMA_MARE") == "1" and ResourceLoader.exists("res://assets/characters/protagonista_poseidon/personagem.tres"): forma = "protagonista_poseidon"
 	elif p in ["hades", "poseidon"]: forma = "protagonista_hades"
 	if forma == "": return
 	var anim: StringName = animation

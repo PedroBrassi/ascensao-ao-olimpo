@@ -276,3 +276,9 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
   - espada s7: o gancho é mais fechado e a fenda azul aparece.
   - Nas duas espadas, a crista fica na ponta. No Tripo, o gancho vai para o dorso, logo atrás da ponta, e a lâmina não alonga: a ponta continua no alcance atual.
 - Tripo: nada gasto. Estimativa 2 × 30 = 60 créditos (caneleira + espada), aguardando aprovação.
+
+## Reforma v002: Tripo (29/11)
+- Preço conferido na tela: 30 créditos por modelo (imagem → 3D, HD Model, configuração padrão). Gasto real: 60 (1 885 → 1 825).
+- Caneleira: `reforma_v002_caneleira_mare_s29_00001_.png` → `reforma_caneleira_mare_v002.glb` (190 912 faces, textura 2k).
+- Espada: `espada_mare_s7_dorso.png` (seed 7 com a crista levada ao dorso, logo atrás da ponta; comprimento preservado) → `reforma_espada_mare_v002.glb` (197 630 faces, textura 2k).
+- Arquivos: `Drive/02_personagens/00_principal/tripo/reforma_v002/`. Montagem e ajustes no README_AGENTS ("Forma de Poseidon: Tripo v002").

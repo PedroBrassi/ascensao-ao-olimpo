@@ -861,3 +861,27 @@ Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (Históri
 - **Clipe:** `_revisao/reforma/poseidon_desfecho_fundacoes.mp4` (44 s, da rendição ao primeiro pouso, 30 FPS, gravado em 3 trechos). As capturas estão em `_revisao/reforma/clipe_poseidon/caps`.
 - **Forma de Poseidon (ComfyUI v002, pronta para o Tripo, aguardando os 60 créditos):** vistas em `_revisao/reforma/forma_mare_comfy_v002.jpg` e silhuetas no tamanho do jogo em `forma_mare_tamanho_jogo.png`.
 - Pendentes: forma de Poseidon (Tripo), Zeus, `main` e ZIP.
+
+## Forma de Poseidon: Tripo v002 (prévia, aguardando aprovação; 29/11, a partir de `1da31f3`)
+
+- **Gasto real:** 2 × 30 = **60 créditos** (saldo 1 885 → 1 825; preço conferido na tela antes de gerar). Reserva não usada.
+- **Referências:**
+  - caneleira: seed 29 do ComfyUI, sem edição;
+  - espada: seed 7, editada antes do Tripo (`_revisao/reforma/tripo_v002/espada_mare_s7_dorso.png`). A crista saiu da ponta e foi para o dorso, logo atrás dela; a ponta virou uma ponta de lâmina e as chamas soltas de baixo foram retiradas. Comprimento preservado: topo em y 51 (antes 47) e base em 959 de 1024.
+- **Modelos:** `Drive/02_personagens/00_principal/tripo/reforma_v002/` (`reforma_caneleira_mare_v002.glb`, `reforma_espada_mare_v002.glb`, mais cópias da ombreira, da braçadeira e da espada v001 para a forma ser cumulativa).
+- **Montagem (`ferramentas/sprites/acessorios_poseidon.py` e `personagens.sh protagonista_poseidon`; também `protagonista_hades`, para reproduzir):**
+  - roda `acessorios_hades.py` (ombreira e braçadeira, lado Right);
+  - caneleira na canela do lado da câmera (osso Leg). A bota da referência é cortada abaixo de 12% da altura (`CANELEIRA_CORTE`): a sandália atual fica.
+  - O disco do náutilo vai no joelho (`CANELEIRA_JOELHO` 0,55). A barbatana acima do joelho é achatada a 50% (`CANELEIRA_FIN`): é a parte principal da silhueta e sobe até a barra da roupa sem cobrir o quadril.
+  - Giro 0 (comparados 0/90/180/270 em `_revisao/reforma/tripo_v002/giros.png`): o náutilo e as marcas azuis ficam para a câmera e a barbatana sobe pela frente do joelho.
+  - Conferido em pular e correr (`fin_jump_run.png`): a peça não atravessa o pé nem a roupa no salto (o segundo salto usa a mesma animação).
+  - Espada da maré: mesmo tamanho e altura de empunhadura da de Hades. Mesma proporção na malha: guarda em 25–30% e ponta em 100%. Cabo em `--pivo 0.394,0.5,0.1` (centro do cabo em x).
+- **Alcance:** a ponta de metal no quadro de impacto fica igual à da espada de Hades (quadros 9, 12 e 15: 74,9/82,7/90,5 px no jogo contra 74,1/82,7/90,5). A crista azul passa até 5 px da ponta, ainda dentro da zona do golpe (até 147 px). Prancha: `impacto_hades_x_poseidon.png`.
+- **Sprites:**
+  - `Projeto/assets/characters/protagonista_poseidon/` (também em `Drive/06_prontos_para_o_jogo/personagens/protagonista_poseidon/v002`), com as mesmas 7 animações e quadros da forma de Hades.
+  - **Só com `REFORMA_FORMA_MARE=1`**: sem a variável, a essência 4 continua com a forma de Hades. Com ela, a forma troca na absorção (`atualizar_forma()`) e também ao retomar nas Fundações pelo menu. Conferido em `teste_poseidon_narrativa` menu/forte: "preço=protagonista_poseidon", "Fundações: … forma=protagonista_poseidon"; sem a variável, protagonista_hades.
+- **Prévias em `_revisao/reforma/tripo_v002/`:**
+  - `forma_mare_transformacao.mp4` (golpe final → absorção → painel);
+  - `fundacoes_hades_x_poseidon.mp4` (a mesma travessia nas duas formas, com o segundo salto e o pouso);
+  - `formas_hades_x_poseidon_escala_real.png` (andar, atacar, subida/segundo salto/descida, nos dois sentidos, escala 0,78 sobre o céu das Fundações).
+- Pendentes: aprovação para tirar a variável (tornar definitiva), reserva, `main` e ZIP.

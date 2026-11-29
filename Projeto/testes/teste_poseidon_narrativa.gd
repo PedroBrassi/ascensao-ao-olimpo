@@ -134,13 +134,14 @@ func _fundacoes(c, e) -> bool:
 		d["fund"] = t; _ev("Fundações"); _parar()
 		d["sub_fund"] = _textos(c).filter(func(x): return x.contains("corrente"))
 		d["poder_fund"] = e.poder_atual(); d["salto_pronto"] = j.get_node("Salto").pronto(); d["fase_fund"] = e.fase_id; d["tent_fund"] = e.tentativas
+		d["forma_fund"] = String(j.get_node("Visual/Sprite").sprite_frames.resource_path).get_base_dir().get_file()
 	if modo != "clipe" and t > d.fund + 2.0:
 		_cap("p8_fundacoes")
-		print("RESULTADO %s (%s FPS): vida após o golpe=%d | piso %d× | rendição %d× | joelho=%s | fala='%s' | golpes finais=%d (tecla presa: %s, solta: %s, J com remap: %s) | dica do golpe=%s | objetivo='%s' | forma luta=%s preço=%s | fôlego=%s | morreu %d× | painel %d× '%s' — '%s' | essência=%d poder=%s (2ª vitória: %s) | cena salva=%s | concha=%.2f bolhas=%s (na corrente %s) | saída='%s' | subida: nome='%s' fala='%s' | Fundações: subtítulo=%s poder=%s Salto pronto=%s fase=%s tentativas=%s | eventos=%s" % [
+		print("RESULTADO %s (%s FPS): vida após o golpe=%d | piso %d× | rendição %d× | joelho=%s | fala='%s' | golpes finais=%d (tecla presa: %s, solta: %s, J com remap: %s) | dica do golpe=%s | objetivo='%s' | forma luta=%s preço=%s | fôlego=%s | morreu %d× | painel %d× '%s' — '%s' | essência=%d poder=%s (2ª vitória: %s) | cena salva=%s | concha=%.2f bolhas=%s (na corrente %s) | saída='%s' | subida: nome='%s' fala='%s' | Fundações: subtítulo=%s poder=%s Salto pronto=%s fase=%s tentativas=%s forma=%s | eventos=%s" % [
 			modo, OS.get_environment("FPS"), d.get("vida_apos", -1), pisos, d.get("rendicoes", -1), d.get("quadro_joelho", "-"), d.get("fala_rend", "-"), d.get("golpes", 0), d.get("golpes_preso", "-"), d.get("golpes_solto", "-"), d.get("golpes_j", "-"),
 			d.get("dica", "-"), d.get("obj_arm", "-"), d.get("forma_luta", "-"), d.get("forma_preco", "-"), d.has("folego_t"), mortes, paineis, d.get("titulo", "-"), d.get("painel", "-"),
 			d.get("ess", e.fase_essencia), d.get("poder", e.poder_atual()), d.get("ess_2", "-"), String(d.get("cena_salva", "-")).get_file(), d.get("concha", -1.0), d.get("bolhas", "-"), d.get("bolhas_rumo", "-"),
-			d.get("obj_saida", "-"), d.get("voz_nome", "-"), d.get("voz_fala", "-"), d.sub_fund.size() > 0, d.poder_fund, d.salto_pronto, d.fase_fund, d.tent_fund, log_ev])
+			d.get("obj_saida", "-"), d.get("voz_nome", "-"), d.get("voz_fala", "-"), d.sub_fund.size() > 0, d.poder_fund, d.salto_pronto, d.fase_fund, d.tent_fund, d.forma_fund, log_ev])
 		return true
 	if modo != "clipe": return false
 	# clipe: anda até a quina (dica no contato), salto duplo, primeiro pouso

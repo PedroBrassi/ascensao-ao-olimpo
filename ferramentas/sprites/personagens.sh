@@ -10,6 +10,16 @@ case "$1" in
   protagonista) GLB="$P/00_principal/tripo/v002/protagonista.glb"; ARGS=(--arma "$P/00_principal/tripo/v002/espada_pivo_no_cabo.glb");
                 DEFEAT_GLB="$P/00_principal/tripo/v002/protagonista_derrota.glb"; ANIMS="idle,walk,run,jump,chop,hit_to_body_01"
                 PACK="idle:parado,walk:andar,run:correr,jump:pular,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v002 ;;
+  # Formas do herói (reforma): mesmo rig e animações; peças presas aos ossos por --poses (ver docs/PROMPTS.md).
+  protagonista_hades) GLB="$P/00_principal/tripo/v002/protagonista.glb"; DEFEAT_GLB="$P/00_principal/tripo/v002/protagonista_derrota.glb"
+                export ACESS_DIR="$P/00_principal/tripo/reforma_v001" ACESS_LADO=Right OMBREIRA_ESC=0.20 BRACADEIRA_ESC=0.13
+                ARGS=(--arma "$ACESS_DIR/reforma_espada_hades_v001.glb" --pivo 0.5,0.5,0.1 --eixo z --poses "$PWD/acessorios_hades.py")
+                ANIMS="idle,walk,run,jump,chop,hit_to_body_01"; PACK="idle:parado,walk:andar,run:correr,jump:pular,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
+  protagonista_poseidon) GLB="$P/00_principal/tripo/v002/protagonista.glb"; DEFEAT_GLB="$P/00_principal/tripo/v002/protagonista_derrota.glb"
+                export ACESS_DIR="$P/00_principal/tripo/reforma_v002" ACESS_LADO=Right OMBREIRA_ESC=0.20 BRACADEIRA_ESC=0.13
+                # espada da maré: mesmo tamanho e mesma altura de empunhadura da de Hades; o cabo fica em x=0,394 da caixa
+                ARGS=(--arma "$ACESS_DIR/reforma_espada_mare_v002.glb" --pivo 0.394,0.5,0.1 --eixo z --poses "$PWD/acessorios_poseidon.py")
+                ANIMS="idle,walk,run,jump,chop,hit_to_body_01"; PACK="idle:parado,walk:andar,run:correr,jump:pular,chop:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v002 ;;
   afrodite) GLB="$P/fase_01_afrodite/afrodite/tripo/v001/afrodite.glb"; RANGES="cast_a_spell:0:129:4,defeat_03:0:134:5"
             ARGS=(--arma "$P/fase_01_afrodite/afrodite/tripo/v001/afrodite_crescente_base_v01.glb" --pivo 0.08,0.5,0.5 --eixo x --arma_tam 0.38 --arma_ang_extra 0)
             ANIMS="idle,walk,cast_a_spell,hit_to_body_01,defeat_03"; PACK="idle:parado,walk:andar,cast_a_spell:atacar,hit_to_body_01:dano,defeat_03:derrota"; VER=v001 ;;
@@ -39,7 +49,7 @@ case "$1" in
 esac
 ANIMS="${2:-$ANIMS}"
 OUT="${RENDER:-$HOME/render}/$1"
-if [ "$1" = protagonista ] && [[ "$ANIMS" == *defeat_03* ]]; then
+if [[ "$1" == protagonista* ]] && [[ "$ANIMS" == *defeat_03* ]]; then
   ANIMS="${ANIMS//,defeat_03/}"; ANIMS="${ANIMS//defeat_03,/}"; [ "$ANIMS" = defeat_03 ] && ANIMS=""
   "$PY" -I render_sprites.py -- "$DEFEAT_GLB" "$OUT.derrota" "${ARGS[@]}" --anims defeat_03 --range "$RANGES" --ref_anim defeat_03
   rm -rf "$OUT/defeat_03"; mkdir -p "$OUT"; cp -r "$OUT.derrota/defeat_03" "$OUT/"
