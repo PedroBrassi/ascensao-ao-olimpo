@@ -234,3 +234,33 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 
 - Todo prompt de peça isolada termina com: fundo cinza liso #B8B8B8, objeto inteiro, luz uniforme, sem sombra no fundo, mesmo estilo pintado.
 - Tripo: nada gerado (proposta aguardando aprovação).
+
+
+## Reforma v001 — Tripo, lote 1 (29/11, aprovado até 120 créditos)
+- Conta pedro.luccas (Browser 1), 3D Workspace → HD Model, imagem única.
+- Configuração conferida antes de cada geração:
+  - H3.5 Preview;
+  - Ultra Mesh off, Part completion off;
+  - Texture 2K, Remove Lighting on, PBR off;
+  - Polycount 200000, Private.
+  - Preço no botão: **30** (Black Friday, riscado 100).
+
+| Peça | Entrada (ComfyUI) | GLB | Medidas no Studio (m) |
+|---|---|---|---|
+| Ombreira de Hades | `reforma_v001_ombreira_hades_s7` | `Drive/02_personagens/00_principal/tripo/reforma_v001/reforma_ombreira_hades_v001.glb` | 0,60 × 0,67 × 1,00 |
+| Braçadeira de Hades | `reforma_v001_bracadeira_hades_s29` | `.../reforma_bracadeira_hades_v001.glb` | 0,41 × 1,00 × 0,43 |
+| Espada de Hades | `reforma_v001_espada_hades_s29` | `.../reforma_espada_hades_v001.glb` | 0,15 × 0,18 × 1,00 |
+| Tridente | `reforma_v001_tridente_s7` | `Drive/02_personagens/fase_04_poseidon/poseidon/tripo/reforma_v001/reforma_tridente_v001.glb` | 0,27 × 0,23 × 1,00 |
+
+- **Gasto real:** 4 × 30 = **120 créditos** (saldo 2 005 → 1 885). Reserva e lote 2 não usados.
+- **Montagem (Blender, `ferramentas/sprites`):**
+  - Forma de Hades: `render_sprites.py` com o rig e as animações do `protagonista.glb` v002, mais `--poses acessorios_hades.py`. Esse script prende a ombreira ao osso Arm e a braçadeira ao ForeArm, posicionadas na pose de referência:
+    - ombreira = 0,20 × altura (≈ +30% sobre a referência);
+    - braçadeira = 0,13 × altura;
+    - `ACESS_LADO=Right`.
+  - Espada de Hades: `--arma reforma_espada_hades_v001.glb --pivo 0.5,0.5,0.1 --eixo z`.
+  - Sprites: `assets/characters/protagonista_hades/` (7 animações, `Drive/06_prontos_para_o_jogo/personagens/protagonista_hades/v001`).
+  - Poseidon com o tridente novo: mesmo rig, mais `--arma reforma_tridente_v001.glb --pivo 0.3 --eixo pca --arma_tam 1.0 --arma_ang_extra -10`.
+    - Poses de `poses_poseidon.py`: guarda e onda a 384 px (zoom 1,95), tridente a 448 px (zoom 2,275).
+    - Sprites: `assets/characters/poseidon_reforma/`.
+- **Modelos aprovados:** nenhum ainda (prévia com `REFORMA_V001=1`).

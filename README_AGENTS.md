@@ -761,3 +761,22 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
   - as 8 peças das Ruínas e da Travessia (`assets/cenario/poseidon/modelos3d/`).
 - **Modelos 3D dentro da Godot:** nenhum no Abismo. O portão de Ares e os braseiros usam 3D em outras fases.
 - Pendente: aprovação do lote do Tripo (nenhum crédito gasto nesta rodada).
+
+- **Lote 1 do Tripo (29/11):** ombreira, braçadeira, espada de Hades e tridente; 120 créditos (PROMPTS.md).
+  - **Prévia:** só com `REFORMA_V001=1`.
+    - `visual_personagem.gd` troca o herói com poder de Hades para `protagonista_hades`.
+    - `chefe.gd` troca Poseidon para `poseidon_reforma`.
+    - `REFORMA_BRILHO` reduz o brilho da essência para checar a silhueta.
+    - Sem a variável, o jogo não muda.
+  - **Lado das peças:** o sprite é espelhado quando o herói vira.
+    - Opção A, ombro esquerdo como na referência: a peça fica do lado longe da câmera e some quando ele olha à direita.
+    - Opção B, usada na prévia: as peças ficam do lado da câmera e aparecem nos dois sentidos, mas trocam de ombro anatômico ao virar.
+    - As duas orientações estão em `orientacoes_ombreira.jpg`.
+  - **Tridente:** a mão fecha no cabo em todos os quadros da preparação da onda, do impacto e da estocada (`empunhadura_tridente.jpg`).
+    - Ponta na estocada: 420 px no quadro de 448, 1 px além do tridente anterior.
+    - A área de dano continua terminando nas pontas (185 = 185 px), conferido no jogo com o modelo novo.
+  - **Testes:** "abismo reações" ×4 passam também com `REFORMA_V001=1`. Poseidon fluxo, ciclo, vitória e desintegração continuam passando.
+  - **Entrega:** `Drive/08_validacao/reforma_v001/`.
+    - `antes_depois_heroi(_2x).jpg`: antes, depois, depois com brilho a 30% e a forma mortal, andando e atacando para os dois lados e pulando.
+    - `abismo_reforma_previa.mp4` (35 s): forma mortal e forma de Hades em movimento; luta com onda pulada, estocada evitada recuando e contra-ataque; onda e estocada atravessadas com o Passo e contra-ataque.
+  - **O que é 3D e o que é sprite:** continua tudo como sprite renderizado de modelo 3D (herói, espada, ombreira, braçadeira, Poseidon, tridente). Nenhum modelo 3D roda dentro da Godot no Abismo.

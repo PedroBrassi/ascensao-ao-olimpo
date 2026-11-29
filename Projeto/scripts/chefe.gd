@@ -120,6 +120,7 @@ func _ready() -> void:
 	vida = vida_maxima
 	atual = tipo_ataque
 	sprite = AnimatedSprite2D.new()
+	if personagem == "poseidon" and OS.get_environment("REFORMA_V001") != "": personagem = "poseidon_reforma"   # prévia: tridente novo (Tripo v001)
 	sprite.sprite_frames = load("res://assets/characters/%s/personagem.tres" % personagem)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/essencia.gdshader")  # realce de leitura (fase 0)
 	sprite.material = mat

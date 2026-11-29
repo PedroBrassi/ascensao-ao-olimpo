@@ -56,7 +56,8 @@ func _process(dt: float) -> bool:
 	if not d.has("ini"):
 		d["ini"] = t; d["vida0"] = j.vida; d["hv0"] = h.vida; j.vida_alterada.connect(_vida)
 		d["poder"] = e.poder_atual()
-	if t > 75.0 or h.derrotado or j.vida <= 1: return _fim(e)
+	var tmax: float = float(OS.get_environment("TEMPO_MAX")) if OS.get_environment("TEMPO_MAX") != "" else 75.0
+	if t > tmax or h.derrotado or j.vida <= 1: return _fim(e)
 	if saida != "" and d.has("cap_r2_aviso_tridente") and d.has("cap_r3_contra") and t > 25.0: return _fim(e)   # capturas: basta um ciclo de cada
 	var p = j.get_node("Passo")
 	var hx: float = h.global_position.x; var dist: float = absf(hx - j.global_position.x)
