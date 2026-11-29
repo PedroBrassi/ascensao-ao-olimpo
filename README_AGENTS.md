@@ -794,3 +794,23 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
   - Sprites em `assets/characters/poseidon_reforma2/`, prévia com `REFORMA_TRIDENTE=2` (`=1` mostra o v001).
   - Ponta na estocada: 420 px de 448 nos três (original, v001, v002). A área de dano continua terminando nas pontas (185 = 185 px).
   - Comparativo na câmera do jogo: `Drive/08_validacao/reforma_v001/comparativo_tridente_jogo.jpg`.
+
+- **Tridente v002 como padrão (29/11, commit `2926663`, a partir de `57402e0`):**
+  - `chefe.gd` usa `poseidon_reforma2` para Poseidon sem nenhuma variável. `REFORMA_TRIDENTE=0` (original) e `=1` (v001) ficam só para comparação.
+  - Preservados:
+    - empunhadura (mesmos quadros aprovados);
+    - alcance da estocada (área até 185 px = pontas em 185 px);
+    - forma de Hades (`protagonista_hades`, brilho 30%).
+  - `teste_poseidon_reacoes.gd` agora imprime os sprites usados, e as entradas "abismo reações" exigem `herói=protagonista_hades chefe=poseidon_reforma2`.
+  - **Resultado na configuração padrão, sem variáveis de prévia:**
+
+    | Modo | FPS | Golpes sofridos (onda / tridente) | Contra-ataques | Passos | Alcance |
+    |---|---|---|---|---|---|
+    | pulo/recuo | 30 | 0 / 0 | 22 | — | 185 = 185 px |
+    | pulo/recuo | 60 | 0 / 0 | 20 | — | 185 = 185 px |
+    | Passo | 30 | 0 / 0 | 19 | 7 | 185 = 185 px |
+    | Passo | 60 | 0 / 0 | 19 | 7 | 185 = 185 px |
+
+    - Nas quatro, a onda que faltou na contagem de evitadas é a que estava no ar quando Poseidon caiu.
+  - Também PASSAM: poseidon fluxo, ciclo, vitória, desintegração e "ruínas final" (save após Hades → arena, com a forma de Hades).
+  - Pendentes: `main`, ZIP e reserva de créditos.
