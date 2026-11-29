@@ -12,14 +12,26 @@ func _ready() -> void:
 	# Forma de Hades (reforma v001, aprovada em 29/11): com o poder de Hades (fase de Poseidon) o herói usa os sprites
 	# com a ombreira-caveira e a braçadeira no ombro/antebraço do lado da câmera e a espada serrilhada; o brilho da
 	# essência fica em 30% (a silhueta e a espada identificam a forma). REFORMA_BRILHO (0..1) sobrescreve o brilho.
-	if EstadoTeste.poder_atual() == "hades":
-		sprite_frames = load("res://assets/characters/protagonista_hades/personagem.tres")
-		if material is ShaderMaterial: material.set_shader_parameter("intensidade", 0.3)
+	atualizar_forma()
 	if OS.get_environment("REFORMA_BRILHO") != "" and material is ShaderMaterial:
 		material.set_shader_parameter("intensidade", float(OS.get_environment("REFORMA_BRILHO")))
 	if corpo.has_signal("vida_alterada"):
 		corpo.vida_alterada.connect(func(_a, _m): _dano = duracao_dano)
 	play("parado")
+
+## Forma do herói pela essência: Hades (3) e, até os sprites da forma de Poseidon chegarem, também Poseidon (4)
+## usam a forma de Hades (as peças são cumulativas; a forma de Poseidon acrescenta caneleira e lâmina da maré).
+## Chamado de novo na absorção para a forma mudar diante do jogador.
+func atualizar_forma() -> void:
+	var p: String = EstadoTeste.poder_atual()
+	var forma: String = ""
+	if p == "poseidon" and ResourceLoader.exists("res://assets/characters/protagonista_poseidon/personagem.tres"): forma = "protagonista_poseidon"
+	elif p in ["hades", "poseidon"]: forma = "protagonista_hades"
+	if forma == "": return
+	var anim: StringName = animation
+	sprite_frames = load("res://assets/characters/%s/personagem.tres" % forma)
+	if material is ShaderMaterial: material.set_shader_parameter("intensidade", 0.3)
+	if sprite_frames.has_animation(anim): play(anim)
 
 func _unhandled_input(evento: InputEvent) -> void:
 	# Tecla F9 (só no editor): alterna a essência (demonstração do shader na apresentação)

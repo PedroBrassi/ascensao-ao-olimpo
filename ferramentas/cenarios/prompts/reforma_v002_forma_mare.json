@@ -1,0 +1,84 @@
+[
+ {
+  "nome": "reforma_v002_caneleira_mare_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v002_caneleira_mare_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_poseidon.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "A single shin greave armor piece for the hero's Poseidon form, alone: a curved dark bronze plate shaped like a fish fin and a spiral nautilus shell over the knee, a tall swept-back dorsal fin rising from the back of the calf, small barnacles and a thin glowing deep-blue wave line engraved along it, leather straps inside. Side view, upright as worn on a leg. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v002_espada_mare_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v002_espada_mare_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_espada_hades.png",
+   "ascensao_ref_evo_poseidon.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same serrated black obsidian sword as the first reference image, evolved by Poseidon's power as in the second reference: the same grip and skull crossguard, the blade about fifteen percent longer, the green crack replaced by a deep ultramarine blue crack, and the serrated edge now ends in a large curling wave-crest hook near the tip, with two smaller wave hooks along the back edge, dark blue water-like flames frozen along the hooks. Straight vertical, blade pointing up, seen flat from the front. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v002_heroi_mare_lateral_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v002_heroi_mare_lateral_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_poseidon.png",
+   "ascensao_ref_hades_comparacao.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same young hero as the references in his Poseidon form, full body seen from the side (profile facing right) walking: dark torn cowl, the bronze skull pauldron on the shoulder nearest the viewer, a dark bronze fin-shaped greave with a nautilus shell on the knee and a swept-back dorsal fin on the near leg, faint deep-blue marks mixed with pale green spectral marks on the skin, holding a black serrated sword with a blue crack and a large wave-crest hook near the tip. Plain dark grey background, no text. Same hand-painted dark fantasy 2D game art style."
+ },
+ {
+  "nome": "reforma_v002_caneleira_mare_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v002_caneleira_mare_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_poseidon.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "A single shin greave armor piece for the hero's Poseidon form, alone: a curved dark bronze plate shaped like a fish fin and a spiral nautilus shell over the knee, a tall swept-back dorsal fin rising from the back of the calf, small barnacles and a thin glowing deep-blue wave line engraved along it, leather straps inside. Side view, upright as worn on a leg. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v002_espada_mare_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v002_espada_mare_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_espada_hades.png",
+   "ascensao_ref_evo_poseidon.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same serrated black obsidian sword as the first reference image, evolved by Poseidon's power as in the second reference: the same grip and skull crossguard, the blade about fifteen percent longer, the green crack replaced by a deep ultramarine blue crack, and the serrated edge now ends in a large curling wave-crest hook near the tip, with two smaller wave hooks along the back edge, dark blue water-like flames frozen along the hooks. Straight vertical, blade pointing up, seen flat from the front. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v002_heroi_mare_lateral_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v002_heroi_mare_lateral_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_poseidon.png",
+   "ascensao_ref_hades_comparacao.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same young hero as the references in his Poseidon form, full body seen from the side (profile facing right) walking: dark torn cowl, the bronze skull pauldron on the shoulder nearest the viewer, a dark bronze fin-shaped greave with a nautilus shell on the knee and a swept-back dorsal fin on the near leg, faint deep-blue marks mixed with pale green spectral marks on the skin, holding a black serrated sword with a blue crack and a large wave-crest hook near the tip. Plain dark grey background, no text. Same hand-painted dark fantasy 2D game art style."
+ }
+]

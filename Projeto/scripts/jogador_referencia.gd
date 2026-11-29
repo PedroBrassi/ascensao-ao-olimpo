@@ -42,6 +42,8 @@ func _ready() -> void:
 	var e := Node2D.new(); e.set_script(load("res://scripts/escudo_ares.gd")); e.name = "Escudo"; add_child(e)  # poder de Ares (fase de Hades)
 	var ps := Node2D.new(); ps.set_script(load("res://scripts/passo_sombras.gd")); ps.name = "Passo"; add_child(ps)  # poder de Hades (fase de Poseidon)
 	var sm := Node2D.new(); sm.set_script(load("res://scripts/salto_mare.gd")); sm.name = "Salto"; add_child(sm)  # poder de Poseidon (fase de Zeus)
+	if EstadoTeste.fase_essencia >= 4:   # preço de Poseidon: o fôlego curto acompanha o herói daqui em diante (só visual)
+		var fo := Node2D.new(); fo.set_script(load("res://scripts/folego_curto.gd")); fo.name = "Folego"; add_child(fo)
 
 func _physics_process(delta: float) -> void:
 	_protecao = maxf(_protecao - delta, 0.0)

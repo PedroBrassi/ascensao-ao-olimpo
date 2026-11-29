@@ -267,3 +267,12 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 
 - **Tridente v002 (29/11, sem créditos):** `reforma_tridente_v002.glb`, gerado do v001 por `tridente_afinar.py` (afinar 0,55, brilho 0,7, giro 0) e montado com `DENTES_FRENTE=1` em `poses_poseidon.py`. Aguardando aprovação.
 - **Forma de Hades aprovada (29/11):** ombreira, braçadeira e espada de Hades viraram os sprites definitivos `protagonista_hades` (orientação B, brilho 30%).
+
+## Reforma v002: forma de Poseidon (ComfyUI, 29/11)
+- Fila: `ferramentas/cenarios/prompts/reforma_v002_forma_mare.json`, 6 jobs (caneleira_mare, espada_mare, heroi_mare_lateral × seeds 7 e 29). Referências: `ascensao_ref_evo_poseidon.png` e `ascensao_ref_espada_hades.png`.
+- Saídas: `ComfyUI/output/Ascensao_Reforma/reforma_v002_*_00001_.png`. Prancha: `_revisao/reforma/forma_mare_comfy_v002.jpg`. Tamanho do jogo: `forma_mare_tamanho_jogo.png`.
+- Leitura no tamanho real (herói ≈155 px):
+  - caneleira s29: a barbatana lê melhor (o náutilo some abaixo de ~45 px);
+  - espada s7: o gancho é mais fechado e a fenda azul aparece.
+  - Nas duas espadas, a crista fica na ponta. No Tripo, o gancho vai para o dorso, logo atrás da ponta, e a lâmina não alonga: a ponta continua no alcance atual.
+- Tripo: nada gasto. Estimativa 2 × 30 = 60 créditos (caneleira + espada), aguardando aprovação.

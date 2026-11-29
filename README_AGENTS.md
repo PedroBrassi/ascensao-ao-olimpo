@@ -814,3 +814,50 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
     - Nas quatro, a onda que faltou na contagem de evitadas é a que estava no ar quando Poseidon caiu.
   - Também PASSAM: poseidon fluxo, ciclo, vitória, desintegração e "ruínas final" (save após Hades → arena, com a forma de Hades).
   - Pendentes: `main`, ZIP e reserva de créditos.
+
+## Desfecho de Poseidon e Fundações do Olimpo (29/11, a partir de `841a7f3`)
+
+Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (História Completa, Área 08).
+
+- **Arena (`scripts/narrativa_poseidon.gd`, criado por `arena_chefe.gd` só em `chefe_poseidon.tscn`):**
+  - Com 1 de vida (`vida_minima=1`), Poseidon para (quadro 12 de `derrota`, afundado 16 px e inclinado) e diz: "Basta. Deixe a essência num guardião vivo. Ainda há tempo de recuar." O herói responde.
+  - Golpe final: o mesmo mecanismo de Hades/Ares. Só arma depois da fala e só com um toque NOVO na tecla de ataque configurada. A tecla presa (inclusive a que avançou ou pulou a fala com Esc) não conta. Objetivo e dica mostram a tecla (`Controles.tecla("atacar")`).
+  - Absorção: fios d'água entram pelo peito, tremor, `fase_essencia=4`, a forma é trocada na hora (`visual_personagem.atualizar_forma()`).
+    - Preço: `scripts/folego_curto.gd` (nó "Folego" no herói). A cada ~1,6 s, duas inspirações curtas: o peito sobe 2% e duas baforadas saem da boca. Só visual: física, teclas e velocidades não mudam.
+    - O nó entra também em `jogador_referencia.gd` sempre que `fase_essencia >= 4`: o fôlego curto acompanha o herói daqui em diante.
+  - Painel: "Novo poder até o fim da próxima fase: Salto da Maré (K). | Perdeu: o próprio fôlego. | O Passo das Sombras se apagou."
+  - Depois do painel (`salao()`):
+    - rachaduras correm pela cúpula e jatos d'água caem das fendas;
+    - a coluna de luz do pilar se parte (fenda e degradê, sem caixa escura);
+    - a água sobe pelas bordas em direção ao centro;
+    - a concha na base do pilar (x = 820, igual ao fundo `area08_L1_fundo`) abre e mostra a corrente;
+    - as bolhas do piso correm até a corrente e sobem por ela; anel e seta marcam a entrada.
+    - Objetivo: "A cúpula cede. A concha se abriu atrás do pilar: entre na corrente do elevador." A corrente só leva depois de 1,2 s, para o olhar acompanhar as bolhas.
+  - Subida: a tela fica azul (camada 25, abaixo da caixa de diálogo). Fala "VOZ" (nova chave `voz_rotulo` em `dialogo.gd`, mesma cor e som da voz): "A passagem é nossa." O herói: "Cale-se." Cronos continua guardado para o epílogo.
+  - `chefe_poseidon.tscn`: `proxima_cena = fundacoes_olimpo.tscn` e sem `portal_destino` (o portal de Zeus saiu desta arena). `EstadoTeste.cena_atual` vira as Fundações já na absorção: retomar pelo menu leva para lá com o Salto.
+  - Forma: até os sprites da forma de Poseidon existirem, a essência 4 usa a forma de Hades. `atualizar_forma()` já escolhe `protagonista_poseidon` quando `assets/characters/protagonista_poseidon/personagem.tres` existir.
+- **Fundações do Olimpo (`cenas/areas/fundacoes_olimpo.tscn` + `scripts/fundacoes_olimpo.gd`, fase "zeus"):**
+  - Cenário: céu `area09_L1_ceu`, o Olimpo ao fundo (`area09_L2_meio` a 62%), mar de nuvens e plataformas `subida_plat_0` e `subida_plat_3` (colisão a 40 px do topo da arte).
+  - Plataforma do elevador (x 60–420, y 560): halo calmo e a corrente que trouxe o herói (ele sobe de dentro dela). Entrada: "Fundações do Olimpo — A corrente o deixou sob as pontes do Olimpo".
+  - **Vão de 330 px e chegada 60 px mais alta (os valores de partida ficaram).** Borda de chegada dourada sempre visível, pulsando até o pouso. Medido com `teste_fundacoes.gd varredura`, igual a 30 e 60 FPS:
+    - pulo simples, saindo a 0, 25 ou 60 px da quina: cai sempre;
+    - segundo pulo (quina −20 px, soltando a tecla 2 quadros antes): pousa quando apertado de 0,25 s a 0,75 s depois do primeiro (11 de 15 tempos, janela de 0,5 s). Folga sobre a borda de ≈5 px (0,25 s) até 101 px (0,60–0,70 s);
+    - saindo 100 px antes da quina não alcança (o vão pede ir até a borda).
+  - Dica "No ar, aperte <PULAR> de novo — Salto da Maré" (`Controles.tecla("pular")`): no Fácil, no primeiro contato com o vão (a 70 px da quina, no chão); no Médio e no Difícil, só depois de 2 quedas. A dica só aparece uma vez por visita. A cena não chama `hud.lembrar_poder()`: a concessão do Salto é anunciada uma vez, no painel.
+  - Cair: clarão branco e volta para a plataforma do elevador (150 px antes da quina), sem perder vida nem tentativa.
+  - Saída: depois do pouso, à direita (x > 1185) → `area09_zeus.tscn`, com `entrada_pendente="fundacoes"` ("As fundações ficaram para trás: as pontes levam ao Olimpo").
+- **Testes (todos PASSAM; regressão completa em lotes também):**
+  - `teste_poseidon_narrativa.gd`, modos:
+    - forte 30/60: rendição 1×, golpe final por toque novo, dica, painel, concha 1.00, VOZ, chegada às Fundações com Salto pronto, fase zeus, 3 tentativas;
+    - esc: Esc pula a fala e a tecla presa não golpeia;
+    - presa (60): presa 0, solta 0, toque novo 1;
+    - remap: ataque em U; J não golpeia; objetivo e dica mostram U;
+    - unica: 2ª vitória mantém a essência 4 e o painel 1×;
+    - menu: Continuar → Fundações com o Salto.
+  - `teste_fundacoes.gd`:
+    - varredura 30/60;
+    - padrao, remap (D→L, PULAR→I), medio, medio_remap a 30 e 60: dica certa, quedas sem custo (vida 3→3, tentativas 3→3), 1 salto duplo, chegada à area09.
+  - `teste_poseidon_vitoria.gd` reescrito para o fluxo novo (rendição → Fundações, sem portal).
+- **Clipe:** `_revisao/reforma/poseidon_desfecho_fundacoes.mp4` (44 s, da rendição ao primeiro pouso, 30 FPS, gravado em 3 trechos). As capturas estão em `_revisao/reforma/clipe_poseidon/caps`.
+- **Forma de Poseidon (ComfyUI v002, pronta para o Tripo, aguardando os 60 créditos):** vistas em `_revisao/reforma/forma_mare_comfy_v002.jpg` e silhuetas no tamanho do jogo em `forma_mare_tamanho_jogo.png`.
+- Pendentes: forma de Poseidon (Tripo), Zeus, `main` e ZIP.

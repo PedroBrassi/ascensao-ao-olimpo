@@ -9,8 +9,10 @@ const QUEM := {
 	"afrodite": ["AFRODITE", Color(1.0, 0.62, 0.8)],
 	"ares": ["ARES", Color(1.0, 0.48, 0.3)],
 	"hades": ["HADES", Color(0.62, 0.78, 1.0)],
+	"poseidon": ["POSEIDON", Color(0.55, 0.88, 1.0)],
 	"heroi": ["VOCÊ", Color(0.95, 0.78, 0.5)],
-	"voz": ["", Color(0.82, 0.7, 1.0)]}
+	"voz": ["", Color(0.82, 0.7, 1.0)],
+	"voz_rotulo": ["VOZ", Color(0.82, 0.7, 1.0)]}   # da subida de Atlântida em diante: só "VOZ" (Cronos fica para o epílogo)
 const VEL := 42.0  # caracteres por segundo
 
 var ativo: bool = false
@@ -55,8 +57,8 @@ func _proxima() -> void:
 	var q: String = falas[indice][0]
 	_nome.text = QUEM[q][0]; _nome.modulate = QUEM[q][1]
 	_texto.text = falas[indice][1]; _texto.visible_characters = 0; _vis = 0.0
-	_texto.add_theme_color_override("font_color", QUEM[q][1] if q == "voz" else Color(0.97, 0.94, 0.9))
-	if q == "voz":  # sussurro do prólogo
+	_texto.add_theme_color_override("font_color", QUEM[q][1] if q.begins_with("voz") else Color(0.97, 0.94, 0.9))
+	if q.begins_with("voz"):  # sussurro do prólogo
 		Audio.tocar("correntes_afundar", -16.0, 0.0); Audio.tocar("raio_dissipar", -20.0, 0.0)
 	else:
 		Audio.tocar("ui_navegar", -10.0, 0.05)

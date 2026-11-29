@@ -182,6 +182,8 @@ func _ready() -> void:
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_hades.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if fase_id == "ares" and inimigos_config.is_empty():  # rendição, golpe final, absorção, a fortaleza cede (Área 03 do PDF)
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_ares.gd")); _narr.name = "Narrativa"; add_child(_narr)
+	if fase_id == "poseidon" and inimigos_config.is_empty() and scene_file_path.ends_with("chefe_poseidon.tscn"):  # rendição, golpe final, fôlego, a cúpula cede (Área 08)
+		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_poseidon.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if EstadoTeste.entrada_pendente != "":
 		var ep: String = EstadoTeste.entrada_pendente
 		EstadoTeste.entrada_pendente = ""
@@ -191,7 +193,8 @@ func _ready() -> void:
 			"trono": [Color(0.3, 0.42, 0.6, 1.0), "A porta do templo levou ao salão onde a Cidade dos Condenados presta contas"],
 			"subterraneo": [Color(0.05, 0.28, 0.45, 1.0), "O caminho sob o trono terminou na costa alagada"],
 			"poseidon": [Color(0.05, 0.28, 0.45, 1.0), "A cortina d'água se fechou atrás de você"],
-			"zeus": [Color(1.0, 0.95, 0.82, 1.0), "O portão do Olimpo se fechou atrás de você"]}
+			"zeus": [Color(1.0, 0.95, 0.82, 1.0), "O portão do Olimpo se fechou atrás de você"],
+			"fundacoes": [Color(1.0, 0.95, 0.82, 1.0), "As fundações ficaram para trás: as pontes levam ao Olimpo"]}
 		if ep == "trono" and scene_file_path.ends_with("chefe_hades.tscn"):
 			chegada = Node2D.new(); chegada.set_script(load("res://scripts/chegada_hades.gd")); chegada.name = "Chegada"; add_child(chegada)
 		if PELO_PORTAL.has(ep): hud.entrada(PELO_PORTAL[ep][0], titulo, PELO_PORTAL[ep][1])
@@ -434,6 +437,7 @@ func _texto_poder_novo() -> String:
 	if fase_id == "afrodite": t += "\nPerdeu: o som da risada da sua mãe."
 	if fase_id == "ares": t += "\nPerdeu: o medo que o fazia recuar."
 	if fase_id == "hades": t += "\nPerdeu: o calor das próprias mãos."
+	if fase_id == "poseidon": t += "\nPerdeu: o próprio fôlego."
 	if antigo != "": t += "\n%s se apagou." % {"afrodite": "A Bênção de Afrodite", "ares": "O Escudo de Ares", "hades": "O Passo das Sombras", "poseidon": "O Salto da Maré"}[antigo]
 	return t
 
