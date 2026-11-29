@@ -12,6 +12,8 @@ uniform float contorno_escuro : hint_range(0.0, 1.0) = 0.55; // contorno fino es
 // Realce de silhueta: luz de recorte na borda interna (mais forte em cima), na cor de cada personagem.
 // Ajuda a separar protagonista e chefe quando se cruzam. Alfa 0 = desligado.
 uniform vec4 cor_realce : source_color = vec4(1.0, 0.9, 0.7, 0.0);
+// Luz do lugar (integração com a pintura): multiplica o personagem pela cor ambiente da cena. Alfa = força (0 = desligado).
+uniform vec4 luz_ambiente : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 // Desintegração na morte dos chefes: 0 inteiro → 1 desfeito. A borda que avança brilha na cor do elemento.
 // sentido: 1 = desfaz dos pés para a cabeça, -1 = da cabeça para os pés, 0 = só em manchas (espalhado).
 uniform float desfazer : hint_range(0.0, 1.0) = 0.0;
@@ -37,6 +39,7 @@ vec3 realce(vec3 c) {
 void fragment() {
 	vec4 base = COLOR;  // no Godot 4, COLOR já é textura × modulate (inclui o piscar de dano)
 	base.rgb = realce(base.rgb);
+	base.rgb = mix(base.rgb, base.rgb * luz_ambiente.rgb * 1.25, luz_ambiente.a);
 	// contorno escuro de 1,5 px onde o pixel é transparente e há personagem ao lado
 	vec2 p1 = TEXTURE_PIXEL_SIZE * 1.5;
 	float viz1 = 0.0;

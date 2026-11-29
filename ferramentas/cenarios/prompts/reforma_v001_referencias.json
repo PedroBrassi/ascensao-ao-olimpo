@@ -1,0 +1,302 @@
+[
+ {
+  "nome": "reforma_v001_atlantida_direcao_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_atlantida_direcao_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Exactly the same underwater Atlantis boss arena as the reference game screenshot, same camera, same framing and same architecture: the circular cracked marble arena floor in the middle, the Greek temples on the left and right, the tall central column of light, the glass dome and the sunken city behind. Remove every character, every interface element and every effect. Repaint it as a finished background: stronger soft god rays from above, deeper teal and navy palette with warm gold highlights only on the temple trims, a clean readable bright rim along the edge of the circular arena floor so characters read against it, darker vignette at the screen edges, subtle caustic light on the floor, kelp and coral kept at the sides. Hand-painted dark fantasy 2D game background, high detail, no text."
+ },
+ {
+  "nome": "reforma_v001_heroi_mortal_frente_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_heroi_mortal_frente_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_mortal.png",
+   "ascensao_ref_heroi_atual.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same hero character as the reference images, mortal form (stage 0 of the evolution sheet), a slim young Greek hero with messy dark hair and a lean build, short torn dark brown cowl wrapped around the neck and shoulders, loose off-white ragged tunic with a wide dark cloth belt, dark knee trousers, cloth-wrapped forearms and shins, leather sandals, plain muted brown and bone colors, no glow, no magic effects, empty hands, NO sword. Full body standing in a relaxed A-pose, front view, arms slightly away from the body, legs apart, clear silhouette, cloth strips short and attached to the body. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_heroi_hades_frente_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_heroi_hades_frente_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_hades.png",
+   "ascensao_ref_heroi_atual.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same hero character as the reference images, Hades form (stage 3 of the evolution sheet): a slim young Greek hero with messy dark hair and a lean build, short torn dark brown cowl wrapped around the neck and shoulders, loose off-white ragged tunic with a wide dark cloth belt, dark knee trousers, cloth-wrapped forearms and shins, leather sandals, now with clear changes: a single large dark bronze and obsidian pauldron on the left shoulder shaped like a skull-crowned helm rim with jagged spikes, a matching black bronze bracer on the left forearm, the cowl longer and torn into points, faint pale green spectral flame along the cowl edges and the pauldron spikes, pale green glowing eyes, darker clothing tones. The pauldron must clearly widen the silhouette of the left shoulder. Empty hands, NO sword. Full body standing in a relaxed A-pose, front view, arms slightly away from the body, legs apart. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_espada_mortal_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_espada_mortal_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_espada.png",
+   "ascensao_ref_evo_mortal.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same short Greek bronze sword as the reference images, mortal form: worn leaf-shaped bronze blade with nicks, simple dark leather-wrapped grip, small plain crossguard, round pommel. Straight vertical, blade pointing up, seen flat from the front. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_espada_hades_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_espada_hades_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_espada.png",
+   "ascensao_ref_evo_hades.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same short Greek sword as the reference images, Hades form: the same grip and leaf-shaped silhouette, but the blade is now black obsidian bronze with a jagged serrated edge of crystalline spikes on one side, a long pale green spectral crack running down the middle of the blade, and a small skull-shaped crossguard. Straight vertical, blade pointing up, seen flat from the front. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_poseidon_frente_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_poseidon_frente_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_poseidon_frente.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same Poseidon sea god as the reference image: huge muscular bearded god with a dark blue beard, glowing cyan coral crown, coral and shell shoulder armor with a starfish, blue tattoo patterns on the arms, golden scallop shell belt buckle, long teal draped skirt, armored greaves. Full body standing in a relaxed A-pose with legs and feet visible, standing on the ground (no water splash around the legs), front view, arms slightly away from the body, empty hands, NO trident, no weapon. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_tridente_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_tridente_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_tridente.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same trident of Poseidon as the reference image: long dark iron shaft with a golden collar, three-pronged head with barbed prongs and glowing cyan edges, a spiked counterweight at the bottom. Straight vertical, prongs pointing up, seen flat from the front, entire length visible. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_respiradouro_agua_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_respiradouro_agua_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "A round bronze water vent set into a cracked Atlantean marble floor tile: shell-shaped bronze grate with radiating slots, small coral growth around it, worn gold trim. Seen from the front and slightly above (three-quarter top view). This is where Poseidon's water rises from the floor of the arena. Same palette as the reference arena. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_pilar_atlantida_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_pilar_atlantida_s7",
+  "seed": 7,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "A broken Atlantean marble column segment for the arena edge: fluted white-teal marble, a gold trident relief on the shaft, coral and barnacles at the base, the top snapped off in a jagged break, standing on a square base. Three-quarter front view. Same palette as the reference arena. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_mockup_jogo_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_mockup_jogo_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png",
+   "ascensao_ref_evo_hades.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "The same side-view 2D action game screenshot as the first reference image, same camera, same arena, same interface: hearts and power icon at top left, boss name POSEIDON with a long ornate health bar at the bottom. Repaint it as the finished look of the game: on the left the hero in his Hades form from the second reference (dark torn cowl, single bronze skull pauldron on the left shoulder, pale green spectral flame, black obsidian sword with a green crack) in a ready stance facing right; on the right the huge bearded sea god Poseidon with a coral crown sweeping his long trident low toward the floor, pulling water up from the floor; between them a low wave runs along the arena floor toward the hero with a bright white foam crest, and a thin glowing white band on the floor marks exactly where the wave hits; foam settling behind it. Characters have soft contact shadows on the floor and a subtle teal rim light so they integrate with the painting. Hand-painted dark fantasy 2D game art."
+ },
+ {
+  "nome": "reforma_v001_comparacao_mortal_hades_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_comparacao_mortal_hades_s7",
+  "seed": 7,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_ref_evo_mortal.png",
+   "ascensao_ref_evo_hades.png",
+   "ascensao_ref_heroi_atual.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Character comparison sheet of the same hero, two full body figures side by side at exactly the same size and in the same relaxed standing pose, both holding a short sword in the right hand pointing down: LEFT the mortal form (a slim young Greek hero with messy dark hair and a lean build, short torn dark brown cowl wrapped around the neck and shoulders, loose off-white ragged tunic with a wide dark cloth belt, dark knee trousers, cloth-wrapped forearms and shins, leather sandals, worn bronze sword); RIGHT the Hades form of the same hero (same clothes but darker, a large dark bronze skull pauldron with spikes on the left shoulder, black bronze bracer on the left forearm, cowl torn into longer points with pale green spectral flame, pale green eyes, black obsidian sword with a jagged serrated edge and a green crack). Plain dark grey background, no text. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_atlantida_direcao_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_atlantida_direcao_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Exactly the same underwater Atlantis boss arena as the reference game screenshot, same camera, same framing and same architecture: the circular cracked marble arena floor in the middle, the Greek temples on the left and right, the tall central column of light, the glass dome and the sunken city behind. Remove every character, every interface element and every effect. Repaint it as a finished background: stronger soft god rays from above, deeper teal and navy palette with warm gold highlights only on the temple trims, a clean readable bright rim along the edge of the circular arena floor so characters read against it, darker vignette at the screen edges, subtle caustic light on the floor, kelp and coral kept at the sides. Hand-painted dark fantasy 2D game background, high detail, no text."
+ },
+ {
+  "nome": "reforma_v001_heroi_mortal_frente_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_heroi_mortal_frente_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_mortal.png",
+   "ascensao_ref_heroi_atual.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same hero character as the reference images, mortal form (stage 0 of the evolution sheet), a slim young Greek hero with messy dark hair and a lean build, short torn dark brown cowl wrapped around the neck and shoulders, loose off-white ragged tunic with a wide dark cloth belt, dark knee trousers, cloth-wrapped forearms and shins, leather sandals, plain muted brown and bone colors, no glow, no magic effects, empty hands, NO sword. Full body standing in a relaxed A-pose, front view, arms slightly away from the body, legs apart, clear silhouette, cloth strips short and attached to the body. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_heroi_hades_frente_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_heroi_hades_frente_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_evo_hades.png",
+   "ascensao_ref_heroi_atual.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same hero character as the reference images, Hades form (stage 3 of the evolution sheet): a slim young Greek hero with messy dark hair and a lean build, short torn dark brown cowl wrapped around the neck and shoulders, loose off-white ragged tunic with a wide dark cloth belt, dark knee trousers, cloth-wrapped forearms and shins, leather sandals, now with clear changes: a single large dark bronze and obsidian pauldron on the left shoulder shaped like a skull-crowned helm rim with jagged spikes, a matching black bronze bracer on the left forearm, the cowl longer and torn into points, faint pale green spectral flame along the cowl edges and the pauldron spikes, pale green glowing eyes, darker clothing tones. The pauldron must clearly widen the silhouette of the left shoulder. Empty hands, NO sword. Full body standing in a relaxed A-pose, front view, arms slightly away from the body, legs apart. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_espada_mortal_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_espada_mortal_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_espada.png",
+   "ascensao_ref_evo_mortal.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same short Greek bronze sword as the reference images, mortal form: worn leaf-shaped bronze blade with nicks, simple dark leather-wrapped grip, small plain crossguard, round pommel. Straight vertical, blade pointing up, seen flat from the front. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_espada_hades_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_espada_hades_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_espada.png",
+   "ascensao_ref_evo_hades.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same short Greek sword as the reference images, Hades form: the same grip and leaf-shaped silhouette, but the blade is now black obsidian bronze with a jagged serrated edge of crystalline spikes on one side, a long pale green spectral crack running down the middle of the blade, and a small skull-shaped crossguard. Straight vertical, blade pointing up, seen flat from the front. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_poseidon_frente_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_poseidon_frente_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_poseidon_frente.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same Poseidon sea god as the reference image: huge muscular bearded god with a dark blue beard, glowing cyan coral crown, coral and shell shoulder armor with a starfish, blue tattoo patterns on the arms, golden scallop shell belt buckle, long teal draped skirt, armored greaves. Full body standing in a relaxed A-pose with legs and feet visible, standing on the ground (no water splash around the legs), front view, arms slightly away from the body, empty hands, NO trident, no weapon. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_tridente_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_tridente_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_tridente.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "The same trident of Poseidon as the reference image: long dark iron shaft with a golden collar, three-pronged head with barbed prongs and glowing cyan edges, a spiked counterweight at the bottom. Straight vertical, prongs pointing up, seen flat from the front, entire length visible. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_respiradouro_agua_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_respiradouro_agua_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "A round bronze water vent set into a cracked Atlantean marble floor tile: shell-shaped bronze grate with radiating slots, small coral growth around it, worn gold trim. Seen from the front and slightly above (three-quarter top view). This is where Poseidon's water rises from the floor of the arena. Same palette as the reference arena. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_pilar_atlantida_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_pilar_atlantida_s29",
+  "seed": 29,
+  "w": 768,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png"
+  ],
+  "ref_w": 768,
+  "ref_h": 1024,
+  "prompt": "A broken Atlantean marble column segment for the arena edge: fluted white-teal marble, a gold trident relief on the shaft, coral and barnacles at the base, the top snapped off in a jagged break, standing on a square base. Three-quarter front view. Same palette as the reference arena. Isolated single subject centered on a plain flat light grey background (#B8B8B8), full subject visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_mockup_jogo_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_mockup_jogo_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_ref_abismo_jogo.png",
+   "ascensao_ref_evo_hades.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "The same side-view 2D action game screenshot as the first reference image, same camera, same arena, same interface: hearts and power icon at top left, boss name POSEIDON with a long ornate health bar at the bottom. Repaint it as the finished look of the game: on the left the hero in his Hades form from the second reference (dark torn cowl, single bronze skull pauldron on the left shoulder, pale green spectral flame, black obsidian sword with a green crack) in a ready stance facing right; on the right the huge bearded sea god Poseidon with a coral crown sweeping his long trident low toward the floor, pulling water up from the floor; between them a low wave runs along the arena floor toward the hero with a bright white foam crest, and a thin glowing white band on the floor marks exactly where the wave hits; foam settling behind it. Characters have soft contact shadows on the floor and a subtle teal rim light so they integrate with the painting. Hand-painted dark fantasy 2D game art."
+ },
+ {
+  "nome": "reforma_v001_comparacao_mortal_hades_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_comparacao_mortal_hades_s29",
+  "seed": 29,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_ref_evo_mortal.png",
+   "ascensao_ref_evo_hades.png",
+   "ascensao_ref_heroi_atual.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Character comparison sheet of the same hero, two full body figures side by side at exactly the same size and in the same relaxed standing pose, both holding a short sword in the right hand pointing down: LEFT the mortal form (a slim young Greek hero with messy dark hair and a lean build, short torn dark brown cowl wrapped around the neck and shoulders, loose off-white ragged tunic with a wide dark cloth belt, dark knee trousers, cloth-wrapped forearms and shins, leather sandals, worn bronze sword); RIGHT the Hades form of the same hero (same clothes but darker, a large dark bronze skull pauldron with spikes on the left shoulder, black bronze bracer on the left forearm, cowl torn into longer points with pale green spectral flame, pale green eyes, black obsidian sword with a jagged serrated edge and a green crack). Plain dark grey background, no text. Same hand-painted dark fantasy 2D game art style as the reference images, with clean readable forms suitable for 3D modeling."
+ }
+]

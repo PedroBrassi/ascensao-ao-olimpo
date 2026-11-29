@@ -9,6 +9,7 @@ var _t: float = 0.0
 var x_min: float = 150.0
 var x_max: float = 1160.0
 var empurrao: float = 300.0  # com dano 0 a onda só empurra (travessia)
+var rastro_espuma: bool = false   # arena de Poseidon: deixa espuma no chão que baixa depois da passagem (espuma_rastro.gd)
 signal empurrou
 
 func _ready() -> void:
@@ -17,6 +18,9 @@ func _ready() -> void:
 	f.shape = r; f.position = Vector2(0, -(altura - 6) / 2); add_child(f)
 	body_entered.connect(_tocar)
 	z_index = 3
+	if rastro_espuma:
+		var r2 := Node2D.new(); r2.set_script(load("res://scripts/espuma_rastro.gd")); r2.onda = self; r2.y_chao = global_position.y
+		r2.z_index = -1; get_parent().add_child.call_deferred(r2)
 
 var _dissipando: float = -1.0   # ≥ 0: crista baixando e virando espuma (já não fere)
 const NASCER := 0.1               # a onda cresce do jorro do impacto em 0,1 s

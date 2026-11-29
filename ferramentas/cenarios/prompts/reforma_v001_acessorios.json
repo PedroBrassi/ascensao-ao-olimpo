@@ -1,0 +1,54 @@
+[
+ {
+  "nome": "reforma_v001_ombreira_hades_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_ombreira_hades_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_hades_comparacao.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "Only the left shoulder pauldron armor piece worn by the hero on the right side of the reference image, alone: a single large dark bronze pauldron shaped as a skull with spikes radiating from the top edge, layered curved plates underneath, a leather strap on the inside, pale green glow in the skull eye sockets. Three-quarter front view. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference image, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_bracadeira_hades_s7",
+  "prefixo": "Ascensao_Reforma/reforma_v001_bracadeira_hades_s7",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_hades_comparacao.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "Only the black bronze forearm bracer worn on the left forearm by the hero on the right side of the reference image, alone: a hollow open cylinder-shaped bracer of dark bronze plates with three small spikes along the outer edge, leather straps, a thin pale green line engraved along it. Three-quarter side view, lying horizontally. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference image, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_ombreira_hades_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_ombreira_hades_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_hades_comparacao.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "Only the left shoulder pauldron armor piece worn by the hero on the right side of the reference image, alone: a single large dark bronze pauldron shaped as a skull with spikes radiating from the top edge, layered curved plates underneath, a leather strap on the inside, pale green glow in the skull eye sockets. Three-quarter front view. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference image, with clean readable forms suitable for 3D modeling."
+ },
+ {
+  "nome": "reforma_v001_bracadeira_hades_s29",
+  "prefixo": "Ascensao_Reforma/reforma_v001_bracadeira_hades_s29",
+  "seed": 29,
+  "w": 1024,
+  "h": 1024,
+  "refs": [
+   "ascensao_ref_hades_comparacao.png"
+  ],
+  "ref_w": 1024,
+  "ref_h": 1024,
+  "prompt": "Only the black bronze forearm bracer worn on the left forearm by the hero on the right side of the reference image, alone: a hollow open cylinder-shaped bracer of dark bronze plates with three small spikes along the outer edge, leather straps, a thin pale green line engraved along it. Three-quarter side view, lying horizontally. Isolated single object centered on a plain flat light grey background (#B8B8B8), full object visible with generous margin, soft even studio lighting, no cast shadow on the background, no text, no other objects, no body, no mannequin. Same hand-painted dark fantasy 2D game art style as the reference image, with clean readable forms suitable for 3D modeling."
+ }
+]

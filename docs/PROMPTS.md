@@ -215,3 +215,22 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
   - Viraram arte em `Projeto/assets/cenario/poseidon/modelos3d/`.
   - A plataforma_longa não foi aprovada para a travessia e está guardada em `tripo_v017/reservado/`.
   - Créditos: nenhum gasto a mais (total da rodada 270; saldo 2 005).
+
+
+## Reforma v001 — referências do Abismo de Atlântida (29/11)
+- ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple. Seeds 7 e 29.
+- Prompts: `ferramentas/cenarios/prompts/reforma_v001_referencias.json` (22) e `reforma_v001_acessorios.json` (4). Saída: `ComfyUI/output/Ascensao_Reforma/`, copiada para `Drive/01_referencias/reforma_v001/`.
+- Referências em `ComfyUI/input/`:
+
+  | Arquivo | Origem |
+  |---|---|
+  | `ascensao_ref_abismo_jogo.png` | captura da arena |
+  | `ascensao_ref_evo_mortal.png` / `_evo_hades.png` | recortes dos estágios 0 e 3 da folha de evolução |
+  | `ascensao_ref_heroi_atual.png` | `_views/front.png` |
+  | `ascensao_ref_poseidon_frente.png` | recorte de `poseidon_referencia.jpeg` |
+  | `ascensao_ref_tridente.png` | — |
+  | `ascensao_ref_espada.png` | — |
+  | `ascensao_ref_hades_comparacao.png` | saída `comparacao_mortal_hades_s29` |
+
+- Todo prompt de peça isolada termina com: fundo cinza liso #B8B8B8, objeto inteiro, luz uniforme, sem sombra no fundo, mesmo estilo pintado.
+- Tripo: nada gerado (proposta aguardando aprovação).

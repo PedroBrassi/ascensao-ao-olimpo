@@ -63,6 +63,10 @@ var _portal_t: Node2D = null
 @export var objetivo_ao_vencer: String = "O caminho está livre: siga pelo portal à direita."
 @export var chao_x: Vector2 = Vector2(206.0, 1103.0)
 @export var paredes: Vector2 = Vector2(200.0, 1110.0)
+## Integração dos personagens com a pintura (essencia.gdshader): luz ambiente (alfa = força) e cor da luz de recorte
+## do chefe. Alfa 0 = como antes. Abismo de Atlântida: azul-esverdeado da cúpula.
+@export var luz_personagens: Color = Color(1, 1, 1, 0)
+@export var realce_chefe: Color = Color(1, 1, 1, 0)
 
 var jogador: CharacterBody2D
 var chefe: CharacterBody2D
@@ -119,6 +123,7 @@ func _ready() -> void:
 		chefe.desintegracao = fase_id  # o deus se desfaz no próprio elemento ao morrer
 		if EstadoTeste.dificil(): chefe.aplicar_dificil()
 		if chefe.escudo_frontal: jogador.collision_mask &= ~4
+		_luz_personagens.call_deferred()
 	else:
 		# Encontro de ensino da Bênção (Ares): um "vigia" parado atrás de uma muralha de fogo; os inimigos marcados
 		# "depois" só chegam quando ele cai. Sem a bênção (save sem Afrodite), tudo vira encontro normal.
@@ -563,3 +568,14 @@ func _pecas_praia() -> void:
 	for d in [["casco_barco", 95.0, 175.0, true], ["destrocos_anforas", 205.0, 105.0, false], ["coluna_quebrada", 288.0, 72.0, false], ["coluna_caida", 1185.0, 150.0, false]]:
 		var sp: Sprite2D = m.sprite(d[0], Vector2(d[1], y_chao + 2.0), d[2], d[3])
 		add_child(sp); move_child(sp, jogador.get_index())
+
+
+## Luz do lugar nos personagens (herói e chefe), para integrar os sprites renderizados à pintura da arena.
+func _luz_personagens() -> void:
+	if luz_personagens.a <= 0.0 and realce_chefe.a <= 0.0: return
+	for spr in [jogador.get_node_or_null("Visual/Sprite"), chefe.sprite if chefe else null]:
+		if spr == null: continue
+		var m = spr.material
+		if m is ShaderMaterial:
+			if luz_personagens.a > 0.0: m.set_shader_parameter("luz_ambiente", luz_personagens)
+			if spr != jogador.get_node_or_null("Visual/Sprite") and realce_chefe.a > 0.0: m.set_shader_parameter("cor_realce", realce_chefe)

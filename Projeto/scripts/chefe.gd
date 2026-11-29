@@ -360,7 +360,7 @@ func _disparar() -> void:
 
 func _soltar_onda() -> void:
 	var o := Area2D.new(); o.set_script(load("res://scripts/onda.gd"))
-	o.direcao = lado; o.cor = cor_ataque; o.dano = dano; o.altura = ALTURA_ONDA
+	o.direcao = lado; o.cor = cor_ataque; o.dano = dano; o.altura = ALTURA_ONDA; o.rastro_espuma = estilo == "poseidon"
 	o.global_position = Vector2(global_position.x + lado * 50, global_position.y)
 	get_parent().add_child(o)
 	Efeitos.tremer(5.0, 0.25)
@@ -571,6 +571,8 @@ func _draw() -> void:
 			var cx: float = z.position.x + z.size.x / 2
 			if fase == Fase.PREPARANDO and estilo == "hades":
 				_aviso_machado(z, k, pulso)
+			elif fase == Fase.PREPARANDO and estilo == "poseidon":
+				_aviso_tridente(z, k, pulso)
 			elif fase == Fase.PREPARANDO:
 				draw_rect(z, Color(cor_ataque, 0.06 + 0.14 * k))
 				_borda(z, 0.4 + 0.6 * k * pulso)
@@ -632,11 +634,41 @@ const PONTAS_RECUADAS := Vector2(114, -117)    # pontas com o braço recuado
 
 func _lx(v: Vector2) -> Vector2: return Vector2(v.x * lado, v.y)
 
+## Aviso da estocada do tridente: faixa na altura do corpo até onde as pontas chegam, o tridente-fantasma já
+## estendido no fim da faixa (três pontas) e o texto da reação. A faixa é exatamente a área de dano (_zona_golpe).
+func _aviso_tridente(z: Rect2, k: float, pulso: float) -> void:
+	draw_rect(z, Color(cor_ataque, 0.05 + 0.12 * k))
+	_borda(z, 0.35 + 0.55 * k * pulso)
+	var fim: float = z.end.x if lado > 0 else z.position.x
+	var cy: float = PONTAS_ESTOCADA.y
+	var ini: float = lado * 30.0
+	var a: float = 0.25 + 0.65 * k
+	draw_line(Vector2(ini, cy), Vector2(fim - lado * 26.0, cy), Color(0, 0, 0, 0.45 * a), 8.0, true)
+	draw_line(Vector2(ini, cy), Vector2(fim - lado * 26.0, cy), Color(0.9, 0.97, 1.0, 0.75 * a), 3.0, true)
+	for dy in [-22.0, 0.0, 22.0]:   # as três pontas no lugar onde o golpe acerta
+		var base := Vector2(fim - lado * 34.0, cy + dy * 0.45)
+		var pt := Vector2(fim, cy + dy)
+		draw_line(base, pt, Color(0, 0, 0, 0.55 * a), 9.0, true)
+		draw_line(base, pt, Color(1, 1, 1, 0.95 * a), 4.0, true)
+	draw_line(Vector2(fim, -6), Vector2(fim, z.position.y), Color(1, 1, 1, 0.35 + 0.5 * k * pulso), 2.0, true)   # fim do alcance
+	var txt: String = "RECUE ou PASSO" if EstadoTeste.poder_atual() == "hades" else "RECUE"
+	_texto_aviso(Vector2(z.get_center().x, z.position.y - 22.0), txt)
+
 ## Preparação da onda: a água sobe em espiral pelo tridente até a cabeça erguida e se junta numa bola girando;
 ## no chão, o ponto do impacto vira uma poça que cresce, com anel de espuma.
 func _agua_acumulando(k: float) -> void:
 	var cab := _lx(CABECA_TRIDENTE_0.lerp(CABECA_TRIDENTE_1, clampf(k * 1.4, 0.0, 1.0)))
 	var imp := _lx(PONTA_IMPACTO)
+	# o tridente puxa a água do chão: faixas de espuma correm pelo piso dos dois lados até o ponto do impacto
+	for i in 12:
+		var lado_f: float = -1.0 if i % 2 == 0 else 1.0
+		var f: float = fmod(i / 12.0 + _t * (0.55 + 0.6 * k), 1.0)
+		var x0: float = imp.x + lado_f * (110.0 + 190.0 * (1.0 - k * 0.4) + 25.0 * sin(i * 2.7))
+		var px: float = lerpf(x0, imp.x + lado_f * 14.0, f * f)
+		var comp: float = (26.0 + 18.0 * k) * (1.0 - f * 0.6)
+		var a: float = (0.25 + 0.55 * k) * sin(f * PI)
+		_sobre.draw_line(Vector2(px, -2.0 - (i % 3) * 2.0), Vector2(px + lado_f * comp, -1.0 - (i % 3) * 2.0), Color(0.25, 0.6, 0.95, minf(a * 1.3, 1.0)), 7.0, true)
+		_sobre.draw_line(Vector2(px, -3.0 - (i % 3) * 2.0), Vector2(px + lado_f * comp, -2.0 - (i % 3) * 2.0), Color(0.92, 0.98, 1.0, minf(a * 1.5, 1.0)), 3.0, true)
 	_c_elipse(imp, 18.0 + 34.0 * k, 5.0 + 5.0 * k, Color(0.1, 0.35, 0.6, 0.35 + 0.3 * k), true)
 	_c_elipse_linha(imp, 18.0 + 34.0 * k, 5.0 + 5.0 * k, Color(0.92, 0.98, 1.0, 0.35 + 0.45 * k), 2.5)
 	for i in 18:  # gotas subindo do chão até a cabeça do tridente, girando

@@ -719,3 +719,45 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
     - Poseidon: fluxo, ciclo, vitória, desintegração;
     - Hades: vitória e desfecho pelo menu.
   - **Pendências:** aprovação; `main`; ZIP.
+
+
+## Reforma visual — Abismo de Atlântida como cena de referência (29/11, branch `reforma-visual-atlantida` a partir de `b0c0bc6`)
+
+### Referências (ComfyUI, sem créditos)
+- Base: capturas atuais da arena (`_revisao/reforma/antes/`, `teste_poseidon_ciclo.gd`) e a folha de evolução do protagonista (7 estágios). Estágio 0 = forma mortal; estágio 3 = forma de Hades, usada ao chegar a Atlântida.
+- Saída: `Drive/01_referencias/reforma_v001/`.
+  - Direção de Atlântida: mesma arquitetura e enquadramento, borda do piso mais legível.
+  - Herói mortal e de Hades de frente (A-pose, sem arma).
+  - Espadas mortal e de Hades.
+  - Ombreira-caveira e braçadeira de Hades, separadas.
+  - Poseidon (sem tridente) e tridente separado.
+  - Respiradouro de água e pilar de Atlântida.
+  - Mockups e comparação.
+- Mockup na câmera real (`ferramentas/cenarios/mockup_reforma_v001.py`):
+  - captura do jogo a 1280×720 com HUD, crista e aviso, sem os sprites (`OCULTAR_PERSONAGENS=1` em `teste_poseidon_reacoes.gd`, posições num JSON);
+  - as referências recortadas e coladas na escala real (herói 150 px, Poseidon 228 px), com sombra de contato e luz da cena.
+- Os mockups pintados direto pelo ComfyUI (`mockup_jogo_s7/s29`) saíram com outro Poseidon e fora de escala: não servem de referência.
+
+### Ataques do Abismo (protótipo, em código)
+- **Onda:**
+  - Na preparação, faixas de espuma correm pelo piso até o ponto do impacto: o tridente puxa a água.
+  - A crista continua com a altura da área de dano (`onda.gd`).
+  - Atrás dela fica um rastro de espuma que baixa em 1,4 s (`espuma_rastro.gd`, `rastro_espuma` só no estilo Poseidon).
+- **Estocada do tridente:**
+  - Aviso próprio (`_aviso_tridente`): faixa = área de dano, tridente-fantasma com as três pontas no fim do alcance, linha do fim e "RECUE ou PASSO" (só "RECUE" sem o poder de Hades).
+  - `alcance_corpo` caiu de 190 para 165: a área termina em 185 px, onde ficam as pontas do tridente na pose da estocada (`PONTAS_ESTOCADA`).
+- **Integração:** novo uniform `luz_ambiente` no `essencia.gdshader`. A arena tem `luz_personagens` (azul da cúpula, 0,55) e `realce_chefe`. O HUD já recua durante os ataques, e o objetivo completo fica na pausa; o texto do objetivo agora cita o pulo, o recuo e o Passo.
+- **Testes:** novo `testes/teste_poseidon_reacoes.gd`, só com teclas, forma de Hades. Quatro entradas "abismo reações", todas PASSAM:
+  - `pulo` (pula a onda, recua da estocada) a 30 e 60 FPS;
+  - `passo` (atravessa os dois em névoa) a 30 e 60 FPS;
+  - checa 0 golpes sofridos e a área terminando nas pontas (185 = 185 px).
+  - Poseidon fluxo, ciclo, vitória e desintegração continuam passando.
+
+### O que é 3D e o que é sprite (hoje)
+- **Sprites renderizados de modelos 3D** (Tripo → rig Mixamo → Blender → `ferramentas/sprites`):
+  - protagonista e espada (`protagonista.glb`, ações idle/walk/run/jump/chop/hit/defeat);
+  - Poseidon e tridente (`poseidon.glb`, poses próprias em `poses_poseidon.py`);
+  - afogados;
+  - as 8 peças das Ruínas e da Travessia (`assets/cenario/poseidon/modelos3d/`).
+- **Modelos 3D dentro da Godot:** nenhum no Abismo. O portão de Ares e os braseiros usam 3D em outras fases.
+- Pendente: aprovação do lote do Tripo (nenhum crédito gasto nesta rodada).
