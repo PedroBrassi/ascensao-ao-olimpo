@@ -211,3 +211,7 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
   - Plataforma curta: quina frontal do topo a 4 px da linha da colisão.
   - Antes e depois: `Drive/08_validacao/poseidon_v017_tripo/ad_*.jpg`. Clipe: `travessia_modelos_provisorios.mp4` (8,7 s, uma falha e a travessia).
 - **Modelos aprovados:** nenhum ainda; aguardando o Pedro.
+- **Aprovados (28/11):** altar_tridente, plataforma_curta (topo clareado 22%), portal_atlantida, bloco_praia, coluna_quebrada, coluna_caida, casco_barco, destrocos_anforas.
+  - Viraram arte em `Projeto/assets/cenario/poseidon/modelos3d/`.
+  - A plataforma_longa não foi aprovada para a travessia e está guardada em `tripo_v017/reservado/`.
+  - Créditos: nenhum gasto a mais (total da rodada 270; saldo 2 005).

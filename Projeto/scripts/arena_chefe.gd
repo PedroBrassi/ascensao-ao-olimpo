@@ -154,7 +154,7 @@ func _ready() -> void:
 			onda.atravessou.connect(_onda_atravessada)
 		elif desafio_onda:   # já atravessada: ficam os blocos na areia
 			onda = Node2D.new(); onda.set_script(load("res://scripts/onda_praia.gd")); onda.name = "Onda"; onda.passou = true; add_child(onda)
-		if desafio_onda: _tripo_praia()
+		if desafio_onda: _pecas_praia()
 		if desafio_corrente and not desafio_c:   # o cais guarda a coluna e o poste de amarração com o toco da corrente
 			corrente = Node2D.new(); corrente.set_script(load("res://scripts/corrente_estige.gd")); corrente.name = "Corrente"; corrente.quebrada = true; add_child(corrente)
 	if portao_3d_x > 0.0:
@@ -556,11 +556,10 @@ func _draw() -> void:
 		draw_line(chefe.global_position + Vector2(0, -85), jogador.global_position + Vector2(0, -85), Color(c, _brilho), 6)
 
 
-## Provisório Tripo v017 (só com TRIPO_V017=1): destroços da praia renderizados dos modelos 3D, atrás dos personagens,
-## fora da passagem da onda (560–860) e do portal — revisão antes/depois; a arte final não muda até a aprovação.
-func _tripo_praia() -> void:
-	var tp = load("res://scripts/tripo_provisorio.gd")
-	if not tp.ativo(): return
+## Ruínas Alagadas: destroços da praia (modelos 3D do Tripo v017, aprovados em 28/11) atrás dos personagens,
+## fora da passagem da onda (560–860) e do portal.
+func _pecas_praia() -> void:
+	var m = preload("res://scripts/modelos_poseidon.gd")
 	for d in [["casco_barco", 95.0, 175.0, true], ["destrocos_anforas", 205.0, 105.0, false], ["coluna_quebrada", 288.0, 72.0, false], ["coluna_caida", 1185.0, 150.0, false]]:
-		var sp: Sprite2D = tp.sprite(d[0], Vector2(d[1], y_chao + 2.0), d[2], d[3])
-		if sp != null: add_child(sp); move_child(sp, jogador.get_index())
+		var sp: Sprite2D = m.sprite(d[0], Vector2(d[1], y_chao + 2.0), d[2], d[3])
+		add_child(sp); move_child(sp, jogador.get_index())

@@ -1,0 +1,17 @@
+{
+  "cena": "res://cenas/areas/area07_poseidon.tscn",
+  "checkpoint_ativo": false,
+  "conversa_afrodite": false,
+  "corrente_estige": true,
+  "dificuldade": 0,
+  "espelho_resolvido": false,
+  "fase": "jardim_espinheiro",
+  "fase_essencia": 3,
+  "fase_id": "poseidon",
+  "inimigo_derrotado": false,
+  "jornada_concluida": false,
+  "onda_praia": false,
+  "sala_espelhos": false,
+  "tentativas": 3,
+  "versao": 1
+}

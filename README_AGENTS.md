@@ -685,3 +685,37 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
   - Sem a variável, o jogo fica idêntico.
   - Capturas: `testes/captura_tripo_v017.gd`, `testes/captura_tripo_praia_v017.gd`.
   - Aguarda aprovação para virar arte final.
+
+- **Integração das peças 3D aprovadas (28/11, a partir de `5d5e9e4`):**
+  - **Aprovadas por Pedro:** altar, plataformas curtas, portal de Atlântida, blocos da praia, coluna em pé, coluna caída, casco e destroços com ânforas.
+  - **Plataforma longa:** continua pintada. A laje do Tripo (GLB e render com tom) está guardada em `Drive/03_cenarios/fase_04_poseidon/tripo_v017/reservado/` para outro uso.
+  - O Afogado e a onda 2D não mudaram. A reserva de créditos não foi usada.
+  - **Arte definitiva, sem variável de ambiente:**
+    - As 8 PNGs estão em `Projeto/assets/cenario/poseidon/modelos3d/`, importadas pela Godot (`.png.import`, CompressedTexture2D sem perda, como as outras artes) e carregadas com `load`/`preload` por `scripts/modelos_poseidon.gd`.
+    - Usos: travessia (altar, plataformas curtas, portal), `onda_praia.gd` (blocos), `arena_chefe._pecas_praia` (casco, destroços, colunas).
+    - O protótipo com `.gdignore` e `Image.load_from_file` (`tripo_provisorio.gd` e a pasta `tripo_v017/`) saiu do projeto e foi para `Drive/.../tripo_v017/provisorio_jogo/`.
+  - **Topo das plataformas curtas:** clareado em 22% (+10), da borda de trás até a quina frontal, com 5 px de transição. A quina continua na linha 43,3 do PNG, a 4 px da colisão; o alinhamento não mudou.
+  - **Exportação local:**
+    - Comando: `--export-pack "Linux"` (filtro `testes/*` excluído).
+    - O `.pck` contém as 8 `modelos3d/*.png` (`.import` + `.ctex`) e `modelos_poseidon.gdc`.
+    - Rodando o pacote com `--main-pack` fora da pasta do projeto (`ferramentas/verifica_pck_poseidon.gd`):
+      - as 8 texturas carregam nos tamanhos certos;
+      - a travessia monta 3 plataformas 3D, o portal e o altar;
+      - a praia monta casco, destroços e as duas colunas, com a onda.
+  - **Clipe final:** `Drive/08_validacao/poseidon_v017_tripo/praia_ate_arena_poseidon.mp4` (60,7 s, 30 FPS, áudio).
+    - Parte do save real tirado logo após Hades (`testes/dados/save_pos_hades.json`: essência 3, onda da praia pendente, cena área 07), pelo menu → Continuar.
+    - Sequência:
+      1. Na chegada à praia, o ícone do Passo das Sombras já está no HUD (0,1 s depois de chegar).
+      2. A onda da praia é atravessada com o Passo.
+      3. Na luta, o 1º afogado é atravessado em névoa e golpeado pelas costas; os outros vêm um de cada vez.
+      4. O portal abre.
+      5. Na Travessia, a onda empurra o herói (falha), ele se recupera e atravessa.
+      6. Mergulho pelo portal de Atlântida e título "ABISMO DE ATLÂNTIDA".
+    - Gravado em 2 trechos da mesma partida (determinística), emendados em 30,9 s com filtro concat. Na emenda, quadros consecutivos diferem 0,5–0,8 nível de cinza, como no resto do clipe.
+  - **Testes:** novo modo `final` em `teste_ruinas_travessia.gd`, entrada "ruínas final: save após Hades → arena". Checa save, HUD com `hades` visível, onda com 0 erros, 0 golpes, falha na Travessia, tentativas 3→3 e título.
+  - **Rodados de novo, todos PASSAM:**
+    - praia: onda praia ×5, ruínas ×8;
+    - Travessia: travessia ×6;
+    - Poseidon: fluxo, ciclo, vitória, desintegração;
+    - Hades: vitória e desfecho pelo menu.
+  - **Pendências:** aprovação; `main`; ZIP.

@@ -12,6 +12,7 @@ extends Node2D
 @export var velocidade_onda: float = 260.0
 
 const TELA := Vector2(1280, 720)
+const M := preload("res://scripts/modelos_poseidon.gd")   # peças 3D aprovadas (Tripo v017)
 const AGUA_Y := 612.0
 const PORTAL_X := 1150.0
 # plataformas: [x inicial, x final, y da superfície]
@@ -59,8 +60,7 @@ func _ready() -> void:
 		_plataforma(i, PLATAFORMAS[i][0], PLATAFORMAS[i][1], PLATAFORMAS[i][2])
 	var dest := Node2D.new(); dest.name = "Destaques"; add_child(dest)  # quina molhada das plataformas + marcas de ponto seguro
 	dest.draw.connect(_desenhar_destaques.bind(dest))
-	var portal_t: Sprite2D = load("res://scripts/tripo_provisorio.gd").sprite("portal_atlantida", Vector2(PORTAL_X, PLATAFORMAS[3][2] + 4.0), 175.0)
-	if portal_t != null: add_child(portal_t)   # provisório Tripo v017: entrada de Atlântida atrás do redemoinho do mergulho
+	add_child(M.sprite("portal_atlantida", Vector2(PORTAL_X, PLATAFORMAS[3][2] + 4.0), 175.0))   # entrada de Atlântida (modelo 3D) atrás do redemoinho do mergulho
 	_altar()  # altar pintado (concha de pedra, tridente de bronze, rochas) — os efeitos de água vêm por cima
 	var fonte := Node2D.new(); fonte.name = "Fonte"; add_child(fonte)  # fonte das ondas (por cima da plataforma longa)
 	fonte.draw.connect(_desenhar_fonte.bind(fonte))
@@ -92,17 +92,11 @@ func _plataforma(i: int, x0: float, x1: float, y: float) -> void:
 	var larg: float = x1 - x0
 	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/poseidon/travessia_plat_%d.png" % i); s.centered = false
 	s.scale = Vector2.ONE * (larg / s.texture.get_width()); s.position = Vector2(0, 3)
-	var nome_t: String = "plataforma_longa" if i == LONGA else "plataforma_curta"
-	var quina: float = 26.6 if i == LONGA else 43.3   # quina frontal do topo no PNG (px), medida no render
-	var tp: Texture2D = _tripo_tex(nome_t)
-	if tp != null and i == LONGA:   # provisório Tripo v017: a laje fina por cima; a base pintada continua por baixo
-		var kl: float = larg / tp.get_width()
-		var laje := Sprite2D.new(); laje.texture = tp; laje.centered = false; laje.scale = Vector2.ONE * kl; laje.position = Vector2(0, 4.0 - quina * kl)
-		corpo.add_child(s); corpo.add_child(laje); s = null
-	elif tp != null:   # provisório Tripo v017: quina frontal do topo na linha da colisão; a base desce até a água
+	if i != LONGA:   # modelo 3D (Tripo v017): quina frontal do topo (43,3 px de 159 no PNG) a 4 px da colisão; a base desce até a água
+		var tp: Texture2D = M.tex("plataforma_curta"); var quina := 43.3
 		var k: float = larg / tp.get_width(); var ky: float = maxf(k, (AGUA_Y + 10.0 - y + quina * k) / tp.get_height())
 		s.texture = tp; s.scale = Vector2(k, ky); s.position = Vector2(0, 4.0 - quina * ky)
-	if s != null: corpo.add_child(s)
+	corpo.add_child(s)
 	var col := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(larg, 40); col.shape = r; col.position = Vector2(larg / 2, 20); corpo.add_child(col)
 
 ## Água translúcida na frente das bases + espuma decorativa (baixa, cinza-clara e achatada: não se confunde com a crista
@@ -239,17 +233,9 @@ func _altar() -> void:
 	var fx: float = p[1] - 24.0; var fy: float = p[2] + 9.0
 	var s := Sprite2D.new(); s.name = "Altar"; s.texture = load("res://assets/cenario/poseidon/fonte_ondas.png"); s.centered = false
 	var eixo: float = FONTE_EIXO; var borda: float = FONTE_BORDA
-	var ta: Texture2D = _tripo_tex("altar_tridente")
-	if ta != null: s.texture = ta; eixo = 0.495; borda = 0.72   # provisório Tripo v017: eixo do tridente e água da concha
+	s.texture = M.tex("altar_tridente"); eixo = 0.495; borda = 0.72   # modelo 3D (Tripo v017): eixo do tridente e água da concha
 	var esc: float = FONTE_ALTURA / s.texture.get_height(); s.scale = Vector2.ONE * esc
 	s.position = Vector2(fx - eixo * s.texture.get_width() * esc, fy - 22.0 - borda * FONTE_ALTURA); add_child(s)
-
-## Modelos provisórios do Tripo (v017), renderizados na câmera do jogo: só com a variável TRIPO_V017=1 (revisão).
-## A arte final não muda até a aprovação.
-func _tripo_tex(nome: String) -> Texture2D:
-	if OS.get_environment("TRIPO_V017") == "": return null
-	var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/cenario/poseidon/tripo_v017/%s.png" % nome))
-	return ImageTexture.create_from_image(img) if img != null and not img.is_empty() else null
 
 func _desenhar_fonte(n: Node2D) -> void:
 	var p: Array = PLATAFORMAS[LONGA]

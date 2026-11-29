@@ -162,29 +162,16 @@ func _crista(x: float, h: float, k: float, quebrando: bool) -> void:
 		for i in 10: draw_circle(Vector2(x - lab - 10.0 - fmod(i * 13.0 + _t * 140.0, 70.0), y - h * 0.6 + fmod(i * 17.0 + _t * 220.0, h * 0.6)), 2.5 + i % 3, Color(1, 1, 1, 0.6))
 		draw_rect(Rect2(x - 40.0, y - 8.0, 130.0, 8.0), Color(0.95, 1.0, 1.0, 0.55))
 
-## Bloco caído de pedra (abrigo para observar), apoiado na areia com sombra de contato.
-var _tripo_bloco = null   # provisório Tripo v017 (TRIPO_V017=1): bloco da praia renderizado do modelo 3D
+const BLOCO_TEX := preload("res://assets/cenario/poseidon/modelos3d/bloco_praia.png")   # bloco da praia (modelo 3D, Tripo v017)
 
-func _bloco(x: float, w: float, h: float) -> void:
+## Bloco da praia: modelo 3D (face com a espiral entalhada), base no chão, sombra achatada embaixo. `w` dá a largura.
+func _bloco(x: float, w: float, _h: float) -> void:
 	var y := y_chao
-	if _tripo_bloco == null:
-		_tripo_bloco = load("res://scripts/tripo_provisorio.gd").tex("bloco_praia")
-		if _tripo_bloco == null: _tripo_bloco = false
-	if _tripo_bloco is Texture2D:
-		var t: Texture2D = _tripo_bloco; var larg: float = w * 1.3; var k: float = larg / t.get_width(); var alt: float = t.get_height() * k
-		draw_set_transform(Vector2(x + 6, y + 2), 0.0, Vector2(1.0, 0.22))
-		for i in 3: draw_circle(Vector2.ZERO, w * 0.9 - i * 10.0, Color(0, 0, 0, 0.16 + 0.08 * i))
-		draw_set_transform(Vector2.ZERO)
-		draw_texture_rect(t, Rect2(x - larg / 2.0, y - 0.877 * alt, larg, alt), false, Color(1, 1, 1))
-		return
+	var t: Texture2D = BLOCO_TEX; var larg: float = w * 1.3; var alt: float = t.get_height() * larg / t.get_width()
 	draw_set_transform(Vector2(x + 6, y + 2), 0.0, Vector2(1.0, 0.22))
 	for i in 3: draw_circle(Vector2.ZERO, w * 0.9 - i * 10.0, Color(0, 0, 0, 0.16 + 0.08 * i))
 	draw_set_transform(Vector2.ZERO)
-	var pedra := Color(0.36, 0.37, 0.36); var luz := Color(0.6, 0.62, 0.6)
-	draw_colored_polygon(PackedVector2Array([Vector2(x - w / 2.0, y), Vector2(x + w / 2.0, y), Vector2(x + w / 2.0 - 6, y - h), Vector2(x - w / 2.0 + 8, y - h + 6)]), pedra)
-	draw_line(Vector2(x - w / 2.0 + 8, y - h + 6), Vector2(x + w / 2.0 - 6, y - h), Color(luz, 0.8), 2.5)
-	draw_line(Vector2(x - 6, y - h * 0.7), Vector2(x + 4, y - h * 0.3), Color(0.15, 0.15, 0.15, 0.6), 1.5)
-	for k in 3: draw_rect(Rect2(x - w / 2.0, y - 8 - k * 7, w, 7), Color(0.1, 0.2, 0.22, 0.08 * (3 - k)))   # umidade
+	draw_texture_rect(t, Rect2(x - larg / 2.0, y - 0.877 * alt, larg, alt), false)
 
 ## Polígono só se ele for triangulável (a crista animada às vezes se cruza num quadro).
 func _poli(pts: PackedVector2Array, cor: Color) -> void:

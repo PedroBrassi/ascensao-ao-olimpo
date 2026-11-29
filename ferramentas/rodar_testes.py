@@ -112,6 +112,7 @@ TESTES = [
     ('ruínas travessia remap L', "hades", 30, "teste_ruinas_travessia.gd", ['remap'], ['com o 1º vivo no máx=1', 'avisos juntos=0', 'golpes sofridos=0', 'portal=true', 'arena=chefe_poseidon.tscn', 'ABISMO DE ATLÂNTIDA', '1º atravessado com o Passo=true']),
     ('ruínas afogado: recuar do aviso', "hades", 30, "teste_ruinas_travessia.gd", ['recuo'], ['com o 1º vivo no máx=1', 'avisos juntos=0', 'golpes sofridos=0', 'portal=true', 'arena=chefe_poseidon.tscn', 'ABISMO DE ATLÂNTIDA', 'recuou do aviso=true']),
     ('ruínas travessia queda', "hades", 30, "teste_ruinas_travessia.gd", ['queda'], ['com o 1º vivo no máx=1', 'avisos juntos=0', 'golpes sofridos=0', 'portal=true', 'arena=chefe_poseidon.tscn', 'ABISMO DE ATLÂNTIDA', 'quedas 1']),
+    ("ruínas final: save após Hades → arena", "hades", 30, "teste_ruinas_travessia.gd", ["final"], ["fase_essencia=3 onda_praia=false", "HUD na praia: hades visível=true", "erros=0 atravessou=true", "golpes sofridos=0", "falha=true", "tentativas 3→3", "ABISMO DE ATLÂNTIDA"]),
     ("poseidon fluxo", "hades", 60, "teste_poseidon_fluxo.gd", [], ["portal da área 07 aberto=true", "mergulho=true", "arena=res://cenas/chefes/chefe_poseidon.tscn"]),
     ("travessia aviso andando", "hades", 60, "teste_travessia.gd", ["andando"], ["PULE! apareceu"]),
     ("travessia aviso parado", "hades", 60, "teste_travessia.gd", ["parado"], ["PULE! apareceu"]),
