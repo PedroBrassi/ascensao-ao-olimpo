@@ -885,3 +885,14 @@ Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (Históri
   - `fundacoes_hades_x_poseidon.mp4` (a mesma travessia nas duas formas, com o segundo salto e o pouso);
   - `formas_hades_x_poseidon_escala_real.png` (andar, atacar, subida/segundo salto/descida, nos dois sentidos, escala 0,78 sobre o céu das Fundações).
 - Pendentes: aprovação para tirar a variável (tornar definitiva), reserva, `main` e ZIP.
+
+- **Forma de Poseidon como padrão (29/11, commit `4aec08b`, a partir de `96dfbb3`):**
+  - `visual_personagem.atualizar_forma()` usa `protagonista_poseidon` para a essência 4 sem nenhuma variável (`REFORMA_FORMA_MARE` saiu). A essência 3 continua com `protagonista_hades`.
+  - Os sprites, as dimensões da caneleira e da espada e o pivô são os de `96dfbb3`. A ponta de metal no impacto continua no mesmo alcance da espada de Hades.
+  - `rodar_testes.py` agora exige a forma certa:
+    - desfecho de Poseidon (forte 30/60, Esc, ataque preso, remapeado): "forma luta=protagonista_hades preço=protagonista_poseidon" (troca na absorção) e "Fundações: … forma=protagonista_poseidon";
+    - sair pelo menu: Continuar → Fundações com a forma de Poseidon e o Salto pronto;
+    - Fundações padrão/remap/Médio/Médio remap a 30 e 60 FPS: segundo salto (1 salto, pouso na borda) com forma=protagonista_poseidon; janela do salto 30/60 igual (0,25–0,75 s);
+    - essência 3 com a forma de Hades: "abismo reações" (herói=protagonista_hades) e "ruínas final" (forma=protagonista_hades).
+  - **Regressão completa sem variável de prévia: as 146 entradas PASSAM** (lotes 0–14, 14–22, 22–30, 30–42, 42–55, 55–66, 66–78, 78–88, 88–96, 96–104, 104–112, 112–119, 119–129 e 129–146).
+  - Pendentes: `main`, ZIP e reserva de créditos.
