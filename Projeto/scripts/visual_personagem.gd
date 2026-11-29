@@ -19,14 +19,14 @@ func _ready() -> void:
 		corpo.vida_alterada.connect(func(_a, _m): _dano = duracao_dano)
 	play("parado")
 
-## Forma do herói pela essência: Hades (3) e, até os sprites da forma de Poseidon chegarem, também Poseidon (4)
-## usam a forma de Hades (as peças são cumulativas; a forma de Poseidon acrescenta caneleira e lâmina da maré).
+## Forma do herói pela essência: 3 = forma de Hades (ombreira, braçadeira, espada de Hades); 4 = forma de Poseidon
+## (as mesmas peças + caneleira-barbatana e espada da maré).
 ## Chamado de novo na absorção para a forma mudar diante do jogador.
 func atualizar_forma() -> void:
 	var p: String = EstadoTeste.poder_atual()
 	var forma: String = ""
-	# forma de Poseidon (reforma v002, caneleira-barbatana + espada da maré): prévia até a aprovação do Pedro
-	if p == "poseidon" and OS.get_environment("REFORMA_FORMA_MARE") == "1" and ResourceLoader.exists("res://assets/characters/protagonista_poseidon/personagem.tres"): forma = "protagonista_poseidon"
+	# forma de Poseidon (reforma v002, aprovada em 29/11): caneleira-barbatana + espada da maré sobre a forma de Hades
+	if p == "poseidon" and ResourceLoader.exists("res://assets/characters/protagonista_poseidon/personagem.tres"): forma = "protagonista_poseidon"
 	elif p in ["hades", "poseidon"]: forma = "protagonista_hades"
 	if forma == "": return
 	var anim: StringName = animation
