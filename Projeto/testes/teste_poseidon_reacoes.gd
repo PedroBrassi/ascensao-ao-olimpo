@@ -131,7 +131,8 @@ func _process(dt: float) -> bool:
 	return false
 
 func _fim(e) -> bool:
-	print("RESULTADO %s (%s FPS): poder=%s | ondas=%d evitadas=%d | estocadas=%d evitadas=%d | golpes sofridos: onda=%d tridente=%d | Passos=%d | contra-ataques que acertaram=%d (Poseidon %d -> %d) | %s | eventos=%s" % [
-		modo, OS.get_environment("FPS"), d.get("poder", "-"), d.get("ondas", 0), d.get("ondas_ok", 0), d.get("ests", 0), d.get("ests_ok", 0),
+	var spr_h: String = String(j.get_node("Visual/Sprite").sprite_frames.resource_path).get_base_dir().get_file()
+	print("RESULTADO %s (%s FPS): sprites herói=%s chefe=%s | poder=%s | ondas=%d evitadas=%d | estocadas=%d evitadas=%d | golpes sofridos: onda=%d tridente=%d | Passos=%d | contra-ataques que acertaram=%d (Poseidon %d -> %d) | %s | eventos=%s" % [
+		modo, OS.get_environment("FPS"), spr_h, h.personagem, d.get("poder", "-"), d.get("ondas", 0), d.get("ondas_ok", 0), d.get("ests", 0), d.get("ests_ok", 0),
 		d.get("dano_onda", 0), d.get("dano_corpo", 0), d.get("passos", 0), d.get("contras", 0), d.get("hv0", 0), h.vida, d.get("medida_ponta", "ponta não medida"), log_ev.slice(0, 24)])
 	return true

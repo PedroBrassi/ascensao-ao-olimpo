@@ -120,11 +120,9 @@ func _ready() -> void:
 	vida = vida_maxima
 	atual = tipo_ataque
 	sprite = AnimatedSprite2D.new()
-	if personagem == "poseidon":   # prévia do tridente novo: REFORMA_TRIDENTE=1 (Tripo v001) ou 2 (dentes afinados, de frente)
-		var rt: String = OS.get_environment("REFORMA_TRIDENTE")
-		if rt == "" and OS.get_environment("REFORMA_V001") != "": rt = "1"
-		if rt == "1": personagem = "poseidon_reforma"
-		elif rt == "2": personagem = "poseidon_reforma2"
+	if personagem == "poseidon":   # tridente v002 (reforma, aprovado em 29/11): dentes afinados e de frente, padrão
+		var rt: String = OS.get_environment("REFORMA_TRIDENTE")   # comparação: 0 = tridente original, 1 = Tripo v001
+		personagem = "poseidon" if rt == "0" else ("poseidon_reforma" if rt == "1" else "poseidon_reforma2")
 	sprite.sprite_frames = load("res://assets/characters/%s/personagem.tres" % personagem)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/essencia.gdshader")  # realce de leitura (fase 0)
 	sprite.material = mat
