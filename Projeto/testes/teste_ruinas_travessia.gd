@@ -93,7 +93,7 @@ func _ruinas(c, e, dt: float) -> bool:
 		_ev("Ruínas Alagadas"); d["t_praia"] = t
 	if not d.has("hud_poder") and t > d.t_praia + 0.1:   # o ícone do poder carregado já está no HUD na chegada?
 		var ic = c.hud._icone_bencao
-		d["hud_poder"] = "%s visível=%s (%.1f s após chegar)" % [ic.get_meta("poder", "-"), ic.is_visible_in_tree(), t - d.t_praia]
+		d["hud_poder"] = "%s visível=%s (%.1f s após chegar) | forma=%s" % [ic.get_meta("poder", "-"), ic.is_visible_in_tree(), t - d.t_praia, String(j.get_node("Visual/Sprite").sprite_frames.resource_path).get_base_dir().get_file()]
 	var o = c.get("onda")
 	if o != null and not o.passou: return _onda(c, o, j)
 	if not c.almas_visiveis and c.hud._contador.text != "": d["contador_cedo"] = c.hud._contador.text

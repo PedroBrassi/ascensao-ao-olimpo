@@ -780,3 +780,17 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
     - `antes_depois_heroi(_2x).jpg`: antes, depois, depois com brilho a 30% e a forma mortal, andando e atacando para os dois lados e pulando.
     - `abismo_reforma_previa.mp4` (35 s): forma mortal e forma de Hades em movimento; luta com onda pulada, estocada evitada recuando e contra-ataque; onda e estocada atravessadas com o Passo e contra-ataque.
   - **O que é 3D e o que é sprite:** continua tudo como sprite renderizado de modelo 3D (herói, espada, ombreira, braçadeira, Poseidon, tridente). Nenhum modelo 3D roda dentro da Godot no Abismo.
+
+- **Forma de Hades definitiva (29/11, aprovada: orientação B, ombreira +30%, braçadeira, espada serrilhada):**
+  - `visual_personagem.gd` usa `protagonista_hades` sempre que o poder atual é o de Hades (essência 3, fase de Poseidon: Ruínas, Travessia e Abismo), sem variável de ambiente. O brilho da essência fica em 30%, como na prévia aprovada.
+  - Conferido:
+    - save pós-Hades → menu → Continuar: "ruínas final" checa `forma=protagonista_hades`;
+    - forma mortal (essência 0) continua com `protagonista`;
+    - nas outras fases o herói segue com os sprites de antes.
+  - Regressão completa em lotes: todas as entradas PASSAM.
+- **Tridente v002 (prévia, aguardando aprovação), reaproveitando o GLB v001, sem créditos:**
+  - `ferramentas/sprites/tridente_afinar.py`: dentes afinados a 55% em torno do centro de cada dente (fatias ao longo do cabo, k-médias em 3 grupos) e cristal ciano da textura a 70% → `reforma_tridente_v002.glb`.
+  - `poses_poseidon.py` com `DENTES_FRENTE=1`: depois de apontar a arma, gira a mão em torno do cabo até o plano dos três dentes ficar de frente para a câmera. Os dentes aparecem com o tridente erguido, cravado e na estocada; a mão continua fechada no cabo.
+  - Sprites em `assets/characters/poseidon_reforma2/`, prévia com `REFORMA_TRIDENTE=2` (`=1` mostra o v001).
+  - Ponta na estocada: 420 px de 448 nos três (original, v001, v002). A área de dano continua terminando nas pontas (185 = 185 px).
+  - Comparativo na câmera do jogo: `Drive/08_validacao/reforma_v001/comparativo_tridente_jogo.jpg`.

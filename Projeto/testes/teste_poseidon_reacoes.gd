@@ -106,6 +106,7 @@ func _process(dt: float) -> bool:
 			if (h.fase == 2 or h.tempo < 0.3) and p.pronto() and dist < 175.0 and not d.has("solta_k") and not d.has("passo_est_%d" % d.ests):
 				d["passo_est_%d" % d.ests] = true; _tecla(KEY_K, true); d["solta_k"] = q + 2; d["passos"] = d.get("passos", 0) + 1; _cap("r2_passo_tridente")
 			elif dist >= 175.0: _ir(hx, 60.0)
+		if h.fase == 2 and h.tempo < 0.15: _cap("r2b_golpe_tridente")
 		if h.fase == 2 and not d.has("medida_ponta"):   # ponta do efeito × fim da área de dano
 			var z: Rect2 = h._zona_golpe()
 			d["medida_ponta"] = "área até %d px, ponta do tridente em %d px" % [int(maxf(absf(z.position.x), absf(z.end.x))), int(h.PONTAS_ESTOCADA.x)]

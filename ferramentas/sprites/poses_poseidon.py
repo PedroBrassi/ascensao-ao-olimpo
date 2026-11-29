@@ -79,8 +79,35 @@ def aplicar(pose, fr, act):
     pb = P('RightHand'); Rarm = arm.matrix_world.to_3x3().inverted() @ q.to_matrix() @ arm.matrix_world.to_3x3()
     h = pb.head.copy(); pb.matrix = Matrix.Translation(h) @ Rarm.to_4x4() @ Matrix.Translation(-h) @ pb.matrix
     bpy.context.view_layer.update()
+    if os.environ.get('DENTES_FRENTE') == '1': _dentes_para_camera(pb)   # tridente da reforma: os três dentes de frente
     pb.keyframe_insert('rotation_quaternion', frame=fr)
     if DEPURAR: print('  pose', pose, fr, 'lanca antes', tuple(round(v, 2) for v in atual), 'depois', tuple(round(v, 2) for v in ((lanca.matrix_world @ PONTA) - (arm.matrix_world @ P('RightHand').head)).normalized()))
+
+def _dentes_para_camera(pb):
+    """Gira a mão em torno do cabo até o plano dos dentes ficar de frente para a câmera (normal paralela a Y).
+    O plano dos dentes é medido uma vez na malha (eixo transversal em que a cabeça mais se espalha)."""
+    global _PLANO_LOCAL
+    lanca = ARMAS[0]['obj']
+    if _PLANO_LOCAL is None:
+        import numpy as np
+        V = np.array([v.co[:] for v in lanca.data.vertices]); pt = np.array(PONTA[:])
+        ax = pt / np.linalg.norm(pt)                       # malha com origem na empunhadura: eixo até a ponta
+        tt = V @ ax; cab = V[tt > tt.max() - 0.22 * (tt.max() - tt.min())]
+        R = cab - np.outer(cab @ ax, ax); R -= R.mean(0)
+        w, U = np.linalg.eigh(np.cov(R.T)); _PLANO_LOCAL = Vector(U[:, int(os.environ.get("DENTES_EIXO", "-2"))].tolist())
+    eixo = ((lanca.matrix_world @ PONTA) - (lanca.matrix_world @ Vector((0, 0, 0)))).normalized()
+    plano = (lanca.matrix_world.to_3x3() @ _PLANO_LOCAL).normalized()
+    normal = eixo.cross(plano).normalized()
+    alvo = Vector((0, 1, 0)); alvo = (alvo - eixo * alvo.dot(eixo)).normalized()
+    nproj = (normal - eixo * normal.dot(eixo)).normalized()
+    if nproj.dot(alvo) < 0: nproj = -nproj
+    ang = nproj.angle(alvo)
+    if eixo.dot(nproj.cross(alvo)) < 0: ang = -ang
+    q = Quaternion(eixo, ang)
+    Rarm = arm.matrix_world.to_3x3().inverted() @ q.to_matrix() @ arm.matrix_world.to_3x3()
+    h = pb.head.copy(); pb.matrix = Matrix.Translation(h) @ Rarm.to_4x4() @ Matrix.Translation(-h) @ pb.matrix
+    bpy.context.view_layer.update()
+_PLANO_LOCAL = None
 
 # ponta da arma = vértice mais longe da mão na pose base (cabeça do machado)
 _m = ARMAS[0]['obj']; _h = arm.matrix_world @ P('RightHand').head

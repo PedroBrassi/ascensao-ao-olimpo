@@ -9,10 +9,12 @@ var _derrota_iniciada: bool = false
 @onready var ataque = corpo.get_node_or_null("Ataque")
 
 func _ready() -> void:
-	# prévia da reforma visual (REFORMA_V001=1): com o poder de Hades, o herói usa a forma de Hades (ombreira-caveira,
-	# braçadeira e espada de Hades, Tripo v001). REFORMA_BRILHO (0..1) reduz o brilho da essência para checar a silhueta.
-	if OS.get_environment("REFORMA_V001") != "" and EstadoTeste.poder_atual() == "hades":
+	# Forma de Hades (reforma v001, aprovada em 29/11): com o poder de Hades (fase de Poseidon) o herói usa os sprites
+	# com a ombreira-caveira e a braçadeira no ombro/antebraço do lado da câmera e a espada serrilhada; o brilho da
+	# essência fica em 30% (a silhueta e a espada identificam a forma). REFORMA_BRILHO (0..1) sobrescreve o brilho.
+	if EstadoTeste.poder_atual() == "hades":
 		sprite_frames = load("res://assets/characters/protagonista_hades/personagem.tres")
+		if material is ShaderMaterial: material.set_shader_parameter("intensidade", 0.3)
 	if OS.get_environment("REFORMA_BRILHO") != "" and material is ShaderMaterial:
 		material.set_shader_parameter("intensidade", float(OS.get_environment("REFORMA_BRILHO")))
 	if corpo.has_signal("vida_alterada"):

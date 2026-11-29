@@ -264,3 +264,6 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
     - Poses de `poses_poseidon.py`: guarda e onda a 384 px (zoom 1,95), tridente a 448 px (zoom 2,275).
     - Sprites: `assets/characters/poseidon_reforma/`.
 - **Modelos aprovados:** nenhum ainda (prévia com `REFORMA_V001=1`).
+
+- **Tridente v002 (29/11, sem créditos):** `reforma_tridente_v002.glb`, gerado do v001 por `tridente_afinar.py` (afinar 0,55, brilho 0,7, giro 0) e montado com `DENTES_FRENTE=1` em `poses_poseidon.py`. Aguardando aprovação.
+- **Forma de Hades aprovada (29/11):** ombreira, braçadeira e espada de Hades viraram os sprites definitivos `protagonista_hades` (orientação B, brilho 30%).
