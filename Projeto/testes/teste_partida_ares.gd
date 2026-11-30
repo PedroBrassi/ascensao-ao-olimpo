@@ -129,6 +129,7 @@ func _portoes(c, j) -> bool:
 func _antecamara(c, j) -> bool:
 	var s: float = t - marca
 	var g = c.guarda
+	if OS.get_environment("DEPURAR") != "" and q % 30 == 0: print("DBG t=%.1f etapa=%d x=%d guarda=%s fase=%s aberta=%s livre=%s mec=%s tent=%s" % [t, etapa, int(j.global_position.x), int(g.global_position.x) if is_instance_valid(g) else -1, g.fase if is_instance_valid(g) else -1, c.aberta, c.livre, c.mecanismo.acionado_ja, d.get("ante_tentativas", 0)])
 	match etapa:
 		0:   # olha o guarda e atrai a estocada
 			if s < 1.5: _andar(0); return false

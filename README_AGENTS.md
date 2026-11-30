@@ -1147,3 +1147,46 @@ Roteiro aprovado por Pedro em 29/11 (22:58), com as decisões dele: preço "o pr
   - Prancha: `_revisao/entrega_v11/abertura_v11.jpg`.
 - **v10 preservada:** os ZIPs v10 e as pastas `AscensaoAoOlimpo_Windows/` e `AscensaoAoOlimpo_Linux/` não foram tocados; os SHA-256 dos ZIPs v10 conferem.
 - Pendentes: push do `main` (remoto por SSH, `git@github.com:PedroBrassi/ascensao-ao-olimpo.git`) com a confirmação do Pedro; abrir o `.exe` no Windows.
+
+## Correções visuais v12 (30/11, branch `correcoes-visuais-v12` a partir de `d580666`; aguardando aprovação)
+Pedidos do Pedro com 5 capturas da build v11.
+1. **Espelhos da contenção (Santuário):**
+   - O rosto da mãe vinha de uma `AtlasTexture`. Com ela, o UV do shader `reflexo_mae` era o da ilustração inteira: o oval não fechava e o ruído do "sumir" virava quadrados.
+   - Agora o recorte é uma textura própria (`Image.get_region`), na proporção do vidro oval da moldura (medido: x 19–93, y 27–131 de 113×160), e preenche o vidro.
+2. **Folha de bronze (preço de Afrodite):**
+   - A imagem vazava da moldura porque o `TextureRect` recebia o tamanho antes do `expand_mode`, e o tamanho mínimo ficava o da textura.
+   - Corrigido aqui, no mapa e no quadro dos Arquivos (mesmo erro).
+   - O risco vermelho (`Line2D` "sangue") saiu.
+3. **Mapa da rota:**
+   - Com o mesmo erro de tamanho, a imagem aparecia em 1324×716 enquanto as marcas usavam a escala de 940×508. Por isso o anel não marcava nada e a legenda caía sobre a pintura.
+   - Corrigido o tamanho e refeitas as marcas em `mapa_rota.gd`:
+     - anel no castelo pintado;
+     - rota em tinta vermelha com halo claro, do templo até o portão do castelo, e pontilhado até o Olimpo;
+     - rótulos em faixas de pergaminho com borda (FORTALEZA DE ARES e PRÓXIMO DESTINO abaixo da rota);
+     - legenda numa cártula na parte livre do pergaminho, em Cinzel: "A estrada para o Olimpo passa pela fortaleza de Ares."
+4. **Antecâmara:**
+   - A parede 3D (`portao_ares_3d`, modelo "antecamara") ficava colada sobre o corredor pintado, com outra textura e outra luz.
+   - Agora tudo é pintura (ComfyUI `v12_cenarios.json`):
+     - fundo `antecamara_fundo_v12.png` (s23: o mesmo corredor, com o vão aberto e iluminado e a seteira vazia; um buraco escuro no pé da parede foi coberto com pedras vizinhas);
+     - grade `antecamara_grade_v12.png` (s61, chave verde);
+     - engrenagem `antecamara_engrenagem_v12.png` (s23, chave verde).
+   - Camadas em `ferramentas/cenarios/antecamara_v12_camadas.py`.
+   - `scripts/grade_antecamara.gd`, com a mesma interface (`abrir`, `estado`, `passagem_livre`, `aberto`):
+     - a grade sobe recortada pelo vão (x 1062–1242, y 265–592);
+     - a engrenagem gira dentro da seteira;
+     - a sala de trás acende.
+   - `GRADE_X` 1056, `GRADE_CENTRO` 1152, `MEC` (902, 448). A Bênção sai a pés − 95 = 479: o alvo foi ajustado para essa altura (no primeiro ajuste, em 420, o robô de teste não acertava).
+5. **Arquivos:**
+   - A mesa pintada tinha a altura do herói.
+   - Fundo `arquivos_fundo_v12.png` (s61, a mesma sala sem a mesa) e mesa `arquivos_mesa_v12.png` (s61, chave verde), postas pela `sala_arquivos.gd` com o tampo a 86 px do chão (herói ~150 px), centrada no registro.
+   - O brilho do registro fica sobre o livro.
+   - Camadas em `ferramentas/cenarios/arquivos_v12_camadas.py`.
+- **ComfyUI:** 10 pedidos (seeds 23/61). Escolhidos:
+  - antecâmara aberta s23 (s61 mudou a porta);
+  - grade s61;
+  - engrenagem s23 (6 raios, como a original);
+  - Arquivos sem mesa s61 (s23 manteve a mesa);
+  - mesa s61 (com a treliça da original).
+- **Capturas na câmera do jogo:** `testes/captura_santuario.gd` e `testes/captura_antecamara.gd`. Prancha antes/depois em `_revisao/v12/v12_antes_depois.jpg`.
+- **Regressão completa:** as 181 entradas PASSAM, inclusive partida/percurso de Ares por teclas (a Bênção na recuperação aciona a engrenagem na 1ª tentativa) e as narrativas de Afrodite e Ares.
+- Pendentes: aprovação do Pedro; depois `main`, build e ZIP v12.

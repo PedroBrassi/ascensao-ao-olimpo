@@ -12,7 +12,9 @@ extends Node2D
 signal fim_preco
 const TEX_MOLDURA := "res://assets/cenario/afrodite/espelho_moldura.png"
 const TEX_OFICINA := "res://assets/historia/a1_oficina.jpg"
-const ROSTO_MAE := Rect2(742, 34, 240, 240)   # recorte da mãe sorrindo na ilustração da oficina (prólogo)
+const ROSTO_MAE := Rect2i(750, 30, 230, 323)  # recorte da mãe sorrindo na oficina (prólogo), na proporção do vidro
+## vidro oval da moldura (espelho_moldura.png, 113×160): x 19–93, y 27–131 → largura e altura em fração da altura
+const VIDRO := Vector2(74.0 / 160.0, 104.0 / 160.0)
 const TEX_FOLHA := "res://assets/historia/a1b_folha.jpg"
 const TEX_MAPA := "res://assets/cenario/afrodite/mapa_rota.png"
 const TEX_CACOS := "res://assets/cenario/afrodite/cacos/"
@@ -150,7 +152,10 @@ func _draw() -> void:
 
 func _criar_espelhos() -> void:
 	var mold: Texture2D = load(TEX_MOLDURA)
-	var rosto := AtlasTexture.new(); rosto.atlas = load(TEX_OFICINA); rosto.region = ROSTO_MAE
+	# textura própria do recorte (com AtlasTexture o UV do shader seria o da ilustração inteira e o oval não fecha)
+	var img: Image = (load(TEX_OFICINA) as Texture2D).get_image()
+	if img.is_compressed(): img.decompress()
+	var rosto := ImageTexture.create_from_image(img.get_region(ROSTO_MAE))
 	var hx: float = clampf(jogador.global_position.x, 300.0, 980.0)
 	var pos := [Vector2(hx - 170, 300), Vector2(hx, 236), Vector2(hx + 170, 300)]
 	for i in 3:
@@ -159,7 +164,7 @@ func _criar_espelhos() -> void:
 		var m := Sprite2D.new(); m.texture = mold; m.scale = Vector2.ONE * (alt / mold.get_height())
 		var sh := ShaderMaterial.new(); sh.shader = load("res://shaders/reflexo_mae.gdshader")
 		var f := Sprite2D.new(); f.texture = rosto; f.material = sh
-		f.scale = Vector2.ONE * (alt * 0.62 / ROSTO_MAE.size.y)
+		f.scale = Vector2(alt * VIDRO.x / ROSTO_MAE.size.x, alt * VIDRO.y / ROSTO_MAE.size.y)   # o rosto preenche o vidro oval
 		r.add_child(m); r.add_child(f)   # o rosto por cima do vidro da moldura (a moldura do Jardim já tem vidro pintado)
 		_espelhos.append([r, f])
 		var tw := create_tween().set_parallel()
@@ -268,7 +273,7 @@ func _escurecer(alvo: float) -> ColorRect:
 	create_tween().tween_property(f, "color:a", alvo, 0.8)
 	return f
 
-## A folha de bronze do prólogo, na mesma moldura pequena, com o vermelho de quem apertou até ferir a mão.
+## A folha de bronze do prólogo, na mesma moldura pequena (sem o risco vermelho, pedido do Pedro em 30/11).
 func _inset_folha() -> Control:
 	var c := CanvasLayer.new(); c.layer = 21; add_child(c)
 	var raiz := Control.new(); raiz.position = Vector2(856, 40); raiz.size = Vector2(380, 230); raiz.modulate.a = 0.0; c.add_child(raiz)
@@ -276,12 +281,10 @@ func _inset_folha() -> Control:
 	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.08, 0.05, 0.03); sb.border_color = Color(0.82, 0.62, 0.32); sb.set_border_width_all(3); sb.set_corner_radius_all(4)
 	p.add_theme_stylebox_override("panel", sb); raiz.add_child(p)
 	var folha := AtlasTexture.new(); folha.atlas = load(TEX_FOLHA); folha.region = Rect2(472, 300, 480, 290)   # recorte na folha amassada
-	var tr := TextureRect.new(); tr.texture = folha; tr.position = Vector2(6, 6); tr.size = raiz.size - Vector2(12, 12)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_SCALE; tr.modulate = Color(0.72, 0.62, 0.62); raiz.add_child(tr)
-	var sangue := Line2D.new(); sangue.points = PackedVector2Array([Vector2(228, 128), Vector2(233, 152), Vector2(230, 178), Vector2(236, 208)])
-	sangue.width = 4.0; sangue.default_color = Color(0.62, 0.05, 0.06, 0.0); sangue.begin_cap_mode = Line2D.LINE_CAP_ROUND; sangue.end_cap_mode = Line2D.LINE_CAP_ROUND; raiz.add_child(sangue)
+	# expand_mode ANTES do tamanho: senão o tamanho mínimo vira o da textura e a imagem vaza da moldura
+	var tr := TextureRect.new(); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; tr.clip_contents = true
+	tr.texture = folha; tr.position = Vector2(6, 6); tr.size = raiz.size - Vector2(12, 12); tr.modulate = Color(0.72, 0.62, 0.62); raiz.add_child(tr)
 	var tw := create_tween(); tw.tween_property(raiz, "modulate:a", 1.0, 0.7)
-	tw.tween_property(sangue, "default_color:a", 0.85, 1.2)
 	return raiz
 
 # ---------- D · mapa e a voz ----------
@@ -291,8 +294,8 @@ func mapa() -> void:
 	var c := CanvasLayer.new(); c.layer = 22; add_child(c)
 	var fundo := ColorRect.new(); fundo.color = Color(0.03, 0.02, 0.02, 0.0); fundo.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(fundo)
 	var raiz := Control.new(); raiz.name = "Mapa"; raiz.position = Vector2(170, 46); raiz.size = Vector2(940, 508); raiz.modulate.a = 0.0; c.add_child(raiz)
-	var tr := TextureRect.new(); tr.texture = load(TEX_MAPA) if ResourceLoader.exists(TEX_MAPA) else null
-	tr.size = raiz.size; tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_SCALE; raiz.add_child(tr)
+	var tr := TextureRect.new(); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_SCALE   # (antes do tamanho)
+	tr.texture = load(TEX_MAPA) if ResourceLoader.exists(TEX_MAPA) else null; tr.size = raiz.size; raiz.add_child(tr)
 	var marcas := Node2D.new(); marcas.set_script(load("res://scripts/mapa_rota.gd")); raiz.add_child(marcas)
 	var tw := create_tween().set_parallel()
 	tw.tween_property(fundo, "color:a", 0.55, 0.5); tw.tween_property(raiz, "modulate:a", 1.0, 0.6)

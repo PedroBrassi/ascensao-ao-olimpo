@@ -304,3 +304,14 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
   - menu_romper s11 (s37 tem uma lira fora do tema);
   - menu_entregar s37 (s11 tem uma silhueta).
 - As escolhidas foram reduzidas para 1280×720 JPG em `assets/historia/`. A fila foi reenviada uma vez (o ComfyUI reiniciou com 4 pedidos pendentes). Tripo: nada gasto.
+
+## v12: Antecâmara e Arquivos (ComfyUI, 30/11)
+- `ferramentas/cenarios/prompts/v12_cenarios.json` (Flux 3 Klein, seeds 23 e 61). Refs `ascensao_ante_fundo.png` (antecamara_fundo.png) e `ascensao_arquivos_fundo.png` (arquivos_fundo.png).
+- Pedidos:
+  - antecâmara com o vão aberto e a seteira vazia (mesma composição);
+  - grade isolada e engrenagem isolada, em verde #00FF00;
+  - Arquivos sem a mesa;
+  - mesa baixa isolada, em verde.
+- Saídas em `ComfyUI/output/Ascensao_V12/`. Escolhidos: ante_aberta s23, grade s61, engrenagem s23, arq_sem_mesa s61, arq_mesa s61.
+- A chave do verde é feita por dominância do canal verde, com despill, porque os vãos entre as barras e os raios são fechados.
+- Tripo: nada gasto.

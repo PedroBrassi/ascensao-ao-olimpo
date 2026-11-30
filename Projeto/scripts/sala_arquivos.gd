@@ -11,6 +11,8 @@ const ESTIGE := "res://cenas/areas/area05_hades.tscn"
 const C := "res://assets/cenario/ares/"
 const CHAO := 600.0
 const ESCADA_X := 1110.0
+const MESA_ALTURA := 86.0     # do tampo aos pés, em px de tela (o herói tem ~150)
+const MESA_TAMPO_PX := 267.0  # linha do tampo em arquivos_mesa_v12.png (ferramentas/cenarios/arquivos_v12_camadas.py)
 var OBJETOS := {
 	"estandarte": {"x": 150.0, "nome": "estandarte", "img": C + "arquivos_estandarte.png",
 		"legenda": "Estandarte de uma linhagem mortal da guerra contra os Titãs.",
@@ -41,8 +43,13 @@ func _ready() -> void:
 	_fonte = UiEstilo.fonte_titulo(700)
 	var cam := Camera2D.new(); cam.position = Vector2(640, 360); add_child(cam); cam.make_current()
 	var fundo := Sprite2D.new(); fundo.centered = false; fundo.z_index = -10; add_child(fundo)
-	if ResourceLoader.exists(C + "arquivos_fundo.png"):
-		fundo.texture = load(C + "arquivos_fundo.png"); fundo.scale = Vector2(1280, 720) / fundo.texture.get_size()
+	fundo.texture = load(C + "arquivos_fundo_v12.png"); fundo.scale = Vector2(1280, 720) / fundo.texture.get_size()
+	# v12 (30/11): a mesa pintada era do tamanho do herói. Agora é peça própria, na escala dele: tampo na altura da
+	# cintura (MESA_ALTURA do tampo aos pés), centrada no registro e um pouco atrás da linha do chão do herói.
+	var mesa := Sprite2D.new(); mesa.texture = load(C + "arquivos_mesa_v12.png"); mesa.centered = false; mesa.z_index = -9
+	var k: float = MESA_ALTURA / (mesa.texture.get_height() - MESA_TAMPO_PX)
+	mesa.scale = Vector2.ONE * k; mesa.modulate = Color(0.86, 0.8, 0.74)
+	mesa.position = Vector2(OBJETOS.registro.x - mesa.texture.get_width() * k / 2.0, CHAO - 4.0 - mesa.texture.get_height() * k); add_child(mesa)
 	var chao := StaticBody2D.new(); chao.position = Vector2(0, CHAO); chao.collision_mask = 6; add_child(chao)
 	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(1400, 52); col.shape = rs; col.position = Vector2(640, 26); chao.add_child(col)
 	_parede_em(70.0)
@@ -113,8 +120,8 @@ func _inset(o: Dictionary) -> Control:
 	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.08, 0.05, 0.03, 0.95); sb.border_color = Color(0.82, 0.62, 0.32); sb.set_border_width_all(3); sb.set_corner_radius_all(4)
 	p.add_theme_stylebox_override("panel", sb); raiz.add_child(p)
 	if ResourceLoader.exists(o.img):
-		var tr := TextureRect.new(); tr.texture = load(o.img); tr.position = Vector2(8, 8); tr.size = Vector2(464, 290)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; tr.clip_contents = true; raiz.add_child(tr)
+		var tr := TextureRect.new(); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; tr.clip_contents = true
+		tr.texture = load(o.img); tr.position = Vector2(8, 8); tr.size = Vector2(464, 290); raiz.add_child(tr)   # expand_mode antes do tamanho
 	var l := Label.new(); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.clip_text = true   # quebra antes de medir: a legenda cabe no quadro
 	l.custom_minimum_size = Vector2(448, 0); l.position = Vector2(16, 302); l.size = Vector2(448, 70); l.text = o.legenda
 	l.add_theme_font_size_override("font_size", 16); l.add_theme_color_override("font_color", Color(0.95, 0.85, 0.65)); raiz.add_child(l)
@@ -125,7 +132,7 @@ func _draw() -> void:
 	var p := 0.5 + 0.5 * sin(_t * 3.0)
 	for k in OBJETOS:   # brilho discreto em quem ainda não foi examinado; perto, a tecla
 		if vistos.has(k): continue
-		var pos := Vector2(OBJETOS[k].x, CHAO - 150.0)
+		var pos := Vector2(OBJETOS[k].x, CHAO - 150.0 if k != "registro" else CHAO - 8.0 - MESA_ALTURA)   # registro: sobre o livro da mesa
 		draw_circle(pos, 10.0 + 3.0 * p, Color(1.0, 0.8, 0.45, 0.35 + 0.25 * p))
 		if _perto == k and not _ocupado:
 			var txt := "%s · examinar" % Controles.tecla("interagir")

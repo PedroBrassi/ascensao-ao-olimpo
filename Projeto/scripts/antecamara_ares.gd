@@ -13,9 +13,9 @@ extends Node2D
 ## - Dica curta (Fácil) só se o jogador demorar ou tiver a magia bloqueada duas vezes.
 const CHAO := 574.0
 const POSTO := 860.0                         # onde o guarda fica (volta para cá depois de cada estocada)
-const MEC := Vector2(1018, 479)              # mecanismo na seteira, na altura da Bênção (chão − 95)
-const GRADE_X := 1100.0                     # frente da grade (colisão)
-const GRADE_CENTRO := 1170.0                # centro do vão da parede 3D
+const MEC := Vector2(902, 448)               # engrenagem na seteira pintada; o alvo cobre a altura da Bênção (pés − 95 = 479)
+const GRADE_X := 1056.0                     # frente da grade (colisão), no batente do vão pintado
+const GRADE_CENTRO := 1152.0                # centro do vão pintado (grade_antecamara.gd)
 const SALA := "res://cenas/areas/antecamara_ares.tscn"
 const ARENA := "res://cenas/chefes/chefe_ares.tscn"
 const C := "res://assets/cenario/ares/"
@@ -56,9 +56,9 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_fonte = UiEstilo.fonte_titulo(700)
 	var cam := Camera2D.new(); cam.position = Vector2(640, 360); add_child(cam); cam.make_current()
-	var fundo := Sprite2D.new(); fundo.texture = load(C + "antecamara_fundo.png"); fundo.centered = false; fundo.z_index = -10; add_child(fundo)
-	parede3d = Node2D.new(); parede3d.set_script(load("res://scripts/portao_ares_3d.gd")); parede3d.modelo = "antecamara"
-	parede3d.position = Vector2(GRADE_CENTRO, CHAO); parede3d.z_index = -5; add_child(parede3d)
+	var fundo := Sprite2D.new(); fundo.texture = load(C + "antecamara_fundo_v12.png"); fundo.centered = false; fundo.z_index = -10; add_child(fundo)
+	# v12: grade e engrenagem pintadas, recortadas pelo vão e pela seteira da pintura (antes: parede 3D sobreposta)
+	parede3d = Node2D.new(); parede3d.set_script(load("res://scripts/grade_antecamara.gd")); parede3d.z_index = -5; add_child(parede3d)
 	parede3d.passagem_livre.connect(_passagem_livre)
 	var chao := StaticBody2D.new(); chao.position = Vector2(0, CHAO); chao.collision_mask = 6; add_child(chao)
 	var col := CollisionShape2D.new(); var rs := RectangleShape2D.new(); rs.size = Vector2(1400, 52); col.shape = rs; col.position = Vector2(640, 26); chao.add_child(col)
