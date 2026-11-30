@@ -18,7 +18,7 @@ extends Node2D
 
 const TELA := Vector2(1280, 720)
 const QUEDA_Y := 700.0
-const PORTAL_X := 1175.0
+const PORTAL_X := 1140.0        # centro da soleira do portal do Olimpo (portao_olimpo.gd)
 ## Escadaria (assets/cenario/zeus/escadaria.png, arte em 3/4): posição/escala na tela e o caminho dos pés,
 ## medido no contorno da arte (pé no meio dos degraus): rampa A→B e patamar B→C.
 const ESCADA_POS := Vector2(140, 220)
@@ -45,6 +45,9 @@ var saltos_usados: int = 0
 var dica_salto: int = 0
 var _contato_vao: bool = false
 var _voltando: bool = false
+var portal: Node2D            # portal do Olimpo (arco com águia e grade dourada que sobe por trás do arco)
+var _saindo: bool = false
+var d_portal_pedido: bool = false
 var _detritos: Array = []   # pedrinhas caindo do lance partido [pos, vel]
 
 func _enter_tree() -> void:
@@ -70,6 +73,9 @@ func _ready() -> void:
 	dest.draw.connect(_desenhar_destaques.bind(dest))
 	for x in [380.0, 1250.0]:
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 900); c.shape = r; p.add_child(c); add_child(p)
+	portal = Node2D.new(); portal.set_script(load("res://scripts/portao_olimpo.gd")); portal.name = "Portal"
+	portal.soleira = Vector2(PORTAL_X, CAMINHO[2].y); add_child(portal)   # antes do herói: ele passa na frente do arco
+	portal.passagem_livre.connect(func(): print("SUBIDA passagem livre t=%.2f folga=%.0f" % [_t, portal.folga_px()]))
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
 	jogador.position = Vector2(430, _y_caminho(430.0) - 40.0); add_child(jogador)
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
@@ -137,11 +143,10 @@ func _physics_process(delta: float) -> void:
 		if alvo != Vector2.INF:
 			_raio(alvo); _relogio = preparacao_raio + intervalo_raio
 		else: _relogio = 0.3
-	if jogador.global_position.x > PORTAL_X - 30 and _ultima == 3 and jogador.is_on_floor():
-		resultado = "vitoria"; EstadoTeste.salvar(); Audio.tocar("portal_abre")
-		print("SUBIDA fim t=%.1fs raios=%d acertos=%d quedas=%d quedas_vao=%d saltos=%d dica=%d" % [_t, raios, acertos, quedas, quedas_vao, saltos_usados, dica_salto])
-		EstadoTeste.entrada_pendente = "trono_zeus"  # a arena abre com o nome do lugar e o feixe no trono
-		get_tree().change_scene_to_file(proxima_cena)
+	if _ultima == 3 and portal.estado == 0 and not d_portal_pedido:
+		d_portal_pedido = true; get_tree().create_timer(0.5).timeout.connect(func(): portal.abrir(); print("SUBIDA portal abrindo t=%.2f" % _t))
+	if not _saindo and portal.livre() and _ultima == 3 and jogador.is_on_floor() and jogador.global_position.x > PORTAL_X - 6.0:
+		_entrar_no_portal()
 	queue_redraw()
 	for nome in ["Nuvens", "Destaques"]: get_node(nome).queue_redraw()
 
@@ -264,8 +269,16 @@ func _desenhar_destaques(n: Node2D) -> void:
 	var px: float = lerpf(PE_DA_ESCADA_X, VAO_X0, f)
 	n.draw_circle(Vector2(px, _y_caminho(px) + 4.0), 3.0, Color(1, 0.95, 0.75, 0.5 * sin(f * PI)))
 
-func _draw() -> void:
-	var c := Vector2(PORTAL_X, CAMINHO[2].y - 73.0); var pulso := 0.5 + 0.5 * sin(_t * 4.0)  # portal no topo
-	for i in 6:
-		draw_arc(c, 40.0 + i * 9.0 + pulso * 6.0, -PI, PI, 48, Color(cor, 0.55 - i * 0.08), 6.0, true)
-	draw_rect(Rect2(c.x - 30, c.y - 70, 60, 140), Color(cor, 0.25 + 0.2 * pulso))
+## O herói entra pela soleira: anda para dentro da luz do palácio, some nela e a arena de Zeus carrega.
+func _entrar_no_portal() -> void:
+	_saindo = true; resultado = "vitoria"; EstadoTeste.salvar()
+	print("SUBIDA fim t=%.1fs raios=%d acertos=%d quedas=%d quedas_vao=%d saltos=%d dica=%d" % [_t, raios, acertos, quedas, quedas_vao, saltos_usados, dica_salto])
+	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
+	var v: Node2D = jogador.get_node("Visual")
+	var tw := create_tween()
+	tw.tween_property(jogador, "global_position:x", PORTAL_X + 14.0, 0.45)
+	tw.parallel().tween_property(v, "modulate", Color(1.6, 1.4, 1.0, 0.0), 0.7).set_delay(0.2)
+	tw.parallel().tween_property(v, "scale", Vector2(v.scale.x * 0.9, 0.9), 0.7).set_delay(0.2)
+	tw.tween_callback(func():
+		EstadoTeste.entrada_pendente = "trono_zeus"   # a arena abre com o nome do lugar e o feixe no trono
+		get_tree().change_scene_to_file(proxima_cena))

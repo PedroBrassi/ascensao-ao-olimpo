@@ -2,7 +2,8 @@ extends SceneTree
 ## Clipe da rodada de Zeus (gravação): pontes da Área 09 → Subida (raio de demonstração, degrau quebrado, Salto da
 ## Maré até o patamar) → luta contra Zeus (raio simples, esquiva, contra-ataque; fúria; sequência dupla com esquiva
 ## das duas marcas; contra-ataque na abertura). Essência 4, Fácil, teclas padrão, ritmo de leitura.
-## Nas pontes, os três guardiões são derrubados pelo script depois de 2,5 s (o clipe mostra a travessia, não essa luta).
+## Tudo pela luta normal: nas pontes o herói enfrenta os três guardiões (recua do aviso de golpe, pula a esfera do
+## Sentinela e ataca na abertura); Zeus chega à fúria pelo dano dos contra-ataques.
 ## Uso: godot --fixed-fps 30 --path Projeto --write-movie x.avi -s res://testes/clipe_pontes_zeus.gd   (GRAVAR_DE/GRAVAR_ATE em s)
 var q := 0; var t := 0.0; var d := {}; var etapa := 0; var log_ev: Array = []
 var segurando := {}
@@ -44,14 +45,70 @@ func _process(dt: float) -> bool:
 	if n == "chefe_zeus.tscn": return _zeus(c, j, dt)
 	return false
 
-func _pontes(c, j, _dt) -> bool:
-	if not d.has("p0"): d["p0"] = t; _ev("pontes")
-	if t < d.p0 + 1.5: return false
-	if t < d.p0 + 2.5: _ir(j, 420.0); return false
-	if not d.has("derrubou"):
-		d["derrubou"] = true; _ev("guardiões derrubados pelo script")
-		for i in root.get_tree().get_nodes_in_group(&"inimigos"): i.receber_dano(999)
-	if t > d.p0 + 4.0: _a("mover_direita", true)
+func _pontes(c, j, dt) -> bool:
+	if not d.has("p0"): d["p0"] = t; _ev("pontes"); d["vida_p"] = j.vida
+	if t < d.p0 + 1.2: return false
+	var vivos: Array = root.get_tree().get_nodes_in_group(&"inimigos").filter(func(i): return not i.derrotado)
+	if vivos.is_empty():
+		if not d.has("livres"): d["livres"] = t; _ev("guardiões vencidos (vida %d)" % j.vida)
+		_a("mover_esquerda", false); _a("mover_direita", true); return false
+	var x: float = j.global_position.x
+	if OS.get_environment("DEPURAR") != "" and j.vida != d.get("vd", 3):
+		print("   antes: ", d.get("snap", "")); d["vd"] = j.vida; print("DANO t=%.2f x=%.0f y=%.0f chao=%s | %s | proj=%s" % [t, x, j.global_position.y, j.is_on_floor(), vivos.map(func(i): return "%s x=%.0f f=%d tp=%.2f lado=%d" % [i.nome_exibicao.substr(0, 6), i.global_position.x, i.fase, i.tempo, i.lado]), c.get_children().filter(func(n): return n is Area2D and n.get_script() and str(n.get_script().resource_path).ends_with("projetil.gd")).map(func(n): return "%.0f,%.0f" % [n.global_position.x, n.global_position.y])])
+	if OS.get_environment("DEPURAR") != "": d["snap"] = "t=%.2f x=%.0f y=%.0f %s plano=%s" % [t, x, j.global_position.y, vivos.map(func(i): return "%s x=%.0f f=%d tp=%.2f l=%d z=%s" % [i.nome_exibicao.substr(0, 4), i.global_position.x, i.fase, i.tempo, i.lado, str(Rect2(i._zona_golpe().position + i.global_position, i._zona_golpe().size)) if i.fase == 2 else ""]), d.get("plano_x", "-")]
+	if OS.get_environment("DEPURAR") != "" and q % 15 == 0: print("PON t=%.1f x=%.0f vida=%d | %s" % [t, x, j.vida, vivos.map(func(i): return "%s x=%.0f f=%d v=%d" % [i.nome_exibicao.substr(0, 6), i.global_position.x, i.fase, i.vida])])
+	# esfera do Sentinela chegando rente ao chão: pula
+	for n in c.get_children():
+		if n is Area2D and n.get_script() and str(n.get_script().resource_path).ends_with("projetil.gd"):
+			var dx: float = n.global_position.x - x
+			if signf(-dx) == signf(n.direcao) and absf(dx) < 140.0 and j.is_on_floor(): _a("pular", true); d["pulo_ate"] = t + 0.45; _ev("pula a esfera")
+	# Faixas de perigo: a área de golpe (só na frente) de quem está avisando ou golpeando, com a meia largura do herói
+	# e folga. O herói escolhe a posição mais perto do ataque desejado fora de todas as faixas (passar por trás vale:
+	# não há dano de contato). Sem tempo de sair: pulo + Salto da Maré, alto o bastante para o golpe passar embaixo.
+	if d.has("pulo_ate") and t >= d.pulo_ate: _a("pular", false); d.erase("pulo_ate")
+	if d.has("pulo2_em") and t >= d.pulo2_em: _a("pular", true); d.erase("pulo2_em"); d["pulo_ate"] = t + 0.3; _ev("Salto da Maré por cima do golpe")
+	var faixas: Array = []   # [x0, x1, tempo até o golpe]
+	for i in vivos:
+		var ativo: bool = i.fase in [1, 2] and (i.tipo_ataque != "projetil" or absf(i.global_position.x - x) < i.alcance_corpo + 120.0)
+		if not ativo: continue
+		var a0: float = i.global_position.x + float(i.lado) * 20.0; var a1: float = a0 + float(i.lado) * i.alcance_corpo
+		faixas.append([minf(a0, a1) - 25.0 - 45.0, maxf(a0, a1) + 25.0 + 45.0, i.tempo if i.fase == 1 else 0.0])
+	var dentro := func(px: float) -> Array:
+		for f in faixas:
+			if px > f[0] and px < f[1]: return f
+		return []
+	# alvo do ataque: o mais perto que esteja se recuperando ou parado
+	vivos.sort_custom(func(a, b): return absf(a.global_position.x - x) < absf(b.global_position.x - x))
+	var alvo = vivos[0]
+	var lado2: float = signf(x - alvo.global_position.x); if lado2 == 0.0: lado2 = -1.0
+	var desejado: float = alvo.global_position.x + lado2 * 95.0
+	if desejado < 245.0 or desejado > 1155.0: desejado = alvo.global_position.x - lado2 * 95.0
+	var f_aqui: Array = dentro.call(x)
+	if not f_aqui.is_empty():
+		var saidas: Array = [f_aqui[0] - 4.0, f_aqui[1] + 4.0].filter(func(px): return px > 240.0 and px < 1160.0 and dentro.call(px).is_empty())
+		saidas.sort_custom(func(a, b): return absf(a - x) < absf(b - x))
+		if not saidas.is_empty() and absf(saidas[0] - x) / 300.0 < f_aqui[2] - 0.05:
+			if not d.has("ev_saida_%d" % int(t)): d["ev_saida_%d" % int(t)] = true; _ev("sai da área do golpe")
+			_ir(j, saidas[0], 4.0); return false
+		if j.is_on_floor() and f_aqui[2] < 0.42 and not d.has("pulo2_em") and not d.has("pulo_ate"):
+			_a("pular", true); d["pulo_ate"] = t + 0.3; d["pulo2_em"] = t + 0.36
+		if not saidas.is_empty(): _ir(j, saidas[0], 4.0)
+		return false
+	# fora de perigo: vai para o ponto de ataque mais perto que não entre numa faixa
+	var dest: float = desejado
+	if not dentro.call(dest).is_empty():
+		var melhor: float = x; var dist_m: float = 1e9
+		for c2 in range(250, 1151, 10):
+			if dentro.call(float(c2)).is_empty() and absf(float(c2) - desejado) < dist_m: dist_m = absf(float(c2) - desejado); melhor = float(c2)
+		dest = melhor
+	# não atravessa uma faixa ativa no caminho
+	for f in faixas:
+		if (x < f[0] and dest > f[0]) or (x > f[1] and dest < f[1]): dest = f[0] - 4.0 if x < f[0] else f[1] + 4.0
+	if _ir(j, dest, 14.0):
+		_parar()
+		if absf(alvo.global_position.x - x) < 120.0 and (alvo.fase in [0, 3]):
+			j.get_node("Visual").scale.x = -lado2
+			if not d.has("atk_p") or q >= d.atk_p + int(0.42 / dt): d["atk_p"] = q; _toque("atacar")
 	return false
 
 func _subida(c, j, dt) -> bool:
@@ -98,7 +155,7 @@ func _zeus(c, j, dt) -> bool:
 				_ir(j, ax + (150.0 if ax < 655.0 else -150.0))
 			else: _parar()
 		return false
-	if fase == 3 and (etapa == 0 and h._raios == 0 or etapa == 2 and h._raios == 1):
+	if fase == 3 and (etapa == 0 or etapa == 2 and h._raios == 1):
 		var lado: float = signf(j.global_position.x - h.global_position.x)
 		if _ir(j, h.global_position.x + lado * 105.0, 14.0):
 			_parar()
@@ -109,14 +166,8 @@ func _zeus(c, j, dt) -> bool:
 		return false
 	_parar()
 	if fase == 0:
-		match etapa:
-			0:
-				if d.has("hv_0"): h.vida = h.vida_maxima / 2 + 1; h.vida_alterada.emit(h.vida, h.vida_maxima); etapa = 1; d["e1"] = t
-			1:
-				if t > d.e1 + 0.3 and not h._furioso: h._protecao = 0.0; h.receber_dano(1)
-				if h._furioso: etapa = 2; _ev("fúria (segunda metade)")
-			2:
-				if d.has("hv_2"):
-					if not d.has("fim"): d["fim"] = t
-					if t > d.fim + 2.0: print("RESULTADO clipe: vida herói %d | Zeus %d | %s" % [j.vida, h.vida, log_ev]); return true
+		if etapa == 0 and h._furioso: etapa = 2; _ev("fúria (segunda metade) pelo dano: Zeus %d/%d" % [h.vida, h.vida_maxima])
+		if etapa == 2 and d.has("hv_2"):
+			if not d.has("fim"): d["fim"] = t
+			if t > d.fim + 2.0: print("RESULTADO clipe: vida herói %d | Zeus %d | %s" % [j.vida, h.vida, log_ev]); return true
 	return false

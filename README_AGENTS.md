@@ -948,3 +948,36 @@ Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (Históri
   - Subida: esquiva do raio de demonstração, espera no degrau quebrado com a dica, Salto da Maré até a borda dourada;
   - Zeus: 1º raio esquivado e contra-ataque; fúria (levada pelo script a meia vida); sequência dupla com esquiva das duas marcas; contra-ataque na abertura.
 - Pendentes: aprovação desta rodada, escolha do portal, `main`, push e ZIP.
+
+## Portal do Olimpo: arco s31 com grade dourada (29/11, a partir de `f820e3e`; aprovado por Pedro: arco s31)
+
+- **Arte (`ferramentas/cenarios/portal_olimpo_camadas.py`):**
+  - Parte da arte aprovada `zeus_v005_portal_olimpo_arco_s31`. Recorta o fundo verde ligado às bordas por busca em largura; o interior do vão não é tocado (o recorte por cor antigo deixava a peça translúcida e rosada).
+  - Tira o reflexo verde das bordas e abre o vão do arco (retângulo + meia elipse medidos na arte): a grade pintada sai.
+  - A águia do fecho, as colunas, o arco e os degraus ficam da arte aprovada.
+  - Saídas: `assets/cenario/zeus/portal_olimpo_frente.png` (695×915) e `portal_olimpo_vao.png` (máscara branca, alfa = vão). Cópias em `Drive/03_cenarios/portais/v005_olimpo/`.
+  - Vão na arte recortada: x 249–477, topo do arco 289, soleira 807.
+- **Grade 3D (`ferramentas/cenarios/portao_olimpo_blender.py` → `assets/modelos/grade_olimpo.glb`, 38 KB), 2,28 × 5,18 m (1 m = 100 px da arte):**
+  - 8 barras redondas de ouro, cada uma com garfo de raio embaixo (ponta em losango + dois dentes abertos);
+  - duas faixas de raios em zigue-zague (z 2,06 e 3,66), com ponta de seta sobre cada barra;
+  - travessas de base e de cima.
+  - Os materiais têm só nome ("Ouro", "OuroEscuro"); a Godot aplica a cor e o brilho.
+  - Nenhum crédito do Tripo gasto.
+- **Cena (`scripts/portao_olimpo.gd`, usada pela Subida):**
+  - A grade é renderizada de frente numa SubViewport (luz do dia pela esquerda e contraluz quente do palácio).
+  - Grade e luz do palácio ficam dentro de um Sprite2D com a máscara do vão e `clip_children`: ao subir, a grade some por trás do arco, como nos Portões de Ares.
+  - O arco/frente fica por cima. Escala 0,36, com a soleira do vão na linha dos pés do patamar (1140, 313,6); os degraus da base assentam no mármore do patamar.
+  - O círculo amarelo antigo (`_draw`) saiu.
+  - **Abertura:** ao pisar no patamar, o portal abre 0,5 s depois (estalo dourado com faíscas → a grade sobe 2,2 s → pequeno quique). Enquanto isso a luz do palácio passa de penumbra dourada a luz plena.
+  - **Passagem:** uma parede de colisão fica no vão até a **folga visível** embaixo da grade passar de 152 px (o herói tem 146 px de colisão). Só então `passagem_livre` tira a parede. Medido: 1,73 s depois do início da abertura, com folga de 155–157 px.
+  - **Travessia:** o herói anda até a soleira e some na luz do palácio (clarão e leve encolhida); a arena de Zeus abre com "trono_zeus".
+- **Testes (todos PASSAM):**
+  - `teste_portal_olimpo.gd passagem` 30/60: fechado no início; a parede segura o herói em x 1074 (vão em 1099); abre ao chegar; passagem livre com folga 155–157 px; atravessa → `chefe_zeus.tscn`.
+  - `teste_portal_olimpo.gd menu` 30/60: sai pelo menu no meio da abertura; Continuar → Subida com o portal fechado (estado 0, folga 0); a parede segura de novo; abre e atravessa.
+  - **Regressão completa: as 166 entradas PASSAM.**
+- **Capturas na câmera do jogo** (`_revisao/zeus_v006/`): `01_fechado`, `02_abrindo`, `03_abrindo_b`, `04_livre`, `05_atravessando` e a prancha `portal_estados.jpg`.
+- **Clipe final:** `_revisao/zeus_v006/pontes_portal_zeus_furia.mp4` (52,7 s, 30 FPS, `testes/clipe_pontes_zeus.gd`, gravado em 5 trechos), sem nenhum atalho:
+  - **Pontes, luta normal:** o robô lê as áreas de golpe dos guardiões (só na frente deles). Sai da faixa quando dá tempo, passa por trás quando está encurralado e, sem tempo, usa pulo + Salto da Maré por cima do golpe. Pula a esfera do Sentinela e ataca quem está parado ou se recuperando. Os três caem em 12 s; o herói leva 1 golpe (esfera).
+  - **Subida:** esquiva do raio, espera no degrau quebrado com a dica, Salto da Maré até a borda dourada. No patamar o portal abre e a grade sobe por trás do arco; o herói atravessa quando a passagem libera.
+  - **Zeus:** esquiva e contra-ataques nas aberturas; a fúria vem pelo dano do jogador (Zeus 8/16 aos 42,7 s). Na sequência dupla o herói esquiva das duas marcas e contra-ataca na abertura.
+- Pendentes: aprovação; vitória de Zeus, epílogo, `main`, push e ZIP.
