@@ -1,8 +1,12 @@
 extends Node2D
 ## Subida ao Olimpo (entre a área 09 e a arena de Zeus): uma escadaria de mármore que sobe das nuvens até o
 ## patamar diante do palácio, onde fica o portal. Começa no pé da escada (seguro), de onde se vê o primeiro raio
-## cair no meio dos degraus (demonstração). Depois, enquanto o jogador está nos degraus, Zeus marca o chão onde ele
-## está e o raio cai após o aviso: é preciso ler a marca e sair dela. Raio = 1 de vida. Sem vãos: não há queda.
+## cair nos degraus (demonstração). Enquanto o jogador está nos degraus de baixo, Zeus marca o chão onde ele está e o
+## raio cai após o aviso: é preciso ler a marca e sair dela. Raio = 1 de vida.
+## O lance de cima desabou (reforma 29/11): do degrau quebrado (ESPERA_X0..VAO_X0, seguro: halo, sem raios) até a
+## borda dourada do patamar há VAO px e o patamar fica ~128 px acima. O pulo simples não chega; o Salto da Maré
+## (segundo pulo no ar) chega com folga. Cair no vão devolve o herói ao degrau quebrado sem custo. Dica do Salto:
+## Fácil no 1º contato com a borda; Médio/Difícil após 2 quedas (tecla configurada).
 ## Sem vida = gasta 1 tentativa da fase (volta ao pé da escada); sem tentativas, a fase recomeça na área 09.
 @export var fundos: Array[Texture2D] = []
 @export var proxima_cena: String = "res://cenas/chefes/chefe_zeus.tscn"
@@ -22,6 +26,9 @@ const ESCADA_ESC := 0.8
 const CAMINHO := [Vector2(250, 736.7), Vector2(917.7, 313.6), Vector2(1270, 313.6)]
 const PE_DA_ESCADA_X := 520.0   # antes disto: pé da escada (seguro, de onde se vê o raio de demonstração)
 const PATAMAR_X := 917.7        # depois disto: patamar do palácio (seguro, portal)
+const ESPERA_X0 := 640.0        # degrau quebrado: daqui até VAO_X0 é lugar de esperar (sem raios)
+const VAO_X0 := 715.0           # a escada acaba aqui; o lance até o patamar caiu
+const VAO_ARTE_X1 := 885.0      # fim do recorte na arte (o patamar começa em PATAMAR_X)
 
 var jogador: CharacterBody2D
 var hud: CanvasLayer
@@ -33,6 +40,12 @@ var _demo_feita: bool = false
 var raios: int = 0
 var acertos: int = 0
 var quedas: int = 0
+var quedas_vao: int = 0
+var saltos_usados: int = 0
+var dica_salto: int = 0
+var _contato_vao: bool = false
+var _voltando: bool = false
+var _detritos: Array = []   # pedrinhas caindo do lance partido [pos, vel]
 
 func _enter_tree() -> void:
 	for a in [["mover_esquerda", [KEY_A, KEY_LEFT]], ["mover_direita", [KEY_D, KEY_RIGHT]], ["pular", [KEY_SPACE, KEY_W, KEY_UP]], ["atacar", [KEY_J]], ["interagir", [KEY_E]]]:
@@ -65,7 +78,8 @@ func _ready() -> void:
 	hud = CanvasLayer.new(); hud.set_script(load("res://scripts/hud_jogo.gd")); add_child(hud)
 	hud.set_vida(jogador.vida_maxima, jogador.vida_maxima); hud.set_tentativas(EstadoTeste.tentativas)
 	hud.lembrar_poder.call_deferred()
-	hud.mostrar_objetivo("Suba a escadaria até o portal do palácio. Observe o primeiro raio daqui: a marca no chão mostra onde ele cai.", 7.0)
+	hud.mostrar_objetivo("Suba até o portal do palácio. O lance de cima desabou: do degrau quebrado, alcance a borda dourada do patamar.", 7.0)
+	jogador.get_node("Salto").usou.connect(func(): saltos_usados += 1)
 	hud.pedido_menu.connect(func(): get_tree().change_scene_to_file("res://cenas/menu_inicial.tscn"))
 	hud.pedido_reiniciar_area.connect(_reiniciar_area)
 	hud.botao_resultado.connect(_continuar)
@@ -75,9 +89,13 @@ func _ready() -> void:
 func _escadaria(cen: Node2D) -> void:
 	var s := Sprite2D.new(); s.texture = load("res://assets/cenario/zeus/escadaria.png"); s.centered = false
 	s.position = ESCADA_POS; s.scale = Vector2.ONE * ESCADA_ESC; cen.add_child(s)  # atrás das nuvens: a escada sobe delas
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/escada_quebrada.gdshader")   # o lance de cima desabou
+	m.set_shader_parameter("x0", VAO_X0); m.set_shader_parameter("x1", VAO_ARTE_X1)
+	m.set_shader_parameter("a", CAMINHO[0]); m.set_shader_parameter("b", CAMINHO[1]); s.material = m
 	var corpo := StaticBody2D.new(); corpo.collision_mask = 6; add_child(corpo)
-	for k in CAMINHO.size() - 1:
-		var c := CollisionShape2D.new(); var seg := SegmentShape2D.new(); seg.a = CAMINHO[k]; seg.b = CAMINHO[k + 1]; c.shape = seg; corpo.add_child(c)
+	var b_quebra := Vector2(VAO_X0, _y_caminho(VAO_X0))
+	for seg_pts in [[CAMINHO[0], b_quebra], [CAMINHO[1], CAMINHO[2]], [CAMINHO[1], Vector2(PATAMAR_X, 650.0)]]:   # rampa até a quebra, patamar e a face do patamar
+		var c := CollisionShape2D.new(); var seg := SegmentShape2D.new(); seg.a = seg_pts[0]; seg.b = seg_pts[1]; c.shape = seg; corpo.add_child(c)
 
 ## y do chão (caminho dos pés) num x da tela.
 func _y_caminho(x: float) -> float:
@@ -95,11 +113,24 @@ func _plataforma_do_jogador() -> int:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	if randf() < delta * 0.8:
+		var na_quebra: bool = randf() < 0.5
+		var pd := Vector2(randf_range(VAO_X0 + 5, VAO_X0 + 20), _y_caminho(VAO_X0) + 30.0) if na_quebra else Vector2(randf_range(PATAMAR_X - 25, PATAMAR_X - 8), CAMINHO[1].y + 40.0)
+		_detritos.append([pd, Vector2(randf_range(-15, 15), 0)])
+	for d in _detritos: d[1].y += 600.0 * delta; d[0] += d[1] * delta
+	_detritos = _detritos.filter(func(d): return d[0].y < 760.0)
 	if resultado != "" or not is_instance_valid(jogador) or jogador.derrotado: return
 	if jogador.is_on_floor():
 		var i := _plataforma_do_jogador()
 		if i >= 0: _ultima = i
-	if jogador.global_position.y > QUEDA_Y: _cair()  # (sem vãos na escadaria: só por segurança)
+	if _voltando: return
+	var xj: float = jogador.global_position.x
+	if not _contato_vao and jogador.is_on_floor() and xj > VAO_X0 - 60.0 and xj < VAO_X0 + 5.0:
+		_contato_vao = true
+		if EstadoTeste.dificuldade == 0: _dica_salto()
+	if jogador.global_position.y > QUEDA_Y:
+		if xj > VAO_X0 - 40.0 and xj < PATAMAR_X + 20.0: _cair_no_vao()
+		else: _cair()
 	_relogio -= delta
 	if _relogio <= 0.0:
 		var alvo := _escolher_alvo()
@@ -108,7 +139,7 @@ func _physics_process(delta: float) -> void:
 		else: _relogio = 0.3
 	if jogador.global_position.x > PORTAL_X - 30 and _ultima == 3 and jogador.is_on_floor():
 		resultado = "vitoria"; EstadoTeste.salvar(); Audio.tocar("portal_abre")
-		print("SUBIDA fim t=%.1fs raios=%d acertos=%d quedas=%d" % [_t, raios, acertos, quedas])
+		print("SUBIDA fim t=%.1fs raios=%d acertos=%d quedas=%d quedas_vao=%d saltos=%d dica=%d" % [_t, raios, acertos, quedas, quedas_vao, saltos_usados, dica_salto])
 		EstadoTeste.entrada_pendente = "trono_zeus"  # a arena abre com o nome do lugar e o feixe no trono
 		get_tree().change_scene_to_file(proxima_cena)
 	queue_redraw()
@@ -120,11 +151,11 @@ func _escolher_alvo() -> Vector2:
 	if not _demo_feita:
 		_demo_feita = true
 		hud.dica("Marca no chão = o raio vai cair ALI. Saia da marca antes do clarão.", 4.5, "raio_subida", true)
-		var xd: float = PE_DA_ESCADA_X + 140.0
+		var xd: float = PE_DA_ESCADA_X + 60.0
 		return Vector2(xd, _y_caminho(xd))
 	var x: float = jogador.global_position.x
-	if x >= PE_DA_ESCADA_X - 20.0 and x < PATAMAR_X:
-		var xa: float = clampf(x, PE_DA_ESCADA_X + 20.0, PATAMAR_X - 30.0)
+	if x >= PE_DA_ESCADA_X - 20.0 and x < ESPERA_X0 and jogador.is_on_floor():   # só nos degraus de baixo; o degrau quebrado é seguro
+		var xa: float = clampf(x, PE_DA_ESCADA_X + 20.0, ESPERA_X0 - 25.0)
 		return Vector2(xa, _y_caminho(xa))
 	return Vector2.INF
 
@@ -141,6 +172,29 @@ func _cair() -> void:
 	jogador.global_position = Vector2(xr, _y_caminho(xr) - 30.0); jogador.velocity = Vector2.ZERO
 	jogador._protecao = 0.0
 	jogador.receber_dano(1)
+
+func _dica_salto() -> void:
+	if dica_salto > 0: return
+	dica_salto = 1
+	hud.dica("No ar, aperte %s de novo — Salto da Maré" % Controles.tecla("pular"), 7.0, "", false, true)
+
+## Caiu no vão do lance desabado: as nuvens devolvem o herói ao degrau quebrado, sem perder vida nem tentativa.
+func _cair_no_vao() -> void:
+	_voltando = true; quedas_vao += 1
+	print("SUBIDA queda no vão %d" % quedas_vao)
+	Audio.tocar("raio_dissipar", -14.0, 0.05)
+	jogador.set_physics_process(false); jogador.velocity = Vector2.ZERO
+	var c := CanvasLayer.new(); c.layer = 19; add_child(c)
+	var f := ColorRect.new(); f.color = Color(1.0, 0.97, 0.9, 0.0); f.size = TELA; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(f)
+	var tw := create_tween()
+	tw.tween_property(f, "color:a", 0.85, 0.25)
+	tw.tween_callback(func():
+		var xr: float = (ESPERA_X0 + VAO_X0) / 2.0 - 10.0
+		jogador.global_position = Vector2(xr, _y_caminho(xr) - 6.0); jogador.get_node("Visual").scale.x = 1.0)
+	tw.tween_property(f, "color:a", 0.0, 0.35)
+	tw.tween_callback(func():
+		c.queue_free(); jogador.set_physics_process(true); _voltando = false
+		if quedas_vao >= 2 and EstadoTeste.dificuldade > 0: _dica_salto())
 
 func _derrota() -> void:
 	if resultado != "": return
@@ -181,15 +235,33 @@ func _desenhar_nuvens(n: Node2D) -> void:
 			if camada == 0: c = Color(1.0, 0.93, 0.82, c.a)  # topo das nuvens pega a luz quente
 			n.draw_texture_rect(_puf, Rect2(x - r, y - r * 0.62, r * 2, r * 1.24), false, c)
 
-## Lugares seguros: halo calmo no pé da escada e no patamar do palácio; um brilho dourado corre pelos degraus.
+## Lugares seguros (em qualquer dificuldade, fazem parte da cena): halo calmo no pé da escada, no degrau quebrado
+## e no patamar do palácio. A borda do patamar fica acesa em dourado (alvo do salto). O lance partido solta pedrinhas.
+## No Fácil, um brilho dourado também corre pelos degraus de baixo.
 func _desenhar_destaques(n: Node2D) -> void:
-	if not EstadoTeste.com_dicas(): return  # destaques de caminho e textos de ajuda: só no Fácil
-	for c in [Vector2(450.0, _y_caminho(450.0) + 6.0), Vector2(1010.0, CAMINHO[2].y + 6.0)]:
+	for c in [Vector2(450.0, _y_caminho(450.0) + 6.0), Vector2((ESPERA_X0 + VAO_X0) / 2.0, _y_caminho((ESPERA_X0 + VAO_X0) / 2.0) + 6.0), Vector2(1010.0, CAMINHO[2].y + 6.0)]:
 		var halo := PackedVector2Array()
 		for a in 25: halo.append(c + Vector2(cos(TAU * a / 24.0) * 40.0, sin(TAU * a / 24.0) * 7.0))
-		n.draw_colored_polygon(halo, Color(1.0, 0.9, 0.6, 0.12 + 0.05 * sin(_t * 2.0)))
+		n.draw_colored_polygon(halo, Color(1.0, 0.9, 0.6, 0.14 + 0.05 * sin(_t * 2.0)))
+	# degraus partidos pendurados nas duas bordas (pedra escura com face clara)
+	var yq: float = _y_caminho(VAO_X0)
+	for k in 3:
+		var p0 := Vector2(VAO_X0 + 2.0 + k * 6.0, yq + 8.0 + k * 14.0)
+		n.draw_colored_polygon(PackedVector2Array([p0, p0 + Vector2(16 - k * 3, 4), p0 + Vector2(10 - k * 3, 13), p0 + Vector2(-2, 10)]), Color(0.42, 0.38, 0.36, 0.95))
+	var yp: float = CAMINHO[1].y
+	for k in 3:
+		var p1 := Vector2(PATAMAR_X - 10.0 - k * 5.0, yp + 22.0 + k * 13.0)
+		n.draw_colored_polygon(PackedVector2Array([p1, p1 + Vector2(-14 + k * 3, 5), p1 + Vector2(-9 + k * 2, 13), p1 + Vector2(3, 9)]), Color(0.45, 0.41, 0.38, 0.95))
+	for d in _detritos: n.draw_rect(Rect2(d[0] - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.55, 0.5, 0.46, 0.9))
+	# borda de chegada dourada no patamar
+	var forca: float = 0.55 if _ultima == 3 else 0.75 + 0.25 * sin(_t * 3.0)
+	n.draw_line(Vector2(PATAMAR_X + 2, yp + 1), Vector2(PATAMAR_X + 110, yp + 1), Color(1.0, 0.82, 0.38, forca), 4.0, true)
+	n.draw_line(Vector2(PATAMAR_X + 1, yp), Vector2(PATAMAR_X + 1, yp + 46), Color(1.0, 0.82, 0.38, forca * 0.8), 3.0, true)
+	# quina fria do degrau quebrado (de onde se pula)
+	n.draw_line(Vector2(VAO_X0 - 50, _y_caminho(VAO_X0 - 50) + 2), Vector2(VAO_X0 - 2, yq + 2), Color(0.85, 0.97, 1.0, 0.45), 2.0, true)
+	if not EstadoTeste.com_dicas(): return  # brilho de caminho: só no Fácil
 	var f: float = fmod(_t * 0.25, 1.0)
-	var px: float = lerpf(PE_DA_ESCADA_X, PATAMAR_X, f)
+	var px: float = lerpf(PE_DA_ESCADA_X, VAO_X0, f)
 	n.draw_circle(Vector2(px, _y_caminho(px) + 4.0), 3.0, Color(1, 0.95, 0.75, 0.5 * sin(f * PI)))
 
 func _draw() -> void:

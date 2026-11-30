@@ -282,3 +282,8 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 - Caneleira: `reforma_v002_caneleira_mare_s29_00001_.png` → `reforma_caneleira_mare_v002.glb` (190 912 faces, textura 2k).
 - Espada: `espada_mare_s7_dorso.png` (seed 7 com a crista levada ao dorso, logo atrás da ponta; comprimento preservado) → `reforma_espada_mare_v002.glb` (197 630 faces, textura 2k).
 - Arquivos: `Drive/02_personagens/00_principal/tripo/reforma_v002/`. Montagem e ajustes no README_AGENTS ("Forma de Poseidon: Tripo v002").
+
+## Zeus v005: portal físico do Olimpo (ComfyUI, 29/11)
+- `ferramentas/cenarios/prompts/zeus_v005_portal_olimpo.json` (Flux 3 Klein, 768×1024), com refs `ascensao_ref_subida_patamar.png` (patamar da Subida no jogo, recorte 720–1280 × 0–560) e `ascensao_portoes_s41.png` (Portões de Ares).
+- Variações: templo com portas de bronze e raio (s31, s47); arco de mármore com grade dourada e águia no fecho (s31, s47). Fundo verde (chave medida ~[76,145,86]); recorte com `recortar_magenta.py --cor verde --t0 55 --t1 110 --corte_vazio`.
+- Saídas: `ComfyUI/output/Ascensao_Zeus/zeus_v005_*`. Cópias, recortes e prévias na câmera: `Drive/03_cenarios/portais/v005_olimpo/`. Tripo: nada gasto (estimativa de 30 créditos só para a águia, se for pedida).

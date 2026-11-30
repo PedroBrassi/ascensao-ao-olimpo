@@ -99,6 +99,7 @@ var atual: String = ""        # ataque deste ciclo
 var _x0: float = 0.0           # posição no início da estocada
 var _avanco: float = 0.0       # avanço desta estocada (para antes de onde o jogador estava)
 var _raios: int = 0
+var _batida: int = -1   # 2º raio: batida atual do aviso (tique em cada uma; ver marca_raio.gd)
 var _furioso: bool = false
 var _protecao: float = 0.0
 var _flash: float = 0.0
@@ -229,6 +230,9 @@ func _physics_process(delta: float) -> void:
 			else: _iniciar(j, plano)
 	else:
 		tempo -= delta
+		if atual == "raio" and fase == Fase.PREPARANDO and _raios == 1:   # 2º raio: um tique seco em cada batida
+			var bb: int = MarcaRaio.batida(clampf(1.0 - tempo / maxf(preparacao_segundo_raio, 0.01), 0.0, 1.0))
+			if bb != _batida: _batida = bb; Audio.tocar("raio_aviso", -9.0 + bb * 2.0, 0.0)
 		if fase == Fase.GOLPE:
 			if atual == "estocada": velocity.x = lado * _avanco / maxf(duracao_golpe, 0.05)
 			_aplicar_golpe(j)
@@ -258,7 +262,7 @@ func _physics_process(delta: float) -> void:
 					if atual == "estocada" and not poses_extras.is_empty(): _poeira(global_position + Vector2(lado * 20, 0), 5)
 					if atual == "raio" and raio_duplo and _furioso and _raios == 0:
 						# segundo raio: novo alvo onde o jogador está agora, aviso curto mas visível
-						_raios = 1; fase = Fase.PREPARANDO; tempo = preparacao_segundo_raio; _atingidos.clear()
+						_raios = 1; fase = Fase.PREPARANDO; tempo = preparacao_segundo_raio; _atingidos.clear(); _batida = -1
 						alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
 						Audio.tocar(sons.get("raio_preparo2", "raio_aviso"), -3.0)
 					else:
@@ -842,21 +846,7 @@ func _desenhar_atras_zeus() -> void:
 	var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
 	if fase == Fase.PREPARANDO:
 		var k: float = clampf(1.0 - tempo / maxf(preparacao if _raios == 0 else preparacao_segundo_raio, 0.01), 0.0, 1.0)
-		_atras.draw_rect(Rect2(x - meia, -420, meia * 2, 420), Color(cor, 0.03 + 0.07 * k))  # coluna fraca: de onde cai
-		_atras_elipse(Vector2(x, 0), meia + 8, 14.0, Color(0.02, 0.02, 0.08, 0.55))          # fundo escuro: lê sobre o dourado
-		_atras_elipse(Vector2(x, 0), meia, 11.0, Color(cor, 0.18 + 0.32 * k * (0.7 + 0.3 * pulso)))
-		var rf: float = meia + 70.0 * (1.0 - k)  # anel que se fecha até a borda real no impacto
-		_atras_anel(Vector2(x, 0), rf, 11.0 + 6.0 * (1.0 - k), Color(0, 0, 0, 0.55), 6.0)
-		_atras_anel(Vector2(x, 0), rf, 11.0 + 6.0 * (1.0 - k), Color(cor, 0.6 + 0.4 * k), 3.0)
-		_atras_anel(Vector2(x, 0), meia, 11.0, Color(1, 1, 1, 0.55 + 0.45 * k * pulso), 2.5)
-		if _raios == 1: _atras_anel(Vector2(x, 0), meia + 6, 15.0, Color(cor, 0.8), 2.0)  # 2º: anel duplo
-		for sx in [-1.0, 1.0]:  # bordas da área
-			_atras.draw_line(Vector2(x + sx * meia, -18), Vector2(x + sx * meia, 6), Color(0, 0, 0, 0.6), 6.0)
-			_atras.draw_line(Vector2(x + sx * meia, -18), Vector2(x + sx * meia, 6), Color(1, 1, 1, 0.9), 2.5)
-		var rng := RandomNumberGenerator.new(); rng.seed = int(_t * 20.0)  # faíscas correndo pela borda
-		for i in int(3 + 9 * k):
-			var a: float = rng.randf() * TAU
-			_atras.draw_circle(Vector2(x + cos(a) * meia, sin(a) * 11.0), 1.8, Color(1, 1, 1, 0.9))
+		MarcaRaio.desenhar(_atras, Vector2(x, 0), k, _t, _raios == 1, cor)   # onde e quando (ver marca_raio.gd)
 		if _furioso:  # contagem: ◆◇ no 1º, ◆◆ no 2º (a abertura só vem depois do 2º)
 			for i in 2:
 				var pp := Vector2(x - 10 + i * 20, -168)

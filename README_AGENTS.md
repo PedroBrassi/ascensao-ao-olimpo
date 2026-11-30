@@ -896,3 +896,55 @@ Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (Históri
     - essência 3 com a forma de Hades: "abismo reações" (herói=protagonista_hades) e "ruínas final" (forma=protagonista_hades).
   - **Regressão completa sem variável de prévia: as 146 entradas PASSAM** (lotes 0–14, 14–22, 22–30, 30–42, 42–55, 55–66, 66–78, 78–88, 88–96, 96–104, 104–112, 112–119, 119–129 e 129–146).
   - Pendentes: `main`, ZIP e reserva de créditos.
+
+## Pontes da Área 09 até a luta contra Zeus (29/11, a partir de `4cf9d6d`; vitória e epílogo ficam para a próxima rodada)
+
+- **Subida ao Olimpo: aplicação do Salto da Maré (`scripts/subida_olimpo.gd`, `shaders/escada_quebrada.gdshader`).**
+  - O lance de cima da escadaria desabou. A arte é recortada por um shader que entende a escada em 3/4: cada degrau sai da linha dos pés na direção (0,959; 0,283) por 255 px, com 40 px de espelho por baixo. O trecho entre x 715 e 885 some, com bordas irregulares escurecidas. Restos de degrau ficam pendurados nas duas bordas, pedrinhas caem e o patamar continua inteiro.
+  - Colisão: a rampa vai até a quebra (x 715). Depois vem o patamar (y 313,6), com uma face vertical na borda para o herói escorregar se bater nela.
+  - **Onde pisar e esperar (visível em qualquer dificuldade):**
+    - halo calmo no pé da escada, no degrau quebrado (x 640–715, sem raios) e no patamar;
+    - a quina do degrau quebrado tem brilho frio (de onde se pula);
+    - a borda do patamar fica acesa em dourado e pulsa até a chegada.
+  - Os raios só miram nos degraus de baixo (x 500–640). O raio de demonstração cai em x 580.
+  - **Medidas** (vão de 203 px, patamar 128 px acima; varredura igual a 30 e 60 FPS):
+    - o pulo simples cai sempre, saindo a 0, 25 ou 60 px da quina;
+    - o segundo pulo pousa quando apertado de 0,15 a 0,70 s depois do primeiro (12 de 15 tempos), com folga de 16 px (0,70 s) a ~200 px sobre a borda.
+  - Cair no vão: clarão e volta ao degrau quebrado, sem perder vida nem tentativa.
+  - Dica "No ar, aperte <PULAR> de novo — Salto da Maré": no Fácil, no primeiro contato com a quina; no Médio e no Difícil, depois de 2 quedas.
+  - Objetivo novo: "Suba até o portal do palácio. O lance de cima desabou: do degrau quebrado, alcance a borda dourada do patamar."
+- **Zeus: alvo legível e aviso próprio do 2º raio (`scripts/marca_raio.gd`, usada por `chefe.gd` e `raio_marcado.gd`).**
+  - **Base comum:**
+    - sombra escura larga sob a marca (contraste com o piso dourado e com os feixes de luz);
+    - contorno preto sob cada linha clara;
+    - bordas da área real (±45 px) e coluna fraca de onde o raio desce;
+    - nos últimos 12% a marca inteira pisca em branco ("agora").
+  - **1º raio:** alvo REDONDO azul, em ritmo contínuo. O preenchimento cresce do centro até a borda (cheio = cai), um anel branco se fecha até a borda e a mira tem tiques.
+  - **2º raio (segunda metade):** LOSANGO violeta, em ritmo de 3 batidas.
+    - O preenchimento sobe em degraus e dois colchetes saltam para dentro a cada batida, com um tique seco (`raio_aviso`) mais forte a cada uma.
+    - Três pontos acima da marca contam as batidas, e um zigue-zague atravessa o losango.
+    - O som do aviso (`raio_aviso2`), a contagem ◆◇/◆◆ e o "2º RAIO!" continuam.
+  - **Janela:** a recuperação depois da sequência continua 1,4 s ("Guarda aberta: ataque agora!" + marcador de ATAQUE). Não há abertura entre os dois raios.
+  - Prancha: `_revisao/zeus_v005/zeus_marcas_zoom.jpg` (1º e 2º raio a 25/60/92% do aviso).
+- **Portal físico do Olimpo (proposta; nada integrado ao jogo):**
+  - ComfyUI `ferramentas/cenarios/prompts/zeus_v005_portal_olimpo.json`, com referências `ascensao_ref_subida_patamar.png` (o patamar no jogo) e `ascensao_portoes_s41.png` (Portões de Ares). Gerei 4 propostas:
+    - templo com portas de bronze e raio, s31/s47;
+    - arco de mármore com grade dourada e águia no fecho, s31/s47.
+  - Recortes em `Drive/03_cenarios/portais/v005_olimpo/`. Prévia na câmera do jogo, no patamar da Subida (base y 326, 300 px de altura): `_revisao/zeus_v005/portal_olimpo_na_camera.jpg`.
+  - Recomendo o **arco s31**: a grade dourada pode subir para dentro do arco como a grade dos Portões de Ares (mesma linguagem de integração).
+  - A grade pode ser modelada no Blender, como a `grade_s41` (sem créditos). O Tripo só seria útil para a águia do fecho (estimativa 30 créditos). Nenhum crédito gasto.
+- **Testes novos (todos PASSAM):**
+  - `teste_subida_salto.gd`:
+    - varredura 30/60;
+    - padrao, remap (direita L, PULAR I), medio e medio_remap a 30 e 60: dica certa, quedas sem custo (vida 3→3, tentativas 3→3), 1 salto duplo, arena de Zeus, forma de Poseidon.
+  - `teste_zeus_duplo.gd`, só por teclas:
+    - padrao e remap (direita L, ataque U) a 30/60: raio simples → esquiva → contra-ataque acerta; fúria; esquiva das duas marcas da sequência dupla (0 golpes sofridos); sem abertura entre os dois; contra-ataque depois do 2º acerta. Para chegar à fúria rápido, o teste leva Zeus a meia vida + 1 antes do golpe que a dispara.
+    - menu a 30/60: entra na arena, sai pelo menu, Continuar → `chefe_zeus.tscn` com a forma de Poseidon e o Salto.
+  - `teste_subida.gd`: parado/desvia agora em x 590 (fora do degrau quebrado). "subir" virou "só andando cai no vão" (vida 3, tentativas 3, não chega ao patamar).
+  - Também: `captura_cena.gd` (capturas de qualquer cena, herói em x,y) e `captura_zeus_marcas.gd`.
+  - **Regressão completa: as 162 entradas PASSAM.**
+- **Clipe:** `_revisao/zeus_v005/pontes_ate_zeus_segunda_metade.mp4` (31 s, 30 FPS, `testes/clipe_pontes_zeus.gd`, gravado em 3 trechos). Mostra:
+  - pontes; os três guardiões são derrubados pelo script aos 2,5 s, para o clipe focar na travessia;
+  - Subida: esquiva do raio de demonstração, espera no degrau quebrado com a dica, Salto da Maré até a borda dourada;
+  - Zeus: 1º raio esquivado e contra-ataque; fúria (levada pelo script a meia vida); sequência dupla com esquiva das duas marcas; contra-ataque na abertura.
+- Pendentes: aprovação desta rodada, escolha do portal, `main`, push e ZIP.

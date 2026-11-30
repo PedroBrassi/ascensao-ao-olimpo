@@ -1,6 +1,6 @@
 extends Node2D
-## Raio de Zeus fora da arena — a MESMA linguagem do raio do chefe (chefe.gd, estilo "zeus"): marca escura com
-## preenchimento azul-elétrico, anel que se fecha até a borda real (90 px) no impacto, bordas brancas e faíscas;
+## Raio de Zeus fora da arena — a MESMA linguagem do 1º raio do chefe (marca_raio.gd): sombra escura larga, alvo
+## redondo que enche até a borda real (90 px) e anel que se fecha no impacto, bordas brancas;
 ## som `raio_carga` → impacto com `raio_estalo`, raio ramificado, clarão localizado no chão e cicatriz com brasas.
 ## Fica no chão em (global_position), atrás do herói (quem cria põe este nó antes do jogador na árvore).
 ## Causa `dano` a quem estiver na coluna no instante do impacto.
@@ -62,21 +62,8 @@ func _anel(c: Vector2, rx: float, ry: float, cor_l: Color, w: float) -> void:
 func _draw() -> void:
 	if _fase == 0:
 		var k: float = clampf(_t / preparacao, 0.0, 1.0)
-		var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
-		draw_rect(Rect2(-MEIA, -420, MEIA * 2, 420), Color(cor, 0.03 + 0.07 * k))
-		_elipse(Vector2.ZERO, MEIA + 8, 14.0, Color(0.02, 0.02, 0.08, 0.55))
-		_elipse(Vector2.ZERO, MEIA, 11.0, Color(cor, 0.18 + 0.32 * k * (0.7 + 0.3 * pulso)))
-		var rf: float = MEIA + 70.0 * (1.0 - k)
-		_anel(Vector2.ZERO, rf, 11.0 + 6.0 * (1.0 - k), Color(0, 0, 0, 0.55), 6.0)
-		_anel(Vector2.ZERO, rf, 11.0 + 6.0 * (1.0 - k), Color(cor, 0.6 + 0.4 * k), 3.0)
-		_anel(Vector2.ZERO, MEIA, 11.0, Color(1, 1, 1, 0.55 + 0.45 * k * pulso), 2.5)
-		for sx in [-1.0, 1.0]:
-			draw_line(Vector2(sx * MEIA, -18), Vector2(sx * MEIA, 6), Color(0, 0, 0, 0.6), 6.0)
-			draw_line(Vector2(sx * MEIA, -18), Vector2(sx * MEIA, 6), Color(1, 1, 1, 0.9), 2.5)
+		MarcaRaio.desenhar(self, Vector2.ZERO, k, _t, false, cor)   # a mesma marca do 1º raio da arena
 		var rng := RandomNumberGenerator.new(); rng.seed = int(_t * 20.0)
-		for i in int(3 + 9 * k):
-			var a: float = rng.randf() * TAU
-			draw_circle(Vector2(cos(a) * MEIA, sin(a) * 11.0), 1.8, Color(1, 1, 1, 0.9))
 		if k > 0.45:  # carga descendo das nuvens: fio fraco que engrossa
 			var fio := _caminho(Vector2(rng.randf_range(-30, 30), -420), Vector2(0, -260 + 200 * k), int(_t * 24.0), 6, 14.0)
 			draw_polyline(fio, Color(cor, 0.35 * (k - 0.45) / 0.55), 2.0, true)
