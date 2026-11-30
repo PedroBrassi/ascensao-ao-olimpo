@@ -1,0 +1,14 @@
+[
+ {"nome": "v13b_atril_34", "prefixo": "Ascensao_V13/v13b_atril_34", "seed": 43, "w": 1024, "h": 1024,
+  "refs": ["ascensao_v13_tripo_34.png", "ascensao_hist_a1b_folha.jpg"], "ref_w": 1024, "ref_h": 1024,
+  "prompt": "The exact same image as the first reference: same lectern, same view, same lighting, same white background. Change only two things: (1) remove the bronze leaf ornament that stands up above the top edge of the lectern, the top edge becomes a plain bronze-capped rail; (2) the thing lying on the right page becomes the small dented bronze leaf pendant of the second reference image, oval leaf with veins and a small loop with a short leather cord, lying flat on the paper with a short soft shadow. Everything else identical. No text."},
+ {"nome": "v13b_atril_frente", "prefixo": "Ascensao_V13/v13b_atril_frente", "seed": 43, "w": 1024, "h": 1024,
+  "refs": ["ascensao_v13_tripo_frente.png", "ascensao_hist_a1b_folha.jpg"], "ref_w": 1024, "ref_h": 1024,
+  "prompt": "The exact same image as the first reference: same lectern, same frontal view, same lighting, same white background. Change only two things: (1) remove the bronze leaf ornament that stands up above the top edge of the lectern, the top edge becomes a plain bronze-capped rail; (2) the thing lying on the right page becomes the small dented bronze leaf pendant of the second reference image, oval leaf with veins and a small loop with a short leather cord, lying flat on the paper with a short soft shadow. Everything else identical. No text."},
+ {"nome": "v13b_atril_lado", "prefixo": "Ascensao_V13/v13b_atril_lado", "seed": 43, "w": 1024, "h": 1024,
+  "refs": ["ascensao_v13_tripo_lado.png"], "ref_w": 1024, "ref_h": 1024,
+  "prompt": "The exact same image as the reference: same lectern, same side view, same lighting, same white background. Change only one thing: remove the bronze leaf ornament that sticks up above the top of the lectern; the top edge becomes a plain bronze-capped rail. Everything else identical. No text."},
+ {"nome": "v13b_atril_verde", "prefixo": "Ascensao_V13/v13b_atril_verde", "seed": 43, "w": 1024, "h": 1024,
+  "refs": ["ascensao_v13_verde.png", "ascensao_hist_a1b_folha.jpg"], "ref_w": 1024, "ref_h": 1024,
+  "prompt": "The exact same image as the first reference: same lectern, same view, same cold blue-green light, same flat pure green background. Change only two things: (1) remove the bronze leaf ornament that stands up above the top edge of the lectern, the top edge becomes a plain bronze-capped rail; (2) the thing lying on the right page becomes the small dented bronze leaf pendant of the second reference image, oval leaf with veins and a small loop with a short leather cord, lying flat on the paper with a short soft shadow and a faint warm glint. Everything else identical. No text."}
+]

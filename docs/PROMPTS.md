@@ -315,3 +315,7 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 - Saídas em `ComfyUI/output/Ascensao_V12/`. Escolhidos: ante_aberta s23, grade s61, engrenagem s23, arq_sem_mesa s61, arq_mesa s61.
 - A chave do verde é feita por dominância do canal verde, com despill, porque os vãos entre as barras e os raios são fechados.
 - Tripo: nada gasto.
+
+## v13: atril de Hades (ComfyUI, 30/11)
+- `prompts/v13_atril.json`: conceito, mockup ao pé do trono (ref. `ascensao_hades_arena.png` = cenário limpo do jogo) e close da folha sobre o registro (ref. `ascensao_hist_a1b_folha.jpg`); escolhido `v13_close_folha_s43` para o quadro 0.
+- `prompts/v13_atril_vistas.json` e `v13_atril_vistas2.json`: vistas isoladas 3/4, frente, lado (fundo branco, para o Tripo) e verde (sprite 2D); a segunda passada removeu a folha erguida no topo e pôs a folha do pingente deitada na página. Sprite: `atril_v13_camadas.py`.

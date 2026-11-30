@@ -1190,3 +1190,12 @@ Pedidos do Pedro com 5 capturas da build v11.
 - **Capturas na câmera do jogo:** `testes/captura_santuario.gd` e `testes/captura_antecamara.gd`. Prancha antes/depois em `_revisao/v12/v12_antes_depois.jpg`.
 - **Regressão completa:** as 181 entradas PASSAM, inclusive partida/percurso de Ares por teclas (a Bênção na recuperação aciona a engrenagem na 1ª tentativa) e as narrativas de Afrodite e Ares.
 - Pendentes: aprovação do Pedro; depois `main`, build e ZIP v12.
+
+## v13: enquadramentos e atril de Hades (30/11, branch `correcoes-visuais-v12`; aguardando aprovação)
+- **Varredura de enquadramentos** (`testes/captura_enquadramentos.gd`, saída em `_revisao/v13_enquadramentos/antes|depois`): prólogo (moldura, páginas 0 e 3), Arquivos (estandarte e registro), menu de dificuldade, controles, os 5 painéis de vitória, pausa e epílogo (escolha, confirmação, carga, cartela). Só o destaque dos Arquivos estourava: o painel passou para moldura 4:3 (raiz 480×446 em (760,30), imagem 464×348 com `expand_mode` definido antes de `size`, legenda 448×76). Estandarte inteiro e legenda dentro da moldura. Os quadros 1–2 do exame de Hades e as legendas cabem.
+- **Atril de Hades**: o desenho procedural virou sprite `assets/cenario/hades/atril_v13.png` (ComfyUI `v13b_atril_verde`, recorte por `ferramentas/cenarios/atril_v13_camadas.py`): base de basalto apoiada no piso, ferragens de bronze, tampo inclinado com o registro aberto e a folha de bronze deitada sobre o papel. Altura 118 px (herói ≈150), em `ATRIL_X` com sombra de contato elíptica.
+  - Na luta fica frio e apagado (`modulate` 0.55/0.6/0.68) para não disputar com os avisos do machado e das correntes; na rendição sobe ao normal em 0,8 s e a folha ganha brilho pulsante sobre o registro (`FOLHA_PX`). O aviso da tecla configurada aparece acima do atril ao se aproximar.
+  - Quadro 0 do exame: close `atril_close_folha.jpg` (ComfyUI `v13_close_folha_s43`) com a folha sobre o registro; quadros 1 (registro da mãe, sem nome) e 2 (cinco selos) mantidos.
+- **Testes**: `hades desfecho` (9 casos, incluindo exame remapeado → prompt "(F)" e E não examina; ataque antes do exame → 0 golpes; golpe exige novo toque) passaram; lote ruínas/abismo idem.
+- **Revisão**: `_revisao/v13_atril/antes_depois_v13.jpg`, `zoom_*`, `clip_rendicao_atril_registros.mp4` (11,4 s: rendição → atril em destaque → abertura dos registros).
+- **Tripo**: vistas isoladas prontas (`v13b_atril_34/frente/lado`); nenhuma geração feita — aguardando aprovação do custo.

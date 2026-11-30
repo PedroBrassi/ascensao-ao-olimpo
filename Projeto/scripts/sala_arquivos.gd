@@ -115,15 +115,16 @@ func _examinar(k: String) -> void:
 
 func _inset(o: Dictionary) -> Control:
 	var c := CanvasLayer.new(); c.layer = 21; add_child(c)
-	var raiz := Control.new(); raiz.position = Vector2(760, 36); raiz.size = Vector2(480, 380); raiz.modulate.a = 0.0; c.add_child(raiz)
+	# quadro na proporção das ilustrações (4:3, 640×480): a imagem inteira aparece, sem cortar o mastro nem a barra
+	var raiz := Control.new(); raiz.position = Vector2(760, 30); raiz.size = Vector2(480, 446); raiz.modulate.a = 0.0; c.add_child(raiz)
 	var p := Panel.new(); p.size = raiz.size
 	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.08, 0.05, 0.03, 0.95); sb.border_color = Color(0.82, 0.62, 0.32); sb.set_border_width_all(3); sb.set_corner_radius_all(4)
 	p.add_theme_stylebox_override("panel", sb); raiz.add_child(p)
 	if ResourceLoader.exists(o.img):
 		var tr := TextureRect.new(); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; tr.clip_contents = true
-		tr.texture = load(o.img); tr.position = Vector2(8, 8); tr.size = Vector2(464, 290); raiz.add_child(tr)   # expand_mode antes do tamanho
+		tr.texture = load(o.img); tr.position = Vector2(8, 8); tr.size = Vector2(464, 348); raiz.add_child(tr)   # expand_mode antes do tamanho
 	var l := Label.new(); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.clip_text = true   # quebra antes de medir: a legenda cabe no quadro
-	l.custom_minimum_size = Vector2(448, 0); l.position = Vector2(16, 302); l.size = Vector2(448, 70); l.text = o.legenda
+	l.custom_minimum_size = Vector2(448, 0); l.position = Vector2(16, 362); l.size = Vector2(448, 76); l.text = o.legenda
 	l.add_theme_font_size_override("font_size", 16); l.add_theme_color_override("font_color", Color(0.95, 0.85, 0.65)); raiz.add_child(l)
 	create_tween().tween_property(raiz, "modulate:a", 1.0, 0.5)
 	return raiz
