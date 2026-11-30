@@ -27,7 +27,7 @@ var conversa_afrodite: bool = false   # conversa antes da luta já vista (não r
 var espelho_resolvido: bool = false   # puzzle do Jardim
 var dicas_vistas: Dictionary = {}     # dicas do tutorial já mostradas nesta sessão
 var entrada_pendente: String = ""   # transição de chegada a mostrar na próxima cena (não salva)
-var ramo_final: String = ""           # escolha do epílogo (não salva)
+var ramo_final: String = ""           # escolha do epílogo ("romper"/"entregar"; salva: "Rever o final" reproduz a escolha registrada)
 var carregado: bool = false
 var mensagem: String = "Sem progresso salvo"
 var ultimo_erro: int = OK
@@ -62,9 +62,10 @@ func tem_bencao() -> bool:  # Bênção de Afrodite: só na fase de Ares (depois
 static func modo_dev() -> bool:
 	return OS.has_feature("editor")
 
-## Chamado após vencer Zeus: a jornada fica registrada como concluída.
-func concluir_jornada() -> void:
+## Chamado na escolha do epílogo (romper: carga completa; entregar: depois da confirmação). Sem ramo: saves antigos.
+func concluir_jornada(ramo: String = "") -> void:
 	jornada_concluida = true
+	if ramo in ["romper", "entregar"]: ramo_final = ramo
 	fase_essencia = maxi(fase_essencia, 5)
 	cena_atual = ""; fase_id = ""; tentativas = TENTATIVAS_POR_FASE
 	salvar()
@@ -85,7 +86,7 @@ func gastar_tentativa() -> bool:
 	salvar(); return true
 
 func limpar() -> void:
-	fase_essencia = 0; jornada_concluida = false
+	fase_essencia = 0; jornada_concluida = false; ramo_final = ""
 	tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""
 	checkpoint_ativo = false
 	inimigo_derrotado = false; espelho_resolvido = false; sala_espelhos = false; conversa_afrodite = false; corrente_estige = false
@@ -94,7 +95,7 @@ func limpar() -> void:
 	if salvar(): mensagem = "Nova tentativa salva"
 
 func _dados() -> Dictionary:
-	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": false, "inimigo_derrotado": inimigo_derrotado, "sala_espelhos": sala_espelhos, "conversa_afrodite": conversa_afrodite, "corrente_estige": corrente_estige, "onda_praia": onda_praia, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido, "dificuldade": dificuldade}
+	return {"versao": 1, "fase": "jardim_espinheiro", "checkpoint_ativo": false, "inimigo_derrotado": inimigo_derrotado, "sala_espelhos": sala_espelhos, "conversa_afrodite": conversa_afrodite, "corrente_estige": corrente_estige, "onda_praia": onda_praia, "fase_essencia": fase_essencia, "tentativas": tentativas, "fase_id": fase_id, "cena": cena_atual, "jornada_concluida": jornada_concluida, "espelho_resolvido": espelho_resolvido, "dificuldade": dificuldade, "ramo_final": ramo_final}
 
 func _ler(caminho: String) -> Dictionary:
 	if not FileAccess.file_exists(caminho): return {}
@@ -139,7 +140,7 @@ func _falha(erro: int) -> bool:
 
 func carregar() -> bool:
 	dificuldade = 0
-	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false; espelho_resolvido = false
+	fase_essencia = 0; tentativas = TENTATIVAS_POR_FASE; fase_id = ""; cena_atual = ""; jornada_concluida = false; espelho_resolvido = false; ramo_final = ""
 	checkpoint_ativo = false
 	inimigo_derrotado = false; sala_espelhos = false; conversa_afrodite = false; corrente_estige = false
 	inimigo_derrotado = false; sala_espelhos = false; conversa_afrodite = false; onda_praia = false
@@ -168,7 +169,12 @@ func carregar() -> bool:
 	var di = dados.get("dificuldade", 0)  # saves antigos: Fácil
 	dificuldade = clampi(int(di), 0, 2) if typeof(di) in [TYPE_INT, TYPE_FLOAT] else 0
 	var jc = dados.get("jornada_concluida", false)
-	jornada_concluida = (jc == true) or fase_essencia >= 5  # compatível com saves anteriores
+	var rf = dados.get("ramo_final", null)
+	if rf is String:   # save novo: a jornada só termina na escolha; com a 5ª essência e sem escolha, retoma o salão quebrado ou a escolha
+		ramo_final = rf if rf in ["romper", "entregar"] else ""
+		jornada_concluida = jc == true
+	else:   # saves anteriores à escolha registrada: Zeus vencido = jornada concluída
+		jornada_concluida = (jc == true) or fase_essencia >= 5
 	if jornada_concluida: cena_atual = ""  # não reabre a luta com Zeus
 	var antigo_checkpoint: bool = dados.checkpoint_ativo == true
 	if antigo_checkpoint and cena_atual == "": cena_atual = JARDIM  # save antigo com o Ponto Seguro: retoma pela entrada do Jardim

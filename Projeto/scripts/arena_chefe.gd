@@ -182,6 +182,8 @@ func _ready() -> void:
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_hades.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if fase_id == "ares" and inimigos_config.is_empty():  # rendição, golpe final, absorção, a fortaleza cede (Área 03 do PDF)
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_ares.gd")); _narr.name = "Narrativa"; add_child(_narr)
+	if fase_id == "zeus" and inimigos_config.is_empty() and scene_file_path.ends_with("chefe_zeus.tscn"):  # rendição, revelação, golpe final, silêncio perdido, o salão cede (Área 10)
+		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_zeus.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if fase_id == "poseidon" and inimigos_config.is_empty() and scene_file_path.ends_with("chefe_poseidon.tscn"):  # rendição, golpe final, fôlego, a cúpula cede (Área 08)
 		_narr = Node2D.new(); _narr.set_script(load("res://scripts/narrativa_poseidon.gd")); _narr.name = "Narrativa"; add_child(_narr)
 	if EstadoTeste.entrada_pendente != "":
@@ -421,8 +423,8 @@ func _vitoria() -> void:
 	Audio.tocar("selo_absorver")
 	await hud.animar_selo(chefe.indice_essencia, jogador.get_global_transform_with_canvas().origin + Vector2(0, -85))
 	Efeitos.faiscas(jogador.global_position + Vector2(0, -85), chefe.cor_ataque, 30)
-	if chefe.indice_essencia >= 5: EstadoTeste.concluir_jornada()  # Zeus: jornada concluída
-	else: EstadoTeste.salvar()
+	if chefe.indice_essencia >= 5 and _narr == null: EstadoTeste.concluir_jornada()  # (sem a narrativa) Zeus: jornada concluída
+	else: EstadoTeste.salvar()   # Zeus com narrativa: a jornada só termina na escolha do epílogo
 	if _portal_t: EstadoTeste.cena_atual = proxima_cena; EstadoTeste.salvar()  # retomar pelo menu já vai ao destino
 	await get_tree().create_timer(0.8).timeout
 	Audio.tocar("vitoria")
@@ -431,7 +433,8 @@ func _vitoria() -> void:
 ## Texto do painel de vitória: o poder roubado deste deus entra no lugar do anterior (só até o fim da próxima fase).
 func _texto_poder_novo() -> String:
 	var novo: String = EstadoTeste.poder_atual()
-	if novo == "" or novo == "zeus": return "Uma nova marca percorre o corpo do mortal."
+	if novo == "zeus": return "Quinta marca: o Raio de Zeus, guardado para o fim.\nPerdeu: o próprio silêncio.\nO Salto da Maré se apagou."
+	if novo == "": return "Uma nova marca percorre o corpo do mortal."
 	var antigo: String = EstadoTeste.PODERES.get(EstadoTeste.fase_essencia - 1, "")
 	var t := "Novo poder até o fim da próxima fase: %s (%s)." % [EstadoTeste.NOMES_PODER[novo], Controles.tecla("magia")]
 	if fase_id == "afrodite": t += "\nPerdeu: o som da risada da sua mãe."

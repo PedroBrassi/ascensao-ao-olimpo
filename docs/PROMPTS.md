@@ -287,3 +287,20 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 - `ferramentas/cenarios/prompts/zeus_v005_portal_olimpo.json` (Flux 3 Klein, 768×1024), com refs `ascensao_ref_subida_patamar.png` (patamar da Subida no jogo, recorte 720–1280 × 0–560) e `ascensao_portoes_s41.png` (Portões de Ares).
 - Variações: templo com portas de bronze e raio (s31, s47); arco de mármore com grade dourada e águia no fecho (s31, s47). Fundo verde (chave medida ~[76,145,86]); recorte com `recortar_magenta.py --cor verde --t0 55 --t1 110 --corte_vazio`.
 - Saídas: `ComfyUI/output/Ascensao_Zeus/zeus_v005_*`. Cópias, recortes e prévias na câmera: `Drive/03_cenarios/portais/v005_olimpo/`. Tripo: nada gasto (estimativa de 30 créditos só para a águia, se for pedida).
+
+## Final v001: desfecho de Zeus e prisão de Cronos (ComfyUI, 29–30/11)
+- `ferramentas/cenarios/prompts/final_v001_cronos.json`: Flux 3 Klein, 1536×864, seeds 11 e 37, 10 pedidos. Saídas em `ComfyUI/output/Ascensao_Final/final_v001_*`.
+- Refs em `ComfyUI/input/`: `ascensao_hist_a1b_folha.jpg` (folha de bronze), `ascensao_hist_e2_cronos.jpg` (prisão), `ascensao_hist_a1_oficina.jpg` (oficina), `ascensao_hist_e4_reconstruir.jpg` e `ascensao_hist_trono.png` (area10_L2_meio).
+- Temas:
+  - `folha_degrau`: a folha no degrau do trono;
+  - `poco_prisao`: o piso rachado abrindo para o poço com correntes e olhos;
+  - `folha_sinal`: a mão segura a folha diante do relevo dos que fugiram;
+  - `menu_romper`: a folha na bancada consertada;
+  - `menu_entregar`: a folha entre correntes.
+- Escolhidas:
+  - folha_degrau s11;
+  - poco_prisao s37 (olhos mais claros);
+  - folha_sinal s37 (o sinal e a fuga legíveis);
+  - menu_romper s11 (s37 tem uma lira fora do tema);
+  - menu_entregar s37 (s11 tem uma silhueta).
+- As escolhidas foram reduzidas para 1280×720 JPG em `assets/historia/`. A fila foi reenviada uma vez (o ComfyUI reiniciou com 4 pedidos pendentes). Tripo: nada gasto.

@@ -54,9 +54,14 @@ func _ready() -> void:
 	(($Continuar as Button) if tem_jogo else ($Novo as Button)).grab_focus()
 
 func _montar_fundo() -> void:
-	# Olimpo (área 09) em camadas, com deriva lenta
+	# Olimpo (área 09) em camadas, com deriva lenta; depois do final, a folha de bronze do desfecho escolhido
 	var cen: Node2D = $Cenario
 	for c in cen.get_children(): c.hide()
+	var f: String = "res://assets/historia/menu_%s.jpg" % estado.ramo_final
+	if estado.jornada_concluida and estado.ramo_final != "" and ResourceLoader.exists(f):
+		var s := Sprite2D.new(); s.texture = load(f); s.centered = true; s.position = Vector2(640, 360); s.name = "FundoFinal"
+		s.scale = Vector2(1280.0 / s.texture.get_width(), 720.0 / s.texture.get_height()) * 1.06
+		cen.add_child(s); _camadas.append([s, 0.006]); return
 	for d in [["res://assets/cenario/zeus/area09_L1_ceu.png", 0.004], ["res://assets/cenario/zeus/area09_L2_meio.png", 0.012], ["res://assets/cenario/zeus/area09_L3_frente.png", 0.025]]:
 		var s := Sprite2D.new(); s.texture = load(d[0]); s.centered = true; s.position = Vector2(640, 360)
 		s.scale = Vector2(1280.0 / s.texture.get_width(), 720.0 / s.texture.get_height()) * 1.08
@@ -68,8 +73,8 @@ func _process(delta: float) -> void:
 		c[0].position.x = 640 + sin(_t * 0.15) * 1280 * c[1] * 2.5
 
 func continuar() -> void:
-	if estado.jornada_concluida:  # rever o epílogo (com a escolha final)
-		estado.ramo_final = ""; get_tree().change_scene_to_file("res://cenas/historia/epilogo.tscn"); return
+	if estado.jornada_concluida:  # rever o final: reproduz a escolha registrada (saves antigos sem escolha: a escolha volta)
+		get_tree().change_scene_to_file("res://cenas/historia/epilogo.tscn"); return
 	if estado.cena_atual != "":
 		get_tree().change_scene_to_file(estado.cena_atual)
 

@@ -981,3 +981,70 @@ Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (Históri
   - **Subida:** esquiva do raio, espera no degrau quebrado com a dica, Salto da Maré até a borda dourada. No patamar o portal abre e a grade sobe por trás do arco; o herói atravessa quando a passagem libera.
   - **Zeus:** esquiva e contra-ataques nas aberturas; a fúria vem pelo dano do jogador (Zeus 8/16 aos 42,7 s). Na sequência dupla o herói esquiva das duas marcas e contra-ataca na abertura.
 - Pendentes: aprovação; vitória de Zeus, epílogo, `main`, push e ZIP.
+
+## Desfecho de Zeus, prisão de Cronos e escolha final (30/11, a partir de `62a769e`; aguardando aprovação antes do `main`)
+Roteiro aprovado por Pedro em 29/11 (22:58), com as decisões dele: preço "o próprio silêncio"; a queda leva direto à prisão; romper exige um toque novo na magia e uma carga de ~2 s; entregar exige confirmação explícita; "Rever o final" reproduz a escolha registrada.
+- **Arena (`scripts/narrativa_zeus.gd`, ligada em `arena_chefe.gd` para `chefe_zeus.tscn`):**
+  - **Rendição:** Zeus fica com 1 de vida (`vida_minima`), cambaleia para fora do círculo de contenção e cai de joelhos (`derrota` quadro 12). O círculo apaga e a dica da luta some.
+  - **Folha:** o herói põe a folha de bronze no degrau do trono. Ela é desenhada no degrau e mostrada numa moldura no alto à direita (`assets/historia/z_folha_degrau.jpg`) enquanto dura a fala.
+  - **Falas:** VOCÊ → ZEUS ×2 (sem dizer o nome de Cronos) → VOCÊ → VOZ "Um último golpe." O orador "zeus" entrou em `dialogo.gd`, junto com "cronos".
+  - **Golpe final:** objetivo "Termine o confronto (tecla)". O golpe só sai com um toque **novo** em ATAQUE, inclusive depois de pular com Esc. O herói recolhe a folha antes de golpear.
+  - **Absorção:** fios dourados entram no peito e as cinco marcas (rosa, laranja, verde, azul, ouro) giram em volta do herói. A arena mostra "Cinco marcas. Nenhuma voltou aos guardiões."
+  - **Painel:** "Quinta marca: o Raio de Zeus, guardado para o fim. / Perdeu: o próprio silêncio. / O Salto da Maré se apagou."
+  - **Salvamento:** a 5ª essência é concedida e salva **uma vez** (`concessoes`). `cena_atual` = arena de Zeus; a jornada **não** termina aqui (`concluir_jornada` só roda sem narrativa).
+  - **Silêncio perdido (`scripts/voz_interrompe.gd`, camada 22):** da absorção até a escolha, a VOZ interrompe com frases curtas no alto à direita. Cada frase fica 2,4 s e o intervalo varia entre 4 e 6,5 s. Não cobre objetivo, dicas, vida, barra do chefe, painel nem a caixa de fala.
+  - **O salão cede:** o círculo racha em raios, os quatro pilares de luz apagam um a um e o piso abre um poço de borda irregular (correntes, brilho vermelho, dois olhos, nenhum nome). O objetivo pede "Desça pela fenda no círculo". O herói cai, `cena_atual` passa a ser o epílogo e a cena troca com `entrada_pendente = "queda"`.
+  - **Retomada antes da queda:** com 5 essências e sem escolha salva, a arena abre **já quebrada**: sem Zeus, sem luta e sem nova concessão. A voz continua e a fenda está aberta.
+- **Epílogo (`scripts/historia.gd`):**
+  - **Páginas:**
+    - queda no poço (`e6_poco.jpg`, com as marcas);
+    - o gigante;
+    - "Cronos. Era a voz desde o jardim.";
+    - CRONOS "— Filho. Você chegou." / VOCÊ "— Você não é meu pai.";
+    - por que ele guiou o herói (alguém do seu sangue para trazer as cinco chaves; as essências invertem os selos);
+    - a folha e o sinal dos antepassados que fugiram (`e7_folha_sinal.jpg`);
+    - VOCÊ "— Ela guardou o sinal de quem disse não.";
+    - CRONOS "— Fique imóvel. Há um lugar para você na nova era." (escolha).
+  - **Voz:** antes do nome, a voz interrompe no alto à esquerda ("Mais fundo.", "Olhe para mim."). Depois da revelação, o rótulo passa a ser **CRONOS**, inclusive se Esc pular a revelação.
+  - **Escolha:** dois botões, cada um com a prévia do que acontece.
+    - **Romper:** selecionado com o botão ou com a tecla de magia. A tecla que selecionou não conta: é preciso soltar e pressionar de novo. Segurando, carrega em 2 s, com anel em volta do emblema, barra e "Carregando o Raio N%".
+      - A voz escala: "Pare." "Você vai morrer." "Fique imóvel!"
+      - Soltar cedo ou Esc volta à escolha.
+      - Completo: a escolha é salva, a música e a voz cortam, o raio cai e as cinco marcas apagam uma a uma (viram cicatrizes).
+      - Seguem `e3_romper`, a viga (`e4_reconstruir`), um breve silêncio (tela escurece, música zero, 2,6 s) e a cartela "Poderes: nenhum · Marcas: cinco cicatrizes · Voz: silêncio".
+    - **Entregar:** abre a confirmação "Entregar as cinco essências a Cronos? Não há como desfazer." (foco em Voltar; Esc volta). Antes dela nada muda (sem espera, sem salvar).
+      - Confirmado: salva a escolha. Só então começa a espera: as marcas escorrem para as correntes e CRONOS diz "Isso. Fique imóvel."
+      - Seguem `e5_entregar` ×2 e a cartela "Poderes: a serviço de Cronos · Voz: nunca mais em silêncio".
+  - **Retomada no epílogo antes da decisão:** abre direto na escolha, com o Raio disponível.
+- **Save (`estado_teste.gd`):**
+  - `ramo_final` agora é salvo.
+  - Saves novos só marcam a jornada concluída na escolha (`concluir_jornada(ramo)`).
+  - Saves antigos sem a chave continuam como antes (5 essências = jornada concluída; "Rever o final" volta à escolha).
+- **Menu:** depois do final, o fundo é a folha do desfecho: `menu_romper.jpg` (bancada consertada) ou `menu_entregar.jpg` (entre correntes). "Rever o final" reproduz o ramo salvo sem perguntar: Esc leva à escolha registrada, e Espaço a executa sem salvar de novo.
+- **Ilustrações (ComfyUI, `final_v001`, seeds 11/37; escolhidas):**
+  - `folha_degrau_s11` → `z_folha_degrau.jpg`;
+  - `poco_prisao_s37` → `e6_poco.jpg`;
+  - `folha_sinal_s37` → `e7_folha_sinal.jpg`;
+  - `menu_romper_s11` → `menu_romper.jpg`;
+  - `menu_entregar_s37` → `menu_entregar.jpg`.
+  - Prévias: `_revisao/zeus_final_v001/comfy_v001_a.jpg` e `_b.jpg`. A fila foi reenviada uma vez porque o ComfyUI reiniciou e perdeu 4 pedidos.
+- **Testes (`testes/teste_zeus_narrativa.gd`, só por eventos de tecla; 10 entradas novas no runner):**
+  - **romper 30/60 e entregar 30/60:**
+    - rendição 1×, golpe só com toque novo, painel com "Perdeu: o próprio silêncio.", essência 5 concedida 1×, salvo 5/false/chefe_zeus;
+    - pilares apagados, fenda, epílogo;
+    - vozes `VOZ: Mais fundo.`, `VOZ: Olhe para mim.` e depois `CRONOS: …`;
+    - **romper:** K ainda preso não carrega (carga 0,00); carga de 2,0–2,1 s; decisão salva no arquivo;
+    - **entregar:** antes da confirmação, ramo vazio, jornada false e marcas ainda em órbita;
+    - cartela, menu com fundo do ramo, recarga do save, "Rever o final" reproduz o ramo.
+  - **cancela:** solta aos 0,42 → volta; Esc na carga → volta; confirmação desfeita com Esc. Cancelamentos=2 e depois rompe.
+  - **remap:** magia em O. K na escolha não faz nada; prévia e dica mostram O; O carrega e rompe.
+  - **esc:** Esc pula as falas da arena; no epílogo leva à escolha (rótulo CRONOS); Esc na escolha não decide.
+  - **salao:** sai pelo menu depois do painel → Continuar abre o salão quebrado (Zeus invisível, concessões=0, poço 1,0) → fenda → epílogo do começo.
+  - **escolha:** sai no meio do epílogo → Continuar abre na escolha (índice 8).
+  - **unica:** chamar a vitória de novo mantém essência 5 e concessões=1.
+  - **Regressão completa: as 175 entradas PASSAM.** A entrada antiga "zeus final" (`teste_zeus_final.gd`) foi substituída. O arquivo ficou sem uso; não foi apagado porque apagar ainda depende de permissão.
+- **Revisão (`_revisao/zeus_final_v001/`):**
+  - capturas `caps2/` e as pranchas `contato_2.jpg` e `videos_quadros.jpg`;
+  - **vídeos:** `zeus_rendicao_ate_romper.mp4` (110 s: rendição → golpe → painel → salão cede → queda → epílogo → carga → raio → viga → cartela → menu) e `zeus_escolha_entregar.mp4` (34,6 s: escolha → confirmação → espera → cartela → menu).
+  - Os trechos foram gravados com `GRAVAR_DE/GRAVAR_ATE`. O epílogo foi gravado com `INICIO=epilogo`; o primeiro quadro de cada trecho foi descartado (vem preto).
+- Pendentes: aprovação de Pedro; `main`, push e ZIP ficam para a entrega.

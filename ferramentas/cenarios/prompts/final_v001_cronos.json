@@ -1,0 +1,142 @@
+[
+ {
+  "nome": "final_v001_folha_degrau_s11",
+  "prefixo": "Ascensao_Final/final_v001_folha_degrau_s11",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_a1b_folha.jpg",
+   "ascensao_hist_trono.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Close view of a small crushed bronze leaf pendant on a leather cord, lying on the lowest golden marble step of Zeus's throne in the hall of light of the second reference image; the leaf is exactly the pendant of the first reference image, dented and scratched; behind it, out of focus, the great golden throne and pillars of light; on the floor in the foreground the edge of a glowing golden containment circle engraved in the marble. Quiet, grave mood, warm gold light with a cold blue rim. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_poco_prisao_s11",
+  "prefixo": "Ascensao_Final/final_v001_poco_prisao_s11",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_e2_cronos.jpg",
+   "ascensao_hist_trono.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Looking down from the broken golden floor of Zeus's throne hall (second reference) into a vast dark shaft that opens beneath it: cracked marble slabs falling, broken golden containment circle split into pieces at the rim, and far below in the darkness ancient stone walls covered with faintly glowing inscriptions, huge chains descending into a deep red glow, two enormous glowing eyes barely visible in the dark at the bottom, no visible face or body. Vertigo, dust, falling debris. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_folha_sinal_s11",
+  "prefixo": "Ascensao_Final/final_v001_folha_sinal_s11",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_a1b_folha.jpg",
+   "ascensao_hist_e2_cronos.jpg"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Inside an ancient titanic prison carved in dark stone (second reference), a hero's hand holds up the small crushed bronze leaf pendant of the first reference in front of a large stone relief on the wall: the relief shows the same leaf-shaped sign carved among a row of chained human figures, and beside it a group of small figures walking away from the chains toward an open door. Faint red light from below, the leaf catching warm gold light. Close-up, meaningful, grave. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_menu_romper_s11",
+  "prefixo": "Ascensao_Final/final_v001_menu_romper_s11",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_a1_oficina.jpg",
+   "ascensao_hist_a1b_folha.jpg"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Morning light in a rebuilt small workshop among ruins (like the first reference workshop, now patched with new planks): on a repaired wooden workbench lies the small crushed bronze leaf pendant of the second reference next to simple tools, a hammer and a mended clay pot; through the broken wall, distant ruined columns of Olympus and a pale sunrise; hopeful, quiet, warm. Leave the left third of the image calm and simple. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_menu_entregar_s11",
+  "prefixo": "Ascensao_Final/final_v001_menu_entregar_s11",
+  "seed": 11,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_e2_cronos.jpg",
+   "ascensao_hist_a1b_folha.jpg"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "In a dark titanic prison of black stone (first reference), broken heavy chains lie on the floor in a cold red glow; among the chain links lies the small crushed bronze leaf pendant of the second reference, half covered by dust, its cord torn; above, out of focus, an enormous shadow rising toward a crack of light. Hopeless, cold, silent. Leave the left third of the image calm and dark. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_folha_degrau_s37",
+  "prefixo": "Ascensao_Final/final_v001_folha_degrau_s37",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_a1b_folha.jpg",
+   "ascensao_hist_trono.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Close view of a small crushed bronze leaf pendant on a leather cord, lying on the lowest golden marble step of Zeus's throne in the hall of light of the second reference image; the leaf is exactly the pendant of the first reference image, dented and scratched; behind it, out of focus, the great golden throne and pillars of light; on the floor in the foreground the edge of a glowing golden containment circle engraved in the marble. Quiet, grave mood, warm gold light with a cold blue rim. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_poco_prisao_s37",
+  "prefixo": "Ascensao_Final/final_v001_poco_prisao_s37",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_e2_cronos.jpg",
+   "ascensao_hist_trono.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Looking down from the broken golden floor of Zeus's throne hall (second reference) into a vast dark shaft that opens beneath it: cracked marble slabs falling, broken golden containment circle split into pieces at the rim, and far below in the darkness ancient stone walls covered with faintly glowing inscriptions, huge chains descending into a deep red glow, two enormous glowing eyes barely visible in the dark at the bottom, no visible face or body. Vertigo, dust, falling debris. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_folha_sinal_s37",
+  "prefixo": "Ascensao_Final/final_v001_folha_sinal_s37",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_a1b_folha.jpg",
+   "ascensao_hist_e2_cronos.jpg"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Inside an ancient titanic prison carved in dark stone (second reference), a hero's hand holds up the small crushed bronze leaf pendant of the first reference in front of a large stone relief on the wall: the relief shows the same leaf-shaped sign carved among a row of chained human figures, and beside it a group of small figures walking away from the chains toward an open door. Faint red light from below, the leaf catching warm gold light. Close-up, meaningful, grave. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_menu_romper_s37",
+  "prefixo": "Ascensao_Final/final_v001_menu_romper_s37",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_a1_oficina.jpg",
+   "ascensao_hist_a1b_folha.jpg"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Morning light in a rebuilt small workshop among ruins (like the first reference workshop, now patched with new planks): on a repaired wooden workbench lies the small crushed bronze leaf pendant of the second reference next to simple tools, a hammer and a mended clay pot; through the broken wall, distant ruined columns of Olympus and a pale sunrise; hopeful, quiet, warm. Leave the left third of the image calm and simple. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ },
+ {
+  "nome": "final_v001_menu_entregar_s37",
+  "prefixo": "Ascensao_Final/final_v001_menu_entregar_s37",
+  "seed": 37,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_hist_e2_cronos.jpg",
+   "ascensao_hist_a1b_folha.jpg"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "In a dark titanic prison of black stone (first reference), broken heavy chains lie on the floor in a cold red glow; among the chain links lies the small crushed bronze leaf pendant of the second reference, half covered by dust, its cord torn; above, out of focus, an enormous shadow rising toward a crack of light. Hopeless, cold, silent. Leave the left third of the image calm and dark. Same painterly dark-fantasy 2D game illustration style as the reference images: rich hand-painted textures, cinematic lighting, no text, no letters, no watermark, no UI."
+ }
+]

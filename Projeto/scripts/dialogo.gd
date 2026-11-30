@@ -10,6 +10,8 @@ const QUEM := {
 	"ares": ["ARES", Color(1.0, 0.48, 0.3)],
 	"hades": ["HADES", Color(0.62, 0.78, 1.0)],
 	"poseidon": ["POSEIDON", Color(0.55, 0.88, 1.0)],
+	"zeus": ["ZEUS", Color(1.0, 0.86, 0.45)],
+	"cronos": ["CRONOS", Color(0.95, 0.45, 0.4)],
 	"heroi": ["VOCÊ", Color(0.95, 0.78, 0.5)],
 	"voz": ["", Color(0.82, 0.7, 1.0)],
 	"voz_rotulo": ["VOZ", Color(0.82, 0.7, 1.0)]}   # da subida de Atlântida em diante: só "VOZ" (Cronos fica para o epílogo)
