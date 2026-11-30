@@ -1130,3 +1130,20 @@ Roteiro aprovado por Pedro em 29/11 (22:58), com as decisões dele: preço "o pr
   - Campanha completa contra o mesmo `.exe`: 26 cenas, os dois finais e "Rever o final" de cada um (`campanha_exe.log`).
   - **Falta só abrir o `.exe` no Windows** (janela, dispositivo de som real, controle, pasta de save do Windows). Não usei a tela do Pedro.
 - Pendentes: aprovação; avanço do `main` para `243a050`; push e ZIP.
+
+## Entrega v11 (30/11; build Windows de `243a050` aprovada por Pedro)
+- **`main` = `404ad5bda9362378e07138939bd57621de382506`** por fast-forward a partir de `bf590ff` (inclui a correção do portal, a mixagem e os registros). Ainda sem push.
+- **`Entrega/AscensaoAoOlimpo_Windows_v11.zip`** (218 078 530 bytes, sha256 `a5129459e9f5036b656afa3e2bffb9d8a90888f4ab10afb49bbd5f6b48c7d5bd`):
+  - `AscensaoAoOlimpo_Windows/AscensaoAoOlimpo.exe`: o executável validado de `243a050`, sha256 `3c1dd14803f222da6c0617c74927682765a3340da9d5fc8616d6edcb25e17b1c`. Entre `243a050` e `404ad5b` só o README muda.
+  - `LEIA-ME.txt`: o da v10 com a seção "VERSÃO 11" e a linha de interagir atualizada (CRLF, para o Bloco de Notas).
+- **`Entrega/AscensaoAoOlimpo_Linux_v11.zip`** (208 419 721 bytes, sha256 `d43ec64f61a08112313a4b0d78a15235e0757a471c747b58eb737576fef3ab34`):
+  - Exportado de `404ad5b` (o código corrigido). `AscensaoAoOlimpo.x86_64` sha256 `fbd62c0c88616c1ee957f9aaaf521e8f3b7179a74327e71a2386d99967d9c712`, executável.
+  - Também traz `criar_atalho.sh`, `icone.png` (iguais aos da v10) e `LEIA-ME.txt` com a seção da versão 11.
+  - Validado antes de empacotar: o binário de release abre e roda; a campanha completa contra ele passa (26 cenas, os dois finais e "Rever o final" de cada um); o portal do Santuário passa nos casos dentro/depois/sai (entradas 1, Portões 1×).
+- **Conferência depois de extrair**, em outra pasta, a partir dos ZIPs já copiados para `Entrega`:
+  - O SHA-256 do `.exe` extraído é igual ao validado; o do Linux é igual ao exportado.
+  - O Linux extraído abre direto no menu, com música (média −26,8 dB, pico −7,5).
+  - O `.exe` extraído abre o mesmo menu e a mesma música pelo pacote embutido. A VM não executa `.exe`: falta abrir no Windows.
+  - Prancha: `_revisao/entrega_v11/abertura_v11.jpg`.
+- **v10 preservada:** os ZIPs v10 e as pastas `AscensaoAoOlimpo_Windows/` e `AscensaoAoOlimpo_Linux/` não foram tocados; os SHA-256 dos ZIPs v10 conferem.
+- Pendentes: push do `main` (remoto por SSH, `git@github.com:PedroBrassi/ascensao-ao-olimpo.git`) com a confirmação do Pedro; abrir o `.exe` no Windows.
