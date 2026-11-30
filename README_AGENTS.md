@@ -1048,3 +1048,50 @@ Roteiro aprovado por Pedro em 29/11 (22:58), com as decisões dele: preço "o pr
   - **vídeos:** `zeus_rendicao_ate_romper.mp4` (110 s: rendição → golpe → painel → salão cede → queda → epílogo → carga → raio → viga → cartela → menu) e `zeus_escolha_entregar.mp4` (34,6 s: escolha → confirmação → espera → cartela → menu).
   - Os trechos foram gravados com `GRAVAR_DE/GRAVAR_ATE`. O epílogo foi gravado com `INICIO=epilogo`; o primeiro quadro de cada trecho foi descartado (vem preto).
 - Pendentes: aprovação de Pedro; `main`, push e ZIP ficam para a entrega.
+
+## Integração ao `main` e build de revisão (30/11; aguardando aprovação da build antes do push e do ZIP)
+- **`main` = `bf590ff8fe3e7e238b3923dc2687858032857637`**, por fast-forward a partir de `b0c0bc6` (histórico linear, sem merge commit).
+  - O primeiro `git merge --ff-only` parou no meio porque o git não podia apagar o `index.lock` na pasta montada.
+  - Com a exclusão liberada, removi o lock que tinha sobrado e concluí o mesmo avanço com `update-ref` + `reset --hard bf590ff`.
+  - Árvore limpa no fim.
+- **Build de revisão do `main`** (exportada pelos presets do projeto, sem `testes/`), em `Entrega/revisao_bf590ff/`. A entrega v10 não foi tocada.
+  - `Windows/AscensaoAoOlimpo.exe` (291 989 824 bytes, PCK embutido; sha256 `c1f1bd54…62e8ea`).
+  - `Linux/AscensaoAoOlimpo.x86_64` (256 211 568 bytes; sha256 `ae63b7e4…50f2c8`).
+  - A exportação direto na pasta montada passa de 3 min. Por isso exporto no disco da VM (`~/build`) e copio depois; as cópias foram conferidas byte a byte.
+- **Como foi validada (fora da pasta do projeto, em `~/build/run`):**
+  - O binário Linux de release abre e roda 25 s sem erro. Só aparece o aviso de ALSA: a VM não tem placa de som.
+  - O template de release ignora `-s`. Por isso a campanha roda o **pacote exportado** pela Godot 4.7.2 (`--main-pack`) com `ferramentas/campanha.gd`, a partir de um save vazio.
+  - Rodei a campanha contra o PCK do `.exe` do Windows e contra o binário Linux.
+- **Campanha contínua, do Novo Jogo até um final** (`ferramentas/campanha.gd`):
+  - Menu → Novo jogo → Fácil, só com Enter, com o foco certo em cada botão.
+  - Sequência sem interrupção: Prólogo → Jardim → Galeria → Santuário → Portões → Antecâmara → Ares → Arquivos → Estige → Hades → Ruínas Alagadas → Travessia → Poseidon → Fundações → Pontes → Subida → Zeus → epílogo.
+  - Final **Romper**: K seleciona, K de novo, carga de 2,0 s, cartela.
+  - Em seguida, Menu → **Rever o final** reproduz Romper.
+  - **26 cenas num único processo, 279 s de jogo**, tanto com o PCK do `.exe` quanto com o binário Linux.
+  - Log: `_revisao/build_bf590ff/campanha_windows_pck.log` e `campanha_linux.log`.
+- **O outro final pelo save anterior à escolha:**
+  - O save foi copiado no momento em que o epílogo chegou à escolha: cena = epílogo, ramo vazio, jornada false.
+  - Depois de Romper, esse save foi recolocado e recarregado → Continuar → o epílogo abriu **direto na escolha** (página 8), com o Raio disponível.
+  - Entregar → confirmação (ramo ainda vazio) → Entregar → cartela.
+  - Menu com o fundo do desfecho → **Rever o final reproduz Entregar**.
+  - Save final no disco: `ramo_final=entregar`, `jornada_concluida=true`, `fase_essencia=5`.
+- **Artes:** a mesma campanha rodou com tela (xvfb, 1280×720) em 3 execuções. Cada execução encerra no começo de uma cena e a seguinte retoma pelo menu → Continuar.
+  - Todas as cenas aparecem com as artes certas. Nenhum sprite visível ficou sem textura em nenhuma cena.
+  - Prancha: `_revisao/build_bf590ff/campanha_capturas.jpg`.
+  - De bônus, uma execução foi interrompida depois do painel de Zeus e retomou **no salão já quebrado** (sem nova concessão), caiu pela fenda e seguiu.
+- **Áudio:**
+  - Em todas as cenas a música certa foi pedida e carregou do pacote (`stream=true`): menu, afrodite, ares, hades, poseidon, zeus, batalha_zeus, encerramento.
+  - Gravação da mistura pela build (menu → Santuário, `audio_menu_ate_santuario.mp4`): som contínuo, média de −26 a −14 dB.
+- **Saves:** gravados e relidos pela build a cada cena (Continuar em 3 pontos diferentes); ramo e jornada conferidos no arquivo; as opções do Pedro foram restauradas no fim.
+- **Assistência da campanha:**
+  - O herói fica invulnerável.
+  - Inimigos comuns e o mecanismo da antecâmara caem por dano direto, e os chefes recebem um golpe de 50 que leva à rendição.
+  - A corrente do Estige parte e a onda da praia é atravessada por chamada direta; os espelhos da Galeria giram por chamada direta.
+  - Todo o resto vai por teclas: andar, pulos, Salto da Maré, Bênção no vigia, examinar, falas, golpe final por toque novo, alavanca, ruínas, fenda, escolha, confirmação e menu.
+  - Cada mecânica assistida já passa no runner só por teclas.
+- **Problemas que ainda afetam a entrega:**
+  1. **O `.exe` não pôde ser aberto nesta VM** (não há Windows nem Wine). O conteúdo do PCK embutido foi validado; falta abrir o `.exe` no Windows: janela, som real, controle e pasta de save do Windows.
+  2. **Portal do Santuário (pequeno):** o portal de Ares cai em x≈1035. Se o herói estiver parado ali, perto da parede direita (x≈1074, onde ele termina a luta), entrar não dispara: a área só reage a quem **entra** nela. É preciso dar um passo para fora e voltar. Correção sugerida: disparar também se o herói já estiver dentro quando o portal libera. Não corrigi sem aprovação.
+  3. **Áudio:** na luta do Santuário o pico da mistura chega a 0 dBFS (há risco de estourar quando vários efeitos tocam juntos). Não é audível como erro na gravação, mas vale um limitador no barramento Master.
+  4. A Godot avisa sobre recursos e objetos ainda em memória ao sair. Isso acontece só porque o roteiro de teste encerra o jogo no meio de uma cena.
+- Pendentes: aprovação da build pelo Pedro; push e ZIP depois disso.
