@@ -22,11 +22,23 @@ func _ready() -> void:
 	for b in ["Musica", "Efeitos"]:
 		if AudioServer.get_bus_index(b) == -1:
 			AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	_montar_dinamica()
 	for i in 12:
 		var p := AudioStreamPlayer.new(); p.bus = "Efeitos"; add_child(p); _pool.append(p)
 	for i in 2:
 		var p := AudioStreamPlayer.new(); p.bus = "Musica"; p.volume_db = -80; add_child(p); _m.append(p)
 	_carregar_opcoes(); _aplicar_volumes()
+
+## Mixagem (medida em 30/11 na luta de Afrodite, testes/medir_audio_afrodite.gd): golpes, impactos e avisos juntos
+## somavam acima de 0 dBFS (saturação já na luta comum). Os efeitos tocam EFEITOS_DB abaixo do que cada chamada pede
+## (a relação entre eles não muda) e a saída geral passa por um limitador com teto de −1 dBFS. A música e as falas
+## ficam como estavam.
+const EFEITOS_DB := -3.0
+const TETO_DB := -1.0
+func _montar_dinamica() -> void:
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var l := AudioEffectHardLimiter.new(); l.ceiling_db = TETO_DB; l.pre_gain_db = 0.0; l.release = 0.1
+		AudioServer.add_bus_effect(0, l)
 
 func tocar(nome: String, volume_db: float = 0.0, variacao: float = 0.06) -> void:
 	var s := _stream(PASTA_SFX % nome)
@@ -35,7 +47,7 @@ func tocar(nome: String, volume_db: float = 0.0, variacao: float = 0.06) -> void
 	for q in _pool:
 		if not q.playing: p = q; break
 	if p == null: p = _pool[0]
-	p.stream = s; p.volume_db = volume_db; p.pitch_scale = 1.0 + randf_range(-variacao, variacao); p.play()
+	p.stream = s; p.volume_db = volume_db + EFEITOS_DB; p.pitch_scale = 1.0 + randf_range(-variacao, variacao); p.play()
 
 func musica(nome: String, transicao: float = 1.5) -> void:
 	if nome == _musica_nome: return

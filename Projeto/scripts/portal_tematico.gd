@@ -28,6 +28,7 @@ var _larg := 0.0                            # largura da moldura na tela
 var _caindo := false
 var _poeira: Array = []                     # [pos, vel, vida, raio]
 var _marca := 0.0                           # brasa no chão onde o portão cravou
+var entradas: int = 0                       # quantas vezes `entrou` foi emitido (no máximo 1; testes)
 var _raio := 0.0                            # Zeus: o raio que acompanha a queda
 var _nevoa: Array = []                      # Hades: névoa na base [x, y, raio, fase]
 var _luz := 1.0                             # 0 símbolo apagado → 1 desperto
@@ -80,7 +81,7 @@ func _ready() -> void:
 	_emb.position = Vector2(0, -tam.y + tam.y * enc.x); add_child(_emb)
 	_area = Area2D.new(); _area.collision_layer = 0; _area.collision_mask = 2; add_child(_area)
 	var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(_vao.size.x * 0.6, _vao.size.y); c.shape = r; c.position = _vao.get_center(); _area.add_child(c)
-	_area.body_entered.connect(func(b): if estado == Estado.LIBERADO and b.is_in_group(&"jogador"): entrou.emit())
+	_area.body_entered.connect(func(b): if estado == Estado.LIBERADO and b.is_in_group(&"jogador"): _entrar())
 	_larg = tam.x
 	if escondido: visible = false
 	if destino == "poseidon":  # cortina d'água: a água escorre sem parar
@@ -147,7 +148,18 @@ func abrir() -> void:
 	Audio.tocar("portal_abre", -2.0); Audio.tocar("escudo_bloqueio", -10.0, 0.0)
 	var tw := create_tween()
 	tw.tween_property(self, "_abre", 1.0, tempo_abrir).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_callback(func(): estado = Estado.LIBERADO; liberou.emit())
+	tw.tween_callback(_liberar)
+
+## Fim da abertura: quem já espera dentro do vão também entra (body_entered só avisa quem entra depois).
+func _liberar() -> void:
+	estado = Estado.LIBERADO; liberou.emit()
+	for b in _area.get_overlapping_bodies():
+		if b.is_in_group(&"jogador"): _entrar(); return
+
+## A travessia acontece uma única vez, venha do sinal de entrada ou de quem já estava dentro.
+func _entrar() -> void:
+	if entradas > 0: return
+	entradas += 1; entrou.emit()
 
 func _process(dt: float) -> void:
 	_t += dt; _raio = maxf(_raio - dt * 3.0, 0.0)
