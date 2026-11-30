@@ -1095,3 +1095,38 @@ Roteiro aprovado por Pedro em 29/11 (22:58), com as decisões dele: preço "o pr
   3. **Áudio:** na luta do Santuário o pico da mistura chega a 0 dBFS (há risco de estourar quando vários efeitos tocam juntos). Não é audível como erro na gravação, mas vale um limitador no barramento Master.
   4. A Godot avisa sobre recursos e objetos ainda em memória ao sair. Isso acontece só porque o roteiro de teste encerra o jogo no meio de uma cena.
 - Pendentes: aprovação da build pelo Pedro; push e ZIP depois disso.
+
+## Portal do Santuário, mixagem da luta de Afrodite e nova build (30/11, commit `243a050`; aguardando aprovação antes do push e do ZIP)
+- **Portal (`scripts/portal_tematico.gd`):**
+  - Ao fim da abertura (`_liberar`), o portal confere quem já está dentro do vão (`get_overlapping_bodies`). Se o herói estiver lá, ele atravessa sem precisar sair e entrar de novo.
+  - A travessia passa por `_entrar()`, que conta `entradas` e só emite `entrou` uma vez, venha do sinal de entrada ou do herói que já esperava.
+  - A arena continua com a sua guarda (`resultado = "saindo"`).
+  - Vale para todos os portais temáticos.
+- **Teste `testes/teste_portal_santuario.gd`** (só por teclas depois do golpe de 50; 6 entradas novas no runner, 30 e 60 FPS):
+  - **dentro:** o herói vai ao vão antes de abrir e espera parado. No fim da abertura está no vão (x 1030–1038, portal em 1035) e atravessa.
+  - **depois:** o herói espera longe (x 695) até abrir por completo +1 s e então entra.
+  - **sai:** está no vão quando a abertura começa, sai antes do fim e volta depois.
+  - Nos três casos: `entrou` 1×, uma saída pela arena e Portões de Ares carregados **1×** (2 s depois a cena não recarrega).
+  - Antes da correção, no `main` `bf590ff`, o caso **dentro** ficava parado no Santuário até o tempo esgotar.
+- **Mixagem (`scripts/audio.gd`), medida com `testes/medir_audio_afrodite.gd`:**
+  - A medição grava a mistura pelo movie writer, com as opções de volume padrão.
+  - Trechos medidos: conversa com música, luta real, 6 efeitos de combate no mesmo quadro (3×), rendição, golpe final, espelhos partindo e painel.
+  - **Antes:** a luta comum já saturava: pico 0 dBFS, 82 amostras cortadas e RMS −15 dB. No pior caso: 2 640 amostras cortadas e RMS −9,5 dB. A conversa com música ficava em −23,5 dB RMS (pico −7,5). Os golpes ficavam ~8 dB acima das falas e da música, sem margem.
+  - **Ajuste:** efeitos −3 dB em `tocar()` (`EFEITOS_DB`; a relação entre os efeitos não muda) e limitador no Master com teto de −1 dBFS (`AudioEffectHardLimiter`).
+  - Um compressor no barramento de efeitos foi testado e descartado: abafava em 11–14 dB os eventos isolados (vitória, golpe final).
+  - **Depois:** nenhuma amostra cortada em nenhum trecho. Picos: luta −1,0, pior caso −1,0 (o limitador segura), espelhos −2,3, painel −3,6. RMS da luta −17 dB, cerca de 6 dB acima da conversa com música (que não mudou: −23,5 / pico −7,5). Os avisos continuam acima da música.
+  - Os sons das falas (`ui_navegar`, sussurro da voz) também descem 3 dB. Continuam claros sobre a música, que não mudou.
+- **Regressão completa:** as **181 entradas PASSAM**.
+- **Nova build** (commit `243a050`), em `Entrega/revisao_243a050/Windows/AscensaoAoOlimpo.exe`:
+  - 291 990 384 bytes;
+  - **sha256 `3c1dd14803f222da6c0617c74927682765a3340da9d5fc8616d6edcb25e17b1c`**;
+  - cópia conferida byte a byte.
+  - Exportada no disco da VM e copiada (exportar direto na pasta montada passa de 3 min).
+  - O `main` continua em `bf590ff`; o avanço para `243a050` fica junto com o push.
+- **Conferência no `.exe` do Windows:** a VM não roda `.exe`. Rodei o **pacote embutido no próprio `.exe`** (`--main-pack AscensaoAoOlimpo.exe`) fora da pasta do projeto:
+  - `teste_portal_santuario` dentro/depois/sai a 30 e 60 FPS: os mesmos resultados acima (entradas 1, saída 1, Portões 1×).
+  - Gravação com tela e som da vitória de Afrodite até os Portões, caso **dentro** (`_revisao/build_243a050/exe_vitoria_afrodite_portoes.mp4`, 40,9 s; quadros em `exe_quadros.jpg`). Mostra luta, rendição, espelhos partindo, painel, mapa, portal caindo no herói, travessia sem andar e chegada aos Portões.
+  - Áudio dessa gravação: pico −1,8 dBFS, 0 amostras cortadas.
+  - Campanha completa contra o mesmo `.exe`: 26 cenas, os dois finais e "Rever o final" de cada um (`campanha_exe.log`).
+  - **Falta só abrir o `.exe` no Windows** (janela, dispositivo de som real, controle, pasta de save do Windows). Não usei a tela do Pedro.
+- Pendentes: aprovação; avanço do `main` para `243a050`; push e ZIP.
