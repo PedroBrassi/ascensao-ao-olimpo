@@ -949,7 +949,7 @@ Roteiro aprovado pelo Pedro, com o preço "Perdeu: o próprio fôlego" (Históri
   - Zeus: 1º raio esquivado e contra-ataque; fúria (levada pelo script a meia vida); sequência dupla com esquiva das duas marcas; contra-ataque na abertura.
 - Pendentes: aprovação desta rodada, escolha do portal, `main`, push e ZIP.
 
-## Portal do Olimpo: arco s31 com grade dourada (29/11, a partir de `f820e3e`; aprovado por Pedro: arco s31)
+## Portal do Olimpo: arco s31 com grade dourada (29/11, commit `7987562`, a partir de `f820e3e`; aprovado por Pedro: arco s31)
 
 - **Arte (`ferramentas/cenarios/portal_olimpo_camadas.py`):**
   - Parte da arte aprovada `zeus_v005_portal_olimpo_arco_s31`. Recorta o fundo verde ligado às bordas por busca em largura; o interior do vão não é tocado (o recorte por cor antigo deixava a peça translúcida e rosada).
