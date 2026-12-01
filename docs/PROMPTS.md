@@ -2,6 +2,24 @@
 
 Toda criação (IA de imagem, Tripo, render, áudio) entra aqui: data, ferramenta, prompt/config e saída.
 
+> **Caminhos finais (publicação, 01/12/2026).** As entradas abaixo citam os caminhos da época.
+> - **O que está no jogo:** a cópia aprovada está no Drive, em `aprovado/` de cada pasta:
+>   - `03_cenarios/fase_0X_*/aprovado`, `03_cenarios/portais/aprovado`, `03_cenarios/modelos_3d/aprovado`;
+>   - `04_interface/aprovado`, `05_audio/aprovado`;
+>   - `07_documentos/historia_ilustracoes/aprovado`;
+>   - `02_personagens/fase_04_poseidon/aprovado/sprites_poseidon_reforma2`;
+>   - a cópia inteira de `Projeto/assets` está em `06_prontos_para_o_jogo`.
+> - **Arquivados:**
+>   - `Drive/06_prontos_para_o_jogo/...` de antes de 01/12 está em `Drive/_arquivo/06_prontos_ate_29-11/...`;
+>   - `02_personagens/_previas` foi para `02_personagens/_arquivo/_previas`;
+>   - `03_cenarios/v004_estige_poseidon_zeus` e `v005_travessia_subida` foram para `03_cenarios/_arquivo/`.
+> - **Imagens que saíram de `Projeto/assets`** e são usadas como referência:
+>   - camadas antigas `area03_*`, `area06_L1/L3`, `area07_L3`;
+>   - `arquivos_fundo`, `entrada_frente`, `piso_arena`, `arco*`;
+>   - epílogos `e1`–`e5` originais.
+>   - Todas estão em `producao/originais/assets/<mesmo caminho>`.
+> - **Validação v12–v14:** `Drive/08_validacao/v12`, `v13`, `v14` e `publicacao_github`.
+
 ## Tripo3D — modelos (criados pelo grupo antes de 23/11)
 | Data | Ativo | Prompt / origem | ID Tripo |
 | --- | --- | --- | --- |
@@ -259,7 +277,7 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
     - braçadeira = 0,13 × altura;
     - `ACESS_LADO=Right`.
   - Espada de Hades: `--arma reforma_espada_hades_v001.glb --pivo 0.5,0.5,0.1 --eixo z`.
-  - Sprites: `assets/characters/protagonista_hades/` (7 animações, `Drive/06_prontos_para_o_jogo/personagens/protagonista_hades/v001`).
+  - Sprites: `assets/characters/protagonista_hades/` (7 animações, `Drive/_arquivo/06_prontos_ate_29-11/personagens/protagonista_hades/v001`).
   - Poseidon com o tridente novo: mesmo rig, mais `--arma reforma_tridente_v001.glb --pivo 0.3 --eixo pca --arma_tam 1.0 --arma_ang_extra -10`.
     - Poses de `poses_poseidon.py`: guarda e onda a 384 px (zoom 1,95), tridente a 448 px (zoom 2,275).
     - Sprites: `assets/characters/poseidon_reforma/`.

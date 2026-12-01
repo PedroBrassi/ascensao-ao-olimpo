@@ -5,7 +5,7 @@
   (encontro com Espinheiro, combate, checkpoint, salvamento, menu e pausa). As pastas `_testes/` ficam como histórico.
 - **Ferramentas:** Godot 4.7.2-stable (GL Compatibility); Blender 5.2 LTS.
 - **Pipeline de arte 3D:** modelos e rig/animação gerados no Tripo3D (studio.tripo3d.ai) → exportação
-  → renderização de sprites no Blender (câmera ortográfica fixa) → `Drive/06_prontos_para_o_jogo`.
+  → renderização de sprites no Blender (câmera ortográfica fixa) → pacotes em `Drive/02_personagens/pacotes` (até 29/11: `Drive/06_prontos_para_o_jogo`, hoje `Drive/_arquivo/06_prontos_ate_29-11`); a cópia do que está no jogo fica em `Drive/06_prontos_para_o_jogo`.
 - **Geração 2D auxiliar:** ComfyUI + Flux 3 Klein (cenários, retratos, interface) e CG_Dev/Wan2.2 (idle).
 - **Fluxo de trabalho:** uma etapa por vez, com aprovação do Pedro antes da seguinte.
 - **Pendentes do guia (D1–D8):** áreas por fase, saúde × vidas e tamanho dos quadros — a confirmar.

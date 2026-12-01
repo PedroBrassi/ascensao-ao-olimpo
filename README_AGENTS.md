@@ -1,7 +1,16 @@
 # README_AGENTS — como continuar este projeto com qualquer IA
 
 > Leia este arquivo inteiro antes de mexer em qualquer coisa. Atualize-o ao fim de cada etapa.
-> Última atualização: 23/11/2026 15h (Claude, sessão de automação).
+> Última atualização: 01/12/2026 (Claude, publicação no GitHub; ver a última seção). Visão geral para humanos: `README.md` e `docs/`.
+>
+> **Caminhos desde a publicação (01/12):** as seções antigas citam caminhos que mudaram.
+> - `Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN` e `.../cenarios/<fase>/v001` foram arquivados em `Drive/_arquivo/06_prontos_ate_29-11/`. O `Drive/06_prontos_para_o_jogo/` atual é a cópia exata de `Projeto/assets`.
+> - Pacotes novos de sprites vão para `Drive/02_personagens/pacotes/<nome>/<versão>`.
+> - `Drive/02_personagens/_previas` foi para `Drive/02_personagens/_arquivo/_previas`.
+> - `Drive/03_cenarios/v004_*` e `v005_*` foram para `Drive/03_cenarios/_arquivo/`.
+> - A arte-fonte que saiu do jogo está em `producao/originais/assets/<mesmo caminho>`: `assets/cenario/ares/{area03_L1–L3,arquivos_fundo,entrada_frente,piso_arena}`, `hades/area06_L1/L3`, `poseidon/area07_L3`, `afrodite/arco*` e `historia/e1–e5` originais.
+> - Removidos do jogo: os objetos 2D antigos (`assets/cenario/objetos/`, `plataformas/`, `hades/lateral_plat_*`, `fundos/jardim_composto.jpg`), `characters/poseidon` e `poseidon_reforma` e `REFORMA_TRIDENTE`, `shaders/portal_interior`, `visual.tscn` e `COMPLETE`.
+> - `requirements.txt` agora é `ferramentas/requirements.txt`.
 
 ## 1. O projeto
 - **Jogo:** "Ascensão ao Olimpo" — plataforma 2D na **Godot 4.7.2** (GL Compatibility), 5 fases: Afrodite, Ares, Hades, Poseidon, Zeus.
@@ -26,8 +35,12 @@
 | `ascensao-ao-olimpo/ferramentas/sprites` | Pipeline Tripo → sprites (`render_sprites.py`, `pack_godot.py`) |
 | `ascensao-ao-olimpo/docs` | Decisões e `PROMPTS.md` |
 | `Drive/02_personagens/<fase>/<nome>/tripo/vNNN` | GLBs do Tripo (modelo riggado + arma) |
-| `Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN` | **Pacotes Godot prontos** (quadros, `personagem.tres`, `visual.tscn`, `sheet.png`, `preview.gif`, `COMPLETE`) |
-| `Drive/03_cenarios/fase_01_afrodite` | Cenário de Afrodite (único pronto) |
+| `Drive/02_personagens/pacotes/<nome>/vNNN` | Pacotes Godot gerados por `pack_godot.py` (até 29/11: `Drive/_arquivo/06_prontos_ate_29-11/personagens/`) |
+| `Drive/06_prontos_para_o_jogo` | Cópia exata de `Projeto/assets` da entrega v14 |
+| `Drive/*/aprovado/` | O que está no jogo, por tipo (cenários por fase, portais, modelos 3D, áudio, interface, ilustrações, Poseidon); regra em `Drive/README_ORGANIZACAO.md` |
+| `Drive/09_entrega_v14` | ZIPs entregues, `SHA256SUMS.txt`, `BUILD.txt`, `LEIA-ME.txt` |
+| `ascensao-ao-olimpo/producao/originais` | Arte-fonte que as ferramentas leem e o jogo não usa |
+| `Drive/03_cenarios/fase_XX/aprovado` | Cenários finais de cada fase |
 | `Drive/_doc_base_` | `Pre_Projeto.pdf`, `Historia_Completa.pdf` (fonte de verdade da história) |
 | `guia_ascensao_ao_olimpo` | Guia por etapas (01–14) + planilhas `99_planilhas/*.csv` |
 | `CG_Dev` | Pipeline 2D antigo (Wan2.2); só usar se inimigos forem 2D |
@@ -43,7 +56,7 @@
    - Câmera ortográfica lateral, 256×256, 12 fps, PNG RGBA, pés a 16 px da base; deslocamento horizontal do quadril anulado.
    - Arma: encaixada no punho (eixo dos nós dos dedos), mão direita fechada; `--pivo fx,fy,fz` e `--eixo` para armas sem cabo na origem; `--arma_ang_extra` inclina.
    - Animações `defeat*`: a arma solta da mão e cai ao lado do corpo.
-3. **Pacote:** `python -I pack_godot.py render/<nome> Drive/06_prontos_para_o_jogo/personagens/<nome>/vNNN res://assets/characters/<nome> idle:parado,walk:andar,...`
+3. **Pacote:** `python -I pack_godot.py render/<nome> Drive/02_personagens/pacotes/<nome>/vNNN res://assets/characters/<nome> idle:parado,walk:andar,...`
 4. **Validar** na Godot sem janela (carregar `personagem.tres` e `visual.tscn`).
 Configuração de cada personagem: `ferramentas/sprites/personagens.sh <nome> [anims]` (renderiza e empacota direto no Drive). Veja também `docs/PROMPTS.md`.
 5. Dicas: armas com o cabo inclinado dentro do arquivo (machado do Hades, tridente do Poseidon) → `--eixo pca --pivo <fração>` (detecta o cabo por PCA; empunhadura no centro real do cabo); o punho é o centro da malha da mão (vértices dos ossos da mão). Modelo virado de costas → `--yaw 0` (Poseidon); a predefinição "derrota" do Tripo não cai — usar **derrota_02**; aplicar predefinições uma por vez, esperando ~10 s; abrir a exportação noutra aba para não interromper um rig em andamento.
@@ -796,7 +809,7 @@ Pedido do Pedro (15:58): aprovou a luta; implementar o desfecho com as 5 decisõ
   - Comparativo na câmera do jogo: `Drive/08_validacao/reforma_v001/comparativo_tridente_jogo.jpg`.
 
 - **Tridente v002 como padrão (29/11, commit `2926663`, a partir de `57402e0`):**
-  - `chefe.gd` usa `poseidon_reforma2` para Poseidon sem nenhuma variável. `REFORMA_TRIDENTE=0` (original) e `=1` (v001) ficam só para comparação.
+  - `chefe.gd` usa `poseidon_reforma2` para Poseidon sem nenhuma variável. `REFORMA_TRIDENTE=0` (original) e `=1` (v001) ficaram só para comparação até a publicação (01/12), quando as duas pastas e a variável saíram.
   - Preservados:
     - empunhadura (mesmos quadros aprovados);
     - alcance da estocada (área até 185 px = pontas em 185 px);
@@ -1382,3 +1395,84 @@ Novo jogo no Médio a partir de um save na área 09 (ou Continuar até a arena d
   - Prancha: `_revisao/entrega_v14/abertura_v14.jpg`.
 - **Pacotes anteriores preservados:** ZIPs v1–v11 e as pastas `AscensaoAoOlimpo_Windows/` e `AscensaoAoOlimpo_Linux/` intactos. Os SHA-256 dos ZIPs v11 conferem com o registro da v11.
 - **Push:** não feito. Pela regra desta entrega, o push só acontece depois que as duas builds passarem, e o teste nativo do Windows está pendente.
+
+
+## Publicação no GitHub (01/12, branch `publicacao-github` a partir de `main` = `33a520d`; aguardando aprovação antes do `main`, do push e de trocar ZIPs)
+
+### Limpeza aprovada pelo Pedro (um commit por grupo)
+
+| Grupo | Commit | O que mudou |
+|---|---|---|
+| A | `71f1adc` | Remove a arte 2D sem uso: objetos antigos da Afrodite (portal, ponto de controle, espelho, receptores), `hades/lateral_plat_0..2`, `plataformas/piso_centro`, `fundos/jardim_composto.jpg` e `shaders/portal_interior.gdshader`. A textura `espelho_galeria_…_v009_basecolor.jpg` **ficou**: o importador glTF a extrai (`embedded_image_handling=1`) e o material do espelho a usa. A auditoria a tinha marcado como sem uso por engano |
+| B | `dc3bead` | 16 imagens que o jogo não carrega, mas que as ferramentas leem, foram para `producao/originais/assets/<mesmo caminho>`, fora de `Projeto/` (o Godot não importa nem exporta). `hades_trono_v002.py`, `entrada_ares_v002.py` e `jardim_objetos_v004.py` leem e gravam lá |
+| C | `5af4514` | Remove `characters/poseidon` e `poseidon_reforma` (~28 MB). `chefe.gd` carrega sempre `poseidon_reforma2` e não lê mais `REFORMA_TRIDENTE`. Nenhum teste usava a variável |
+| D | `a102405` | Remove `characters/*/COMPLETE` e `visual.tscn` (saídas do `pack_godot.py`). Os `manifest.json` ficam |
+| E | `c97d25b` | Remove `Projeto/--verbose/`, dois `.uid` e três `.import` órfãos |
+| G | `3f44dd6` | `abrir_editor.bat` e `jogar.bat` procuram `GODOT`, depois o `PATH`, depois o caminho antigo. `requirements.txt` (UTF-16) vira `ferramentas/requirements.txt` em UTF-8, com Pillow, numpy e fake-bpy-module. Os `.bat` não foram executados no Windows nesta rodada |
+| H | `69f4b8e` | Rastreia os 16 `.gd.uid` dos testes e capturas que estavam fora do Git |
+| I | `a3b4551`, `fa37d26` | `.gitignore`: `/_revisao/`, `/exportacao/`, `*.log`, `*.tmp`. Presets: o `exclude_filter` exclui `entrada_ceu.png` e `interface/botao.png` (só testes); o `include_filter` inclui `assets/fontes/OFL_*.txt` (a licença acompanha a fonte); o destino passa a ser `../exportacao/<sistema>/` |
+| — | `0ba76e3` | Ferramentas com os destinos do Drive reorganizado (`personagens.sh`, `sprites/README.md`, `processar_camadas.py`) |
+
+### Validação numa cópia limpa
+
+O repositório foi clonado (`git clone --branch publicacao-github`) num disco local e a importação foi feita do zero.
+
+- **Importação:** `--headless --import` levou 1 min 42 s, sem erros.
+- **Regressão:** 191/191 PASSAM, em 5 lotes (0–8, 8–50, 50–110, 110–150, 150–191), com `XDG_DATA_HOME` isolado.
+- **Exports da cópia limpa** (já com as licenças OFL):
+
+  | Sistema | Tamanho | Diferença para a v14 | SHA-256 |
+  |---|---|---|---|
+  | Linux | 236 167 856 bytes | −30 MB | `89c0e34a…` |
+  | Windows | 271 946 112 bytes | −30 MB | `01976434…` |
+
+  São builds de validação, não substituem os ZIPs. Os hashes completos estão em `_revisao/publicacao/validacao/sha256_export_limpo.txt`.
+- **Conteúdo do pacote:** listado com `listar_pck.gd` (`--main-pack`). As listas do Windows e do Linux são iguais, com 4 762 entradas.
+  - Todos os arquivos rastreados de `Projeto/` estão no pacote (direto ou como `.import`/`.remap`), menos `testes/` e os dois assets só de teste. `project.godot` vira `project.binary`.
+  - Nada de `res://testes`, de `producao`, de `characters/poseidon/`, de `poseidon_reforma/` ou de `objetos/`.
+  - As licenças OFL estão incluídas.
+- **Build Linux da cópia limpa** (binário do editor + `--main-pack`, script `teste_publicacao.gd`, cada caso com seu save isolado):
+
+  | Caso | Resultado |
+  |---|---|
+  | Novo jogo | Dificuldade Médio → abertura (a1, a2, a3, a4) → Jardim com o herói (`dificuldade=1`) |
+  | Save antigo concluído sem `ramo_final` | Menu "Rever o final" → a escolha volta → Romper (carga segurando K) → e3_romper_v14, e4_reconstruir_v14 → menu "Rever o final", com a folha do desfecho; salvo `[true, romper]` |
+  | Save parado na escolha (`ramo_final=""`) | Continuar → Entregar com confirmação → e5_entregar_v14 → menu "Rever o final"; salvo `[true, entregar]` |
+  | Rever o final (`romper` e `entregar`) | Menu com `menu_<ramo>` ao fundo → páginas do desfecho certo → volta ao menu |
+  | Continuar com o save antigo do Pedro (versão 1, sem dificuldade) | `teste_build.gd`, no Linux e no Windows (`--main-pack` no `.exe`): foco em Continuar, música do menu, Jardim, andou 224 px, pulou 116 px, atacou, pausa |
+
+- **Arquivos:** capturas, logs, scripts e folha de contato em `_revisao/publicacao/validacao/`, com cópia no Drive em `08_validacao/publicacao_github/`.
+
+### Drive reorganizado (aprovado à parte pelo Pedro)
+
+- **`aprovado/` em cada pasta:** cópia exata, conferida por MD5 arquivo a arquivo (2 772 arquivos, 0 diferenças), do que está no jogo:
+  - `02_personagens/fase_04_poseidon/aprovado/sprites_poseidon_reforma2`;
+  - `03_cenarios/fase_0X_*/aprovado` (com a arte v12–v14), `03_cenarios/portais/aprovado/<deus>` (com as folhas) e `03_cenarios/modelos_3d/aprovado` (os 5 `.glb` + textura);
+  - `04_interface/aprovado` (com as fontes);
+  - `05_audio/aprovado/{musica,sfx}` (com os 10 SFX que faltavam);
+  - `07_documentos/historia_ilustracoes/aprovado`.
+- **`06_prontos_para_o_jogo`:** agora é a cópia inteira de `Projeto/assets`, sem `.import`, com um `LEIA-ME.txt`.
+- **`08_validacao`:** ganhou `v12` (+ `antes`), `v13/{atril,enquadramentos}`, `v14/{v14,v14b,v14c,entrega}` e `publicacao_github`.
+- **`09_entrega_v14/`:** cópias dos dois ZIPs (os SHA-256 conferem com o registro: Windows `5535…3322`, Linux `da42…0ea3`), `SHA256SUMS.txt`, `BUILD.txt` (commit `5612f0a`, Godot, verificação) e `LEIA-ME.txt`. O ZIP do Windows foi registrado com o nome atual, `AscensaoAoOlimpo_Windows_v14_(FINAL).zip`.
+- **Arquivado** (movido, nada apagado): só o que estava no inventário.
+  - `06_prontos_para_o_jogo` antigo foi para `_arquivo/06_prontos_ate_29-11`;
+  - `02_personagens/_previas` foi para `02_personagens/_arquivo/`;
+  - `03_cenarios/v004_estige_poseidon_zeus` e `v005_travessia_subida` foram para `03_cenarios/_arquivo/`.
+- **Mantidos sem mover:**
+  - as alternativas de áudio em `05_audio/global/*/v00N`, porque o `aprovado/` já separa o final;
+  - as pastas `aprovados/` (pranchas até 29/11) de `03_cenarios/fase_02…05`, descritas no README.
+- **`README_ORGANIZACAO.md`:** reescrito, com a regra `aprovado/` × versões × `_arquivo/` e um espaço para o link do Google Drive.
+- **A conferir quando o Pedro enviar o link:** a cópia online do Drive.
+
+### Documentação
+
+- `README.md`: apresentação, premissa sem spoilers, capturas, controles, requisitos, como jogar no Windows e no Linux, como abrir o projeto, tabela de hashes, espaço para o link do Drive e créditos.
+- `docs/ESTRUTURA.md`, `JOGO.md`, `SISTEMAS.md`, `TESTES.md`, `ARTE_E_ASSETS.md`, `ENTREGA_E_MANUTENCAO.md` e `APRESENTACAO.md` (roteiro de 5–7 min).
+- `docs/imagens/` com 8 capturas: 6 da cópia limpa, em `--fixed-fps 30`, e 2 da build.
+
+### Pendências
+
+1. Teste nativo do `.exe` no Windows.
+2. Registro da partida humana de Zeus no Médio.
+3. Link do Google Drive.
+4. Integração ao `main`, push e eventual troca dos ZIPs: só com aprovação do Pedro.

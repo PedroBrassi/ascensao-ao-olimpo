@@ -58,6 +58,6 @@ Como é feito (sem desenhar à mão):
 1. Edição Flux por referência da imagem aprovada: "só o céu", "sem o céu e sem os objetos de borda" e "só os objetos de borda", com o resto pintado de uma **cor-chave sólida**.
 2. Cor-chave longe da paleta do deus: **verde** em Ares e Zeus, **magenta** em Hades e Poseidon (o rosa do Flux se confundia com o vermelho de Ares).
 3. `ferramentas/cenarios/recortar_magenta.py`: mede a cor-chave real na borda (o Flux nunca pinta o valor exato), alfa pela distância de cor, desmistura (fumaça e bordas semitransparentes ficam sem reflexo da cor-chave).
-4. `ferramentas/cenarios/processar_camadas.py`: recorta, redimensiona e copia para `Drive/03_cenarios/fase_XX/camadas/`, `Drive/06_prontos_para_o_jogo/cenarios/<fase>/v001/` e `Projeto/assets/cenario/<fase>/`, além de uma prévia composta por área.
+4. `ferramentas/cenarios/processar_camadas.py`: recorta, redimensiona e copia para `Drive/03_cenarios/fase_XX/camadas/`, `<pasta_versoes>/cenarios/<fase>/v001/` (até 29/11 era `Drive/06_prontos_para_o_jogo`, hoje em `Drive/_arquivo/06_prontos_ate_29-11`) e `Projeto/assets/cenario/<fase>/`, além de uma prévia composta por área.
 
 Na Godot (`scripts/arena_chefe.gd`): `fundos` (camadas de trás), `primeiro_plano` (L3), `piso`, e **paralaxe leve guiada pela posição do jogador** (`paralaxe` por camada, `paralaxe_frente`), porque a câmera é fixa; as camadas são ampliadas o suficiente para não mostrar borda. Sem `paralaxe`, o comportamento antigo (Afrodite) é mantido.
