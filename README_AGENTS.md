@@ -1354,3 +1354,31 @@ Novo jogo no Médio a partir de um save na área 09 (ou Continuar até a arena d
 - **Sem mudança:** os tempos de Zeus (varrida 1,0/0,22/1,3 s com aviso mínimo de 0,85 s no Difícil; descarga 1,05/0,3/1,5 s; raio e raio duplo como antes) e o ritmo do Estige (variação desligada).
 - O fast-forward do `main` leva os commits v12, v13, v14, v14b, v14c e este registro. Os dois `.uid` (`medir_audio_afrodite`, `teste_portal_santuario`) continuam fora.
 - Push e ZIP aguardam aprovação separada.
+
+## Entrega v14 (01/12; builds de `5612f0a`, o `main` aprovado)
+- **Commit usado nas duas builds:** `5612f0a5fe907e46eedb8ee4caa5a80a4da54e48`.
+  - Exportadas com a Godot 4.7.2 (templates 4.7.2.stable) a partir de uma cópia local do `Projeto` desse commit; exportar direto da pasta montada passava de 170 s.
+  - Depois do commit só este registro mudou.
+- **`Entrega/AscensaoAoOlimpo_Windows_v14.zip`** (228 319 881 bytes):
+  - sha256 `5535925523d9c9a6811b2a404bc50780408062de165770c386d3d3b0df813322`.
+  - `AscensaoAoOlimpo_Windows/AscensaoAoOlimpo.exe`: sha256 `a4038a0e8cfaaebf51998ab43b94c745c2e556a42714c790790d0daf655c5324`.
+  - `LEIA-ME.txt` com a seção "VERSÃO 14" (CRLF).
+- **`Entrega/AscensaoAoOlimpo_Linux_v14.zip`** (218 660 182 bytes):
+  - sha256 `da424e91e74991c29bb776c1c7a6f649e789961a39c2eb6e622112767bd10ea3`.
+  - `AscensaoAoOlimpo_Linux/AscensaoAoOlimpo.x86_64`: sha256 `6f35f81d040dd82096a4d35a54f3e8e818aecbcaa2945b850492deee561b4ea9`.
+  - Traz também `criar_atalho.sh`, `icone.png` e `LEIA-ME.txt` com a seção "VERSÃO 14".
+- **Conferência depois de extrair**, em pastas novas, a partir das cópias em `Entrega`:
+  - **SHA-256:** os executáveis extraídos são iguais aos exportados.
+  - **Linux, nativo:**
+    - `AscensaoAoOlimpo.x86_64` extraído com permissão de execução (`-rwxr-xr-x`, também o `criar_atalho.sh`).
+    - Rodou direto, com dados isolados (`XDG_DATA_HOME`) e o save antigo `save_zeus.json` de 24/11. Abriu no menu, com "Continuar" ativo, e saiu com código 0.
+    - Áudio gravado da execução nativa: média −24,0 dB, pico −7,5 dB.
+  - **Linux e Windows, pacote embutido:** cada um rodado com o binário do editor e `--main-pack` (o template de release ignora `-s`), script `_revisao/entrega_v14/teste_build.gd`. Nos dois:
+    - foco em Continuar e música do menu tocando;
+    - Continuar com o save de 24/11 → `area09_zeus.tscn`;
+    - controles pelo teclado: D andou 188 px, Espaço pulou 125 px, J atacou, Esc abriu a pausa;
+    - áudio gravado: média −22,0 dB; pico −3,6 dB no Linux e −1,1 dB no Windows.
+  - **Windows, nativo: PENDENTE.** A VM não executa `.exe`, e o agente não usa a tela do Pedro. Falta abrir o `.exe` extraído no Windows e conferir abertura, som, controles e Continuar com um save anterior.
+  - Prancha: `_revisao/entrega_v14/abertura_v14.jpg`.
+- **Pacotes anteriores preservados:** ZIPs v1–v11 e as pastas `AscensaoAoOlimpo_Windows/` e `AscensaoAoOlimpo_Linux/` intactos. Os SHA-256 dos ZIPs v11 conferem com o registro da v11.
+- **Push:** não feito. Pela regra desta entrega, o push só acontece depois que as duas builds passarem, e o teste nativo do Windows está pendente.
