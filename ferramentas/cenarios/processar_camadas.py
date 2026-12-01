@@ -1,10 +1,11 @@
 """Converte as saídas do ComfyUI (Ascensao_Camadas) em camadas prontas para o jogo.
 
-Uso: python processar_camadas.py <saida_comfy> <drive_03_cenarios> <drive_06_prontos> <projeto_godot>
+Uso: python processar_camadas.py <saida_comfy> <drive_03_cenarios> <pasta_versoes> <projeto_godot>
 - L1_ceu / L1_fundo: opaco, 1280x720.
 - L2_meio / L3_frente: chroma key recortado (recortar_magenta.py), 1280x720 RGBA.
 - <fase>_piso: recortado ao conteúdo, largura 1280.
-Destinos: Drive/03_cenarios/fase_XX/camadas/, Drive/06_prontos_para_o_jogo/cenarios/<fase>/v001/,
+Destinos: Drive/03_cenarios/fase_XX/camadas/, <pasta_versoes>/cenarios/<fase>/v001/ (use Drive/03_cenarios/_versoes;
+até 29/11 era Drive/06_prontos_para_o_jogo, hoje em Drive/_arquivo/06_prontos_ate_29-11),
 Projeto/assets/cenario/<fase>/ e uma prévia por área em Drive/03_cenarios/fase_XX/camadas/previa_<area>.jpg.
 """
 import sys, os, glob, shutil, subprocess

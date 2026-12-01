@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Configuração de render de cada personagem (fonte única). Uso:
 #   PY=python3.13-com-bpy DRIVE=".../Projeto - CG/Drive" ./personagens.sh <nome> [anims]
-# Saída: render/<nome>  →  depois pack_godot.py para Drive/06_prontos_para_o_jogo/personagens/<nome>/<versão>
+# Saída: render/<nome>  →  depois pack_godot.py para Drive/02_personagens/pacotes/<nome>/<versão>
+# (até 29/11 ia para Drive/06_prontos_para_o_jogo/personagens, hoje em Drive/_arquivo/06_prontos_ate_29-11;
+#  o 06_prontos_para_o_jogo atual é a cópia exata de Projeto/assets da entrega)
 set -e
 cd "$(dirname "$0")"
 P="$DRIVE/02_personagens"
@@ -64,5 +66,5 @@ anims = {d: {'quadros': len([f for f in os.listdir(os.path.join(out, d)) if f.en
          for d in sorted(os.listdir(out)) if os.path.isdir(os.path.join(out, d))}
 json.dump({'size': 256, 'fps': 12, 'pes_px': 16, 'anims': anims}, open(os.path.join(out, 'manifest.json'), 'w'), indent=2)
 PYEOF
-DEST="$DRIVE/06_prontos_para_o_jogo/personagens/$1/$VER"
+DEST="$DRIVE/02_personagens/pacotes/$1/$VER"
 rm -rf "$DEST"; "$PY" -I pack_godot.py "$OUT" "$DEST" "res://assets/characters/$1" "$PACK"
