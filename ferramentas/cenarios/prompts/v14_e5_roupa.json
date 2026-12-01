@@ -1,0 +1,44 @@
+[
+ {
+  "nome": "v14c_e5_roupa_s17",
+  "prefixo": "Ascensao_V14/v14c_e5_roupa_s17",
+  "seed": 17,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_e5_entregar_v14.jpg",
+   "ascensao_heroi_forma_poseidon.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "The exact same image as the first reference: identical framing, camera, giant, chains, rocks, lighting, essence streams, the kneeling hero in the same pose and the same place, the same face and hair. Change only the hero's clothes to match the second reference: a dark brown, almost black-brown tattered tunic that covers his chest and torso with a ragged hem, dark brown wraps, keeping the bronze skull-shaped pauldron on his shoulder, the bronze bracer and the bronze fin-shaped greave on the shin. No red or maroon cloth anywhere on him. The five colored streams still flow out of his chest through the tunic. Painterly dark-fantasy illustration, no text."
+ },
+ {
+  "nome": "v14c_e5_roupa_s43",
+  "prefixo": "Ascensao_V14/v14c_e5_roupa_s43",
+  "seed": 43,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_e5_entregar_v14.jpg",
+   "ascensao_heroi_forma_poseidon.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "The exact same image as the first reference: identical framing, camera, giant, chains, rocks, lighting, essence streams, the kneeling hero in the same pose and the same place, the same face and hair. Change only the hero's clothes to match the second reference: a dark brown, almost black-brown tattered tunic that covers his chest and torso with a ragged hem, dark brown wraps, keeping the bronze skull-shaped pauldron on his shoulder, the bronze bracer and the bronze fin-shaped greave on the shin. No red or maroon cloth anywhere on him. The five colored streams still flow out of his chest through the tunic. Painterly dark-fantasy illustration, no text."
+ },
+ {
+  "nome": "v14c_e5_roupa_s71",
+  "prefixo": "Ascensao_V14/v14c_e5_roupa_s71",
+  "seed": 71,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_e5_entregar_v14.jpg",
+   "ascensao_heroi_forma_poseidon.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "The exact same image as the first reference: identical framing, camera, giant, chains, rocks, lighting, essence streams, the kneeling hero in the same pose and the same place, the same face and hair. Change only the hero's clothes to match the second reference: a dark brown, almost black-brown tattered tunic that covers his chest and torso with a ragged hem, dark brown wraps, keeping the bronze skull-shaped pauldron on his shoulder, the bronze bracer and the bronze fin-shaped greave on the shin. No red or maroon cloth anywhere on him. The five colored streams still flow out of his chest through the tunic. Painterly dark-fantasy illustration, no text."
+ }
+]

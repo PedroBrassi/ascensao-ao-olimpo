@@ -180,7 +180,10 @@ func _montar_animacoes() -> void:
 
 ## Duração da fase i (0 preparação, 1 golpe, 2 recuperação) do ataque atual.
 func _dur(i: int) -> float:
-	if tempos_ataque.has(atual): return float(tempos_ataque[atual][i]) * float(_fator_tempo[i])
+	if tempos_ataque.has(atual):
+		var v: float = float(tempos_ataque[atual][i]) * float(_fator_tempo[i])
+		if i == 0 and atual == "varrida": v = maxf(v, VARRIDA_AVISO_MIN)   # recuar 130 px leva ~0,5 s: o Difícil não encurta abaixo disso + reação
+		return v
 	return [preparacao, duracao_golpe, recuperacao][i]
 
 func _tem(nome: String) -> bool: return sprite.sprite_frames.has_animation(nome) and poses_extras.has(nome)
@@ -988,6 +991,7 @@ func _zeus_cajado() -> void:
 ## --- Zeus: varrida e descarga ---
 const ZEUS_OMBRO := Vector2(6, -150)
 const VARRIDA_R := 128.0
+const VARRIDA_AVISO_MIN := 0.85
 const VARRIDA_A0 := -2.3   # cajado erguido atrás da cabeça (ângulo a partir da frente)
 const VARRIDA_A1 := 0.55   # cajado à frente, perto do chão
 

@@ -1315,3 +1315,35 @@ Os "dois anexos" citados no pedido não chegaram. Usei como referência as captu
 - **Revisão:** `_revisao/v14b/epilogo_continuidade_comparativo.jpg` (na moldura real), `clip_epilogo_romper.mp4`.
 ### Validação
 - Regressão completa: 191 casos passando (188 + 3 do combate de Zeus). Os lotes de Zeus foram repetidos depois das expectativas novas da barra.
+
+## v14c: fechamento da revisão (01/12, branch `revisao-v14` a partir de `3c0798c`; aguardando aprovação)
+### Alterações
+- **Entregar** (`e5_entregar_v14.jpg`): o pano vinho e ferrugem do herói (faixa e saiote) virou o marrom-escuro da túnica da forma jogável. A recolorização é feita só da cintura para baixo, fora das mãos e só nos tons de pano (`ferramentas/cenarios/e5_roupa_marrom.py`), e mantém o enquadramento com o herói acima da caixa de texto.
+  - Tentei antes uma edição no ComfyUI (`prompts/v14_e5_roupa.json`), descartada: o modelo vestiu o gigante e deixou o herói como estava.
+  - Antes e depois: `_revisao/v14c/e5_cor_antes_depois.jpg`.
+- **Varrida no Difícil:** o aviso não encurta abaixo de 0,85 s (`VARRIDA_AVISO_MIN` em `chefe.gd`). O motivo é a conta de tempo: recuar 130 px leva cerca de 0,5 s, e com os 0,7 s do fator de dificuldade sobrava uma folga de 0,02 s depois de 0,2 s de reação. Médio sem mudança (1,0 s).
+### Verificações: o que foi humano e o que foi automatizado
+- **Partida humana:** **nenhuma nesta rodada.** O agente não joga como pessoa (só controla o jogo por scripts) e não usa a tela do Pedro. A partida humana da luta de Zeus no Médio fica com o Pedro, com a ficha abaixo.
+- **Automatizado, luta de Zeus** (`teste_zeus_combate.gd`, só teclas, sem invulnerabilidade, sem dano aplicado pelo teste):
+  - **Difícil, 30 e 60 fps:** rendição em 41,4 s, 0 golpes sofridos. Na mesma luta: descarga 4, varrida 7, raio 4, raios duplos 2. A guarda só abre depois do 2º raio (`teste_zeus_duplo`: "entre os dois=false").
+  - **Médio:** rendição em 34,5 s, 0 golpes sofridos.
+  - **Reação mais lenta (`REACAO`):**
+    - Médio a 0,35 e 0,45 s: sem golpes.
+    - Difícil a 0,3 s: só o 2º raio do raio duplo acerta (1 golpe).
+    - Difícil a 0,35 s: o 2º raio acerta 2 vezes e o herói cai.
+    - Esse aviso de 0,6 s do raio duplo é anterior a esta rodada e ficou como estava (pedido: preservar o raio duplo).
+  - **Controle:** quem não pula leva a descarga.
+- **Estige, automatizado (captura):** o contato do poste e da alavanca com o cais foi conferido na câmera normal, em 1:1. Corrente inteira e rompida; alavanca travada, disponível e acionada. `_revisao/v14c/estige_contato_camera_normal.png`.
+- **Salão Cedido, automatizado:**
+  - O poço aberto fica no centro do círculo, com a brasa no ponto de descida e o objetivo "Desça pela fenda no círculo". A queda acontece ao entrar na fenda (`teste_zeus_narrativa`).
+  - Barra de Zeus oculta no painel, na fenda e na retomada por Continuar (`captura_salao.gd` e as expectativas do runner).
+- **Finais e Rever o final, automatizado:** `zeus desfecho romper/entregar 30/60 fps`, `carga cancelada e confirmação desfeita`, `Esc nas falas`, `retomada no epílogo` e `5ª essência concedida uma vez`. Em todos, menu final com "Rever o final" e o ramo salvo reproduzido.
+- **Regressão completa, automatizado:** 191 de 191 passando, depois de todas as mudanças desta rodada.
+- Estige com os sprites atuais e ritmo variado desligado (`variacao = false`), sem mudança.
+### Ficha da partida humana (Zeus, Médio, sem explicar os golpes antes)
+Novo jogo no Médio a partir de um save na área 09 (ou Continuar até a arena de Zeus), jogar até a rendição e anotar sem ajudar:
+1. Na varrida (de perto), a pessoa recuou para fora do arco já na primeira vez? Quantas varridas levou até entender?
+2. Na descarga (faixa baixa com setas e chevrons), pulou por cima? Ou tentou fugir para trás?
+3. No raio duplo (depois da metade da vida), esperou o 2º raio antes de contra-atacar? Ou foi atingido indo atacar entre os dois?
+4. Quantos golpes levou e em qual ataque. Precisou de mais de uma tentativa?
+5. Comentário livre sobre o que não ficou claro.

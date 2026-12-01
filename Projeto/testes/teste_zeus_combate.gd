@@ -9,6 +9,7 @@ extends SceneTree
 var dif := 1; var saida := ""; var q := 0; var t := 0.0; var d := {}; var segurando := {}
 var golpes_sofridos := 0; var acertos := 0; var vida_ant := 3
 var por_ataque := {}   # nome → [vezes, golpes sofridos]
+var REACAO: float = float(OS.get_environment("REACAO")) if OS.get_environment("REACAO") != "" else 0.2
 var aberturas := 0; var contra := 0; var duplos := 0; var sem_pulo := false
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); dif = int(a[0]); sem_pulo = a.size() > 1 and a[1] == "sem_pulo"; saida = a[1] if a.size() > 1 and not sem_pulo else ""
@@ -63,7 +64,7 @@ func _process(dt: float) -> bool:
 		if not d.has(ch):
 			d[ch] = t
 			if h.atual == "raio" and h._raios == 1: duplos += 1
-		var reagir: bool = t > d[ch] + 0.2   # tempo de reação depois de ver o aviso
+		var reagir: bool = t > d[ch] + REACAO   # tempo de reação depois de ver o aviso (REACAO=0.3 simula um jogador mais lento)
 		match h.atual:
 			"raio":
 				_cap("raio_aviso")
