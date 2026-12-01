@@ -5,3 +5,10 @@ __pycache__/
 Projeto/testes/*.png
 Projeto/testes/*.jpg
 Projeto/testes/*.import
+
+# Capturas e clipes de revisão (2,9 GB; ficam só no disco e no Drive/08_validacao)
+/_revisao/
+# Saída dos exports (export_presets.cfg grava em ../exportacao/)
+/exportacao/
+*.log
+*.tmp
