@@ -1,0 +1,7 @@
+# Dependências das ferramentas de produção (ferramentas/). O jogo não precisa delas.
+# Imagens (cenários, recortes, camadas):
+Pillow>=13.0
+numpy>=2.5
+# Stubs para editar os scripts do Blender 5.2 (ferramentas/sprites, modelos) fora do Blender;
+# esses scripts rodam dentro do Blender, que já traz bpy, mathutils e bmesh.
+fake-bpy-module-5.2==20260730
