@@ -18,16 +18,20 @@ Cada deus vencido deixa com o herói um poder que vale até o fim da fase seguin
 
 ## Como jogar
 
-### Baixar a versão de entrega (v14)
+### Baixar o jogo
 
-| Sistema | Arquivo | SHA-256 |
-|---|---|---|
-| Windows 10/11 (64 bits) | `AscensaoAoOlimpo_Windows_v14_(FINAL).zip` | `5535925523d9c9a6811b2a404bc50780408062de165770c386d3d3b0df813322` |
-| Linux x86_64 | `AscensaoAoOlimpo_Linux_v14.zip` | `da424e91e74991c29bb776c1c7a6f649e789961a39c2eb6e622112767bd10ea3` |
+Os pacotes estão no [Google Drive do projeto](https://drive.google.com/drive/folders/1A40mxYQiW_i0_f7i8TISLlVQ_TdBiC_0), na pasta `10_entrega_final/`:
 
-- Os dois ZIPs ficam na pasta `09_entrega_v14/` do Google Drive do projeto.
-- **Link do Drive:** _(a preencher)_
-- Lá também estão o `SHA256SUMS.txt` e o `BUILD.txt`, com o commit da build: `5612f0a`.
+| Sistema | Arquivo |
+|---|---|
+| Windows 10/11 (64 bits) | `AscensaoAoOlimpo_Windows_final.zip` |
+| Linux x86_64 | `AscensaoAoOlimpo_Linux_final.zip` |
+
+Na mesma pasta ficam:
+- `SHA256SUMS.txt`, com os hashes dos ZIPs e dos executáveis, para conferir o download;
+- `BUILD.txt`, com o commit, a versão da Godot e a validação.
+
+A versão anterior (v14) está em `09_entrega_v14/`.
 
 **Windows**
 1. Extraia o ZIP.
@@ -91,26 +95,20 @@ Atalhos de desenvolvimento só funcionam pelo editor: F9 dá uma essência, G mo
 | [docs/ARTE_E_ASSETS.md](docs/ARTE_E_ASSETS.md) | Fluxo ComfyUI → Tripo AI → Blender → Godot, o que é sprite e o que é 3D, autoria e fontes |
 | [docs/ENTREGA_E_MANUTENCAO.md](docs/ENTREGA_E_MANUTENCAO.md) | Exportar Windows/Linux, versão distribuída, hashes, verificação humana × automatizada |
 | [docs/APRESENTACAO.md](docs/APRESENTACAO.md) | Roteiro de 5–7 minutos para a apresentação |
+| [Google Drive do projeto](https://drive.google.com/drive/folders/1A40mxYQiW_i0_f7i8TISLlVQ_TdBiC_0) | Assets aprovados (`aprovado/`), clipes e capturas de validação (`08_validacao/`), documentos e pacotes de entrega |
 | [docs/PROMPTS.md](docs/PROMPTS.md) | Registro de prompts, seeds e configurações de toda a arte e áudio gerados |
 | [README_AGENTS.md](README_AGENTS.md) | Diário técnico completo: decisões, rodadas e validações, para quem continuar o projeto |
 
 ## Equipe
 
-Trabalho em grupo de Computação Gráfica, UNIFAL.
-
-| Integrante | Papel registrado no projeto |
-|---|---|
-| Pedro Brassi | Programação, integração e builds |
-| Aurélio | Arte e efeitos sonoros |
-| Julia | Documentação, interface e validação |
-
-Os papéis foram registrados no início do projeto. A confirmação dos nomes completos fica pendente.
-
-Desenvolvimento assistido por IA: Claude (Anthropic) em programação, ferramentas e testes, com aprovação humana de cada etapa. O registro está em `README_AGENTS.md`.
+- Pedro Brassi Luccas
+- Aurelio Lacerda Sena Junior
+- Julia Alves da Rocha
 
 ## Créditos de assets e ferramentas
 
 - **Motor:** Godot Engine 4.7.2 (MIT).
+- **Código:** escrito com assistência de IA (Claude, da Anthropic) em programação, ferramentas e testes, com aprovação da equipe a cada etapa. O registro completo está em `README_AGENTS.md`.
 - **Personagens:** modelos gerados e riggados no **Tripo AI** (studio.tripo3d.ai) pelo grupo. As animações foram renderizadas como sprites no **Blender 5.2/5.3** (`ferramentas/sprites`).
 - **Cenários, ilustrações, interface e ícone:** gerados localmente no **ComfyUI** com o **Flux 3 Klein**, depois recortados e ajustados por scripts em `ferramentas/cenarios`. Prompts e seeds estão em `docs/PROMPTS.md`.
 - **Modelos 3D no jogo** (portões, grades, parede da antecâmara, espelho): modelagem procedural no Blender (`ferramentas/cenarios/*_blender.py`).

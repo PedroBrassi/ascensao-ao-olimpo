@@ -12,7 +12,7 @@
 | `Projeto/testes/` | Testes automatizados, scripts de captura, robôs (`bots/`), saves de teste (`saves/`) | **Não** (`exclude_filter`) |
 | `ferramentas/` | Produção: `sprites/` (Blender), `cenarios/` (ComfyUI, recortes, camadas, modelos procedurais), `audio/`, `rodar_testes.py` | Não |
 | `producao/originais/` | Arte-fonte que as ferramentas leem: camadas antigas, originais dos epílogos | Não (fica fora de `Projeto/`) |
-| `docs/` | Documentação | Não |
+| `docs/` | Documentação; `docs/saves_demo/` tem os saves de atalho da apresentação | Não |
 | `_testes/` | Os 11 protótipos incrementais (01 Patrulha do Espinheiro … 11 Menu e Pausa), cada um um projeto Godot independente | Não |
 
 `_revisao/` (capturas de revisão) e `exportacao/` (saída dos exports) ficam só no disco e estão no `.gitignore`.

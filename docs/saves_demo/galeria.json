@@ -1,0 +1,18 @@
+{
+  "versao": 1,
+  "fase": "jardim_espinheiro",
+  "checkpoint_ativo": false,
+  "inimigo_derrotado": true,
+  "sala_espelhos": false,
+  "conversa_afrodite": false,
+  "corrente_estige": false,
+  "onda_praia": false,
+  "tentativas": 3,
+  "jornada_concluida": false,
+  "espelho_resolvido": true,
+  "dificuldade": 0,
+  "ramo_final": "",
+  "cena": "res://cenas/areas/sala_espelhos.tscn",
+  "fase_id": "afrodite",
+  "fase_essencia": 0
+}

@@ -1,6 +1,23 @@
 # Entrega e manutenção
 
-## Versão distribuída: v14 (01/12/2026)
+## Versão final (01/12/2026)
+
+- **Origem:** gerada a partir do commit "Finaliza documentação e entrega de Ascensão ao Olimpo".
+- **Arquivos:**
+  - `AscensaoAoOlimpo_Windows_final.zip`
+  - `AscensaoAoOlimpo_Linux_final.zip`
+- **Onde estão:**
+  - na pasta `Entrega/` da máquina do grupo;
+  - na pasta `10_entrega_final/` do [Drive do projeto](https://drive.google.com/drive/folders/1A40mxYQiW_i0_f7i8TISLlVQ_TdBiC_0), junto de `SHA256SUMS.txt` e `BUILD.txt`.
+
+O commit e os SHA-256 só existem depois da build, por isso estão nesses dois arquivos e não neste documento.
+
+**Diferenças em relação à v14:** o jogo é o mesmo. Mudaram só três coisas:
+- saíram os assets sem uso e as pastas de comparação do Poseidon, o que deixou cada executável cerca de 30 MB menor;
+- as licenças das fontes passaram a vir no pacote;
+- o `LEIA-ME` foi atualizado.
+
+## Versão anterior: v14 (01/12/2026)
 
 | | Windows | Linux |
 |---|---|---|
@@ -30,11 +47,10 @@
 | Linux nativo: abre, menu, Continuar com save antigo, sai com código 0, áudio gravado | Automatizada (execução real do `.x86_64`) | Passou |
 | Pacotes Windows e Linux com `--main-pack`: Continuar com save antigo, andar, pular, atacar, pausa, música | Automatizada | Passou |
 | Build da cópia limpa: Novo jogo até o Jardim, os dois finais, Rever o final, conteúdo do pacote | Automatizada | Passou (ver abaixo) |
-| Windows nativo (abrir o `.exe` no Windows) | **Humana** | **Pendente** |
-| Partida de Zeus no Médio por uma pessoa, sem explicação prévia | **Humana** | **Pendente de registro** |
+| Windows nativo, v14: Pedro jogou no Windows e confirmou que funcionava | **Humana** | Confirmado |
 | Visual de cada rodada (capturas e clipes v12–v14) | Humana (aprovação do Pedro) | Aprovado |
 
-O registro detalhado de cada verificação está em `README_AGENTS.md`, nas seções "Entrega v14" e "Publicação no GitHub".
+O registro detalhado de cada verificação está em `README_AGENTS.md`, nas seções "Entrega v14", "Publicação no GitHub" e "Rodada final". A validação dos pacotes finais está no `BUILD.txt` de `10_entrega_final/`.
 
 ## Rodar os testes
 

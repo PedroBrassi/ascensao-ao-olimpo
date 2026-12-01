@@ -2,16 +2,24 @@
 
 Prepare duas fontes:
 
-1. **Ao vivo:** o jogo da v14 aberto. Os saves de atalho ficam em `Projeto/testes/saves/`. Para usar um deles:
-   - copie o arquivo para a pasta de save como `progresso_v1.json` (Windows: `%APPDATA%\AscensaoOlimpo\`);
+1. **Ao vivo:** o jogo da versão final aberto (`10_entrega_final/` do Drive). Os saves de atalho ficam em `docs/saves_demo/` e na pasta `10_entrega_final/saves_demo/` do Drive. Para usar um deles:
+   - feche o jogo e guarde uma cópia do seu `progresso_v1.json`, se houver;
+   - copie o arquivo para a pasta de save com o nome `progresso_v1.json`. No Windows a pasta é `%APPDATA%\AscensaoOlimpo\`; no Linux, `~/.local/share/AscensaoOlimpo/`;
+   - apague o `progresso_v1.json.bak`, se existir, para evitar confusão;
    - abra o jogo e use **Continuar**.
-2. **Reserva:** os clipes do Drive (`08_validacao/…`), abertos num player. Use se o ao vivo falhar ou para economizar tempo.
+   - Os saves de atalho estão em **Fácil**, para os avisos com texto aparecerem.
+2. **Reserva:** os clipes do Drive (`08_validacao/…`), baixados antes e abertos num player. Use se o ao vivo falhar ou para economizar tempo.
 
 | Atalho | Arquivo | Abre em |
 |---|---|---|
-| Galeria | `jardim.json` (o portal do Jardim leva à Galeria) | Jardim dos Espelhos |
-| Ares | `ares.json` | Portões de Ares, com a Bênção |
-| Zeus | `zeus.json` | Pontes do Olimpo, com o Salto da Maré |
+| Espelhos | `galeria.json` | Galeria dos Espelhos |
+| Ares | `ares.json` | Portões de Ares, com a Bênção (K) |
+| Zeus, direto | `zeus_trono.json` | Trono dos Céus (luta contra Zeus), com o Salto da Maré |
+| Zeus, com o caminho | `zeus.json` | Pontes do Olimpo, antes da Subida |
+
+Os quatro foram conferidos nos pacotes finais de Windows e Linux: Continuar abre a área indicada, com o poder certo.
+
+Os saves de `Projeto/testes/saves/` são dos testes automáticos e não servem para o menu.
 
 ## 0:00–0:45 · Proposta
 
@@ -22,13 +30,13 @@ Prepare duas fontes:
   - no fim, uma escolha entre dois finais;
   - feito na Godot 4.7.2, para Computação Gráfica.
 
-## 0:45–1:30 · Equipe e contribuições
+## 0:45–1:30 · Equipe
 
-- **Mostrar:** a tabela "Equipe" do `README.md`.
-- **Falar** (papéis registrados no projeto; ajustar se a divisão real foi outra):
-  - **Pedro:** programação, integração, testes e builds;
-  - **Aurélio:** arte e efeitos sonoros;
-  - **Julia:** documentação, interface e validação.
+- **Mostrar:** a seção "Equipe" do `README.md`.
+- **Falar:** apresentar os integrantes:
+  - Pedro Brassi Luccas;
+  - Aurelio Lacerda Sena Junior;
+  - Julia Alves da Rocha.
 - Mencionar que o código teve assistência de IA (Claude), sempre com aprovação do grupo a cada etapa.
 
 ## 1:30–2:45 · Como a arte foi feita (o pipeline de CG)
@@ -48,7 +56,7 @@ Prepare duas fontes:
 
 ### a) Uma mecânica: o enigma dos espelhos (≈50 s)
 
-- **Ao vivo:** save `jardim.json`. Atravesse o Jardim, entre na Galeria e gire os espelhos com **E**: janela → 1º espelho → 2º espelho → disco. Espere a ilusão de Afrodite tentar desalinhar o 1º espelho e acerte-a no aviso.
+- **Ao vivo:** save `galeria.json`. Gire os espelhos com **E**: janela → 1º espelho → 2º espelho → disco. Espere a ilusão de Afrodite tentar desalinhar o 1º espelho e acerte-a no aviso.
 - **Reserva:** `Drive/08_validacao/galeria_espelhos/clipe_galeria_ilusao_3d.mp4`.
 - **Falar:**
   - o ângulo certo é calculado pela reflexão (normal na bissetriz);
@@ -71,7 +79,7 @@ Prepare duas fontes:
 
 ### c) Integração arte–código: os avisos de ataque de Zeus (≈60 s)
 
-- **Ao vivo:** save `zeus.json`. Atravesse as Pontes e a Subida, depois enfrente Zeus. Mostre:
+- **Ao vivo:** save `zeus_trono.json` (ou `zeus.json`, se houver tempo para as Pontes e a Subida). Enfrente Zeus e mostre:
   - o raio (alvo no chão que enche e fecha);
   - a varrida de perto;
   - a descarga a meia distância.
@@ -97,12 +105,12 @@ Escolha 3 ou 4:
 ## 6:30–7:00 · Fechamento
 
 - **Mostrar:** `docs/imagens/08_escolha_final.jpg` (a escolha), sem revelar os desfechos.
-- **Falar:** onde baixar (Drive `09_entrega_v14/`), o repositório no GitHub e a documentação em `docs/`.
+- **Falar:** onde baixar (Drive do projeto, pasta `10_entrega_final/`: https://drive.google.com/drive/folders/1A40mxYQiW_i0_f7i8TISLlVQ_TdBiC_0), o repositório no GitHub e a documentação em `docs/`.
 
 ## Checklist antes de apresentar
 
-- [ ] Jogo v14 extraído e aberto uma vez no computador da apresentação (Windows nativo ainda pendente de teste).
-- [ ] Os 3 saves de atalho à mão e a pasta de save localizada.
+- [ ] Jogo da versão final extraído e aberto uma vez no computador da apresentação.
+- [ ] Os 4 saves de atalho (`docs/saves_demo/`) à mão e a pasta de save localizada.
 - [ ] Clipes de reserva baixados localmente: Galeria, grade de Ares, ataques de Zeus.
 - [ ] Som do computador ligado (a música e os avisos fazem parte da demonstração).
 - [ ] Dificuldade Fácil para a demonstração, para os avisos com texto aparecerem.

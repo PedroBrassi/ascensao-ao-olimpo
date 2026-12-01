@@ -1391,7 +1391,7 @@ Novo jogo no Médio a partir de um save na área 09 (ou Continuar até a arena d
     - Continuar com o save de 24/11 → `area09_zeus.tscn`;
     - controles pelo teclado: D andou 188 px, Espaço pulou 125 px, J atacou, Esc abriu a pausa;
     - áudio gravado: média −22,0 dB; pico −3,6 dB no Linux e −1,1 dB no Windows.
-  - **Windows, nativo: PENDENTE.** A VM não executa `.exe`, e o agente não usa a tela do Pedro. Falta abrir o `.exe` extraído no Windows e conferir abertura, som, controles e Continuar com um save anterior.
+  - **Windows, nativo:** pendente na época; em 01/12 o Pedro jogou a v14 no Windows e confirmou que funcionava (ver "Rodada final"). A VM não executa `.exe`, e o agente não usa a tela do Pedro. Falta abrir o `.exe` extraído no Windows e conferir abertura, som, controles e Continuar com um save anterior.
   - Prancha: `_revisao/entrega_v14/abertura_v14.jpg`.
 - **Pacotes anteriores preservados:** ZIPs v1–v11 e as pastas `AscensaoAoOlimpo_Windows/` e `AscensaoAoOlimpo_Linux/` intactos. Os SHA-256 dos ZIPs v11 conferem com o registro da v11.
 - **Push:** não feito. Pela regra desta entrega, o push só acontece depois que as duas builds passarem, e o teste nativo do Windows está pendente.
@@ -1472,7 +1472,32 @@ O repositório foi clonado (`git clone --branch publicacao-github`) num disco lo
 
 ### Pendências
 
-1. Teste nativo do `.exe` no Windows.
-2. Registro da partida humana de Zeus no Médio.
-3. Link do Google Drive.
-4. Integração ao `main`, push e eventual troca dos ZIPs: só com aprovação do Pedro.
+Revistas na rodada final (próxima seção):
+- **Windows nativo:** confirmado pelo Pedro com a v14.
+- **Ficha de Zeus no Médio:** retirada das pendências de publicação, a pedido do Pedro.
+- **Link do Drive:** registrado.
+
+Continuam valendo:
+- integração ao `main`;
+- push, só com aprovação do Pedro.
+
+
+## Rodada final (01/12, branch `publicacao-github`; pedido do Pedro: "esta é a rodada final do trabalho")
+
+- **Windows nativo:** o Pedro jogou a **v14 no Windows** e confirmou que funcionava. A pendência do Windows nativo da v14 está encerrada.
+- **Ficha de Zeus no Médio:** retirada das pendências de publicação, a pedido do Pedro. A partida humana de Zeus no Médio não será registrada.
+- **Equipe:** só os nomes, nesta ordem: Pedro Brassi Luccas, Aurelio Lacerda Sena Junior, Julia Alves da Rocha.
+  - No `README.md`, a seção Equipe não tem funções.
+  - A assistência de IA passou para os créditos.
+- **Google Drive do projeto:** https://drive.google.com/drive/folders/1A40mxYQiW_i0_f7i8TISLlVQ_TdBiC_0 (no README, no `ENTREGA_E_MANUTENCAO.md` e no roteiro).
+  - **Conferência em 01/12:** sem login, o link redireciona para o login do Google, ou seja, não está aberto a qualquer pessoa com o link.
+  - Com a conta do Pedro, a pasta online mostra o estado de 25/11: sem `aprovado/`, sem `08_validacao/v12–v14`, sem `09_entrega_v14`/`10_entrega_final` e com o `README_ORGANIZACAO.md` antigo.
+  - Permissão e envio dependem de aprovação do Pedro.
+- **Pacotes finais:**
+  - nomes: `Entrega/AscensaoAoOlimpo_Windows_final.zip` e `Entrega/AscensaoAoOlimpo_Linux_final.zip`, com uma cópia em `Drive/10_entrega_final/`;
+  - origem: o commit "Finaliza documentação e entrega de Ascensão ao Olimpo";
+  - os ZIPs anteriores foram preservados;
+  - commit, SHA-256 e validação estão em `Drive/10_entrega_final/BUILD.txt` e `SHA256SUMS.txt`, porque os hashes só existem depois deste commit.
+- **Roteiro da apresentação:** equipe só com nomes, versão final, link do Drive e o uso seguro dos saves de atalho (guardar o save próprio antes; eles abrem no Fácil).
+- **Saves de atalho para a demonstração:** ficam em `docs/saves_demo/` e são `galeria.json`, `ares.json`, `zeus.json` e `zeus_trono.json`.
+  - O roteiro anterior apontava `Projeto/testes/saves/jardim.json`, que o menu rejeita: o campo `fase` vale `"jardim"`, não `"jardim_espinheiro"`, e `_ler()` o recusa. Os saves de `testes/saves` continuam só para o runner.
