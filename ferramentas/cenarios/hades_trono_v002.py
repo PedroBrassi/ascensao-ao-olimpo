@@ -7,7 +7,8 @@ Uso: python -I hades_trono_v002.py <Projeto>"""
 import sys, numpy as np, colorsys
 from PIL import Image
 P = sys.argv[1] + "/assets/cenario/hades/"
-a = np.asarray(Image.open(P + "area06_L1_fundo.png").convert("RGB")).astype(np.float32) / 255.0
+ORIG = str(__import__("pathlib").Path(__file__).resolve().parents[2] / "producao" / "originais" / "assets") + "/"  # arte-fonte fora do jogo
+a = np.asarray(Image.open(ORIG + "cenario/hades/area06_L1_fundo.png").convert("RGB")).astype(np.float32) / 255.0
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
 mx = a.max(-1); mn = a.min(-1); sat = (mx - mn) / np.maximum(mx, 1e-4)
 verde = np.clip((g - np.maximum(r, b)) / 0.12, 0, 1) * np.clip(sat / 0.25, 0, 1)
@@ -20,7 +21,7 @@ foco = np.exp(-(((x - 640) / 230.0) ** 2 + ((y - 230) / 210.0) ** 2))   # trono
 escurecer = 0.64 + 0.36 * foco
 novo = novo * escurecer[..., None]
 Image.fromarray((np.clip(novo, 0, 1) * 255).astype(np.uint8)).save(P + "trono_fundo.png")
-f = np.asarray(Image.open(P + "area06_L3_frente.png").convert("RGBA")).astype(np.float32)
+f = np.asarray(Image.open(ORIG + "cenario/hades/area06_L3_frente.png").convert("RGBA")).astype(np.float32)
 f[..., :3] = f[..., :3] * 0.42 + np.array([8, 12, 16]) * 0.58 * (f[..., :3].mean(-1, keepdims=True) / 255.0)
 Image.fromarray(f.clip(0, 255).astype(np.uint8), "RGBA").save(P + "trono_frente.png")
 print("ok")

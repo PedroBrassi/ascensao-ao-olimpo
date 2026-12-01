@@ -6,6 +6,7 @@ import sys, numpy as np
 from PIL import Image, ImageFilter, ImageEnhance
 from collections import deque
 R, P = sys.argv[1], sys.argv[2]; S = P + "/assets/cenario/afrodite/"
+ORIG = str(__import__("pathlib").Path(__file__).resolve().parents[2] / "producao" / "originais" / "assets") + "/"  # arte-fonte fora do jogo
 
 def alt(im, h):
     return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
@@ -20,7 +21,7 @@ rosa = np.asarray(Image.fromarray((rosa * 255).astype(np.uint8)).filter(ImageFil
 a[..., :3] = a[..., :3] * (1 - rosa[..., None] * 0.35) + np.array([255, 205, 230]) * rosa[..., None] * 0.35
 Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA").save(S + "receptor_aceso.png")
 
-arco = alt(Image.open(R + "/arco_s11.png"), 420); arco.save(S + "arco.png")
+arco = alt(Image.open(R + "/arco_s11.png"), 420); arco.save(ORIG + "cenario/afrodite/arco.png")
 al = np.asarray(arco)[..., 3]; h, w = al.shape
 vazio = al < 40; fora = np.zeros_like(vazio); q = deque()
 for x in range(w):
@@ -45,7 +46,7 @@ assert not (dentro & fora).any(), "abertura vaza para fora do arco"
 ys, xs = np.where(dentro)
 m = np.zeros((h, w), np.uint8); m[dentro] = 255
 m = Image.fromarray(m).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.5))
-Image.merge("RGBA", [m, m, m, m]).save(S + "arco_interior.png")
+Image.merge("RGBA", [m, m, m, m]).save(ORIG + "cenario/afrodite/arco_interior.png")
 print("abertura: x", xs.min(), xs.max(), "y", ys.min(), ys.max(), "de", w, h)
 
 piso = Image.open(R + "/piso_s23.png"); piso = piso.resize((1850, round(piso.height * 1850 / piso.width)), Image.LANCZOS)
