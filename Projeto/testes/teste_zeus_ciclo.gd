@@ -25,6 +25,7 @@ func _process(_dt: float) -> bool:
 	q += 1; c = current_scene
 	if c == null or not ("chefe" in c) or c.chefe == null: return false
 	h = c.chefe; j = c.jogador
+	h.ataque_perto = ""; h.ataque_medio = ""   # v14b: este teste isola o raio e o raio duplo (a varrida e a descarga têm teste_zeus_combate.gd)
 	match etapa:
 		0:  # raio simples
 			if h.fase == 0: _por(h.global_position.x + (-1.0 if h.global_position.x > 655 else 1.0) * 300.0)

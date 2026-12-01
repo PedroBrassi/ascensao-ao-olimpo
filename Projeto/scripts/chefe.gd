@@ -5,6 +5,11 @@ extends CharacterBody2D
 ##  "raio"     cai onde o jogador está (raio_duplo: 2 em sequência na 2ª metade da vida);
 ##  "estocada" avanço com a lança (Ares);           "faixa"    marca uma faixa do chão e golpeia com atraso (Hades);
 ##  "onda"     onda baixa que corre pelo chão (pular) (Poseidon).
+##  "varrida"  (Zeus, perto) gira os ombros e varre o cajado num arco curto à frente, com um passo: recuar resolve.
+##  "descarga" (Zeus, média distância) a ponta do cajado carrega e uma faixa baixa marca a direção (fixada no começo
+##             do aviso); o raio corre rente ao chão pela faixa até a borda: pular por cima resolve.
+## ataque_medio: entre alcance_corpo e alcance_medio, alterna com o ataque principal (Zeus: descarga ↔ raio).
+## tempos_ataque: [preparação, golpe, recuperação] próprios de um ataque (o Difícil encurta como os outros).
 ## ataque_perto: se o jogador estiver dentro de alcance_corpo, usa este ataque no lugar do principal.
 ## escudo_frontal: golpes pela frente são bloqueados, exceto na recuperação (Ares).
 signal vida_alterada(atual: int, maxima: int)
@@ -37,6 +42,13 @@ signal piso_atingido # chegou a vida_minima (Afrodite: começa a contenção)
 @export var largura_faixa: float = 220.0
 @export var raio_duplo: bool = false
 @export var preparacao_segundo_raio: float = 0.65
+@export var ataque_medio: String = ""
+@export var alcance_medio: float = 0.0
+@export var tempos_ataque: Dictionary = {}
+@export var quadros_ataque: Dictionary = {}   # animação nova → [animação de origem, [índices], quadros/s]
+var _medio_vez: bool = true
+var _fator_tempo: Array = [1.0, 1.0, 1.0]
+var log_ataques: Array = []   # testes: "nome@distância"
 ## Ataque com animação própria montada a partir dos quadros de "atacar" (ex.: Afrodite ergue a crescente e lança).
 @export var quadros_preparo: Array = []    # índices de "atacar" tocados durante a preparação (o último fica parado)
 @export var quadros_golpe: Array = []      # índices tocados no disparo
@@ -65,6 +77,7 @@ var _x_golpe: float = 0.0
 enum Fase { ESPERA, PREPARANDO, GOLPE, RECUPERANDO }
 const ALTURA_ESFERA := 36.0   # altura do centro da esfera de Afrodite (acima do chão)
 const ALTURA_ONDA := 44.0
+const ALTURA_DESCARGA := 56.0   # centro da faixa da descarga (a faixa vai de 32 a 80 px do chão; o pulo sobe 136)
 var vida: int
 var derrotado: bool = false
 ## Piso de vida (Afrodite = 1): golpe nenhum, por mais forte, passa daqui; ao chegar emite piso_atingido uma vez.
@@ -158,7 +171,17 @@ func _montar_animacoes() -> void:
 		var i := 0
 		while ResourceLoader.exists("res://assets/characters/%s/%s/%s_%04d.png" % [personagem, nome, nome, i]):
 			sf.add_frame(nome, load("res://assets/characters/%s/%s/%s_%04d.png" % [personagem, nome, nome, i])); i += 1
+	for nome in quadros_ataque:   # poses de ataque montadas de quadros de outras animações (Zeus: varrida, descarga)
+		var cq: Array = quadros_ataque[nome]
+		if sf.has_animation(nome): sf.remove_animation(nome)
+		sf.add_animation(nome); sf.set_animation_loop(nome, false); sf.set_animation_speed(nome, float(cq[2]))
+		for i in cq[1]: sf.add_frame(nome, sf.get_frame_texture(cq[0], int(i)))
 	sprite.sprite_frames = sf
+
+## Duração da fase i (0 preparação, 1 golpe, 2 recuperação) do ataque atual.
+func _dur(i: int) -> float:
+	if tempos_ataque.has(atual): return float(tempos_ataque[atual][i]) * float(_fator_tempo[i])
+	return [preparacao, duracao_golpe, recuperacao][i]
 
 func _tem(nome: String) -> bool: return sprite.sprite_frames.has_animation(nome) and poses_extras.has(nome)
 
@@ -178,6 +201,7 @@ func _corpo_a_corpo(tipo: String) -> bool:
 
 func _escolher(dx: float) -> String:
 	if ataque_perto != "" and absf(dx) <= alcance_corpo: return ataque_perto
+	if ataque_medio != "" and absf(dx) <= alcance_medio: return ataque_medio if _medio_vez else tipo_ataque
 	return tipo_ataque
 
 func _physics_process(delta: float) -> void:
@@ -197,7 +221,8 @@ func _physics_process(delta: float) -> void:
 	elif prep: cor = Color(1.0, 0.92, 0.78).lerp(Color(1.35, 1.1, 0.75), 0.5 + 0.5 * sin(_t * 18.0))
 	elif ativo: cor = Color(1.45, 1.4, 1.3)
 	sprite.modulate = cor
-	sprite.rotation = lerpf(sprite.rotation, (-lado * 0.14) if aberto else ((-lado * 0.06) if prep else 0.0), 0.2)
+	var giro: float = 0.16 if atual == "varrida" else 0.06   # varrida: os ombros giram para trás antes do arco
+	sprite.rotation = lerpf(sprite.rotation, (-lado * 0.14) if aberto else ((-lado * giro) if prep else 0.0), 0.2)
 	var desloc: float = (-lado * 8.0) if prep else ((lado * 14.0) if ativo else 0.0)
 	_bloqueio_t = maxf(_bloqueio_t - delta, 0.0)
 	if _bloqueio_t > 0.0: desloc = -lado * 14.0 * (_bloqueio_t / 0.3)  # o escudo cede e volta
@@ -215,6 +240,7 @@ func _physics_process(delta: float) -> void:
 		var plano: String = _escolher(dx)
 		var desejada: float = alcance_corpo * 0.8 if _corpo_a_corpo(tipo_ataque) else distancia_preferida
 		if plano == "estocada": desejada = alcance_corpo + avanco_estocada * 0.5
+		if plano == "varrida": desejada = alcance_corpo * 0.7   # de perto, Zeus firma o pé e varre (não recua)
 		if absf(absf(dx) - desejada) > 30.0:
 			velocity.x = signf(dx) * velocidade * (1.0 if absf(dx) > desejada else -1.0)
 		if _comum():  # não empilhar: inimigos comuns mantêm ~70 px entre si
@@ -223,7 +249,7 @@ func _physics_process(delta: float) -> void:
 					velocity.x += signf(global_position.x - o.global_position.x + 0.01) * velocidade * 0.8
 		tempo -= delta
 		var pronto: bool = true
-		if plano == "corpo": pronto = absf(dx) <= alcance_corpo
+		if plano in ["corpo", "varrida"]: pronto = absf(dx) <= alcance_corpo
 		elif plano == "estocada": pronto = absf(dx) <= alcance_corpo + avanco_estocada
 		if tempo <= 0 and pronto and is_on_floor():
 			if _comum() and not _vez_do_comum(): tempo = 0.12  # espera a vez
@@ -235,11 +261,12 @@ func _physics_process(delta: float) -> void:
 			if bb != _batida: _batida = bb; Audio.tocar("raio_aviso", -9.0 + bb * 2.0, 0.0)
 		if fase == Fase.GOLPE:
 			if atual == "estocada": velocity.x = lado * _avanco / maxf(duracao_golpe, 0.05)
+			if atual == "varrida": velocity.x = lado * 110.0   # o passo da investida
 			_aplicar_golpe(j)
 		if tempo <= 0:
 			match fase:
 				Fase.PREPARANDO:
-					fase = Fase.GOLPE; tempo = duracao_golpe
+					fase = Fase.GOLPE; tempo = _dur(1)
 					if sons.has(atual + "_golpe"): Audio.tocar(sons[atual + "_golpe"], 0.0, 0.04)
 					match atual:
 						"projetil": _disparar(); Audio.tocar("projetil_disparo", -2.0)
@@ -250,6 +277,12 @@ func _physics_process(delta: float) -> void:
 							if not sons.has("raio_golpe"): Audio.tocar("raio_queda")
 							Efeitos.tremer(10.0, 0.35)
 							_semente_raio = randi(); _desde_golpe = 0.0; _alvo_impacto = alvo_raio
+						"descarga":
+							if not sons.has("descarga_golpe"): Audio.tocar("raio_queda")
+							Efeitos.tremer(8.0, 0.3); _semente_raio = randi()
+						"varrida":
+							if not sons.has("varrida_golpe"): Audio.tocar("golpe_inimigo", -1.0)
+							Efeitos.tremer(5.0, 0.2)
 						"faixa":
 							if not sons.has("faixa_golpe"): Audio.tocar("golpe_inimigo", 0.0)
 							Efeitos.tremer(8.0, 0.3)
@@ -266,7 +299,7 @@ func _physics_process(delta: float) -> void:
 						alvo_raio = Vector2(clampf(j.global_position.x, 240.0, 1070.0), global_position.y)
 						Audio.tocar(sons.get("raio_preparo2", "raio_aviso"), -3.0)
 					else:
-						fase = Fase.RECUPERANDO; tempo = recuperacao; abriu_guarda.emit()
+						fase = Fase.RECUPERANDO; tempo = _dur(2); abriu_guarda.emit()
 						if sons.has(atual + "_recupera"): Audio.tocar(sons[atual + "_recupera"], -6.0)
 				Fase.RECUPERANDO: fase = Fase.ESPERA; tempo = intervalo
 	move_and_slide()
@@ -280,7 +313,7 @@ func _physics_process(delta: float) -> void:
 	if _tem("guarda"):  # poses próprias (Ares): cada fase do combate tem uma silhueta diferente
 		var nomes: Array = poses_ataque.get(atual, ["preparo", "estocada", "recupera"])
 		if fase == Fase.RECUPERANDO: _animar(nomes[2])
-		elif fase == Fase.PREPARANDO: _animar(nomes[0], sprite.sprite_frames.get_frame_count(nomes[0]) / sprite.sprite_frames.get_animation_speed(nomes[0]) / maxf(preparacao * 0.8, 0.05))
+		elif fase == Fase.PREPARANDO: _animar(nomes[0], sprite.sprite_frames.get_frame_count(nomes[0]) / sprite.sprite_frames.get_animation_speed(nomes[0]) / maxf(_dur(0) * 0.8, 0.05))
 		elif fase == Fase.GOLPE: _animar(nomes[1])
 		elif _flash > 0.05: _animar("dano", 2.0)
 		elif sprite.animation == &"bloqueio" and sprite.is_playing(): pass
@@ -319,7 +352,10 @@ func _vez_do_comum() -> bool:
 
 func _iniciar(j: Node2D, plano: String) -> void:
 	atual = plano; _raios = 0
-	fase = Fase.PREPARANDO; tempo = preparacao; _atingidos.clear()
+	var dist: float = absf(j.global_position.x - global_position.x)
+	if ataque_medio != "" and dist > alcance_corpo and dist <= alcance_medio and plano in [ataque_medio, tipo_ataque]: _medio_vez = not _medio_vez
+	log_ataques.append("%s@%d" % [plano, int(dist)])
+	fase = Fase.PREPARANDO; tempo = _dur(0); _atingidos.clear()
 	if _comum(): _proximo_comum_ms = _agora_ms() + int((preparacao + duracao_golpe) * 1000.0) + FOLGA_ENTRE_COMUNS_MS
 	preparando.emit()
 	var comum: bool = vida_maxima <= 6
@@ -338,6 +374,10 @@ func _zona_golpe() -> Rect2:
 			return Rect2(alvo_raio.x - 45 - global_position.x, -400, 90, 400)
 		"faixa":
 			return Rect2(alvo_raio.x - largura_faixa / 2 - global_position.x, -170 * k, largura_faixa, 170 * k)
+		"varrida":   # arco curto à frente, do chão ao alto da cabeça (não dá para pular: é recuar)
+			return Rect2(0 if lado > 0 else -(alcance_corpo + 30.0), -185 * k, alcance_corpo + 30.0, 185 * k)
+		"descarga":  # rente ao chão, da ponta do cajado até a borda (pular por cima)
+			return Rect2(40 if lado > 0 else -1240, -ALTURA_DESCARGA - 24.0, 1200, 48)
 		"estocada":  # lança na altura do tronco
 			return Rect2(20 if lado > 0 else -20 - alcance_corpo, -125 * k, alcance_corpo, 70 * k)
 	return Rect2(20 if lado > 0 else -20 - alcance_corpo, -110 * k, alcance_corpo, 110 * k)
@@ -432,8 +472,9 @@ func _draw() -> void:
 					var xx: float = zr.position.x + zr.size.x * (i + 0.5) / 6.0
 					_corrente(Vector2(xx, 0), zr.size.y * (0.75 + 0.25 * sin(i * 1.7)) * f * f, Color(cor_ataque.lerp(Color(0.4, 0.45, 0.45), 0.7), 0.6 * f), i)
 			draw_rect(Rect2(zr.position.x, -4, zr.size.x, 6), Color(0.15, 0.3, 0.2, 0.35 * clampf(1.0 - dec / 1.2, 0.0, 1.0)))  # cicatriz no chão
-		desenhar_abertura(self, Vector2(0, -235 * escala), tempo / maxf(recuperacao, 0.01), _t)
+		desenhar_abertura(self, Vector2(0, -235 * escala), tempo / maxf(_dur(2), 0.01), _t)
 		return
+	if atual in ["varrida", "descarga"]: return   # Zeus: desenhados em _desenhar_atras_zeus / _zeus_novos
 	var z := _zona_golpe()
 	var k: float = clampf(1.0 - tempo / maxf(preparacao if _raios == 0 else preparacao_segundo_raio, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
 	var pulso: float = 0.5 + 0.5 * sin(_t * 22.0)
@@ -778,7 +819,10 @@ func _c_elipse_linha(c: Vector2, rx: float, ry: float, cor: Color, w: float) -> 
 
 ## Água de Poseidon por cima do sprite (o _draw do próprio chefe fica atrás do corpo).
 func _desenhar_sobre() -> void:
-	if estilo == "zeus": _zeus_cajado(); return
+	if estilo == "zeus":
+		if atual in ["varrida", "descarga"]: _zeus_novos()
+		else: _zeus_cajado()
+		return
 	if derrotado or fase == Fase.ESPERA: return
 	if fase == Fase.RECUPERANDO: _agua_recuperacao(recuperacao - tempo); return
 	var k: float = clampf(1.0 - tempo / maxf(preparacao, 0.01), 0.0, 1.0) if fase == Fase.PREPARANDO else 1.0
@@ -796,6 +840,15 @@ const ZEUS_PONTA_GOLPE := Vector2(163, -106)  # apontando para o alvo
 const ZEUS_PONTA_REC := Vector2(91, -8)       # cajado baixo (guarda aberta)
 const COR_MARCA := Color(0.72, 0.9, 1.0)      # azul-elétrico claro: lê sobre o piso dourado (o dourado é o cenário)
 const COR_MARCA_2 := Color(0.86, 0.62, 1.0)   # 2º raio: violeta, outra marca e outro som
+
+## Raio com desvios perpendiculares ao trajeto (para a descarga horizontal).
+func _raio_lateral(a: Vector2, b: Vector2, semente: int, n: int, amp: float) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new(); rng.seed = semente
+	var nrm := (b - a).normalized().orthogonal()
+	var pts := PackedVector2Array([a])
+	for i in range(1, n): pts.append(a.lerp(b, float(i) / n) + nrm * rng.randf_range(-amp, amp))
+	pts.append(b)
+	return pts
 
 func _raio_caminho(topo: Vector2, base: Vector2, semente: int, n: int, amp: float) -> PackedVector2Array:
 	var rng := RandomNumberGenerator.new(); rng.seed = semente
@@ -840,6 +893,8 @@ func _desenhar_atras_zeus() -> void:
 			var tt: float = _desde_golpe
 			var p := Vector2(cx + cos(ang) * v * tt, sin(ang) * v * tt + 420.0 * tt * tt)
 			if p.y < 2.0: _atras.draw_circle(p, 2.2 * f + 0.5, Color(1, 0.95, 0.7, 0.9 * f))
+	if atual == "descarga": _faixa_descarga(); return
+	if atual == "varrida": _alcance_varrida(); return
 	if atual != "raio": return
 	var x: float = alvo_raio.x - global_position.x
 	var cor: Color = COR_MARCA_2 if _raios == 1 else COR_MARCA
@@ -929,6 +984,98 @@ func _zeus_cajado() -> void:
 		for i in int(1 + 5 * f):
 			var a: float = rng.randf() * TAU
 			_sobre.draw_circle(pt + Vector2(cos(a), sin(a)) * rng.randf_range(4, 14), 1.6, Color(1, 0.95, 0.75, 0.8 * f))
+
+## --- Zeus: varrida e descarga ---
+const ZEUS_OMBRO := Vector2(6, -150)
+const VARRIDA_R := 128.0
+const VARRIDA_A0 := -2.3   # cajado erguido atrás da cabeça (ângulo a partir da frente)
+const VARRIDA_A1 := 0.55   # cajado à frente, perto do chão
+
+func _k_fase() -> float:
+	if fase == Fase.PREPARANDO: return clampf(1.0 - tempo / maxf(_dur(0), 0.01), 0.0, 1.0)
+	if fase == Fase.GOLPE: return clampf(1.0 - tempo / maxf(_dur(1), 0.01), 0.0, 1.0)
+	return 1.0
+
+func _arco_varrida(a0: float, a1: float, raio: float, n: int = 18) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		var a: float = lerpf(a0, a1, float(i) / n)
+		pts.append(_lx(ZEUS_OMBRO) + Vector2(cos(a) * lado, sin(a)) * raio)
+	return pts
+
+## Por cima do sprite: o arco que o cajado vai percorrer (varrida) / a ponta carregando e o raio rente ao chão (descarga).
+func _zeus_novos() -> void:
+	if derrotado or fase == Fase.ESPERA: return
+	var k := _k_fase(); var pulso: float = 0.5 + 0.5 * sin(_t * 20.0)
+	var dourado := Color(1.0, 0.86, 0.45)
+	if atual == "varrida":
+		if fase == Fase.PREPARANDO:   # o caminho do arco aparece e engrossa: de trás da cabeça até o chão à frente
+			var arco := _arco_varrida(VARRIDA_A0, VARRIDA_A1, VARRIDA_R)
+			_sobre.draw_polyline(arco, Color(0, 0, 0, 0.3 * k), 12.0 + 6.0 * k, true)
+			_sobre.draw_polyline(arco, Color(dourado, 0.18 + 0.5 * k), 4.0 + 6.0 * k, true)
+			var fim: Vector2 = arco[arco.size() - 1]
+			_sobre.draw_colored_polygon(PackedVector2Array([fim + Vector2(lado * 14, 4), fim + Vector2(-lado * 6, -12), fim + Vector2(-lado * 8, 12)]), Color(dourado, 0.3 + 0.6 * k))   # ponta de seta: o sentido
+		elif fase == Fase.GOLPE:   # o rastro do cajado varre o arco
+			var a := lerpf(VARRIDA_A0, VARRIDA_A1, minf(k * 1.4, 1.0))
+			var rastro := _arco_varrida(maxf(VARRIDA_A0, a - 1.6), a, VARRIDA_R)
+			_sobre.draw_polyline(rastro, Color(1, 0.95, 0.7, 0.35), 26.0, true)
+			_sobre.draw_polyline(rastro, Color(1, 1, 0.95, 0.9), 7.0, true)
+		elif fase == Fase.RECUPERANDO:
+			pass
+	elif atual == "descarga":
+		var pt := _lx(ZEUS_PONTA_GOLPE)
+		var cor := COR_MARCA
+		var rng := RandomNumberGenerator.new(); rng.seed = int(_t * 24.0)
+		if fase == Fase.PREPARANDO:   # a ponta carrega: bola crescendo e arcos curtos estalando
+			var rb: float = 4.0 + 18.0 * k
+			_sobre.draw_circle(pt, rb * 2.3, Color(cor, 0.14 * k))
+			_sobre.draw_circle(pt, rb, Color(cor, 0.5 + 0.3 * k))
+			_sobre.draw_circle(pt, rb * 0.45, Color(1, 1, 1, 0.9))
+			for i in int(2 + 7 * k):
+				var a: float = rng.randf() * TAU; var l: float = rng.randf_range(10, 20 + 24 * k)
+				var fim := pt + Vector2(cos(a), sin(a)) * l
+				_sobre.draw_polyline(PackedVector2Array([pt, pt.lerp(fim, 0.5) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6)), fim]), Color(cor.lerp(Color.WHITE, 0.5), 0.9), 2.0, true)
+		elif fase == Fase.GOLPE:   # clarão na ponta (o raio pela faixa é desenhado atrás dos personagens)
+			_sobre.draw_circle(pt, 16.0 * (1.0 - k), Color(1, 1, 0.95, 0.7 * (1.0 - k)))
+
+## Atrás dos personagens: o alcance da varrida no chão (só a área que fere).
+func _alcance_varrida() -> void:
+	if fase == Fase.ESPERA or fase == Fase.RECUPERANDO: return
+	var z := _zona_golpe(); var k := _k_fase()
+	var cx: float = z.position.x + z.size.x / 2.0
+	_atras_elipse(Vector2(cx, 0), z.size.x / 2.0, 9.0, Color(1.0, 0.86, 0.45, 0.1 + 0.25 * k))
+	_atras_anel(Vector2(cx, 0), z.size.x / 2.0, 9.0, Color(1.0, 0.95, 0.75, 0.3 + 0.5 * k), 2.0)
+
+## Atrás dos personagens: a faixa baixa da descarga, na direção fixada, e a rota por cima (setas de pulo).
+func _faixa_descarga() -> void:
+	if fase == Fase.ESPERA or fase == Fase.RECUPERANDO: return
+	var z := _zona_golpe(); var k := _k_fase()
+	var pulso: float = 0.5 + 0.5 * sin(_t * 18.0)
+	var ativo: bool = fase == Fase.GOLPE
+	var a: float = 1.0 if ativo else (0.2 + 0.3 * k)
+	_atras.draw_rect(z.grow(3), Color(0.02, 0.04, 0.1, 0.22 + 0.2 * k))   # fundo escuro: a faixa lê sobre o piso claro
+	_atras.draw_rect(z, Color(COR_MARCA, a * (0.35 if ativo else 0.8)))
+	for yy in [z.position.y, z.end.y]:
+		_atras.draw_line(Vector2(z.position.x, yy), Vector2(z.end.x, yy), Color(0, 0, 0, 0.45), 5.0)
+		_atras.draw_line(Vector2(z.position.x, yy), Vector2(z.end.x, yy), Color(COR_MARCA.lerp(Color.WHITE, 0.5), 0.5 + 0.5 * k * (0.7 + 0.3 * pulso)), 2.5)
+	if ativo:   # o raio desce da ponta do cajado e corre rente ao chão pela faixa
+		var pt := _lx(ZEUS_PONTA_GOLPE); var y := -ALTURA_DESCARGA
+		var aa: float = 1.0 if k < 0.6 else clampf(1.0 - (k - 0.6) / 0.4, 0.0, 1.0)
+		var caminho := _raio_caminho(pt, Vector2(lado * 70.0, y), _semente_raio, 3, 6.0)
+		caminho.append_array(_raio_lateral(Vector2(lado * 70.0, y), Vector2(lado * 1240.0, y), _semente_raio + 1, 30, 10.0))
+		_traco_eletrico(caminho, aa, 8.0, COR_MARCA)
+	if not ativo:
+		for i in 12:   # setas correndo na direção do disparo
+			var f: float = fmod(i / 12.0 + _t * 0.6, 1.0)
+			var x: float = (z.position.x + f * z.size.x) if lado > 0 else (z.end.x - f * z.size.x)
+			var c := Vector2(x, z.get_center().y)
+			_atras.draw_polyline(PackedVector2Array([c + Vector2(-lado * 8, -10), c + Vector2(lado * 4, 0), c + Vector2(-lado * 8, 10)]), Color(1, 1, 1, (0.45 + 0.5 * k) * (1.0 - f * 0.5)), 3.5, true)
+		for i in 6:   # a rota de esquiva: por cima da faixa
+			var x2: float = lado * (150.0 + i * 170.0)
+			var c2 := Vector2(x2, z.position.y - 26.0 - 4.0 * pulso)
+			_atras.draw_polyline(PackedVector2Array([c2 + Vector2(-10, 7), c2 + Vector2(0, -5), c2 + Vector2(10, 7)]), Color(0, 0, 0, 0.4), 6.0, true)
+			_atras.draw_polyline(PackedVector2Array([c2 + Vector2(-10, 7), c2 + Vector2(0, -5), c2 + Vector2(10, 7)]), Color(1, 0.97, 0.85, 0.45 + 0.5 * k), 3.0, true)
+		_texto_aviso_em(_atras, Vector2(lado * 230.0, z.position.y - 52.0), "PULE!")
 
 func _corrente(base: Vector2, altura: float, cor: Color, semente: int) -> void:
 	if altura < 4.0: return
@@ -1116,5 +1263,6 @@ func _coracao(c: Vector2, t: float, cor: Color) -> void:
 ## golpes (corpo, projétil, onda, raio) tirando 2 de vida.
 func aplicar_dificil() -> void:
 	preparacao *= 0.7; preparacao_segundo_raio *= 0.75
+	_fator_tempo = [0.7, 1.0, 0.85]
 	recuperacao *= 0.85; intervalo *= 0.75; velocidade *= 1.15
 	dano = 2

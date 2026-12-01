@@ -1,0 +1,32 @@
+[
+ {
+  "nome": "v14b_e5_entregar_s17",
+  "prefixo": "Ascensao_V14/v14b_e5_entregar_s17",
+  "seed": 17,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_e5_entregar.png",
+   "ascensao_heroi_forma_poseidon.png",
+   "ascensao_heroi_rosto_ruinas.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Same characters, lighting and style as the first reference, reframed: the freed giant rising with broken chains in a red storm fills the upper part, and the kneeling hero is placed HIGHER, on a raised slab of black rock in the middle of the image, his head at about 40 percent of the image height and his knees at about 58 percent, rainbow streams of essence (pink, orange, green, blue, gold) flowing out of his chest up into the giant. The hero is the young man of the third reference, short dark curly hair, slim teenage build, clean-shaven, wearing exactly the outfit of the second reference: dark brown tattered tunic, bronze skull-shaped pauldron, bronze bracer, bronze fin-shaped greave, sandals, the blue serrated tide sword lying beside him on the slab. The bottom third of the image is only dark rocky ground and shadow, with nothing important in it. Painterly dark-fantasy illustration, no text."
+ },
+ {
+  "nome": "v14b_e5_entregar_s43",
+  "prefixo": "Ascensao_V14/v14b_e5_entregar_s43",
+  "seed": 43,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_e5_entregar.png",
+   "ascensao_heroi_forma_poseidon.png",
+   "ascensao_heroi_rosto_ruinas.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Same characters, lighting and style as the first reference, reframed: the freed giant rising with broken chains in a red storm fills the upper part, and the kneeling hero is placed HIGHER, on a raised slab of black rock in the middle of the image, his head at about 40 percent of the image height and his knees at about 58 percent, rainbow streams of essence (pink, orange, green, blue, gold) flowing out of his chest up into the giant. The hero is the young man of the third reference, short dark curly hair, slim teenage build, clean-shaven, wearing exactly the outfit of the second reference: dark brown tattered tunic, bronze skull-shaped pauldron, bronze bracer, bronze fin-shaped greave, sandals, the blue serrated tide sword lying beside him on the slab. The bottom third of the image is only dark rocky ground and shadow, with nothing important in it. Painterly dark-fantasy illustration, no text."
+ }
+]

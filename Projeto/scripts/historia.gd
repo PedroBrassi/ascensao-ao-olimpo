@@ -24,23 +24,23 @@ const ABERTURA := [
 ## "marcas" (as cinco marcas em volta do emblema), "cartela" (resumo final, depois de um breve silêncio).
 const EPILOGO := [
 	{"fundo": H + "e6_poco.jpg", "tom": Color(1, 1, 1), "marcas": true, "voz_diz": "Mais fundo.", "texto": "O salão cedeu e você caiu por muito tempo. Lá embaixo, as cinco marcas no seu corpo iluminavam correntes grossas como colunas."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 1, 1), "voz_diz": "Olhe para mim.", "texto": "Acorrentado no fundo estava o gigante dos sonhos. Os olhos se abriram, e a voz que você ouvia desde o começo veio de dentro dele."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 0.92, 0.9), "revela": true, "texto": "Cronos. Era a voz desde o jardim."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 0.92, 0.9), "fala": "cronos", "texto": "— Filho. Você chegou."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 0.92, 0.9), "fala": "heroi", "texto": "— Você não é meu pai."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(0.9, 0.82, 0.82), "fala": "cronos", "texto": "— Eu precisava de alguém que carregasse o fragmento que deixei nos seus antepassados. Alguém capaz de trazer as cinco chaves até aqui. Separadas, as essências me prendem; reunidas em você, invertem os selos."},
+	{"fundo": H + "e2_cronos_v14.jpg", "tom": Color(1, 1, 1), "voz_diz": "Olhe para mim.", "texto": "Acorrentado no fundo estava o gigante dos sonhos. Os olhos se abriram, e a voz que você ouvia desde o começo veio de dentro dele."},
+	{"fundo": H + "e2_cronos_v14.jpg", "tom": Color(1, 0.92, 0.9), "revela": true, "texto": "Cronos. Era a voz desde o jardim."},
+	{"fundo": H + "e2_cronos_v14.jpg", "tom": Color(1, 0.92, 0.9), "fala": "cronos", "texto": "— Filho. Você chegou."},
+	{"fundo": H + "e2_cronos_v14.jpg", "tom": Color(1, 0.92, 0.9), "fala": "heroi", "texto": "— Você não é meu pai."},
+	{"fundo": H + "e2_cronos_v14.jpg", "tom": Color(0.9, 0.82, 0.82), "fala": "cronos", "texto": "— Eu precisava de alguém que carregasse o fragmento que deixei nos seus antepassados. Alguém capaz de trazer as cinco chaves até aqui. Separadas, as essências me prendem; reunidas em você, invertem os selos."},
 	{"fundo": H + "e7_folha_sinal.jpg", "tom": Color(1, 1, 1), "texto": "Na folha de bronze, sua mãe tinha gravado um sinal pequeno. O mesmo sinal estava riscado nas pedras da prisão, por quem fugiu do serviço de Cronos: os seus antepassados."},
 	{"fundo": H + "e7_folha_sinal.jpg", "tom": Color(0.85, 0.82, 0.8), "fala": "heroi", "texto": "— Ela guardou o sinal de quem disse não."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(0.7, 0.6, 0.62), "fala": "cronos", "marcas": true, "escolha": true, "texto": "— Fique imóvel. Há um lugar para você na nova era."},
+	{"fundo": H + "e2_cronos_v14.jpg", "tom": Color(0.7, 0.6, 0.62), "fala": "cronos", "marcas": true, "escolha": true, "texto": "— Fique imóvel. Há um lugar para você na nova era."},
 ]
 const FINAL_ROMPER := [
-	{"fundo": H + "e3_romper.jpg", "tom": Color(1, 1, 1), "texto": "O Raio de Zeus atravessou o vínculo no seu peito. As cinco marcas se apagaram uma a uma, e a voz se calou no meio de uma palavra."},
-	{"fundo": H + "e4_reconstruir.jpg", "tom": Color(1, 1, 1), "texto": "As correntes já tinham se rompido: a era dos Titãs começou. Entre as ruínas, você ajudou a erguer uma viga. Consertar exige mais paciência que quebrar."},
+	{"fundo": H + "e3_romper_v14.jpg", "tom": Color(1, 1, 1), "texto": "O Raio de Zeus atravessou o vínculo no seu peito. As cinco marcas se apagaram uma a uma, e a voz se calou no meio de uma palavra."},
+	{"fundo": H + "e4_reconstruir_v14.jpg", "tom": Color(1, 1, 1), "texto": "As correntes já tinham se rompido: a era dos Titãs começou. Entre as ruínas, você ajudou a erguer uma viga. Consertar exige mais paciência que quebrar."},
 	{"cartela": true, "texto": "Poderes: nenhum\nMarcas: cinco cicatrizes\nVoz: silêncio"},
 ]
 const FINAL_ENTREGAR := [
-	{"fundo": H + "e5_entregar.jpg", "tom": Color(1, 1, 1), "texto": "Você ficou imóvel. As cinco essências deixaram o seu peito e correram para as correntes, que se partiram. Cronos cumpriu a promessa: um lugar ao lado do trono, como servo."},
-	{"fundo": H + "e5_entregar.jpg", "tom": Color(0.6, 0.5, 0.55), "texto": "A folha de bronze escorregou da sua mão. A era dos Titãs começou, e desde então você nunca mais ouviu os próprios pensamentos sem ouvir a voz dele."},
+	{"fundo": H + "e5_entregar_v14.jpg", "tom": Color(1, 1, 1), "texto": "Você ficou imóvel. As cinco essências deixaram o seu peito e correram para as correntes, que se partiram. Cronos cumpriu a promessa: um lugar ao lado do trono, como servo."},
+	{"fundo": H + "e5_entregar_v14.jpg", "tom": Color(0.6, 0.5, 0.55), "texto": "A folha de bronze escorregou da sua mão. A era dos Titãs começou, e desde então você nunca mais ouviu os próprios pensamentos sem ouvir a voz dele."},
 	{"cartela": true, "texto": "Poderes: a serviço de Cronos\nVoz: nunca mais em silêncio"},
 ]
 const PREVIA := {
@@ -233,7 +233,7 @@ func _avancar() -> void:
 
 func _textura(caminho: String) -> Texture2D:
 	if ResourceLoader.exists(caminho): return load(caminho)
-	return load(H + "e2_cronos.jpg")   # ilustração nova ausente: não quebra a página
+	return load(H + "e2_cronos_v14.jpg")   # ilustração nova ausente: não quebra a página
 
 ## Breve silêncio (música e voz param, a tela escurece) e então a cartela com o que restou.
 func _mostrar_cartela(p: Dictionary) -> void:

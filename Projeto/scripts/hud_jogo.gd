@@ -259,6 +259,15 @@ func configurar_chefe(nome: String, cor: Color, maxima: int) -> void:
 	_barra.visible = true; _barra.get_node("Nome").text = nome.to_upper()
 	_barra_fill.color = cor.lightened(0.15); _valor = 1.0; _rastro = 1.0
 
+## Some com a barra do chefe (Zeus depois da derrota e na retomada do salão quebrado). Com `suave`, desbota em 0,6 s.
+func ocultar_chefe(suave: bool = false) -> void:
+	if not suave or not _barra.visible: _barra.visible = false; _barra.modulate.a = 1.0; return
+	var tw := create_tween(); tw.tween_property(_barra, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(func(): _barra.visible = false; _barra.modulate.a = 1.0)
+
+func barra_chefe_visivel() -> bool:
+	return _barra.visible
+
 func set_vida_chefe(atual: int, maxima: int) -> void:
 	_valor = float(atual) / maxf(maxima, 1)
 

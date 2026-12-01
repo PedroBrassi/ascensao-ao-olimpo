@@ -23,10 +23,14 @@ const COLUNA_X := 255.0
 const ORIGEM := Vector2(600.0, 470.0)   # onde a corrente sai da água
 const TEX_COLUNA := "res://assets/cenario/hades/coluna_quebrada.png"
 ## Poste v14 (ComfyUI v14b_poste_verde / v14b_poste_elos_verde → ferramentas/cenarios/estige_v14_camadas.py): pedra
-## assentada no cais, cinta de ferro rebitada e argola. Medidas na textura: [centro da argola, canto da frente da sapata].
-## A sapata encosta 4 px abaixo da linha do cais e a argola fica na altura do peito (y_chao − 95), onde a corrente prende.
-const POSTE_TEX := {"inteiro": ["res://assets/cenario/hades/estige_poste_v14.png", Vector2(203.5, 270.3), 774.0],
-	"elos": ["res://assets/cenario/hades/estige_poste_elos_v14.png", Vector2(183.9, 289.3), 724.0]}
+## assentada no cais, cinta de ferro rebitada e argola. Medidas na textura: [arquivo, centro da argola, centro do losango
+## de apoio da sapata no chão (entre os cantos laterais), meia-largura e meia-altura desse losango].
+## Assentamento (rodada 2): o centro do losango fica na profundidade dos pés do herói (PROF px abaixo da linha do cais)
+## e a sapata tem 60 px de meia-largura na tela; a sombra segue as arestas de apoio, não uma elipse solta.
+const POSTE_TEX := {"inteiro": ["res://assets/cenario/hades/estige_poste_v14.png", Vector2(203.5, 270.3), Vector2(309.0, 609.0), 306.0, 166.0],
+	"elos": ["res://assets/cenario/hades/estige_poste_elos_v14.png", Vector2(183.9, 289.3), Vector2(283.0, 558.0), 289.0, 165.0]}
+const POSTE_MEIA_LARGURA := 60.0
+const PROF := 4.0
 const ARGOLA_RAIO := 8.0   # a corrente prende na parte de baixo da argola
 var arena: Node2D
 var jogador: Node2D
@@ -46,6 +50,8 @@ var _tex_corrente: Texture2D
 var _cacos: Array = []
 var _estalo: float = 0.0
 var _tex_poste := {}
+var argola_tela := Vector2(POSTE_X - 22.0, 600.0)   # onde a corrente prende (calculado do sprite)
+var apoio_tela: Array = []                          # testes/revisão: [centro, meia-largura, meia-altura] da sapata
 var variacao: bool = false            # prévia do ritmo variado (Médio/Difícil); desligada até a aprovação
 var retido: bool = false              # o aviso atual é retido
 var aviso_atual: float = AVISO
@@ -160,9 +166,9 @@ func _draw() -> void:
 			draw_polyline(pts, Color(cor_aviso, 0.35 + 0.6 * k), 3.0, true)
 			draw_line(Vector2(ZONA.x, peito), Vector2(ZONA.y, peito), Color(cor_aviso, 0.12 + 0.25 * k), 18.0)   # faixa do golpe
 		# corrente em repouso: da água até o poste (barra o cais); no golpe varre a faixa até a coluna
-		var ponta: Vector2 = Vector2(POSTE_X, peito).lerp(Vector2(ZONA.x - 10.0, peito), _chicote)
-		var argola := Vector2(POSTE_X - 22.0, peito + ARGOLA_RAIO)
 		_poste(peito)   # a corrente passa por cima da argola (o último elo prende nela)
+		var argola: Vector2 = argola_tela
+		var ponta: Vector2 = argola.lerp(Vector2(ZONA.x - 10.0, peito), _chicote)
 		_corrente(ORIGEM, argola, 0.55 + 0.45 * _brilho)
 		if _chicote > 0.0: _corrente(argola, ponta, 1.0)
 		for i in 3:   # os três elos que precisam trincar
@@ -172,19 +178,30 @@ func _draw() -> void:
 			if rachado: draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), Color(1, 0.8, 0.6), 2.0)
 		if _estalo > 0.0: draw_circle(Vector2(POSTE_X - 30 + (acertos - 1) * 30, peito - 66), 16.0 * _estalo + 6.0, Color(1, 0.9, 0.6, 0.6 * _estalo))
 
-## Poste de amarração do cais (sprite v14) com sombra de contato. Depois da ruptura fica o poste com os elos restantes.
-func _poste(peito: float) -> void:
-	var x := POSTE_X; var base := y_chao
-	draw_set_transform(Vector2(x + 4, base + 3), 0.0, Vector2(1.0, 0.24))   # sombra de contato na calçada
-	for i in 4: draw_circle(Vector2.ZERO, 62.0 - i * 12.0, Color(0, 0, 0, 0.14 + 0.08 * i))
-	draw_set_transform(Vector2.ZERO)
+## Poste de amarração do cais (sprite v14). A sapata apoia no cais na profundidade do herói; a sombra encosta nas
+## arestas de apoio. Depois da ruptura fica o poste com os elos restantes.
+func _poste(_peito: float) -> void:
 	var qual: String = "elos" if quebrada else "inteiro"
 	var tex: Texture2D = _tex_poste.get(qual)
 	if tex == null: return
-	var m: Array = POSTE_TEX[qual]; var arg: Vector2 = m[1]; var canto: float = m[2]
-	var k: float = (base + 4.0 - peito) / (canto - arg.y)
-	var pos := Vector2(x - 22.0 - arg.x * k, peito - arg.y * k)
+	var m: Array = POSTE_TEX[qual]; var arg: Vector2 = m[1]; var centro: Vector2 = m[2]
+	var k: float = POSTE_MEIA_LARGURA / m[3]
+	var c := Vector2(POSTE_X, y_chao + PROF)
+	var pos: Vector2 = c - centro * k
+	sombra_apoio(self, c, POSTE_MEIA_LARGURA, m[4] * k)
 	draw_texture_rect(tex, Rect2(pos, tex.get_size() * k), false, Color(0.9, 0.95, 0.93))
+	argola_tela = pos + arg * k + Vector2(0, ARGOLA_RAIO)
+	apoio_tela = [c, POSTE_MEIA_LARGURA, m[4] * k]
+
+## Sombra de contato de uma peça apoiada num losango (cantos esquerdo, frente, direito e fundo em volta de c): oclusão
+## escura colada às arestas da frente e uma sombra curta projetada para a direita e para baixo (luz do alto à esquerda).
+static func sombra_apoio(n: CanvasItem, c: Vector2, w: float, h: float) -> void:
+	var los := func(cc: Vector2, ww: float, hh: float) -> PackedVector2Array:
+		return PackedVector2Array([cc + Vector2(-ww, 0), cc + Vector2(0, hh), cc + Vector2(ww, 0), cc + Vector2(0, -hh)])
+	n.draw_colored_polygon(los.call(c + Vector2(9, 3), w * 1.1, h * 1.1), Color(0, 0, 0, 0.16))   # projetada, curta
+	n.draw_colored_polygon(los.call(c + Vector2(2, 1), w * 1.05, h * 1.07), Color(0, 0, 0, 0.22))
+	n.draw_colored_polygon(los.call(c + Vector2(0, 1), w * 1.0, h * 1.0), Color(0, 0, 0, 0.3))      # oclusão colada
+	n.draw_polyline(PackedVector2Array([c + Vector2(-w, 1), c + Vector2(0, h + 1.5), c + Vector2(w, 1)]), Color(0, 0, 0, 0.55), 2.0, true)
 
 func _corrente(a: Vector2, b: Vector2, brilho: float) -> void:
 	var dist := a.distance_to(b); if dist < 2.0: return

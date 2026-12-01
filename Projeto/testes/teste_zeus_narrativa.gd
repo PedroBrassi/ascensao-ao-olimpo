@@ -75,7 +75,8 @@ func _process(dt: float) -> bool:
 	var n = c._narr; var j = c.jogador; var h = c.chefe
 	if f >= 10:   # retomada: o salão já quebrado
 		if not d.has("quebrado"):
-			d["quebrado"] = "estado=%s zeus visível=%s essência=%d concessões=%d poço=%.2f" % [n.estado, h.visible, e.fase_essencia, n.concessoes, n._poco]; _cap("r1_salao_quebrado"); _ev("salão quebrado")
+			d["quebrado"] = "estado=%s zeus visível=%s essência=%d concessões=%d poço=%.2f" % [n.estado, h.visible, e.fase_essencia, n.concessoes, n._poco]; d["tq"] = t
+		if d.has("tq") and t > d.tq + 1.0 and not d.has("barra_retomada"): d["barra_retomada"] = "barra de Zeus na retomada=%s" % c.hud.barra_chefe_visivel(); _cap("r1_salao_quebrado"); _ev("salão quebrado")
 		if n.estado == "fenda": _ir(j, 640.0, 30.0)
 		return false
 	match f:
@@ -113,7 +114,7 @@ func _process(dt: float) -> bool:
 		4:
 			if n.estado == "quebrando" and t > marca + 1.8: _cap("z5_circulo_racha")
 			if n.estado == "fenda":
-				if not d.has("fenda"): d["fenda"] = t; d["obj_fenda"] = c.hud.objetivo; d["pilares"] = n._pilares_apagados; _cap("z6_poco"); _ev("fenda")
+				if not d.has("fenda"): d["fenda"] = t; d["obj_fenda"] = c.hud.objetivo; d["pilares"] = n._pilares_apagados; d["barra_fenda"] = "barra de Zeus na fenda=%s" % c.hud.barra_chefe_visivel(); _cap("z6_poco"); _ev("fenda")
 				if t > d.fenda + _r(0.3, 1.5): _ir(j, 640.0, 30.0)
 			if t > marca + 30.0: print("RESULTADO %s: salão não cedeu (%s)" % [modo, n.estado]); return true
 	return false
@@ -231,6 +232,6 @@ func _menu(c, e) -> bool:
 
 func _resumo(e) -> String:
 	var r := []
-	for k in ["vida_apos", "fala_rend", "obj_arm", "folha", "circulo", "dica", "golpes_antes", "golpes", "rendicoes", "voz_arena", "painel", "ess", "ess_2", "concessoes", "cena_salva", "jornada_painel", "salvo_painel", "obj_fenda", "pilares", "quebrado", "cont_txt", "cena_menu", "cena_meio", "epi_ini", "epi_cena", "fundos", "vozes", "quem", "previas", "foco", "ramo_antes", "esc_res", "k_res", "dica_carga", "preso_res", "cancel_res", "conf_volta", "conf_antes", "antes_confirmar", "carga_s", "decisao", "vozes_carga", "silencio", "cartela", "menu_final", "recarregado", "rever_ini", "auto", "botoes_rever", "rever_ramo"]:
+	for k in ["vida_apos", "fala_rend", "obj_arm", "folha", "circulo", "dica", "golpes_antes", "golpes", "rendicoes", "voz_arena", "painel", "ess", "ess_2", "concessoes", "cena_salva", "jornada_painel", "salvo_painel", "obj_fenda", "pilares", "barra_fenda", "quebrado", "barra_retomada", "cont_txt", "cena_menu", "cena_meio", "epi_ini", "epi_cena", "fundos", "vozes", "quem", "previas", "foco", "ramo_antes", "esc_res", "k_res", "dica_carga", "preso_res", "cancel_res", "conf_volta", "conf_antes", "antes_confirmar", "carga_s", "decisao", "vozes_carga", "silencio", "cartela", "menu_final", "recarregado", "rever_ini", "auto", "botoes_rever", "rever_ramo"]:
 		if d.has(k): r.append("%s=%s" % [k, d[k]])
 	return " | ".join(r)

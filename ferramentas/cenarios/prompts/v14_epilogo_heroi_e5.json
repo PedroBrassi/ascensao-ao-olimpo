@@ -1,0 +1,17 @@
+[
+ {
+  "nome": "v14_e5_entregar_s43",
+  "prefixo": "Ascensao_V14/v14_e5_entregar_s43",
+  "seed": 43,
+  "w": 1536,
+  "h": 864,
+  "refs": [
+   "ascensao_e5_entregar.png",
+   "ascensao_heroi_forma_poseidon.png",
+   "ascensao_heroi_rosto_ruinas.png"
+  ],
+  "ref_w": 1536,
+  "ref_h": 864,
+  "prompt": "Same scene, camera and composition as the first reference: the freed giant rising with broken chains in a red storm, rainbow streams of essence flowing out of the kneeling hero up into him. Replace only the small kneeling hero: the young man of the third reference, short dark curly hair, slim teenage build, clean-shaven, wearing exactly the outfit of the second reference: dark brown tattered tunic, bronze skull-shaped pauldron, bronze bracer, bronze fin-shaped greave, sandals, the blue serrated tide sword lying beside him; the five colored streams (pink, orange, green, blue, gold) leave five marks on his arms and chest. Painterly dark-fantasy illustration in the style of the first reference, no text."
+ }
+]

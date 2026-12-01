@@ -25,6 +25,10 @@ const BASE_EIXO := Vector2(400.0, 112.0)   # centro do encaixe no cubo
 const BASE_CANTO := 923.0                  # canto da frente da sapata (encosta no cais)
 const BASE_RUNA := Vector2(505.0, 523.0)   # glifo no painel da frente
 const BASE_ALT := 74.0                     # px na tela, do cais ao topo do cubo (o herói tem ~150)
+## Assentamento (rodada 2): centro do losango de apoio da base no chão (entre os cantos laterais) e meia-largura/altura.
+const BASE_APOIO := Vector2(373.0, 669.0)
+const BASE_MEIA := Vector2(373.0, 255.0)
+const PROF := 4.0                          # o centro do apoio fica 4 px à frente da linha dos pés do herói
 const HASTE_PE := Vector2(78.0, 930.0)     # olho do pé (pivô)
 const HASTE_COMP := 70.0                   # px na tela, do pivô ao cristal
 var _tex_base: Texture2D
@@ -238,11 +242,10 @@ func _desenhar_alavanca(verde: Color, pulso: float) -> void:
 	if _tex_base == null: return
 	var est: String = estado_alavanca()
 	var kb: float = BASE_ALT / (BASE_CANTO - BASE_EIXO.y + 14.0)
-	var pos := b + Vector2(-BASE_EIXO.x * kb, 4.0 - BASE_CANTO * kb)   # o canto da frente encosta 4 px abaixo do cais
+	var c_apoio := Vector2(b.x, b.y + PROF)
+	var pos: Vector2 = c_apoio - BASE_APOIO * kb   # o centro do apoio na profundidade do herói
 	var eixo: Vector2 = pos + BASE_EIXO * kb
-	draw_set_transform(b + Vector2(2, 3), 0.0, Vector2(1.0, 0.24))   # sombra de contato
-	for i in 4: draw_circle(Vector2.ZERO, 44.0 - i * 9.0, Color(0, 0, 0, 0.14 + 0.08 * i))
-	draw_set_transform(Vector2.ZERO)
+	load("res://scripts/corrente_estige.gd").sombra_apoio(self, c_apoio, BASE_MEIA.x * kb, BASE_MEIA.y * kb)
 	if est == "acionada":   # a luz desce do pedestal pelas rachaduras do cais, em direção às ruínas
 		var a: float = 0.35 + 0.25 * pulso
 		for c in [[Vector2(-10, 2), Vector2(-46, 8), Vector2(-80, 4)], [Vector2(-4, 4), Vector2(-28, 14), Vector2(-60, 18)], [Vector2(8, 3), Vector2(30, 10)]]:

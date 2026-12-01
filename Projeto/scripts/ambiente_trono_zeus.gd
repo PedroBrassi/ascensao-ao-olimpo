@@ -13,6 +13,7 @@ var _chegada := 0.0          # 0 → 1 nos primeiros segundos (feixe no trono)
 var _furia := 0.0            # 0..1: quanto a tempestade escureceu
 var _flash_furia := 0.0
 var _calmaria := 0.0         # 0..1 depois da vitória
+var apagado := 0.0           # 0..1 o salão cede: a luz da vitória (raios dourados, céu quente, halo do trono) apaga
 var _prox_relampago := 1.5
 var _relampago := 0.0
 var _rel_x := 300.0
@@ -77,11 +78,12 @@ func _draw() -> void:
 	# trono: feixe na chegada que assenta num brilho calmo; na vitória a luz dourada cresce e abre o céu
 	var feixe: float = (1.0 - _chegada) * 0.9 + 0.18
 	draw_colored_polygon(PackedVector2Array([Vector2(TRONO.x - 60, -20), Vector2(TRONO.x + 60, -20), Vector2(TRONO.x + 150, TRONO.y + 220), Vector2(TRONO.x - 150, TRONO.y + 220)]), Color(1.0, 0.92, 0.7, 0.12 * feixe))
-	draw_texture_rect(_halo, Rect2(TRONO.x - 190, TRONO.y - 170, 380, 360), false, Color(1.0, 0.9, 0.6, 0.22 * feixe + 0.3 * _calmaria))
-	if _calmaria > 0.0:
+	var luz: float = 1.0 - apagado
+	draw_texture_rect(_halo, Rect2(TRONO.x - 190, TRONO.y - 170, 380, 360), false, Color(1.0, 0.9, 0.6, (0.22 * feixe + 0.3 * _calmaria) * luz))
+	if _calmaria > 0.0 and luz > 0.0:
 		for i in 5:
 			var x: float = 220.0 + i * 210.0
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 25, -20), Vector2(x + 25, -20), Vector2(x + 90, 560), Vector2(x - 40, 560)]), Color(1.0, 0.88, 0.55, 0.15 * _calmaria))
-		draw_rect(Rect2(0, 0, TELA.x, 470), Color(1.0, 0.9, 0.62, 0.12 * _calmaria))  # o céu abre: luz quente
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 25, -20), Vector2(x + 25, -20), Vector2(x + 90, 560), Vector2(x - 40, 560)]), Color(1.0, 0.88, 0.55, 0.15 * _calmaria * luz))
+		draw_rect(Rect2(0, 0, TELA.x, 470), Color(1.0, 0.9, 0.62, 0.12 * _calmaria * luz))  # o céu abre: luz quente
 	if _flash_furia > 0.0:  # mudança de fase: clarão violeta breve
 		draw_rect(Rect2(Vector2.ZERO, TELA), Color(0.7, 0.55, 1.0, 0.28 * _flash_furia))

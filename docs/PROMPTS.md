@@ -327,3 +327,8 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 - Sprites no jogo: `v14b_poste_verde`, `v14b_poste_elos_verde`, `v14b_alavanca_base_verde`, `v14_alavanca_haste_verde` → `ferramentas/cenarios/estige_v14_camadas.py`.
 - Vistas para o Tripo (não enviadas): poste `v14b_poste_tripo_34/frente/lado`; alavanca `v14_alavanca_tripo_34/frente/lado`.
 - **Custos:** ComfyUI local, sem custo de créditos (22 imagens). Tripo: 0 créditos gastos. Estimativa, se aprovado: ~30 créditos por modelo (poste + alavanca ≈ 60), a confirmar na tela antes de gerar.
+
+## v14b: Salão Cedido e continuidade do herói (ComfyUI, 01/12)
+- `prompts/v14_salao.json`: arena limpa (`ascensao_zeus_salao.png` = L1+L2) + `e6_poco`. s17 escolhido; o s43 desviou mais a câmera. A ilustração não manteve o enquadramento exato, então só o poço foi aproveitado, levado ao círculo do jogo por escala (`salao_cedido_camadas.py`). Os pilares apagados vêm da própria pintura do jogo.
+- `prompts/v14_epilogo_heroi.json` (+ `_e5.json`, `_e5b.json`): refs = imagem original (composição) + `ascensao_heroi_forma_poseidon.png` (sprites da forma usada contra Zeus, ampliados) + recorte do rosto de `a4_ruinas`. Escolhas: e3 s43, e2 s43, e4 s17 (`ascensao_heroi_sem_poderes.png` no lugar da forma), e5 `v14b` s17 (reenquadrado com o herói acima da caixa de texto).
+- Custos: só o ComfyUI local (2 + 10 imagens). Nenhum crédito do Tripo.

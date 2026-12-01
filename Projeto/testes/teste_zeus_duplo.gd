@@ -55,6 +55,7 @@ func _process(dt: float) -> bool:
 		return false
 	if not d.has("ligou"):
 		d["ligou"] = true; d["v0"] = j.vida; d["golpes_sofridos"] = 0
+		h.ataque_perto = ""; h.ataque_medio = ""   # v14b: este teste isola o raio e o raio duplo (a varrida e a descarga têm teste_zeus_combate.gd)
 		j.vida_alterada.connect(_vida_heroi)
 		h.abriu_guarda.connect(func(): d["aberturas"] = d.get("aberturas", []) + [[h._raios, snappedf(t, 0.01)]])
 		d["vida_ant"] = j.vida

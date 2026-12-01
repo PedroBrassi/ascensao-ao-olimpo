@@ -1250,7 +1250,7 @@ Pedidos do Pedro com 5 capturas da build v11.
 - `historia.gd`: "— Eu precisava de alguém que carregasse o fragmento que deixei nos seus antepassados. Alguém capaz de trazer as cinco chaves até aqui. Separadas, as essências me prendem; reunidas em você, invertem os selos." São 3 linhas e cabem na caixa.
 - Pista nos registros de Hades (quadro 1 do exame), em tinta mais clara: `À margem: "herança antiga — um fragmento que não é deles."`. O nome de Cronos continua só no epílogo. Captura: `_revisao/v14/cronos_pista_e_fala.jpg`.
 ### Validação
-- **Regressão completa:** 193 casos (186 + 7 novos), todos passando.
+- **Regressão completa:** 188 casos (181 + 7 novos), todos passando.
   - O único tropeço foi `travessia aviso andando`, um artefato do próprio teste (ajustado acima).
   - Os lotes do Estige foram repetidos depois da troca das artes.
 - **Partida sem assistência nos trechos alterados**, só por teclas e sem invulnerabilidade:
@@ -1259,3 +1259,59 @@ Pedidos do Pedro com 5 capturas da build v11.
   - exame dos registros com a tecla remapeada;
   - confirmação do epílogo pelo teclado.
 - **Dois finais e Rever o final:** `zeus desfecho romper/entregar 30/60 fps`, `carga cancelada e confirmação desfeita`, `retomada no epílogo` e `Esc nas falas`. Em todos o menu final mostra "Rever o final" e a reprodução refaz o ramo salvo.
+
+## v14b: Estige assentado, Salão Cedido, ataques novos de Zeus e continuidade do herói (01/12, branch `revisao-v14` a partir de `aec1812`; aguardando aprovação)
+Os "dois anexos" citados no pedido não chegaram. Usei como referência as capturas do próprio jogo e as ilustrações da história.
+### 1. Estige: poste e alavanca assentados (sprites mantidos)
+- **Poste** (`corrente_estige.gd`): a sapata apoia no cais pelo centro do losango de apoio (medido no sprite: cantos laterais e canto da frente), 4 px à frente da linha dos pés do herói. Fica com 60 px de meia-largura.
+  - A argola passa a ser calculada do sprite (`argola_tela`) e a corrente sai dela.
+  - A sombra deixou de ser uma elipse solta. `sombra_apoio()` desenha a oclusão colada às arestas de apoio, mais uma sombra curta projetada para a direita e para baixo (luz do alto à esquerda).
+  - Vale para a corrente inteira e para a rompida.
+- **Alavanca** (`rota_lateral.gd`): mesmo critério (`BASE_APOIO`, `BASE_MEIA`, `PROF`), com a mesma sombra. Conferida travada, disponível e acionada.
+- Comparativo: `_revisao/v14b/estige_assentar_comparativo.jpg`.
+### 2. Salão Cedido
+- **ComfyUI** `v14_salao_cedido_s17` (refs: arena limpa + `e6_poco`). `ferramentas/cenarios/salao_cedido_camadas.py` gera duas camadas alinhadas à pintura:
+  - `salao_poco.png`: o poço da ilustração levado ao círculo pintado do jogo (centro 640,515; raios 297×52) por escala, com alfa em elipse e borda suave. O círculo dourado parte junto com o mármore, com placas caindo em perspectiva, borda interna em sombra e correntes em profundidade.
+  - `salao_pilares_apagados.png`: as quatro faixas de luz apagadas pela forma das colunas (alfa do próprio `area10_L2_meio`).
+- **narrativa_zeus.gd:**
+  - Os pilares apagam um a um, atrás dos personagens. Saíram os retângulos violeta que ficavam por cima de tudo.
+  - O poço pintado cresce do centro conforme `_poco`, e as rachaduras procedurais somem dentro dele.
+  - No ponto de descida fica uma brasa respirando devagar.
+  - `ambiente_trono_zeus.gd` ganhou `apagado`: os raios dourados da vitória e o halo do trono apagam junto com os pilares (antes ficavam faixas claras sobre o céu).
+- **Barra de Zeus:** `hud.ocultar_chefe()` desbota a barra no início do preço e a mantém oculta na retomada por Continuar.
+  - `teste_zeus_narrativa.gd` passou a registrar a barra na fenda e na retomada.
+  - O runner exige `barra de Zeus na fenda=false` e `na retomada=false`.
+- **Revisão:** `_revisao/v14b/salao_comparativo.jpg`, `clip_salao_cedido.mp4`.
+### 3. Zeus: varrida e descarga (`chefe.gd`, `chefe_zeus.tscn`)
+- **Varrida** (perto, ≤140 px): os ombros giram para trás (rotação maior e quadros 0–10 de `atacar`) e o arco do cajado aparece de trás da cabeça até o chão à frente, com ponta de seta e o alcance marcado no chão.
+  - O golpe varre o arco com um passo curto (110 px/s).
+  - A área vai do chão ao alto da cabeça: não dá para pular, é recuar.
+  - Tempos 1,0 / 0,22 / 1,3 s.
+  - De perto, Zeus firma o pé em vez de recuar.
+- **Descarga** (média distância, ≤430 px): a ponta do cajado carrega na pose apontada (`raio_golpe`) e uma faixa baixa (32–80 px do chão) vai da ponta até a borda, com setas no sentido do disparo e chevrons de pulo por cima.
+  - A direção fica fixada no começo do aviso.
+  - O raio desce da ponta e corre rente ao chão; pular resolve, já que o pulo sobe 136 px.
+  - Tempos 1,05 / 0,3 / 1,5 s.
+- **Variação por distância:**
+  - perto → varrida;
+  - média distância → alterna descarga e raio;
+  - longe → raio.
+  - Raio vertical e raio duplo preservados.
+  - Toda investida ou sequência termina na abertura (pose fria e inclinada, marcador de abertura).
+  - O Difícil encurta como os outros ataques (`_fator_tempo`).
+- **Testes:**
+  - `testes/teste_zeus_combate.gd`: do início à rendição só por teclas, sem invulnerabilidade e sem dano aplicado pelo teste. Médio e Difícil, 30 e 60 fps: 0 golpes sofridos, varrida, descarga, raio e raio duplo presentes.
+  - Controle: quem não pula leva a descarga.
+  - `teste_zeus_ciclo` e `teste_zeus_duplo` isolam o raio (`ataque_perto`/`ataque_medio` vazios), porque testam o raio e o raio duplo.
+- **Revisão:** `_revisao/v14b/zeus_ataques_prancha.jpg`, `zeus_faixa_descarga.png`, `clip_zeus_descarga_varrida_raio.mp4`.
+### 4. Continuidade do herói no epílogo
+- **Referências:** rosto, cabelo e proporções de `a1_oficina` e `a4_ruinas`. Roupa e arma da forma usada contra Zeus (Poseidon): túnica marrom-escura esfarrapada, ombreira-caveira, braçadeira, caneleira-barbatana, espada da maré, cinco marcas.
+- **Imagens novas** (as originais ficam no projeto):
+  - `e3_romper_v14.jpg` (prioridade: a figura feminina de cabelo longo virou o herói, com a ombreira e a espada caindo, e as marcas se partindo);
+  - `e2_cronos_v14.jpg` (sem barba, roupa e espada do jogo);
+  - `e4_reconstruir_v14.jpg` (perda dos poderes: túnica simples, sem armadura nem espada, cinco cicatrizes no antebraço, mesmo rosto);
+  - `e5_entregar_v14.jpg` (refeita com o herói mais alto, porque a caixa de texto cobria o herói ajoelhado).
+- `e1_queda` não é usada pela história; a versão gerada ficou só na revisão.
+- **Revisão:** `_revisao/v14b/epilogo_continuidade_comparativo.jpg` (na moldura real), `clip_epilogo_romper.mp4`.
+### Validação
+- Regressão completa: 191 casos passando (188 + 3 do combate de Zeus). Os lotes de Zeus foram repetidos depois das expectativas novas da barra.

@@ -44,6 +44,11 @@ var _poco: float = 0.0         # 0 → 1 o piso cede no meio do círculo
 var _marcas: float = 0.0       # brilho das cinco marcas em volta do herói
 var _detritos: Array = []
 var _sobre: Node2D
+## Salão Cedido (v14b): camadas pintadas alinhadas ao fundo (ferramentas/cenarios/salao_cedido_camadas.py, ComfyUI
+## v14_salao_cedido_s17 com referência e6_poco): o poço com o círculo dourado partido junto com o mármore, placas
+## caindo em perspectiva, borda interna em sombra e correntes em profundidade; e os pilares apagados pela forma.
+var _tex_poco: Texture2D = preload("res://assets/cenario/zeus/salao_poco.png")
+var _tex_pilares: Texture2D = preload("res://assets/cenario/zeus/salao_pilares_apagados.png")
 
 func iniciar(a: Node2D) -> void:
 	arena = a; chefe = a.chefe; jogador = a.jogador; hud = a.hud
@@ -71,10 +76,11 @@ func _quebrado() -> void:
 	chefe.collision_layer = 0; chefe.remove_from_group(&"inimigos")
 	_circulo_apagado = 1.0; _rachas = 1.0; _poco = 1.0; _pilares_apagados = [1.0, 1.0, 1.0, 1.0]; _marcas = 0.6
 	for amb in arena.get_children():
-		if amb.get_script() and str(amb.get_script().resource_path).ends_with("ambiente_trono_zeus.gd"): amb._calmaria = 1.0
+		if amb.get_script() and str(amb.get_script().resource_path).ends_with("ambiente_trono_zeus.gd"): amb._calmaria = 1.0; amb.apagado = 1.0
 	_controle(true)
 	estado = "fenda"
 	hud.mostrar_objetivo("O salão cedeu. Desça pela fenda no círculo.", 8.0)
+	hud.ocultar_chefe.call_deferred()   # Zeus já caiu: a barra não volta ao retomar por Continuar
 	voz.iniciar_interrupcoes()
 
 # ---------- A · de joelhos fora do círculo ----------
@@ -178,6 +184,7 @@ func _golpe_final() -> void:
 
 # ---------- C · absorção e preço ----------
 func preco() -> void:
+	hud.ocultar_chefe(true)   # derrotado: a barra desbota antes do painel
 	estado = "preco"
 	var v: Node2D = jogador.get_node("Visual")
 	for i in 7:   # fios de luz saem do deus e entram no peito
@@ -212,6 +219,9 @@ func salao() -> void:
 	hud.bloquear_pausa = true
 	Audio.tocar("correntes_irromper", -3.0, 0.0); Efeitos.tremer(7.0, 0.6)
 	var tw := create_tween(); tw.tween_property(self, "_rachas", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+	for amb in arena.get_children():   # a luz da vitória apaga junto com os pilares
+		if amb.get_script() and str(amb.get_script().resource_path).ends_with("ambiente_trono_zeus.gd"):
+			create_tween().tween_property(amb, "apagado", 1.0, 2.8).set_delay(1.2)
 	for i in 4:   # os pilares de luz apagam um a um
 		tw.tween_callback(func(): Audio.tocar("raio_dissipar", -6.0, 0.05))
 		tw.tween_property(self, "_pilares_apagados", _vetor_apagado(i), 0.35)
@@ -263,8 +273,11 @@ func _irregular(c: Vector2, rx: float, ry: float, cor: Color, semente: int) -> v
 
 func _draw() -> void:
 	# o círculo de contenção apagando (por cima da pintura, atrás dos personagens)
-	if _circulo_apagado > 0.0: _elipse(self, CENTRO, RX + 6, RY + 4, Color(0.12, 0.1, 0.16, 0.55 * _circulo_apagado))
-	if _rachas > 0.0:   # rachaduras em raio a partir do centro do círculo
+	if _circulo_apagado > 0.0: _elipse(self, CENTRO, RX + 6, RY + 4, Color(0.12, 0.1, 0.16, 0.55 * _circulo_apagado * (1.0 - _poco)))
+	for i in 4:   # os pilares de luz apagam pela forma das colunas (camada pintada, atrás dos personagens)
+		var kp: float = _pilares_apagados[i]
+		if kp > 0.0: draw_texture_rect_region(_tex_pilares, PILARES[i], PILARES[i], Color(1, 1, 1, kp))
+	if _rachas > 0.0 and _poco < 1.0:   # rachaduras em raio a partir do centro do círculo (somem dentro do poço pintado)
 		var rng := RandomNumberGenerator.new(); rng.seed = 5
 		for r in 14:
 			var ang: float = TAU * r / 14.0 + rng.randf_range(-0.15, 0.15)
@@ -273,20 +286,15 @@ func _draw() -> void:
 				if float(k) / 7.0 > _rachas: break
 				p += Vector2(cos(ang + rng.randf_range(-0.35, 0.35)) * RX / 7.0, sin(ang) * RY / 7.0 * 1.2); pts.append(p)
 			if pts.size() > 1:
-				draw_polyline(pts, Color(0.05, 0.02, 0.04, 0.85), 4.0, true)
-				draw_polyline(pts, Color(1.0, 0.85, 0.45, 0.8 * (1.0 - _poco * 0.6)), 1.4, true)
-	if _poco > 0.0:   # o poço: o piso cede no meio do círculo
-		var rx: float = RX * 0.62 * _poco; var ry: float = RY * 0.75 * _poco
-		_irregular(CENTRO + Vector2(0, 4), rx + 12, ry + 6, Color(0.24, 0.2, 0.22, 0.95), 3)   # borda partida (lajes)
-		_irregular(CENTRO + Vector2(0, 6), rx, ry, Color(0.03, 0.0, 0.02, 1.0), 7)
-		_elipse(self, CENTRO + Vector2(0, 10), rx * 0.85, ry * 0.7, Color(0.18, 0.02, 0.02, 0.5))
-		_elipse(self, CENTRO + Vector2(0, 14), rx * 0.7, ry * 0.5, Color(0.55, 0.06, 0.04, 0.35 + 0.15 * sin(_t * 1.7)))   # brilho vermelho lá embaixo
-		for k in 5:   # correntes descendo
-			var x: float = CENTRO.x - rx * 0.7 + k * rx * 0.35
-			draw_line(Vector2(x, CENTRO.y - ry * 0.4), Vector2(x + 6, CENTRO.y + ry), Color(0.35, 0.3, 0.3, 0.8 * _poco), 3.0)
-		if _poco > 0.8:   # dois olhos, sem rosto
-			var a: float = (_poco - 0.8) * 5.0 * (0.7 + 0.3 * sin(_t * 0.9))
-			for s in [-1.0, 1.0]: _elipse(self, CENTRO + Vector2(s * 16.0, 14.0), 6.0, 2.2, Color(1.0, 0.25, 0.1, a))
+				draw_polyline(pts, Color(0.05, 0.02, 0.04, 0.85 * (1.0 - _poco)), 4.0, true)
+				draw_polyline(pts, Color(1.0, 0.85, 0.45, 0.8 * (1.0 - _poco)), 1.4, true)
+	if _poco > 0.0:   # o poço pintado: o círculo e o mármore cedem juntos (cresce do centro e escurece por dentro)
+		var e: float = _poco * _poco * (3.0 - 2.0 * _poco)
+		draw_set_transform(CENTRO, 0.0, Vector2(lerpf(0.72, 1.0, e), lerpf(0.45, 1.0, e)))
+		draw_texture(_tex_poco, -CENTRO, Color(1, 1, 1, clampf(_poco * 1.6, 0.0, 1.0)))
+		draw_set_transform(Vector2.ZERO)
+		if _poco > 0.8:   # o ponto de descida: a brasa lá embaixo respira devagar
+			_elipse(self, CENTRO + Vector2(0, 14), RX * 0.32, RY * 0.38, Color(0.75, 0.12, 0.05, (0.1 + 0.08 * sin(_t * 1.7)) * (_poco - 0.8) * 5.0))
 	if _folha > 0.0:   # a folha de bronze amassada no degrau do trono
 		var c := DEGRAU; var a2: float = _folha
 		draw_circle(c + Vector2(0, -3), 30.0, Color(1.0, 0.85, 0.5, 0.1 * a2))
@@ -298,9 +306,6 @@ func _draw() -> void:
 		draw_circle(c + Vector2(0, -2), 14.0, Color(1.0, 0.85, 0.5, 0.12 * a2 * (0.7 + 0.3 * sin(_t * 2.0))))
 
 func _desenhar_sobre() -> void:
-	for i in 4:   # os pilares de luz apagando (escurece a faixa de luz pintada)
-		var k: float = _pilares_apagados[i]
-		if k > 0.0: _sobre.draw_rect(PILARES[i], Color(0.12, 0.1, 0.18, 0.6 * k))
 	for dd in _detritos: _sobre.draw_rect(Rect2(dd[0] - Vector2(3, 3), Vector2(6, 6)), Color(0.55, 0.5, 0.48, clampf(dd[2], 0.0, 1.0)))
 	if _marcas > 0.0 and is_instance_valid(jogador):   # as cinco marcas girando em volta do herói
 		var c: Vector2 = jogador.global_position + Vector2(0, -96)
