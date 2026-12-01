@@ -17,6 +17,18 @@ const RUINAS := [
 ## medidas da arte: largura da tex, x0 e x1 do capitel (parte caminhável), y do topo plano (px da textura)
 const ARTE := {"ruina_coluna_a": [114.0, 396.0, 119.0], "ruina_coluna_b": [13.0, 428.0, 30.0], "ruina_capitel": [78.0, 938.0, 55.0]}  # medido no alfa (faixa >60% opaca)
 const SAIDA_X := 790.0
+## Alavanca v14 (ComfyUI v14b_alavanca_base_verde + v14_alavanca_haste_verde → estige_v14_camadas.py): pedestal de pedra
+## com bochechas e cubo de bronze; a haste gira no olho do pé, encaixada no cubo. Medidas na textura.
+const BASE_TEX := "res://assets/cenario/hades/estige_alavanca_base_v14.png"
+const HASTE_TEX := "res://assets/cenario/hades/estige_alavanca_haste_v14.png"
+const BASE_EIXO := Vector2(400.0, 112.0)   # centro do encaixe no cubo
+const BASE_CANTO := 923.0                  # canto da frente da sapata (encosta no cais)
+const BASE_RUNA := Vector2(505.0, 523.0)   # glifo no painel da frente
+const BASE_ALT := 74.0                     # px na tela, do cais ao topo do cubo (o herói tem ~150)
+const HASTE_PE := Vector2(78.0, 930.0)     # olho do pé (pivô)
+const HASTE_COMP := 70.0                   # px na tela, do pivô ao cristal
+var _tex_base: Texture2D
+var _tex_haste: Texture2D
 var _ang_alavanca: float = -0.6
 var arena: Node2D
 var aberta: bool = false
@@ -27,7 +39,9 @@ var _fonte: Font
 var _sub: Array = []        # 0 submersa → 1 emersa, por ruína
 var _spr: Array = []
 var _col: Array = []
-var _onda := -1.0           # luz correndo pela água (0 → 1), da alavanca até a primeira ruína
+var _onda := -1.0           # luz correndo pela água (0 → 1), da alavanca até a ruína _onda_alvo
+var _onda_alvo := 0
+var catraca: Array = []     # v14: ângulo da alavanca no instante em que cada ruína começa a subir (testes/sincronia)
 var _respingos: Array = []  # [pos, vel, vida, tam]
 var _dica_dada := false
 var reagiu := false          # as almas caíram: a alavanca acende e as ruínas espiam da água (mostra o que ela libera)
@@ -38,6 +52,7 @@ func _ready() -> void:
 	arena = get_parent()
 	z_index = 1
 	_fonte = UiEstilo.fonte_titulo(700)
+	_tex_base = load(BASE_TEX); _tex_haste = load(HASTE_TEX)
 	call_deferred("_montar")
 
 func _montar() -> void:
@@ -119,19 +134,22 @@ func _reagir() -> void:
 		tw.tween_interval(0.22)
 	arena.hud.mostrar_objetivo("A alavanca acendeu. Puxe-a (%s): as ruínas que espiam da água vão subir até a porta do templo." % Controles.tecla("interagir"), 7.0)
 
+## v14: a alavanca desce em quatro dentes de catraca, um por ruína. Cada dente: estalo, a luz corre da base até a
+## ruína e ela começa a subir no mesmo instante — o braço só chega ao fim quando a última ruína emerge.
 func puxar() -> void:
 	if aberta or not liberada(): return
-	aberta = true; _flash = 1.0
-	create_tween().tween_property(self, "_ang_alavanca", 0.75, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	aberta = true; _flash = 1.0; catraca.clear()
 	Audio.tocar("checkpoint", 0.0)
 	Efeitos.faiscas(ALAVANCA + Vector2(0, -60), Color(0.5, 1, 0.65), 20)
 	var tw := create_tween()
-	_onda = 0.0
-	tw.tween_property(self, "_onda", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): _onda = -1.0)
-	for i in RUINAS.size():  # emergem uma a uma, da esquerda para a direita (a ordem da subida)
-		tw.tween_callback(_emergir.bind(i))
-		tw.tween_interval(0.45)
+	tw.tween_property(self, "_ang_alavanca", -0.2, 0.14).set_trans(Tween.TRANS_SINE)   # a trava cede
+	for i in RUINAS.size():   # emergem uma a uma, da esquerda para a direita (a ordem da subida)
+		var alvo: float = lerpf(-0.2, 0.75, float(i + 1) / RUINAS.size())
+		tw.tween_callback(func(): _onda_alvo = i; _onda = 0.0; Audio.tocar("escudo_bloqueio", -12.0, 0.08); Efeitos.tremer(2.0, 0.08))
+		tw.tween_property(self, "_ang_alavanca", alvo, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(self, "_onda", 1.0, 0.32).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(func(): _onda = -1.0; catraca.append(_ang_alavanca); _emergir(i))
+		tw.tween_interval(0.26)
 	tw.tween_callback(func():
 		arena.hud.dica("As ruínas emergiram do Estige: suba por elas até a porta do templo.", 3.5)
 		arena.hud.mostrar_objetivo("Suba pelas colunas que emergiram até a porta do templo e entre no portal.", 6.0))
@@ -167,9 +185,11 @@ func _draw() -> void:
 				draw_circle(Vector2.ZERO, lw * 0.55, Color(0.2, 0.22, 0.2, 0.35))
 				draw_set_transform(Vector2.ZERO)
 			if _sub[i] > 0.98: _borda(r[0], r[1], r[2], pulso)
-	if _onda >= 0.0:  # a luz corre pela água, da alavanca até a primeira ruína
-		var x: float = lerpf(ALAVANCA.x, RUINAS[0][0], _onda)
-		draw_set_transform(Vector2(x, AGUA_Y - 2.0), 0.0, Vector2(1.0, 0.2))
+	if _onda >= 0.0:  # a luz corre da base da alavanca até a ruína que vai subir
+		var ra: Array = RUINAS[_onda_alvo]
+		var x: float = lerpf(ALAVANCA.x, (ra[0] + ra[1]) / 2.0, _onda)
+		var y: float = lerpf(ALAVANCA.y - 2.0, ra[4] - 2.0, _onda)
+		draw_set_transform(Vector2(x, y), 0.0, Vector2(1.0, 0.2))
 		for k in 3: draw_arc(Vector2.ZERO, 30.0 + k * 16.0, 0, TAU, 24, Color(verde, 0.5 - k * 0.14), 3.0, true)
 		draw_set_transform(Vector2.ZERO)
 	for f in _respingos:
@@ -206,37 +226,51 @@ func _draw() -> void:
 		draw_string_outline(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0.05, 0.03, 0.02))
 		draw_string(_fonte, Vector2(x0 + kw + 8, y0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.92, 0.65))
 
-## Alavanca: pedestal de pedra lavrada com runa, braço de bronze com punho e cristal.
+## Estado da alavanca: "bloqueada" (almas de pé: barra de ferro no cubo, glifo vermelho, cristal apagado),
+## "disponivel" (glifo e cristal verdes, pulsando) ou "acionada" (puxada: glifo frio e a luz escorrendo pelas rachaduras).
+func estado_alavanca() -> String:
+	if aberta: return "acionada"
+	return "disponivel" if liberada() else "bloqueada"
+
+## Alavanca v14: sprites de pedestal e haste, com os três estados desenhados por cima.
 func _desenhar_alavanca(verde: Color, pulso: float) -> void:
 	var b := ALAVANCA
-	var esc := Color(0.04, 0.05, 0.05)
-	# pedestal: base larga, corpo e tampo chanfrado
-	draw_colored_polygon(PackedVector2Array([b + Vector2(-34, 0), b + Vector2(34, 0), b + Vector2(30, -10), b + Vector2(-30, -10)]), Color(0.13, 0.15, 0.15))
-	draw_rect(Rect2(b.x - 25, b.y - 40, 50, 30), Color(0.17, 0.19, 0.19))
-	draw_colored_polygon(PackedVector2Array([b + Vector2(-30, -40), b + Vector2(30, -40), b + Vector2(24, -48), b + Vector2(-24, -48)]), Color(0.26, 0.29, 0.28))
-	draw_polyline(PackedVector2Array([b + Vector2(-34, 0), b + Vector2(-30, -10), b + Vector2(-25, -10), b + Vector2(-25, -40), b + Vector2(-30, -40), b + Vector2(-24, -48), b + Vector2(24, -48), b + Vector2(30, -40), b + Vector2(25, -40), b + Vector2(25, -10), b + Vector2(30, -10), b + Vector2(34, 0)]), esc, 3.0, true)
-	draw_line(b + Vector2(-22, -38), b + Vector2(22, -38), Color(0.4, 0.44, 0.42, 0.6), 1.5)  # luz no chanfro
-	for k in 5: draw_line(b + Vector2(-25, -12 - k * 6), b + Vector2(25, -12 - k * 6), Color(0, 0, 0, 0.08 + 0.03 * k), 6.0)  # sombra subindo
-	draw_line(b + Vector2(-25, -40), b + Vector2(-25, -10), Color(0.32, 0.36, 0.34, 0.8), 2.0)  # aresta iluminada
-	draw_polyline(PackedVector2Array([b + Vector2(12, -40), b + Vector2(16, -30), b + Vector2(13, -22)]), Color(0.05, 0.06, 0.05, 0.7), 1.5)  # rachadura
-	# runa do Estige no pedestal: acesa enquanto a alavanca espera
-	var cr: Color = Color(verde, 0.55 + 0.35 * pulso) if not aberta else Color(0.3, 0.42, 0.36, 0.6)
-	if not aberta and not liberada(): cr = Color(0.75, 0.25, 0.2, 0.75)  # travada: runa apagada em vermelho
-	draw_arc(b + Vector2(0, -25), 8.0, 0, TAU, 16, cr, 2.0, true)
-	draw_line(b + Vector2(0, -33), b + Vector2(0, -17), cr, 2.0); draw_line(b + Vector2(-6, -22), b + Vector2(6, -28), cr, 2.0)
-	# fenda e braço de bronze
-	draw_rect(Rect2(b.x - 5, b.y - 50, 10, 6), esc)
-	var eixo := b + Vector2(0, -48)
+	if _tex_base == null: return
+	var est: String = estado_alavanca()
+	var kb: float = BASE_ALT / (BASE_CANTO - BASE_EIXO.y + 14.0)
+	var pos := b + Vector2(-BASE_EIXO.x * kb, 4.0 - BASE_CANTO * kb)   # o canto da frente encosta 4 px abaixo do cais
+	var eixo: Vector2 = pos + BASE_EIXO * kb
+	draw_set_transform(b + Vector2(2, 3), 0.0, Vector2(1.0, 0.24))   # sombra de contato
+	for i in 4: draw_circle(Vector2.ZERO, 44.0 - i * 9.0, Color(0, 0, 0, 0.14 + 0.08 * i))
+	draw_set_transform(Vector2.ZERO)
+	if est == "acionada":   # a luz desce do pedestal pelas rachaduras do cais, em direção às ruínas
+		var a: float = 0.35 + 0.25 * pulso
+		for c in [[Vector2(-10, 2), Vector2(-46, 8), Vector2(-80, 4)], [Vector2(-4, 4), Vector2(-28, 14), Vector2(-60, 18)], [Vector2(8, 3), Vector2(30, 10)]]:
+			var pts := PackedVector2Array(); for v in c: pts.append(b + v)
+			draw_polyline(pts, Color(verde, a * 0.5), 5.0, true); draw_polyline(pts, Color(0.8, 1.0, 0.85, a), 1.5, true)
+	# haste atrás do cubo: gira no olho do pé, encaixada no encaixe
+	var kh: float = HASTE_COMP / (HASTE_PE.y - 20.0)
+	draw_set_transform(eixo, _ang_alavanca, Vector2(kh, kh))
+	draw_texture(_tex_haste, -HASTE_PE, Color(0.92, 0.95, 0.94))
+	draw_set_transform(Vector2.ZERO)
 	var dir := Vector2(sin(_ang_alavanca), -cos(_ang_alavanca))
-	var ponta := eixo + dir * 58.0
-	draw_line(eixo, ponta, esc, 11.0, true); draw_line(eixo, ponta, Color(0.62, 0.45, 0.2), 7.0, true)
-	draw_line(eixo + dir.orthogonal() * 2.0, ponta + dir.orthogonal() * 2.0, Color(0.9, 0.72, 0.4, 0.7), 2.0, true)  # brilho do metal
-	draw_circle(eixo, 7.0, esc); draw_circle(eixo, 5.0, Color(0.55, 0.4, 0.18))
-	# punho com cristal
-	draw_circle(ponta, 11.0, esc); draw_circle(ponta, 8.5, Color(0.55, 0.4, 0.18))
-	var livre: bool = liberada()
-	draw_circle(ponta, 5.5, (verde if livre else Color(0.55, 0.2, 0.16)) if not aberta else Color(0.3, 0.42, 0.36))
-	if not aberta and livre: draw_circle(ponta, 15.0 + 4.0 * pulso, Color(verde, 0.22))  # acesa só quando as almas caem
+	var cristal: Vector2 = eixo + dir * (HASTE_COMP - 2.0)
+	draw_texture_rect(_tex_base, Rect2(pos, _tex_base.get_size() * kb), false, Color(0.9, 0.94, 0.93))
+	# glifo do painel da frente
+	var runa: Vector2 = pos + BASE_RUNA * kb
+	var cr: Color = {"bloqueada": Color(0.95, 0.3, 0.22, 0.55 + 0.2 * pulso), "disponivel": Color(verde, 0.6 + 0.35 * pulso), "acionada": Color(0.45, 0.7, 0.6, 0.45)}[est]
+	for i in 3: draw_circle(runa, 9.0 - i * 2.5, Color(cr, cr.a * (0.18 + 0.12 * i)))
+	draw_line(runa + Vector2(0, -7), runa + Vector2(0, 7), cr, 1.6); draw_line(runa + Vector2(-5, -4), runa + Vector2(0, 1), cr, 1.4); draw_line(runa + Vector2(5, -4), runa + Vector2(0, 1), cr, 1.4)
+	if est == "bloqueada":   # barra de ferro presa atravessada no cubo, com dois rebites
+		draw_set_transform(eixo + Vector2(0, 1), -0.08, Vector2.ONE)
+		draw_rect(Rect2(-27, -6, 54, 12), Color(0.04, 0.04, 0.05)); draw_rect(Rect2(-25, -4, 50, 8), Color(0.36, 0.34, 0.33))
+		draw_rect(Rect2(-25, -4, 50, 2.5), Color(0.62, 0.6, 0.56)); draw_rect(Rect2(-25, 2, 50, 2), Color(0.45, 0.22, 0.12, 0.8))   # luz e ferrugem
+		for xx in [-19.0, 19.0]: draw_circle(Vector2(xx, 0), 3.0, Color(0.05, 0.05, 0.05)); draw_circle(Vector2(xx, -0.6), 2.0, Color(0.7, 0.66, 0.6))
+		draw_set_transform(Vector2.ZERO)
+	# cristal do punho
+	var cc: Color = {"bloqueada": Color(0.25, 0.3, 0.32, 0.0), "disponivel": Color(verde, 0.5), "acionada": Color(0.4, 0.7, 0.55, 0.18)}[est]
+	if cc.a > 0.0:
+		for i in 3: draw_circle(cristal, 13.0 - i * 4.0 + (3.0 * pulso if est == "disponivel" else 0.0), Color(cc, cc.a * (0.25 + 0.2 * i)))
 
 ## Ruína que sai da água: reflexo escuro e espelhado da base, linha d'água clara rente à pedra e ondas finas em volta.
 func _reflexo(i: int, pulso: float) -> void:

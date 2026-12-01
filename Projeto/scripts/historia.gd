@@ -28,7 +28,7 @@ const EPILOGO := [
 	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 0.92, 0.9), "revela": true, "texto": "Cronos. Era a voz desde o jardim."},
 	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 0.92, 0.9), "fala": "cronos", "texto": "— Filho. Você chegou."},
 	{"fundo": H + "e2_cronos.jpg", "tom": Color(1, 0.92, 0.9), "fala": "heroi", "texto": "— Você não é meu pai."},
-	{"fundo": H + "e2_cronos.jpg", "tom": Color(0.9, 0.82, 0.82), "fala": "cronos", "texto": "— Eu precisava de alguém do meu sangue para trazer as cinco chaves até aqui. Separadas, as essências me prendem. Reunidas em você, invertem os selos."},
+	{"fundo": H + "e2_cronos.jpg", "tom": Color(0.9, 0.82, 0.82), "fala": "cronos", "texto": "— Eu precisava de alguém que carregasse o fragmento que deixei nos seus antepassados. Alguém capaz de trazer as cinco chaves até aqui. Separadas, as essências me prendem; reunidas em você, invertem os selos."},
 	{"fundo": H + "e7_folha_sinal.jpg", "tom": Color(1, 1, 1), "texto": "Na folha de bronze, sua mãe tinha gravado um sinal pequeno. O mesmo sinal estava riscado nas pedras da prisão, por quem fugiu do serviço de Cronos: os seus antepassados."},
 	{"fundo": H + "e7_folha_sinal.jpg", "tom": Color(0.85, 0.82, 0.8), "fala": "heroi", "texto": "— Ela guardou o sinal de quem disse não."},
 	{"fundo": H + "e2_cronos.jpg", "tom": Color(0.7, 0.6, 0.62), "fala": "cronos", "marcas": true, "escolha": true, "texto": "— Fique imóvel. Há um lugar para você na nova era."},
@@ -157,11 +157,20 @@ func _montar_escolhas() -> void:
 	_barra = Label.new(); _barra.position = Vector2(390, 390); _barra.size = Vector2(500, 28); _barra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER   # texto da carga (a barra é desenhada)
 	_barra.add_theme_font_size_override("font_size", 17); _barra.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); _barra.add_theme_constant_override("outline_size", 5)
 	_barra.hide(); add_child(_barra)
-	_confirmar = UiEstilo.painel(); _confirmar.position = Vector2(340, 300); _confirmar.size = Vector2(600, 190); _confirmar.hide(); add_child(_confirmar)
-	var t := Label.new(); t.text = "Entregar as cinco essências a Cronos?\nNão há como desfazer."; t.position = Vector2(20, 22); t.size = Vector2(560, 70)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_font_size_override("font_size", 22); _confirmar.add_child(t)
-	_btn_confirma = Button.new(); _btn_confirma.text = "Entregar"; _btn_confirma.position = Vector2(40, 110); _btn_confirma.size = Vector2(240, 56); _confirmar.add_child(_btn_confirma)
-	_btn_volta = Button.new(); _btn_volta.text = "Voltar"; _btn_volta.position = Vector2(320, 110); _btn_volta.size = Vector2(240, 56); _confirmar.add_child(_btn_volta)
+	# confirmação (v14): a moldura de painel.png tem 48 px nas laterais e 44 px no topo/base; o texto e os botões ficam
+	# dentro dessa área útil, com folga, para a primeira linha não encostar na borda dourada
+	_confirmar = UiEstilo.painel(); _confirmar.position = Vector2(320, 236); _confirmar.size = Vector2(640, 260); _confirmar.hide(); add_child(_confirmar)   # acima do nome de quem fala (y≈520)
+	var t := Label.new(); t.text = "Entregar as cinco essências a Cronos?\nNão há como desfazer."; t.position = Vector2(64, 60); t.size = Vector2(512, 72)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; t.add_theme_font_size_override("font_size", 22); _confirmar.add_child(t)
+	_btn_confirma = Button.new(); _btn_confirma.text = "Entregar"; _btn_confirma.position = Vector2(84, 150); _btn_confirma.size = Vector2(216, 54); _confirmar.add_child(_btn_confirma)
+	_btn_volta = Button.new(); _btn_volta.text = "Voltar"; _btn_volta.position = Vector2(340, 150); _btn_volta.size = Vector2(216, 54); _confirmar.add_child(_btn_volta)
+	_btn_confirma.name = "ConfEntregar"; _btn_volta.name = "ConfVoltar"
+	for b in [_btn_confirma, _btn_volta]:   # ← e → alternam só entre os dois; ↑ e ↓ não saem do painel
+		for lado in ["left", "right", "top", "bottom"]: b.set("focus_neighbor_" + lado, NodePath("../ConfVoltar" if b == _btn_confirma else "../ConfEntregar"))
+	for b in [_btn_confirma, _btn_volta]:   # no teclado o foco precisa ler de longe: o outro botão escurece
+		b.self_modulate = Color(0.62, 0.6, 0.58)
+		b.focus_entered.connect(func(): b.self_modulate = Color(1.12, 1.06, 0.95))
+		b.focus_exited.connect(func(): b.self_modulate = Color(0.62, 0.6, 0.58))
 	_btn_confirma.pressed.connect(_entregar_confirmado); _btn_volta.pressed.connect(_voltar_escolha)
 
 func _avancar() -> void:

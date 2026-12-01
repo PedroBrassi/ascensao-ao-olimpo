@@ -190,6 +190,13 @@ TESTES = [
     ("dificuldade médio", "ares", 60, "teste_dificuldade.gd", ["medio"], ["dicas=false", "preparação do deus=1.00", "dano=1"]),
     ("dificuldade difícil", "ares", 60, "teste_dificuldade.gd", ["dificil"], ["dicas=false", "preparação do deus=0.70", "vida perdida num golpe=2"]),
     ("dificuldade no novo jogo", "ares", 60, "teste_dificuldade.gd", ["menu"], ["painel aberto=true", "carregado=2"]),
+    ("santuário: pés no chão na conversa inicial (física pausada)", "afrodite", 30, "teste_pes_santuario.gd", [], ["colisão=0.1 sprite=-1.9 física=false", "sprite -1.9..-1.9", "pés no chão=true"]),
+    ("entrada assentada: Arquivos (transição)", "hades", 30, "auditoria_entradas.gd", ["areas/sala_arquivos", "2", "hades", "hades"], ["entrada f0=0.0 f1=0.0 queda=0.0"]),
+    ("entrada assentada: arena de Poseidon (Continuar)", "hades", 30, "auditoria_entradas.gd", ["chefes/chefe_poseidon", "3", "poseidon", "-"], ["continuar f0=0.0 f1=0.0 queda=0.0"]),
+    ("retorno assentado: escadaria do Olimpo (rampa)", "zeus", 30, "auditoria_entradas.gd", ["areas/subida_olimpo", "4", "zeus", "-", "retorno"], ["retorno f0=0.0 f1=0.0 queda=0.0"]),
+    ("estige ritmo variado (prévia) lendo o âmbar, médio", "hades", 30, "teste_ritmo_estige.gd", ["atento", "1"], ["1:normal sinal 1.10 s", "2:retido sinal 1.80 s antes · retomada 0.55 s antes · escudo pronto=true", "acertos=3 erros=0 partiu=true"]),
+    ("estige ritmo variado (prévia) no hábito, difícil", "hades", 30, "teste_ritmo_estige.gd", ["habito", "2"], ["acertos=1 erros=6 partiu=false"]),
+    ("Fundações: subida pela corrente preservada", "zeus", 30, "auditoria_entradas.gd", ["areas/fundacoes_olimpo", "4", "zeus", "elevador"], ["entrada f0=inf", "queda=-129.8 fisica=false"]),
 ] + [(f"desintegração {d}", s, 30, "teste_desintegrar.gd", [f"res://cenas/chefes/chefe_{d}.tscn"], ["desfaz=1.00 corpo visível=false"])
      for d, s in [("afrodite", "afrodite"), ("ares", "ares"), ("hades", "hades"), ("poseidon", "hades"), ("zeus", "zeus")]]
 

@@ -46,7 +46,8 @@ func _process(dt: float) -> bool:
 	var e = root.get_node_or_null("/root/EstadoTeste")
 	if e == null: return false
 	if q == 1:
-		e.limpar(); e.dificuldade = 1 if modo == "morte" else 0; e.fase_essencia = 2; e.fase_id = "hades"
+		e.limpar(); e.dificuldade = 1 if modo == "morte" else (int(OS.get_environment("DIF")) if OS.get_environment("DIF") != "" else 0);   # DIF=1|2: partida de revisão no Médio/Difícil
+		e.fase_essencia = 2; e.fase_id = "hades"
 		e.corrente_estige = modo in ["retomada", "esquiva", "remap", "morte"]
 		e.entrada_pendente = "estige"; e.cena_atual = "res://cenas/areas/area05_hades.tscn"; e.salvar()
 		Controles.definir("magia", _mag()); Controles.definir("interagir", _int())

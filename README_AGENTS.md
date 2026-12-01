@@ -1199,3 +1199,63 @@ Pedidos do Pedro com 5 capturas da build v11.
 - **Testes**: `hades desfecho` (9 casos, incluindo exame remapeado → prompt "(F)" e E não examina; ataque antes do exame → 0 golpes; golpe exige novo toque) passaram; lote ruínas/abismo idem.
 - **Revisão**: `_revisao/v13_atril/antes_depois_v13.jpg`, `zoom_*`, `clip_rendicao_atril_registros.mp4` (11,4 s: rendição → atril em destaque → abertura dos registros).
 - **Tripo**: vistas isoladas prontas (`v13b_atril_34/frente/lado`); nenhuma geração feita — aguardando aprovação do custo.
+
+## v14: entrada do herói, confirmação do epílogo, Margens do Estige e fala de Cronos (01/12, branch `revisao-v14` a partir de `4bd89d3`; aguardando aprovação)
+### 1. Entrada e retorno do herói
+- **Causa:** as cenas punham a origem do herói (base da colisão) 52 px acima do piso (`y_chao − 54`; o piso de colisão fica em `y_chao − 2`) e deixavam a gravidade baixar. No 1º diálogo do Santuário a física fica desligada, então ele ficava suspenso e com o quadro de salto (`is_on_floor()` falso) até o controle voltar.
+- **Correção** (`jogador_referencia.gd`): `assentar()` desce o herói até o piso com `test_move` da própria colisão (até 160 px, só em superfície com normal para cima). Depois faz um `move_and_slide` de 1 px para `is_on_floor()` valer mesmo com a física desligada.
+  - Roda no `_ready` e de novo adiado, antes do 1º quadro, para cenas que montam o piso ou movem o herói depois do `add_child`. Leva junto o ponto de retorno se ele era o ponto de entrada. Também roda em `reaparecer()`.
+  - Referência: a linha dos pés do sprite fica 1,9 px abaixo da base da colisão (medida no alfa dos quadros parado/andar das três formas). A sola encosta no piso.
+  - Em rampa (escadaria do Olimpo), `_pes_no_piso` baixa o `Visual` até a superfície sob o centro (a caixa apoia numa quina e o centro ficava 15,9 px acima).
+- **Retornos por cena:** Subida (queda e vão), Travessia (água) e Fundações (queda) chamam `assentar()` depois de reposicionar.
+- **Subida intencional preservada:** nas Fundações, a entrada pela corrente (`entrada_pendente == "elevador"`) desliga o assentamento e o herói sobe da água como antes.
+- **Auditoria** (`testes/auditoria_entradas.gd`, 16 cenas × entrada pela transição / Continuar / retorno por queda):
+  - **Antes:** queda inicial de 52 px em 14 cenas (62 px no Jardim). No Santuário, 54 px parado com a física desligada. Na Subida, 22 px de queda e 15,9 px de folga em rampa. Somando a linha dos pés do sprite, os mesmos 54–64 px da auditoria do Pedro.
+  - **Depois:** 0,0 px nas 48 combinações. A exceção é a subida das Fundações, que fica como antes (sai de baixo da plataforma).
+- **Regressão:** `testes/teste_pes_santuario.gd` mede, do 1º quadro ao fim da conversa inicial e com a física pausada (378 quadros), a base da colisão (0,1 px) e a linha dos pés do sprite (−1,9 px) contra o piso.
+  - Mais 4 casos da auditoria entraram no runner.
+- **Comparativo:** `_revisao/v14/comparativo_pes_afrodite.jpg`.
+- **Ajuste de teste:** `teste_travessia.gd` teletransportava o herói em x contando com a queda inicial. Agora põe acima da plataforma e assenta. Os tempos do aviso PULE! ficaram iguais aos de antes (andando 1,20 s / 0,57 s).
+### 2. Confirmação do epílogo
+- **Painel** (`historia.gd`): 640×260, em (320,236), acima do nome de quem fala. O texto e os botões ficam dentro da área útil da moldura (`painel.png`: 48 px nas laterais, 44 em cima e embaixo). Texto em (64,60) 512×72, centralizado; botões 216×54 em y 150.
+- **Foco:** ← e → alternam só entre Entregar e Voltar; ↑ e ↓ não saem do painel. O botão sem foco escurece. O foco inicial continua em Voltar.
+- **Conferido só por teclado** em 1280×720 e 1024×768 (4:3, com faixas) com `testes/captura_conf_epilogo.gd`: Enter abre, ← Entregar, → Voltar, Esc volta à escolha. Comparativo em `_revisao/v14/comparativo_confirmacao_epilogo.jpg`.
+### 3. Margens do Estige
+- **ComfyUI** (`prompts/v14_estige.json`, `v14_estige_pecas.json`, `v14_estige_pecas2.json`):
+  - conceitos do poste e da alavanca (três estados);
+  - mockup na câmera do jogo (ref. `ascensao_estige_cais.png` = cenário limpo da captura);
+  - peças em chave verde (`ferramentas/cenarios/estige_v14_camadas.py`);
+  - vistas para o Tripo.
+- **Poste** (`corrente_estige.gd`): sprite `estige_poste_v14.png` com sapata de pedra assentada no cais (canto da frente 4 px abaixo da linha), cinta de ferro rebitada e argola.
+  - A argola fica em `(POSTE_X − 22, y_chao − 95)`, a altura em que a corrente prende. O poste tem ~153 px de altura (herói ~150) e sombra de contato.
+  - A corrente intacta agora é de ferro escuro, com veio verde por dentro e elos ovais alternados. Ela passa por cima da argola.
+  - Depois da ruptura, `estige_poste_elos_v14.png` mostra a argola com os elos restantes pendurados.
+- **Alavanca** (`rota_lateral.gd`): pedestal `estige_alavanca_base_v14.png` (74 px) e haste `estige_alavanca_haste_v14.png` (70 px), que gira no olho do pé, encaixada no cubo de bronze. `estado_alavanca()`:
+  - **bloqueada:** barra de ferro rebitada atravessada no cubo, glifo vermelho, cristal apagado;
+  - **disponível:** glifo e cristal verdes pulsando;
+  - **acionada:** glifo frio, luz escorrendo pelas rachaduras do cais.
+- **Sincronia:** `puxar()` desce a haste em 4 dentes de catraca, um por ruína. A cada dente: estalo, a luz corre da base até a ruína e ela começa a subir. A haste só chega ao fim quando a última ruína emerge. `catraca` registra o ângulo em cada emersão.
+- **Ritmo, prévia** (`corrente_estige.gd`, `variacao`, **desligada até a aprovação**; só Médio e Difícil): o 1º bloqueio continua sendo o ensino.
+  - Depois do 1º acerto, o aviso vem retido: anel âmbar com anel-alvo parado. Ele fecha até a metade, segura 0,7 s e fecha de novo. Um 2º sinal sonoro marca a retomada, 0,55 s antes do golpe.
+  - O sinal aparece 1,8 s antes do golpe (o normal é 1,1 s). O escudo dura 0,9 s, então quem ergue no tempo de sempre fica sem cobertura no golpe atrasado.
+  - Dica depois de 2 erros, própria para o retido.
+  - `testes/teste_ritmo_estige.gd`: quem lê o âmbar faz 3/3 sem erro (Médio e Difícil, escudo sempre pronto no aviso seguinte); quem segue o hábito faz 1 acerto e 6 erros.
+- **Revisão:**
+  - `_revisao/v14/estige_antes/`, `estige_depois/`, `estige_zoom_antes_depois.jpg`
+  - `clip_corrente_ate_ruinas.mp4` (3º bloqueio → ruptura → alavanca → ruínas; corte no meio enquanto as almas caem)
+  - `clip_ritmo_variado_previa.mp4`, `ritmo/retido_segura.png`
+  - `tripo_vistas_estige.jpg`
+- **Tripo:** nenhuma geração. As vistas estão prontas e aguardam aprovação do custo (~30 créditos por modelo, a confirmar na tela antes de clicar).
+### 4. Fala de Cronos
+- `historia.gd`: "— Eu precisava de alguém que carregasse o fragmento que deixei nos seus antepassados. Alguém capaz de trazer as cinco chaves até aqui. Separadas, as essências me prendem; reunidas em você, invertem os selos." São 3 linhas e cabem na caixa.
+- Pista nos registros de Hades (quadro 1 do exame), em tinta mais clara: `À margem: "herança antiga — um fragmento que não é deles."`. O nome de Cronos continua só no epílogo. Captura: `_revisao/v14/cronos_pista_e_fala.jpg`.
+### Validação
+- **Regressão completa:** 193 casos (186 + 7 novos), todos passando.
+  - O único tropeço foi `travessia aviso andando`, um artefato do próprio teste (ajustado acima).
+  - Os lotes do Estige foram repetidos depois da troca das artes.
+- **Partida sem assistência nos trechos alterados**, só por teclas e sem invulnerabilidade:
+  - Estige completo (3 bloqueios, almas com escudo e contra-ataque, alavanca, rota até o trono) no Médio e no Difícil (`DIF=1|2 teste_estige_trono.gd completo`): vida 3→3;
+  - conversa inicial do Santuário;
+  - exame dos registros com a tecla remapeada;
+  - confirmação do epílogo pelo teclado.
+- **Dois finais e Rever o final:** `zeus desfecho romper/entregar 30/60 fps`, `carga cancelada e confirmação desfeita`, `retomada no epílogo` e `Esc nas falas`. Em todos o menu final mostra "Rever o final" e a reprodução refaz o ramo salvo.

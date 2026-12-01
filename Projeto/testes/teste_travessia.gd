@@ -17,7 +17,8 @@ func _process(d: float) -> bool:
 	var j = sc.jogador
 	match cen:
 		"parado", "andando", "seguro":
-			if t < 0.1: j.global_position.x = {"parado": 720.0, "andando": 660.0, "seguro": 500.0}[cen]; j.velocity = Vector2.ZERO
+			if t < 0.1:   # v14: o herói já entra assentado na 1ª plataforma; põe-no acima da plataforma da cena e assenta
+				j.global_position = Vector2({"parado": 720.0, "andando": 660.0, "seguro": 500.0}[cen], 470.0); j.velocity = Vector2.ZERO; j.assentar()
 			if cen == "andando" and t > 1.15 and not dados.has("contato"): Input.action_press("mover_direita")  # anda de frente para a onda desde o anúncio
 			if cen == "andando" and dados.has("contato"): Input.action_release("mover_direita")
 			var o = _onda(sc)

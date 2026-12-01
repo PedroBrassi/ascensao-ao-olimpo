@@ -174,7 +174,7 @@ func _raio(pos: Vector2) -> void:
 func _cair() -> void:
 	quedas += 1
 	var xr: float = [430.0, 600.0, 760.0, 1000.0][_ultima]
-	jogador.global_position = Vector2(xr, _y_caminho(xr) - 30.0); jogador.velocity = Vector2.ZERO
+	jogador.global_position = Vector2(xr, _y_caminho(xr) - 30.0); jogador.velocity = Vector2.ZERO; jogador.assentar()
 	jogador._protecao = 0.0
 	jogador.receber_dano(1)
 
@@ -195,7 +195,7 @@ func _cair_no_vao() -> void:
 	tw.tween_property(f, "color:a", 0.85, 0.25)
 	tw.tween_callback(func():
 		var xr: float = (ESPERA_X0 + VAO_X0) / 2.0 - 10.0
-		jogador.global_position = Vector2(xr, _y_caminho(xr) - 6.0); jogador.get_node("Visual").scale.x = 1.0)
+		jogador.global_position = Vector2(xr, _y_caminho(xr) - 6.0); jogador.assentar(); jogador.get_node("Visual").scale.x = 1.0)
 	tw.tween_property(f, "color:a", 0.0, 0.35)
 	tw.tween_callback(func():
 		c.queue_free(); jogador.set_physics_process(true); _voltando = false

@@ -289,7 +289,7 @@ func _cair_na_agua() -> void:
 	Efeitos.faiscas(Vector2(jogador.global_position.x, AGUA_Y), Color(0.7, 0.9, 1), 18)
 	var p: Array = PLATAFORMAS[_ultima]
 	jogador.global_position = Vector2(p[0] + 40.0 if _ultima < LONGA else p[0] + 30.0, p[2] - 4.0)
-	jogador.velocity = Vector2.ZERO
+	jogador.velocity = Vector2.ZERO; jogador.assentar()
 	hud.dica("Caiu na água: você volta à última plataforma (não gasta tentativa).", 3.0, "agua_travessia")
 
 func _texto(pos: Vector2, txt: String, tam: int, c: Color) -> void:

@@ -8,7 +8,13 @@ extends Node2D
 ##  · erro → o herói é jogado para trás da coluna; Fácil sem perder vida, Médio/Difícil 1 de vida. Os acertos ficam.
 ##  · dois erros → dica com a tecla configurada (Fácil). Com 0,9 s de escudo + 1,6 s de recarga o poder está sempre
 ##    pronto no aviso seguinte, mesmo depois de um bloqueio no último instante segurando até o fim.
+##  · RITMO VARIADO (prévia v14, `variacao`; só Médio e Difícil): o primeiro bloqueio continua sendo o ensino. Depois do
+##    primeiro acerto, os avisos seguintes vêm RETIDOS e anunciados desde o começo: anel âmbar com um anel-alvo parado,
+##    o anel fecha até a metade, segura RETIDO s pulsando e só então fecha; um segundo sinal sonoro marca a retomada,
+##    FECHO s antes do golpe. Quem ergue o escudo no tempo de sempre perde a cobertura (0,9 s) no golpe atrasado.
 signal partida
+const RETIDO := 0.7
+const FECHO := 0.55
 const CICLO := 3.7
 const AVISO := 1.1
 const ZONA := Vector2(360.0, 760.0)
@@ -16,6 +22,12 @@ const POSTE_X := 772.0
 const COLUNA_X := 255.0
 const ORIGEM := Vector2(600.0, 470.0)   # onde a corrente sai da água
 const TEX_COLUNA := "res://assets/cenario/hades/coluna_quebrada.png"
+## Poste v14 (ComfyUI v14b_poste_verde / v14b_poste_elos_verde → ferramentas/cenarios/estige_v14_camadas.py): pedra
+## assentada no cais, cinta de ferro rebitada e argola. Medidas na textura: [centro da argola, canto da frente da sapata].
+## A sapata encosta 4 px abaixo da linha do cais e a argola fica na altura do peito (y_chao − 95), onde a corrente prende.
+const POSTE_TEX := {"inteiro": ["res://assets/cenario/hades/estige_poste_v14.png", Vector2(203.5, 270.3), 774.0],
+	"elos": ["res://assets/cenario/hades/estige_poste_elos_v14.png", Vector2(183.9, 289.3), 724.0]}
+const ARGOLA_RAIO := 8.0   # a corrente prende na parte de baixo da argola
 var arena: Node2D
 var jogador: Node2D
 var hud: CanvasLayer
@@ -33,11 +45,20 @@ var _parede: StaticBody2D
 var _tex_corrente: Texture2D
 var _cacos: Array = []
 var _estalo: float = 0.0
+var _tex_poste := {}
+var variacao: bool = false            # prévia do ritmo variado (Médio/Difícil); desligada até a aprovação
+var retido: bool = false              # o aviso atual é retido
+var aviso_atual: float = AVISO
+var _ciclo_atual: float = CICLO
+var _inicio: float = 0.0
+var _retomou: bool = false
+var log_avisos: Array = []            # testes/prévia: [tipo, antecedência do sinal, antecedência da retomada]
 
 func iniciar(a: Node2D) -> void:
 	arena = a; jogador = a.jogador; hud = a.hud; y_chao = a.y_chao
 	z_index = -1
 	_tex_corrente = load("res://assets/cenario/ares/corrente_s41.png")
+	for k in POSTE_TEX: _tex_poste[k] = load(POSTE_TEX[k][0])
 	var col := Sprite2D.new(); col.z_index = -2
 	if ResourceLoader.exists(TEX_COLUNA):
 		col.texture = load(TEX_COLUNA); col.scale = Vector2.ONE * (250.0 / col.texture.get_height()); col.position = Vector2(COLUNA_X, y_chao - 122.0)   # mais alta que o herói: abrigo para observar
@@ -58,13 +79,30 @@ func _process(d: float) -> void:
 	_t += d
 	if _t < 0.0: return
 	var antes: float = _fase
-	_fase = fmod(_t, CICLO)
-	if _fase < antes:   # começou um aviso
-		_aviso()
-	elif antes == 0.0 and _fase > 0.0 and golpes == 0 and pronto_no_aviso.is_empty(): _aviso()
-	if antes < AVISO and _fase >= AVISO: _golpe()
-	_brilho = clampf(_fase / AVISO, 0.0, 1.0) if _fase < AVISO else maxf(0.0, 1.0 - (_fase - AVISO) * 3.0)
-	_chicote = clampf(1.0 - (_fase - AVISO) / 0.45, 0.0, 1.0) if _fase >= AVISO else 0.0
+	_fase = _t - _inicio
+	if _fase >= _ciclo_atual:   # começou um aviso
+		_inicio += _ciclo_atual; _fase = _t - _inicio; antes = 0.0
+		_novo_ciclo()
+	elif antes == 0.0 and _fase > 0.0 and golpes == 0 and pronto_no_aviso.is_empty(): _novo_ciclo()
+	if retido and not _retomou and _fase >= aviso_atual - FECHO:   # retomada: o anel volta a fechar
+		_retomou = true; Audio.tocar("aviso_carga", -9.0, 0.0)
+	if antes < aviso_atual and _fase >= aviso_atual: _golpe()
+	_brilho = clampf(_fase / aviso_atual, 0.0, 1.0) if _fase < aviso_atual else maxf(0.0, 1.0 - (_fase - aviso_atual) * 3.0)
+	_chicote = clampf(1.0 - (_fase - aviso_atual) / 0.45, 0.0, 1.0) if _fase >= aviso_atual else 0.0
+
+func _novo_ciclo() -> void:
+	retido = variacao and EstadoTeste.dificuldade > 0 and acertos >= 1
+	aviso_atual = AVISO + (RETIDO if retido else 0.0); _ciclo_atual = CICLO + (RETIDO if retido else 0.0); _retomou = false
+	log_avisos.append(["retido" if retido else "normal", aviso_atual, FECHO if retido else AVISO])
+	_aviso()
+
+## Raio do anel do aviso (fecha sobre a água). No retido: fecha até a metade, segura pulsando e fecha de novo.
+func _raio_anel() -> float:
+	if not retido: return lerpf(90.0, 14.0, _fase / AVISO)
+	var ini: float = aviso_atual - FECHO - RETIDO
+	if _fase < ini: return lerpf(90.0, 50.0, _fase / ini)
+	if _fase < aviso_atual - FECHO: return 50.0 + 3.0 * sin((_fase - ini) * 18.0)
+	return lerpf(50.0, 14.0, (_fase - (aviso_atual - FECHO)) / FECHO)
 
 func _aviso() -> void:
 	var e := _escudo()
@@ -89,7 +127,9 @@ func _golpe() -> void:
 	else: Efeitos.impacto(jogador.global_position + Vector2(0, -90), Color(0.5, 1, 0.6), false); Audio.tocar("jogador_dano", -4.0, 0.0)
 	if not jogador.derrotado and jogador.has_method("empurrar"):
 		jogador.empurrar(Vector2(-(x - COLUNA_X + 40.0) * 2.6, -180.0), 0.4)   # de volta para trás da coluna
-	if erros == 2: hud.dica("%s · segure o Escudo quando o anel fechar" % Controles.tecla("magia"), 6.0, "", false, true)   # em toda dificuldade
+	if erros == 2:   # em toda dificuldade
+		if retido: hud.dica("Anel âmbar: o golpe demora. Espere o anel voltar a fechar e segure %s" % Controles.tecla("magia"), 6.0, "", false, true)
+		else: hud.dica("%s · segure o Escudo quando o anel fechar" % Controles.tecla("magia"), 6.0, "", false, true)
 
 func _partir() -> void:
 	quebrada = true
@@ -107,19 +147,24 @@ func _draw() -> void:
 	if not quebrada:
 		var peito := y_chao - 95.0
 		# anel do aviso: fecha sobre a água até o golpe
-		if _fase < AVISO and _t >= 0.0:
-			var k: float = _fase / AVISO
-			var rr: float = lerpf(90.0, 14.0, k)
+		if _fase < aviso_atual and _t >= 0.0:
+			var k: float = _fase / aviso_atual
+			var rr: float = _raio_anel()
+			var cor_aviso: Color = Color(1.0, 0.72, 0.3) if retido else Color(0.5, 1.0, 0.65)   # âmbar = golpe retido
+			if retido:   # anel-alvo parado: "segura aqui" (visível desde o começo do aviso)
+				var alvo := PackedVector2Array()
+				for i in 41: alvo.append(ORIGEM + Vector2(cos(TAU * i / 40.0) * 50.0, sin(TAU * i / 40.0) * 50.0 * 0.32))
+				draw_polyline(alvo, Color(cor_aviso, 0.55), 1.5, true)
 			var pts := PackedVector2Array()
 			for i in 41: pts.append(ORIGEM + Vector2(cos(TAU * i / 40.0) * rr, sin(TAU * i / 40.0) * rr * 0.32))
-			draw_polyline(pts, Color(0.5, 1.0, 0.65, 0.35 + 0.6 * k), 3.0, true)
-			draw_line(Vector2(ZONA.x, peito), Vector2(ZONA.y, peito), Color(0.5, 1.0, 0.65, 0.12 + 0.25 * k), 18.0)   # faixa do golpe
+			draw_polyline(pts, Color(cor_aviso, 0.35 + 0.6 * k), 3.0, true)
+			draw_line(Vector2(ZONA.x, peito), Vector2(ZONA.y, peito), Color(cor_aviso, 0.12 + 0.25 * k), 18.0)   # faixa do golpe
 		# corrente em repouso: da água até o poste (barra o cais); no golpe varre a faixa até a coluna
 		var ponta: Vector2 = Vector2(POSTE_X, peito).lerp(Vector2(ZONA.x - 10.0, peito), _chicote)
-		var argola := Vector2(POSTE_X - 22.0, peito)
+		var argola := Vector2(POSTE_X - 22.0, peito + ARGOLA_RAIO)
+		_poste(peito)   # a corrente passa por cima da argola (o último elo prende nela)
 		_corrente(ORIGEM, argola, 0.55 + 0.45 * _brilho)
 		if _chicote > 0.0: _corrente(argola, ponta, 1.0)
-		_poste(peito)
 		for i in 3:   # os três elos que precisam trincar
 			var c := Vector2(POSTE_X - 30 + i * 30, peito - 66)
 			var rachado: bool = i < acertos
@@ -127,24 +172,19 @@ func _draw() -> void:
 			if rachado: draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), Color(1, 0.8, 0.6), 2.0)
 		if _estalo > 0.0: draw_circle(Vector2(POSTE_X - 30 + (acertos - 1) * 30, peito - 66), 16.0 * _estalo + 6.0, Color(1, 0.9, 0.6, 0.6 * _estalo))
 
-## Poste de amarração do cais: pedra lavrada com cinta e argola de ferro (onde a corrente prende) e sombra de contato.
-## Fica também depois que a corrente parte (com um toco de elos pendurado).
+## Poste de amarração do cais (sprite v14) com sombra de contato. Depois da ruptura fica o poste com os elos restantes.
 func _poste(peito: float) -> void:
 	var x := POSTE_X; var base := y_chao
-	draw_set_transform(Vector2(x + 6, base + 2), 0.0, Vector2(1.0, 0.22))   # sombra de contato na calçada
-	for i in 4: draw_circle(Vector2.ZERO, 56.0 - i * 11.0, Color(0, 0, 0, 0.16 + 0.09 * i))
+	draw_set_transform(Vector2(x + 4, base + 3), 0.0, Vector2(1.0, 0.24))   # sombra de contato na calçada
+	for i in 4: draw_circle(Vector2.ZERO, 62.0 - i * 12.0, Color(0, 0, 0, 0.14 + 0.08 * i))
 	draw_set_transform(Vector2.ZERO)
-	var pedra := Color(0.34, 0.38, 0.36); var luz := Color(0.58, 0.66, 0.62); var esc := Color(0.05, 0.06, 0.06)
-	draw_colored_polygon(PackedVector2Array([Vector2(x - 32, base), Vector2(x + 32, base), Vector2(x + 27, base - 16), Vector2(x - 27, base - 16)]), pedra.darkened(0.15))   # sapata
-	draw_colored_polygon(PackedVector2Array([Vector2(x - 21, base - 16), Vector2(x + 21, base - 16), Vector2(x + 17, peito - 34), Vector2(x - 17, peito - 34)]), pedra)   # fuste afunilado
-	draw_colored_polygon(PackedVector2Array([Vector2(x - 21, peito - 34), Vector2(x + 21, peito - 34), Vector2(x + 14, peito - 48), Vector2(x - 14, peito - 48)]), luz.darkened(0.1))   # topo chanfrado
-	draw_line(Vector2(x - 15, base - 16), Vector2(x - 12, peito - 34), Color(luz, 0.8), 2.0)   # aresta iluminada pela água
-	draw_line(Vector2(x + 6, base - 30), Vector2(x + 2, base - 52), Color(esc, 0.7), 1.5)    # rachadura
-	for k in 4: draw_rect(Rect2(x - 15, base - 18 - k * 9, 30, 9), Color(0, 0, 0, 0.05 * (4 - k)))   # umidade escurecendo o pé
-	draw_rect(Rect2(x - 20, peito - 8, 40, 14), Color(0.12, 0.12, 0.13)); draw_rect(Rect2(x - 20, peito - 8, 40, 3), Color(0.42, 0.42, 0.44, 0.8))   # cinta de ferro
-	draw_arc(Vector2(x - 22, peito), 9.0, 0, TAU, 16, esc, 6.0, true); draw_arc(Vector2(x - 22, peito), 9.0, 0, TAU, 16, Color(0.4, 0.42, 0.44), 2.5, true)   # argola
-	if quebrada:   # o que sobrou da corrente: três elos pendurados na argola
-		for i in 3: draw_arc(Vector2(x - 22, peito + 14 + i * 13), 6.0, 0, TAU, 10, Color(0.45, 0.6, 0.5, 0.8), 2.5, true)
+	var qual: String = "elos" if quebrada else "inteiro"
+	var tex: Texture2D = _tex_poste.get(qual)
+	if tex == null: return
+	var m: Array = POSTE_TEX[qual]; var arg: Vector2 = m[1]; var canto: float = m[2]
+	var k: float = (base + 4.0 - peito) / (canto - arg.y)
+	var pos := Vector2(x - 22.0 - arg.x * k, peito - arg.y * k)
+	draw_texture_rect(tex, Rect2(pos, tex.get_size() * k), false, Color(0.9, 0.95, 0.93))
 
 func _corrente(a: Vector2, b: Vector2, brilho: float) -> void:
 	var dist := a.distance_to(b); if dist < 2.0: return
@@ -153,7 +193,9 @@ func _corrente(a: Vector2, b: Vector2, brilho: float) -> void:
 		var p := a + dir * (i * 18.0 + 9.0)
 		var vert: bool = i % 2 == 0
 		var w: float = 11.0 if vert else 5.0
-		draw_set_transform(p, dir.angle(), Vector2.ONE)
-		draw_arc(Vector2.ZERO, 8.0, 0, TAU, 12, Color(0.4, 0.95, 0.6, 0.35 * brilho), w, true)
-		draw_arc(Vector2.ZERO, 8.0, 0, TAU, 12, Color(0.75, 1.0, 0.85, 0.9 * brilho), 2.0, true)
+		draw_set_transform(p, dir.angle(), Vector2(1.0, 0.62 if vert else 1.0))   # elos ovais, um de frente e um de perfil
+		draw_arc(Vector2.ZERO, 8.0, 0, TAU, 14, Color(0.4, 0.95, 0.6, 0.22 * brilho), w + 4.0, true)   # brilho verde da ordem antiga
+		draw_arc(Vector2.ZERO, 8.0, 0, TAU, 14, Color(0.09, 0.1, 0.11), 4.5 if vert else 3.5, true)   # ferro
+		draw_arc(Vector2.ZERO, 8.0, PI * 1.1, PI * 1.6, 6, Color(0.42, 0.46, 0.46, 0.9), 1.5, true)   # luz no ferro
+		draw_arc(Vector2.ZERO, 6.0, 0, TAU, 12, Color(0.6, 1.0, 0.75, 0.55 * brilho), 1.2, true)   # veio aceso por dentro
 	draw_set_transform(Vector2.ZERO)

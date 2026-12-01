@@ -56,6 +56,7 @@ func _ready() -> void:
 	for x in [40.0, 1265.0]:   # paredes invisíveis nas pontas
 		var p := StaticBody2D.new(); p.position = Vector2(x, 300); var c := CollisionShape2D.new(); var r := RectangleShape2D.new(); r.size = Vector2(20, 900); c.shape = r; p.add_child(c); add_child(p)
 	jogador = load("res://cenas/jogador_referencia.tscn").instantiate()
+	jogador.assentar_ao_entrar = EstadoTeste.entrada_pendente != "elevador"   # a corrente o ergue de propósito (subida preservada)
 	jogador.position = Vector2(200, Y_ELEVADOR); add_child(jogador)
 	var frente := Node2D.new(); frente.name = "Frente"; frente.z_index = 5; add_child(frente); frente.draw.connect(_desenhar_frente.bind(frente))
 	EstadoTeste.entrar_cena(scene_file_path, fase_id)
@@ -132,7 +133,7 @@ func _cair() -> void:
 	var tw := create_tween()
 	tw.tween_property(f, "color:a", 0.85, 0.25)
 	tw.tween_callback(func():
-		jogador.global_position = Vector2(BORDA_ELEVADOR - 150.0, Y_ELEVADOR - 2.0)
+		jogador.global_position = Vector2(BORDA_ELEVADOR - 150.0, Y_ELEVADOR - 2.0); jogador.assentar()
 		jogador.get_node("Visual").scale.x = 1.0)
 	tw.tween_property(f, "color:a", 0.0, 0.35)
 	tw.tween_callback(func():

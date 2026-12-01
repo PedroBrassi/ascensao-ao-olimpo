@@ -394,7 +394,9 @@ func _desenhar_quadro() -> void:
 			n.draw_string(_corpo, tx + Vector2(0, 292), "Destino:", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, esc)
 			n.draw_string(_fonte, tx + Vector2(110, 294), "TRAVESSIA CONCLUÍDA", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.45, 0.08, 0.06))
 			n.draw_rect(Rect2(tx + Vector2(104, 262), Vector2(330, 44)), Color(0.45, 0.08, 0.06, 0.6), false, 2.5)
-			cap = "O registro dela: nome, chegada, \"travessia concluída\". Nenhuma palavra a mais."
+			# pista da herança (v14): a nota de um escrivão, em tinta mais clara; o nome de Cronos fica para o epílogo
+			n.draw_string(_corpo, tx + Vector2(0, 356), "À margem: \"herança antiga — um fragmento que não é deles.\"", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.35, 0.24, 0.14, 0.85))
+			cap = "O registro dela: nome, chegada, \"travessia concluída\". E uma nota à margem sobre a linhagem."
 		2:
 			var c := r.get_center() + Vector2(0, -78)
 			n.draw_circle(c, 70.0, Color(0.1, 0.1, 0.12)); n.draw_arc(c, 70.0, 0, TAU, 40, Color(0.5, 0.45, 0.4), 3.0, true)

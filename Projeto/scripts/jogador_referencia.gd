@@ -24,6 +24,12 @@ var _protecao: float = 0.0
 @export var tempo_buffer_do_salto: float = 0.12
 
 var ponto_de_retorno: Vector2
+## Assenta o herói no piso ao entrar e ao reaparecer (v14): as cenas posicionam a origem ~52 px acima do chão e,
+## com a física desligada para um diálogo, ele ficava suspenso. A origem é a base da colisão; a linha dos pés do
+## sprite fica 2 px abaixo dela (sola encostada no piso). Desligue antes do add_child para entradas que sobem de
+## propósito (a corrente das Fundações do Olimpo).
+var assentar_ao_entrar: bool = true
+const ASSENTAR_MAX := 160.0   # só assenta se houver piso até essa distância abaixo (não atravessa vãos)
 var _coyote: float = 0.0
 var _buffer: float = 0.0
 var _no_chao: bool = true
@@ -36,6 +42,9 @@ func _ready() -> void:
 	var spr := get_node_or_null("Visual/Sprite")
 	if spr and spr.material is ShaderMaterial:  # realce dourado na silhueta do protagonista
 		spr.material.set_shader_parameter("cor_realce", Color(1.0, 0.86, 0.55, 0.85))
+	if assentar_ao_entrar:
+		assentar()   # se o piso já está na cena (arenas); o adiado cobre cenas que montam o piso ou movem o herói depois
+		assentar.call_deferred(true)
 	ponto_de_retorno = global_position
 	vida = vida_maxima
 	var b := Node.new(); b.set_script(load("res://scripts/bencao.gd")); b.name = "Bencao"; add_child(b)
@@ -83,6 +92,7 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_released("pular") and velocity.y < 0.0:
 		velocity.y *= corte_do_salto
 	move_and_slide()
+	_pes_no_piso(is_on_floor())
 	if is_on_floor() and not _no_chao and velocity.y >= 0.0: Audio.tocar("aterrissar", -4.0)
 	_no_chao = is_on_floor()
 	if _no_chao and absf(velocity.x) > 60.0:
@@ -95,10 +105,37 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > 880.0:
 		reaparecer()
 
+## Desce o herói até o piso logo abaixo (teste de movimento da própria colisão, sem esperar a física).
+## Com `retorno`, também leva o ponto de retorno para o lugar assentado, se ele era o ponto de entrada.
+func assentar(retorno: bool = false) -> bool:
+	if not is_inside_tree(): return false
+	var antes := global_position
+	var col := KinematicCollision2D.new()
+	if not test_move(global_transform, Vector2(0, ASSENTAR_MAX), col, 0.08): return false
+	if col.get_normal().y > -0.7: return false   # parede ou teto: não é piso
+	global_position += col.get_travel()
+	# encosta de verdade (atualiza is_on_floor): com a física desligada num diálogo, o visual escolhia o quadro de
+	# salto, com as pernas recolhidas, e o herói parecia suspenso mesmo já no piso
+	velocity = Vector2(0.0, 1.0); move_and_slide(); velocity = Vector2.ZERO; _no_chao = true
+	_pes_no_piso(true)
+	if retorno and ponto_de_retorno.distance_to(antes) < 1.0: ponto_de_retorno = global_position
+	return true
+
+## Em rampa, a caixa de colisão apoia numa quina e o centro fica acima do piso (até ~16 px na escadaria do Olimpo):
+## o sprite desce até a superfície sob o centro, para a sola não flutuar. No plano a diferença é 0.
+func _pes_no_piso(no_chao: bool) -> void:
+	var dy: float = 0.0
+	if no_chao and is_inside_tree():
+		var q := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -8), global_position + Vector2(0, 26), collision_mask & 1, [get_rid()])
+		var h := get_world_2d().direct_space_state.intersect_ray(q)
+		if not h.is_empty(): dy = clampf(h.position.y - global_position.y, 0.0, 22.0)
+	$Visual.position.y = dy
+
 func reaparecer() -> void:
 	if derrotado:
 		return
 	global_position = ponto_de_retorno
+	assentar()
 	velocity = Vector2.ZERO
 	_coyote = 0.0
 	_buffer = 0.0

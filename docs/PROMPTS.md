@@ -319,3 +319,11 @@ ComfyUI Flux 3 Klein int8, 16 passos, cfg 1, euler/simple (fila `ferramentas/cen
 ## v13: atril de Hades (ComfyUI, 30/11)
 - `prompts/v13_atril.json`: conceito, mockup ao pé do trono (ref. `ascensao_hades_arena.png` = cenário limpo do jogo) e close da folha sobre o registro (ref. `ascensao_hist_a1b_folha.jpg`); escolhido `v13_close_folha_s43` para o quadro 0.
 - `prompts/v13_atril_vistas.json` e `v13_atril_vistas2.json`: vistas isoladas 3/4, frente, lado (fundo branco, para o Tripo) e verde (sprite 2D); a segunda passada removeu a folha erguida no topo e pôs a folha do pingente deitada na página. Sprite: `atril_v13_camadas.py`.
+
+## v14: Margens do Estige (ComfyUI, 01/12)
+- Referência: `ascensao_estige_cais.png` (cenário limpo da área 05, capturado no jogo). Modelo: o mesmo fluxo de edição com referência da fila (`flux3-image-klein`, 16 passos).
+- `prompts/v14_estige.json`: conceito do poste (s17/s43; escolhido s43), conceito da alavanca em três estados (s17/s43; escolhido s43) e mockup na câmera do jogo (s17/s43). Os mockups põem as duas peças no cais, mas grandes demais. A escala final foi medida no jogo, com o herói ao lado.
+- `prompts/v14_estige_pecas.json`: peças em chave verde e vistas para o Tripo. O poste veio com o piso junto e as vistas do poste saíram todas em 3/4; a base da alavanca veio com letras no glifo. `v14_estige_pecas2.json` refez esses itens (seed 71) com "floating, NO floor" e "single trident-shaped glyph, no letters".
+- Sprites no jogo: `v14b_poste_verde`, `v14b_poste_elos_verde`, `v14b_alavanca_base_verde`, `v14_alavanca_haste_verde` → `ferramentas/cenarios/estige_v14_camadas.py`.
+- Vistas para o Tripo (não enviadas): poste `v14b_poste_tripo_34/frente/lado`; alavanca `v14_alavanca_tripo_34/frente/lado`.
+- **Custos:** ComfyUI local, sem custo de créditos (22 imagens). Tripo: 0 créditos gastos. Estimativa, se aprovado: ~30 créditos por modelo (poste + alavanca ≈ 60), a confirmar na tela antes de gerar.
