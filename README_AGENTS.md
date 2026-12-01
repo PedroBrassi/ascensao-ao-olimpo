@@ -1347,3 +1347,10 @@ Novo jogo no Médio a partir de um save na área 09 (ou Continuar até a arena d
 3. No raio duplo (depois da metade da vida), esperou o 2º raio antes de contra-atacar? Ou foi atingido indo atacar entre os dois?
 4. Quantos golpes levou e em qual ataque. Precisou de mais de uma tentativa?
 5. Comentário livre sobre o que não ficou claro.
+
+## Integração da `revisao-v14` ao `main` (01/12; aprovada por Pedro a partir de `d6970d6`)
+- **Partida humana de Zeus no Médio:** a aprovação não trouxe as anotações da partida, então o resultado **ainda não foi registrado**. Ficha em "v14c › Ficha da partida humana". As respostas entram aqui quando o Pedro enviar. Até lá, a luta de Zeus está validada só pelos testes automatizados.
+- **Testes automatizados:** 191 de 191 passando (`ferramentas/rodar_testes.py`, em lotes), rodados depois de todas as mudanças da v14c.
+- **Sem mudança:** os tempos de Zeus (varrida 1,0/0,22/1,3 s com aviso mínimo de 0,85 s no Difícil; descarga 1,05/0,3/1,5 s; raio e raio duplo como antes) e o ritmo do Estige (variação desligada).
+- O fast-forward do `main` leva os commits v12, v13, v14, v14b, v14c e este registro. Os dois `.uid` (`medir_audio_afrodite`, `teste_portal_santuario`) continuam fora.
+- Push e ZIP aguardam aprovação separada.
